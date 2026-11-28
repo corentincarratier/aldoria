@@ -1,5 +1,7 @@
 # Historique
 
+Dans la [version test 3](essais/godot-brune/cour-inclinee.html), les pavés, le puits, la maison et les chênes de la cour sont peints en trois-quarts. L’archer, les gardes et le loup montrent leur face, leur profil ou leur dos suivant leur orientation. Les murs et les feuillages laissent voir les combattants derrière eux.
+
 Les anciens essais indépendants sont retirés. Les trois entrées de la cour de Brune sont numérotées dans le répertoire des tests.
 
 Dans l’arbre de la V1, les capacités secrètes apparaissent quand leurs conditions sont remplies. Les liens d’amélioration sont en pointillé. Grande explosion se débloque depuis Boule de feu et Magicien donne immédiatement accès au bâton.
