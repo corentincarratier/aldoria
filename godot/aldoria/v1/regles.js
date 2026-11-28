@@ -1222,7 +1222,11 @@ function los(a,b){for(const k of allRocks(G.l)){if(k.kind==='water')continue;if(
 function zoneFoes(z){
   if(monsterLab && workshop.arena.zone===z.id){
     const {x,y}=workshop.arena;
-    return workshop.lineup.map((p,idx)=>({t:p.base,profile:p,team:'atelier',idx,x:x+150+Math.floor(idx/3)*75,y:y+[0,-65,65][idx%3],face:Math.PI}));
+    const hasFront=workshop.lineup.some(p=>!p.modules.includes('shieldCounter'));
+    return workshop.lineup.map((p,idx)=>{
+      const rear=hasFront&&p.modules.includes('shieldCounter')?100:0;
+      return {t:p.base,profile:p,team:'atelier',idx,x:x+150+Math.floor(idx/3)*75+rear,y:y+[0,-65,65][idx%3],face:Math.PI};
+    });
   }
   if(workshop&&!monsterLab&&z.id==='cour-brune')return [{t:workshop.config.enemy,x:830,y:670,face:Math.PI,idx:0}];
   if(z._foes)return z._foes;
@@ -1343,6 +1347,7 @@ function spawnE(t,x,y,o={}){
     face:o.face||0,homeFace:o.face||0,lookTo:o.face||0,lookT:Math.random()*2,idle:o.idle||'post',px:o.px||x,py:o.py||y,leg:0,
     state:'idle',sus:0,act:null,foot:'hold',footT:0,sd:Math.random()<0.5?1:-1,think:Math.random()*0.5,idx:o.idx};
   e.behaviors=profile?.modules||referenceProfiles[t]?.modules;
+  if(e.behaviors?.includes('shieldCounter'))e.bulwark={chip:TUNING.bulwark_chip,brace:TUNING.bulwark_brace,pending:false};
   if(e.behaviors?.includes('feint'))e.feintCooldown=TUNING.feint_cooldown;
   if(profile){
     e.profile=profile;e.inspectAttacks=!!(monsterLab&&workshop.config.debug);e.attackRules=profile.rules;
@@ -1417,7 +1422,8 @@ function perceiveCombat(kind,direction,target=G.p){
     MonsterAI.observe(actor,kind,G.t,target);
   }
 }
-const monsterRoster=monsterLab?[MonsterEditor.create('loup',ET)]:[];
+const duelBastion=monsterLab&&new URL(document.baseURI).searchParams.get('profil')==='bastion';
+const monsterRoster=monsterLab?[MonsterEditor.create(duelBastion?'bastion':'loup',ET)]:[];
 const workshop = window.aldoriaSettings.workshop ? {
   arena:MonsterAI.arenas.court,lineup:[],
   classes: {
@@ -1426,7 +1432,7 @@ const workshop = window.aldoriaSettings.workshop ? {
     M: {name:'Magicien', entry:'M1', weapon:'S'}
   },
   config: {
-    enemy:'brute', role:'R', level:10, heroHp:TUNING.hero_hp, enemyHp:ET.brute.hp,
+    enemy:'brute', role:duelBastion?'C':'R', level:10, heroHp:TUNING.hero_hp, enemyHp:ET.brute.hp,
     enemyDamage:ET.brute.dmg, enemyXp:ET.brute.xp, enemyStars:1, spellPower:1
   },
   loadouts: {R:['R2'], C:['C2'], M:['FE2']},
@@ -1514,6 +1520,7 @@ function aggro(e,silent){
   }
 }
 function lose(e){
+  if(e.bulwark)e.bulwark.pending=false;
   e.state='search';e.act=null;e.guard=0;e.sus=0;e.lostSight=0;
   e.last=e.lastSeen||{x:e.x,y:e.y};e.searchT=(e.behaviors?.includes('tenacious')?8:5)+Math.min(6,dist(e,e.last)/Math.max(1,e.d.spd*0.6));
   e.searchLook=0;
@@ -1700,7 +1707,7 @@ function startAct(e,m,tell){
   const M=MV[m],k=e.rage?0.78:1;
   const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
   a.ang=aimAt(e,a.lead);
-  if(e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
+  if(!e.bulwark&&e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
     // Le faux départ conserve la pose du coup équipé, puis rend la main à la décision.
     a.withdrawAt=Math.max(.28,a.T*.65);
     a.T=Math.max(a.T,a.withdrawAt+.1);
@@ -1732,6 +1739,19 @@ function brain(e,dt){
     if(charging&&e.behaviors&&e.act?.ph==='rec'&&Math.hypot(e.x-prevX,e.y-prevY)<D.spd*dt&&
       nearRock(G.l,e,8)){
       stagger(e,.65);playCue('hit');fx('txt',e.x,e.y-e.r-16,'Charge arrêtée',GOLD,.8);
+    }
+    return;
+  }
+  if(e.bulwark){
+    if(!e.lostSight){
+      const target=enemyTarget(e);
+      turnTo(e,Math.atan2(target.y-e.y,target.x-e.x),3,dt);
+      if(e.bulwark.pending&&!(e.cd.brace>0)&&attackers()<2){
+        startAct(e,'heavy',TUNING.bulwark_windup);
+        e.act.shieldCounter=true;
+        e.bulwark.pending=false;
+        e.attackReason='Écarte le bouclier pour riposter';
+      }
     }
     return;
   }
@@ -1781,7 +1801,7 @@ function runAct(e,dt){
       if(e.attackRules&&(!e.d.mv.hop||e.cd.hop>0)){recover(a);return}
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
-      if(G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
+      if(!a.shieldCounter&&G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
       if(e.feintedLastAttack&&!['guard','hop','howl'].includes(a.m))e.feintedLastAttack=false;
       a.ph='go';a.t=0;exec(e,a)}
   }else if(a.ph==='go')goAct(e,a,dt);
@@ -1828,7 +1848,7 @@ function exec(e,a){
       if(a.n>1){a.n--;a.ph='tell';a.t=0;a.T=0.16+Math.random()*0.3;return}recover(a);break}
     case 'combo':{step(e,ang,22);meleeHit(e,{k:'cone',x:e.x,y:e.y,a:ang,r:reach,half:0.9},0.75);
       if(--a.n>0){a.ph='tell';a.t=0;a.T=0.13+Math.random()*0.34;a.lead=[0,0.15,0.3][ri(3)];return}recover(a,0.35,0.95);break}
-    case 'heavy':{step(e,ang,46);meleeHit(e,{k:'cone',x:e.x,y:e.y,a:ang,r:reach+32,half:1.3},2,{stun:0.4});G.shake=Math.max(G.shake||0,7);recover(a,0.5,1.15);break}
+    case 'heavy':{if(!a.shieldCounter)step(e,ang,46);meleeHit(e,{k:'cone',x:e.x,y:e.y,a:ang,r:reach+32,half:1.3},2,{stun:0.4});G.shake=Math.max(G.shake||0,7);if(e.act===a){if(a.shieldCounter)recover(a,.14,.14);else recover(a,0.5,1.15)}break}
     case 'guard':a.T=0.8+Math.random()*0.9;e.guard=1;break;
     case 'thrust':{step(e,ang,18);meleeHit(e,{k:'line',x:e.x,y:e.y,a:ang,len:215,w:38},1.1);fx('bolt',e.x,e.y,0,'#e8ded0',0.15);G.F.at(-1).x2=e.x+Math.cos(ang)*215;G.F.at(-1).y2=e.y+Math.sin(ang)*215;recover(a,0.3,0.8);break}
     case 'leap':{const L=Math.min(270,Math.max(110,dist(e,p)+18));a.T=0.7;a.spd=L/0.7;a.vx=Math.cos(ang)*a.spd;a.vy=Math.sin(ang)*a.spd;a.hit=0;a.home=1;break}
@@ -2131,7 +2151,22 @@ function hitE(e,base,el,o={}){
   const heavy=!o.dot&&!o.extra&&(o.exec||o.push||o.from?.heavyKb||base>=2);
   const exposedBeforeHit=e.exposedUntil>G.t;
   const breaksGuard=heavy&&!o.basicMelee&&(!o.from?.basic||o.exec||o.from.heavyKb);
-  if(e.guard&&breaksGuard){stagger(e,0.55);combatEvent('Garde brisée')}
+  const counterOpen=e.act?.shieldCounter&&e.act.ph==='tell';
+  const braced=e.bulwark&&!counterOpen&&!exposedBeforeHit&&!(e.stun>0||e.freeze>0);
+  if(braced&&!o.unblockable&&!o.dot&&!o.extra&&!breaksGuard){
+    const chip=base*BASE*mult(el)*(1-(e.d.armor||0))*elMult(el,e)*e.bulwark.chip;
+    e.hp-=chip;
+    fx('txt',e.x,e.y-e.r-15,'Bouclier · '+Math.round(chip),'#d4dfdd',.55);
+    playCue('hit');
+    if(e.hp<=0)killE(e);
+    else{
+      if(sees(e,pp))aggro(e,true);
+      if(e.state==='hunt'&&!e.bulwark.pending){e.bulwark.pending=true;e.cd.brace=e.bulwark.brace}
+      e.lastTactic='Coup absorbé par le bouclier';
+    }
+    return;
+  }
+  if((e.guard||braced)&&breaksGuard){stagger(e,0.55);combatEvent('Garde brisée')}
   else if(!o.unblockable&&e.guard&&!o.dot&&Math.abs(angD(Math.atan2(pp.y-e.y,pp.x-e.x),e.face))<1.15){fx('txt',e.x,e.y-e.r,'paré','#e8f2ff');if(el==='mel'&&e.act&&e.act.m==='guard'&&(!e.attackRules||e.d.mv.slash&&e.cd.slash<=0)&&attackers()<2){e.guard=0;startAct(e,'slash',0.08+Math.random()*0.12)}return}
   const surprise=e.state!=='hunt'&&!o.dot&&!o.extra;
   let d=base*BASE*mult(el)*(1-(e.d.armor||0));let crit=o.crit||Math.random()*100<G.st.crit;if(crit&&!o.dot)d*=1+G.st.critDmg/100;
@@ -2144,7 +2179,7 @@ function hitE(e,base,el,o={}){
   if(surprise&&!e.dummy){if(o.exec&&!e.d.boss&&!e.d.elite){d=Math.max(d,e.hp+1);fx('txt',e.x,e.y-e.r-18,'mise à mort','#ffe066',1.1)}else{d*=o.exec?2.5:2;fx('txt',e.x,e.y-e.r-18,'surprise ×'+(o.exec?'2,5':'2'),'#ffe066',1)}}
   if(!o.dot&&!o.extra){
     if(exposedBeforeHit){d*=1.35;fx('txt',e.x,e.y-e.r-28,'point faible',GOLD)}
-    if(heavy&&e.act?.ph==='tell'){stagger(e,0.45);combatEvent('Attaque interrompue')}
+    if(heavy&&e.act?.ph==='tell'&&!(counterOpen&&o.basicMelee)){stagger(e,0.45);combatEvent('Attaque interrompue')}
   }
   if(e.dummy){e.dummyTotal=(e.dummyTotal||0)+d;e.firstStrike??=G.t;e.dummyHits=(e.dummyHits||0)+1;
     fx('txt',e.x,e.y-e.r,Math.round(d),combatPalette[el]||GOLD);
@@ -2163,7 +2198,7 @@ function hitE(e,base,el,o={}){
   if(el==='feu'&&!o.dot){const bt=has('FE4')?4:2,bd=d*(has('FE4')?0.24:0.12),cur=e.dot.find(x=>x.burn);if(cur){cur.t=Math.max(cur.t,bt);cur.dps=Math.max(cur.dps,bd)}else e.dot.push({dps:bd,t:bt,el:'feu',burn:1})}
   if(o.slow)e.slow={v:o.slow,t:2};if(o.stun)e.stun=Math.max(e.stun,o.stun*(e.d.boss?0.4:1));if(o.freeze)e.freeze=Math.max(e.freeze,o.freeze*(e.d.boss?0.3:1));if(o.root)e.root=Math.max(e.root,o.root);
   if(o.from?.heavyKb)startRecoil(e,Math.atan2(o.from.vy,o.from.vx),70);
-  else if(o.push&&e.hp>0)startRecoil(e,Math.atan2(e.y-o.py,e.x-o.px),o.push,!!o.launch);
+  else if(o.push&&e.hp>0&&!(counterOpen&&o.basicMelee))startRecoil(e,Math.atan2(e.y-o.py,e.x-o.px),o.push,!!o.launch);
   if(has('S2')&&!e.d.boss&&e.hp>0&&e.hp<e.hpMax*0.15)e.hp=0;
   if(has('V8')&&el==='mel'&&!o.dot&&Math.random()<0.5)e.dot.push({dps:3,t:4,el:'poison'});
   if(e.hp<=0)killE(e);
@@ -3292,7 +3327,7 @@ function finishWorkshopDuel(result,xp){
   if(duel.result)return;
   duel.result=result;
   workshop.results.unshift({
-    lineup:monsterLab?duel.actors.map(e=>referenceProfiles[e.t].name).join(' + '):'Troll',
+    lineup:monsterLab?duel.actors.map(e=>e.profile.name).join(' + '):'Troll',
     role:workshop.classes[workshop.config.role].name,level:workshop.config.level,
     result,time:G.t,hits:duel.hits,config:{...workshop.config},hp:Math.max(0,Math.ceil(G.p.hp)),maxHp:G.st.hpMax,
     xp,stars:S.pts-duel.startStars
@@ -3987,6 +4022,7 @@ Object.assign(LOOK,{
  roi:{col:'#6a2a3a',head:'cape',hair:'#2a2024',main:'sword',crown:1,crownCol:'#f2c14e',cape:'#3a1218'},
  katniss:{col:'#6a5a4a',head:'hood',main:'bow',eyes:'#bff4ff'},abime:{beast:'troll',col:'#2a1030'}
 });
+LOOK.bastion={col:'#38515a',head:'helm',armor:1,cape:'#563d36',main:'hammer',plume:'#c89953'};
 function lookOf(t){return LOOK[t]||{col:ET[t].col,head:'helm',main:'sword'}}
 function paintedCostume(t,swing=0,actor=null,clock=0){
   const source=BRUNE.creatures[t];
@@ -4061,7 +4097,12 @@ function drawEnemy(c,e){
   else if(e.impact&&G.t-e.impact.time<.10)c.filter='brightness(1.4) saturate(1.3)';
   const illustrated=BRUNE.animal(skin)&&BRUNE.beast(c,skin,x,y,r,f,sw,e,G.t);
   if(!illustrated&&L.beast)ART.beast(c,L.beast,x,y,L.beast==='bird'||L.beast==='griffon'?r*0.85:r,f,{walk,col:L.col,swing:sw,open:tell||a&&a.ph==='go'});
-  else if(!illustrated&&!essai?.dessinerGarde(c,e,x,y,f,sw,G.t))ART.humanoid(c,x,y,r,f,{...L,paintBody:paintedCostume(skin,sw,e,G.t),swing:sw,pull,glow,walk,flut:Math.sin(G.t*7+x)*2,lw:d.boss?2.6:1.4,edge:d.boss?'#000':'#0b0a0dcc'});
+  else if(!illustrated&&!essai?.dessinerGarde(c,e,x,y,f,sw,G.t))ART.humanoid(c,x,y,r,f,{...L,main:skin==='bastion'&&e.bulwark?null:L.main,paintBody:paintedCostume(skin,sw,e,G.t),swing:sw,pull,glow,walk,flut:Math.sin(G.t*7+x)*2,lw:d.boss?2.6:1.4,edge:d.boss?'#000':'#0b0a0dcc'});
+  if(e.bulwark){
+    const open=tell&&a.shieldCounter;
+    const broken=e.stun>0||e.freeze>0||e.exposedUntil>G.t;
+    ART.bulwarkGear(c,x,y,r,f,open?k:0,open||broken,a?.shieldCounter&&a.ph==='rec'?a.t:null);
+  }
   c.restore();c.shadowBlur=0;
   if(tell&&a.t<0.12&&!d.ghost){c.beginPath();c.arc(x+Math.cos(f)*r*0.6,y+Math.sin(f)*r*0.6-2,3,0,7);c.fillStyle='#ffffff';c.fill()}
   if(e.shield>0){c.beginPath();c.arc(x,y,r+7,0,7);c.strokeStyle=GOLD;c.lineWidth=3;c.stroke()}

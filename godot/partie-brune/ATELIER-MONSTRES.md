@@ -2,6 +2,14 @@
 
 Depuis le répertoire des essais, ouvrir la version 4. Le bouton **+** ajoute un loup. Choisir un profil de départ recharge ses statistiques V1. Changer seulement son apparence conserve la fiche. Modifier les attaques ou les comportements, puis lancer la rencontre. Avec Échap, rouvrir l’atelier pour examiner les choix, reprendre le combat ou relancer avec de nouveaux paramètres. Le pas à pas avance la simulation de 1/30 s. Les changements de fiche s’appliquent à la prochaine relance. Cocher **Commencer hors combat** pour observer le guet, la patrouille ou l’errance avant la détection du joueur. Une fiche fournie à une rencontre V1 peut utiliser ces routines et les transitions sans ouvrir l’éditeur.
 
+## Duel du Bastion
+
+[Ouvrir le duel à l’épée](https://corentincarratier.github.io/aldoria/essais/godot-brune/?monstres=1&profil=bastion) ou sélectionner **Profil de départ → Bastion**. En groupe, il tient son poste derrière la première ligne. Approcher et frapper le grand bouclier. Il transmet 5 % des dégâts d’un coup ordinaire. Après 0,25 s d’appui, le Bastion écarte le bouclier pour armer son marteau. Son torse reste découvert pendant 0,85 s. Un coup d’épée ordinaire pendant ce geste le blesse et le laisse terminer sa riposte. La garde revient dès l’impact, même quand le marteau manque sa cible.
+
+Dans l’export de Brune, le combattant a placé une deuxième frappe 0,90 s après la première, avec un impact du marteau à 1,10 s. Une frappe ordinaire a infligé environ 1,64 PV en garde et 32,84 PV pendant le geste dans ce duel. Après une roulade, un coup donné au tout premier pas de simulation suivant l’impact a de nouveau infligé 1,64 PV. Le test automatisé `node godot/partie-brune/verifier-bastion.cjs` reproduit ces deux cas et vérifie aussi le calme du Bastion avant la provocation. Les techniques de brise-garde de la V1 restent applicables.
+
+Thomas Vasseur décrit comment il ajuste les poses clés d’une arme dans *Dead Cells* pour rendre le geste lisible à la vitesse du jeu. Sur le Bastion, on lit le début de l’ouverture au déplacement latéral du bouclier et sa fin au passage du marteau devant lui. Les deux pièces suivent la même horloge que la résolution des coups. [Thomas Vasseur, animation de Dead Cells](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
+
 ## Essayer la feinte et les renforts
 
 - **Feinte.** Dans *Comportements → Combat*, coche **Feinte** sur un archer et équipe un tir. Observe l’armement, le retrait marqué « Feinte », puis la préparation du tir suivant. Le faux départ ne produit aucun projectile ni dégât. Le joueur peut garder sa parade ou son esquive pour la véritable attaque.

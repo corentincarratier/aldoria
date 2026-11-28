@@ -1,5 +1,7 @@
 # Historique
 
+Le [Bastion](essais/godot-brune/?monstres=1&profil=bastion) est disponible dans l’atelier des monstres. En retrait derrière son bouclier, il attend que tu le frappes. Son marteau s’arme lentement et sa garde revient à l’impact.
+
 Le jeu Web réduit le travail graphique derrière le canevas de combat. En mode concepteur, Pause → Graphismes → Afficher les FPS indique la cadence mesurée du monde et le temps moyen entre ses dessins.
 
 Dans la version test 4 de Brune, un monstre peut feinter une attaque ou appeler un allié proche. Le faux coup laisse le temps de conserver sa parade. Interrompre l’appel avant son signal empêche le renfort de partir.
