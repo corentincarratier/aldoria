@@ -37,7 +37,7 @@ func _ready() -> void:
 				chips.append({"face": points, "uv": uv, "distance": distance, "lift": Vector2(ray.x * 1.2, -2.2 - j * 0.35)})
 
 static func is_paving(p: Vector2) -> bool:
-	return Rect2(0, 0, 896, 560).has_point(p) and p.distance_to(Vector2(98, 99)) > 77.0 and not (p.x > 671.0 and p.y > 539.0 - (p.x - 674.0) * 0.73)
+	return Rect2(0, 0, 896, 560).has_point(p) and p.distance_to(Vector2(98, 99)) > 45.0 and p.distance_to(Vector2(833,506)) > 51.0 and p.distance_to(Vector2(807,79)) > 51.0
 
 static func direction(index: int) -> Vector2:
 	return Vector2.from_angle((index + 0.22) * TAU / COUNT)
