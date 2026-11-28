@@ -1,5 +1,15 @@
 # Vérification de l’atelier
 
+## Repos équipés et grand slash
+
+Le contrôle compare la main et l’axe de la lame des deux extrémités de la frappe au repos équipé, puis vérifie la montée à 0,44 s, le retour haut à 1,16 s et la position finale. La rotation déplace le bassin, le genou et la main libre entre la montée et la fin du balayage. Les contrôles d’appuis et de prises sont rejoués sur les huit directions du pas dans la version en mouvement. [Contrôle des poses](verifier-volume.mjs)
+
+Au repos, la poignée se trouve à 23,7 unités du sol. Elle atteint 45,1 près de l’épaule à 0,44 s, revient à 28,0 à 1,16 s puis descend à 23,6 à 1,50 s. Entre la montée et la fin du balayage, le bassin tourne d’environ 40° et le thorax de 85°. À 30° de vue, 61 % de la silhouette de la main gauche reste visible sur l’arc au repos.
+
+Le test du studio suit les liens publiés vers les deux repos, les lectures normale et ralentie et l’arrêt sur le retour haut. Il charge et lit également la vidéo depuis la section dédiée. [Lecteur et film](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#frappe)
+
+Pour le col, les mêmes fenêtres sous les cheveux ont été relues sur trois rendus de la même pose, avec la cape retirée, avec l’ancienne cape et avec la nouvelle. En vue nord au zoom ×9, la surface carmin visible au repos passe de 556 à 1 509 pixels côté cuir et de 1 216 à 1 647 côté lin dans ces fenêtres. Les dix coutures gardent leur position dans le repère du thorax. Le test vérifie que chaque triangle du col ou du dos reste à l’extérieur de la coque pendant les gestes. Le gros plan du film reprend le fond bleu de la capture annotée. [Comparer le col au repos et en course](apercus/col-avant-apres.webp)
+
 ## Six ports, roulade et course
 
 Le lecteur parcourt les six propositions et les dix-sept séquences précédentes. Le contrôle de la galerie lit douze portraits, tourne les six poses de 180°, vérifie que les douze images changent puis ouvre la pose choisie à partir de son nom sur un écran de 390 px. Le lecteur de roulade annonce 0,70 s.

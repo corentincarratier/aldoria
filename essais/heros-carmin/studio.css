@@ -34,3 +34,8 @@ aside{padding:17px 17px 0}aside h2{font-size:1.35rem;margin:0 0 16px}.pane{min-w
 @media(max-width:650px){.study-prints{padding:12px}.study-heading{display:block}.pose-angle{margin-top:12px;max-width:200px}.film-grid{grid-template-columns:1fr}.port-triptych figcaption{font-size:.8rem;padding:6px}.study-nav{font-size:.85rem;gap:6px 14px}}
 
 .port-reading{margin:7px 0 0;color:#51484b;font-size:.91rem}
+
+.slash-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,1fr);gap:22px;align-items:center;margin-top:12px}
+.slash-layout video{width:100%;display:block;border:1px solid var(--rule);border-radius:6px;background:#f7f6f4;aspect-ratio:16/9;object-fit:contain}
+.slash-links{display:grid;justify-items:start;gap:8px}.slash-links h3{font:normal 1.15rem Georgia,serif;margin:0}.slash-links h3:not(:first-child){margin-top:12px}.slash-links a{color:var(--wine);font-size:.94rem}
+@media(max-width:650px){.slash-layout{grid-template-columns:minmax(0,1fr);gap:14px}.slash-links{gap:7px}}

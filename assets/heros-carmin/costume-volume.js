@@ -297,13 +297,16 @@ function visitCostume(body, visit) {
 
 // Plan tangent au revers intérieur de l'épaulette. Le support est calculé sur
 // l'ensemble des sommets de la coque et de la fibule, dans le repère de confection.
-const collarNormal=unit([.43,.89,-.19]);
-const collarSupport=Math.max(...armor.points.map(p=>dot(p,collarNormal)));
-export function pauldronBackPlane(body) {
-  const origin=body.point(0,0,0);
-  const normal=sub(body.point(...collarNormal),origin);
-  return {normal,offset:dot(origin,normal)+collarSupport+.30};
+function tangentToArmor(n) {
+  const normal=unit(n), support=Math.max(...armor.points.map(p=>dot(p,normal)));
+  return body=>{
+    const origin=body.point(0,0,0), axis=sub(body.point(...normal),origin);
+    return {normal:axis,offset:dot(origin,axis)+support+.30};
+  };
 }
+export const pauldronBackPlane=tangentToArmor([.43,.89,-.19]);
+// L'empiècement passe sur le bord intérieur de la coque, à côté de la fibule.
+export const pauldronCollarPlane=tangentToArmor([.49,.40,.78]);
 export function pauldronFaces(body,face) {
   drawPiece(armor,body.point,face);
 }
