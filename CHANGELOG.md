@@ -1,5 +1,7 @@
 # Historique
 
+L’Arbre aux Étoiles intègre Villageois et les voies Dresseur, Alchimiste et Lancier. Les quatre écoles primaires commencent chacune par deux sorts, avec les améliorations en dérivation. De nouveaux sorts jouables prolongent les voies combattant, druide, brume et foudre, ainsi que les magies secrètes. La recherche après perte de vue, les collisions de projection et l’effet du temps sur les projectiles s’appliquent en combat. Les niveaux demandent moins d’expérience et les nœuds profonds davantage d’étoiles.
+
 La [cour de Brune](essais/index.html) propose deux essais en vue du dessus. La version 1 ouvre la cour d’entraînement et la version 2 lance une partie modérateur.
 
 Aldoria ouvre désormais la V1 Godot depuis le lien officiel. Le menu joueur reprend la sauvegarde HTML du navigateur à la première ouverture. L’accès direct aux essais conserve la partie modérateur.

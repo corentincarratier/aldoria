@@ -54,6 +54,10 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
     await page.keyboard.press('m');await game.waitForFunction(()=>__aldoria.G.mapOpen);
     await page.keyboard.press('m');await page.keyboard.press('e');
     await game.waitForFunction(()=>__aldoria.G.journal==='Profil');
+    await game.getByRole('button',{name:'Arbre',exact:true}).click();
+    await game.locator('#sv [data-id="VI1"]').waitFor();
+    assert.equal(await game.locator('#sv [data-id="SA1"]').count(),0,'branche de sang sans indice');
+    assert.equal(await game.locator('#sv [data-id="M2"]').count(),0,'attaque magique acquise avec Magicien');
     await page.keyboard.press('Escape');
     await page.screenshot({path:process.env.RUNNER_TEMP+'/aldoria-monde.png'});
     await require('./vues-brune.cjs')(game);
@@ -64,7 +68,7 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
       await game.waitForFunction(id=>__aldoria.G.zid===id&&__aldoria.G.zoneT>0,id);
     }
     const ids=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-    const casts=await game.evaluate(ids=>{
+    const resultats=await game.evaluate(ids=>{
       const a=__aldoria;
       a.enterZone('1,6',{x:795,y:600});a.G.god=true;a.G.paused=false;a.G.dlg=null;
       const done=[],adversaire=a.G.E.find(e=>!e.d.boss&&!e.d.parry);
@@ -77,6 +81,7 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
         // Le sol meuble du sort précédent immobiliserait volontairement une ruée.
         // Chaque essai commence sur le même terrain, sans les zones posées auparavant.
         g.F=[];g.Z=[];g.P=[];g.TG=[];g.tmp=[];g.p.buffs={};g.p.roll=null;
+        g.global={freeze:0,slow:0,slowT:0};g.castEffects=[];
         a.cast(0,{x:820,y:600});
         if(id==='GL6'){
           const prison=g.Z.find(z=>z.prison);
@@ -87,10 +92,32 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
         if(!(g.cds[0]>0&&(id==='GL6'||g.F.some(f=>f.type==='skillMotion'&&f.id===id))))throw Error('Compétence sans déclenchement : '+id);
         done.push(id);
       }
-      a.G.slots=[null,null,null,null];a.G.cds=[0,0,0,0];
-      return done;
+      const g=a.G,target=adversaire;
+      g.E=[target];
+      g.p.x=795;g.p.y=600;g.p.stun=0;g.p.chan=null;g.p.buffs={};
+      g.global={freeze:0,slow:0,slowT:0};g.castEffects=[];g.P=[];g.F=[];
+      Object.assign(target,{x:820,y:600,hp:1200,hpMax:1200,shield:0,guard:0,act:null,stun:0,freeze:0,recoil:null});
+      const cast=(id)=>{g.slots[0]=id;g.cds[0]=0;a.cast(0,{x:target.x,y:target.y})};
+      cast('EW1');
+      const wave=!!target.recoil?.launch;
+      target.recoil=null;
+      cast('EW2');
+      const laser=g.castEffects.some(e=>e.count===8);
+      g.castEffects=[];
+      cast('FO10');
+      const storm=g.castEffects.some(e=>e.count===6);
+      g.P.push({x:840,y:675,vx:300,vy:0,r:4,life:2,dmg:0,from:'p',col:'#fff',hit:new Set()});
+      const projectile=g.P.at(-1);
+      cast('TM4');
+      a.update(.02);
+      const freeze=projectile.x===840&&projectile.life===2;
+      g.global={freeze:0,slow:0,slowT:0};g.P=[];g.castEffects=[];
+      g.slots=[null,null,null,null];g.cds=[0,0,0,0];
+      return {done,refonte:{wave,laser,storm,freeze}};
     },ids);
-    assert.deepEqual(casts,ids);
+    assert.deepEqual(resultats.done,ids);
+    assert.deepEqual(resultats.refonte,{wave:true,laser:true,storm:true,freeze:true});
+    console.log('ARBRE_REFONTE_JOUABLE');
     // Former le dernier état de rencontre, puis faire résoudre le coup fatal par le combat V1.
     const final=await game.evaluate(()=>{
       const a=__aldoria;const z=Object.values(a.ZD).find(z=>z.final);
@@ -100,7 +127,7 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
       return {zone:z.id,done:a.S.done};
     });
     await game.waitForFunction(()=>__aldoria.S.done,{}, {timeout:10000});
-    console.log('Régions parcourues', catalogue.length, 'capacités exercées',casts.length,'fin',final);
+    console.log('Régions parcourues', catalogue.length, 'capacités exercées',resultats.done.length,'fin',final);
     await game.evaluate(()=>{const a=__aldoria;a.G.dlg=null;a.G.paused=false;a.G.over=false;a.enterZone('g11',{x:740,y:500});});
     await game.waitForFunction(()=>__aldoria.S.zone==='g11'&&JSON.parse(window.aldoriaHost.storage.getItem('aldoria-test')).zone==='g11');
     await page.reload();game=await getGame();
