@@ -29,8 +29,10 @@ func _ready() -> void:
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
 	var partie_officielle := false
-	if OS.has_feature("web"):
-		partie_officielle = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('partie') === 'officielle'") == true and save_file == "user://aldoria_v1_godot.json"
+	if OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
+		var adresse = JavaScriptBridge.get_interface("location")
+		if adresse != null:
+			partie_officielle = "partie=officielle" in str(adresse.search).trim_prefix("?").split("&")
 	if partie_officielle:
 		save_file = "user://aldoria_officielle.json"
 	if FileAccess.file_exists(save_file):
