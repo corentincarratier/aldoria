@@ -1,5 +1,7 @@
 # Mémoire technique
 
+La V1 HTML et les sources Godot partagent les mêmes identifiants de compétences. EA3 conserve le sort historique sous le nom Lame aqueuse et EW1 désigne la nouvelle Vague. Au chargement, les nœuds retirés sont remboursés et les compétences déjà acquises conservent leur ancien prix. Un tir déjà en vol prend immédiatement le rythme temporel, tandis qu’un nouveau tir du joueur parcourt 80 unités à sa vitesse normale. Après une perte de vue, l’ennemi cherche à la dernière position observée. Les améliorations Soif et Siphon sont exclusives. Villageois reçoit une étoile une seule fois en parlant à Nell.
+
 L’entrée `essais/godot-brune/cour-inclinee.html` charge le paquet versionné de la cour. La version test 3 utilise le terrain, les quatre décors détourés et les poses directionnelles de `godot/partie-brune/art-incline/`. La hauteur peinte se projette depuis le pied de chaque objet. La visée utilise les échelles X et Y de la caméra V1 et le HUD dessine dans le repère écran.
 
 L’essai de Brune se lance aussi avec `?vue=inclinee` ou `--inclinee`. Sa partie modérateur utilise `aldoria_brune_inclinee.json`. La projection de la cour raccourcit les distances nord–sud de 20 % au dessin. La visée applique la transformation inverse. Les collisions, les portées et les impacts conservent leurs coordonnées V1. Les obstacles occultants ont un point de tri aux pieds, un masque issu de leur dessin et une opacité propre. Un personnage caché suffit à maintenir le fondu. Les trois sorts utilisent leurs règles partagées.
