@@ -1,14 +1,10 @@
 # Historique
 
-Dans la [version test 3](essais/godot-brune/cour-inclinee.html), les pavés, le puits, la maison et les chênes de la cour sont peints en trois-quarts. L’archer, les gardes et le loup montrent leur face, leur profil ou leur dos suivant leur orientation. Les murs et les feuillages laissent voir les combattants derrière eux.
+La [cour de Brune](essais/index.html) propose deux essais en vue du dessus. La version 1 ouvre la cour d’entraînement et la version 2 lance une partie modérateur.
 
 Aldoria ouvre désormais la V1 Godot depuis le lien officiel. Le menu joueur reprend la sauvegarde HTML du navigateur à la première ouverture. L’accès direct aux essais conserve la partie modérateur.
 
-Les anciens essais indépendants sont retirés. Les trois entrées de la cour de Brune sont numérotées dans le répertoire des tests.
-
 Dans l’arbre de la V1, les capacités secrètes apparaissent quand leurs conditions sont remplies. Les liens d’amélioration sont en pointillé. Grande explosion se débloque depuis Boule de feu et Magicien donne immédiatement accès au bâton.
-
-La [cour de Brune en perspective](essais/godot-brune/cour-inclinee.html) ouvre près du puits. Les pavés du premier plan apparaissent plus grands, la face sud du puits est visible et les bottes de l’archer restent au sol quand il tourne.
 
 Prison de glace utilise en combat les sept crêtes qui fendent le sol dans la V1 publique et les versions Godot. L’arbre montre le sillage agrandi choisi dans l’atelier.
 
@@ -17,10 +13,6 @@ Dans l’atelier, Prison de glace ouvre sur le sillage agrandi. Chaque démonstr
 L’atelier des sorts présente l’archer à cape brodée et le garde au bouclier de Brune.
 
 En mode modérateur, le menu Pause du jeu principal ouvre l’atelier des sorts dans un nouvel onglet. La partie reste en pause pendant les essais.
-
-La projection nord–sud de la cour inclinée passe de 95 % à 80 % de la hauteur au sol. Seule la vue de l’essai change.
-
-Dans la [cour inclinée de Brune](https://corentincarratier.github.io/aldoria/essais/godot-brune/?vue=inclinee), l’archer peut viser Tornade, Prison de glace et Séisme près du muret, du chêne et de l’avant-toit. Le premier plan s’estompe lorsqu’il recouvre l’archer ou un adversaire.
 
 - Atelier des sorts, Prison de glace. Le sélecteur GL6 permet de rejouer ensemble les pics d’origine et un essai de crêtes de glace qui fendent le sol jusqu’aux cibles. Dans cette variante, les pics sont désormais 80 % plus hauts et le sillon 80 % plus large.
 
