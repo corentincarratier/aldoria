@@ -2,6 +2,14 @@
 
 Depuis le répertoire des essais, ouvrir la version 4. Le bouton **+** ajoute un loup. Choisir un profil de départ recharge ses statistiques V1. Changer seulement son apparence conserve la fiche. Modifier les attaques ou les comportements, puis lancer la rencontre. Avec Échap, rouvrir l’atelier pour examiner les choix, reprendre le combat ou relancer avec de nouveaux paramètres. Le pas à pas avance la simulation de 1/30 s. Les changements de fiche s’appliquent à la prochaine relance. Cocher **Commencer hors combat** pour observer le guet, la patrouille ou l’errance avant la détection du joueur. Une fiche fournie à une rencontre V1 peut utiliser ces routines et les transitions sans ouvrir l’éditeur.
 
+## Duel du Lancier éteint
+
+[Ouvrir le duel du lancier](https://corentincarratier.github.io/aldoria/essais/godot-brune/?monstres=1&profil=lancier) prépare le Combattant à l’épée. Le même profil est disponible sous **Profil de départ → Lancier éteint**. Il reprend les 210 PV, les 14 dégâts, la vitesse et la distance préférée de 110 à 170 unités du lancier V1. La fiche lui donne 5 % d’armure. Elle coche Défensif, Exploiter une ouverture, Garder ses distances et Observer les répétitions. L’Estoc a une fréquence ×2. Le Coup repoussant a une puissance ×0,7 et une recharge ×1,5.
+
+Le Double estoc peut être équipé par d’autres fiches dans la bibliothèque. Les deux pointes partent sur l’axe annoncé à 0,30 s d’intervalle. Après la seconde, la récupération dure 0,70 s. Le joueur peut quitter le couloir à pied puis frapper de côté. L’équipe de Riot fait coïncider l’annonce au sol avec la zone touchée pour rendre l’esquive compréhensible. Le contour de Brune utilise ici la longueur et la largeur de la frappe. [Riot Games, Clarity in League](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)
+
+Le test navigateur `verifier-lancier.cjs` lance d’abord la fiche complète. Pour comparer précisément les trajectoires, il équipe ensuite le Double estoc seul. De face, les deux pointes touchent. De flanc, le combattant évite les deux et place un coup d’épée pendant la récupération. Dans un autre duel, un estoc réservé aux ouvertures répond à une frappe dans le vide uniquement quand « Exploiter une ouverture » est cochée. Une cible étourdie conserve son statut d’ouverture.
+
 ## Duel du Bastion
 
 [Ouvrir le duel à l’épée](https://corentincarratier.github.io/aldoria/essais/godot-brune/?monstres=1&profil=bastion) ou sélectionner **Profil de départ → Bastion**. En groupe, il tient son poste derrière la première ligne. Approcher et frapper le grand bouclier. Il transmet 5 % des dégâts d’un coup ordinaire. Après 0,25 s d’appui, le Bastion écarte le bouclier pour armer son marteau. Son torse reste découvert pendant 0,85 s. Un coup d’épée ordinaire pendant ce geste le blesse et le laisse terminer sa riposte. La garde revient dès l’impact, même quand le marteau manque sa cible.
