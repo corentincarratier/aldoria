@@ -2251,7 +2251,8 @@ function killE(e){if(e.dummy){e.hp=e.hpMax;return}G.kills++;e.hp=0;if(!e.summone
       finishWorkshopDuel('Victoire',G.duel.xp);
     }
   }else setTimeout(()=>G&&checkCleared(),0);
-  if(e.state!=='hunt')for(const o of G.E)if(o!==e&&o.hp>0&&o.state!=='hunt'&&o.state!=='raid'&&dist(o,e)<480){o.alert=1;o.sus=Math.max(o.sus,0.25);o.lookTo=Math.atan2(e.y-o.y,e.x-o.x);if(o.state==='idle')o.state='sus';fx('txt',o.x,o.y-o.r-16,'?','#ffe9a0',0.8)}fx('die',e.x,e.y,e.r,e.d.col);for(let i=0;i<6;i++){const a=Math.random()*6.28,v=60+Math.random()*120;G.F.push({type:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:e.d.col,t:0,dur:0.5})}
+  if(e.state!=='hunt')for(const o of G.E)if(o!==e&&o.hp>0&&o.state!=='hunt'&&o.state!=='raid'&&dist(o,e)<480){o.alert=1;o.sus=Math.max(o.sus,0.25);o.lookTo=Math.atan2(e.y-o.y,e.x-o.x);if(o.state==='idle')o.state='sus';fx('txt',o.x,o.y-o.r-16,'?','#ffe9a0',0.8)}fx('die',e.x,e.y,e.r,e.d.col);
+  for(let i=0;i<6;i++){const a=AldoriaVisual.random()*6.28,v=60+AldoriaVisual.random()*120;G.F.push({type:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:e.d.col,t:0,dur:0.5})}
   if(has('FE10')&&e.dot.some(d=>d.el==='feu'&&d.t>0))for(const o of G.E)if(o!==e&&dist(o,e)<90)hitE(o,1.2,'feu',{dot:true});
   if(has('AL8')){const i=G.bagUsed.findIndex(u=>u);if(i>=0&&Math.random()<0.05){G.bagUsed[i]=false;say('Transmutation : une potion se remplit')}}
   if(e.d.boss)say(`${e.d.n} est vaincu !`,3);
@@ -2405,7 +2406,7 @@ function targetedSpell(a,target){
   }else if(a.effect==='storm'){
     spellEffect(0,6,0.17,()=>{
       if(target.hp<=0)return false;
-      spellLine(target.x+(Math.random()-0.5)*90,target.y-190,target.x,target.y,'#ffe275',0.31,'bolt');
+      spellLine(target.x+(AldoriaVisual.random()-0.5)*90,target.y-190,target.x,target.y,'#ffe275',0.31,'bolt');
       hitE(target,a.dmg,'foudre',{stun:0.32});
     });
   }else if(a.effect==='pact'){
