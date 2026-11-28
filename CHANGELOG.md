@@ -1,5 +1,7 @@
 # Historique
 
+L’atelier des sorts présente l’archer à cape brodée et le garde au bouclier de Brune.
+
 En mode modérateur, le menu Pause du jeu principal ouvre l’atelier des sorts dans un nouvel onglet. La partie reste en pause pendant les essais.
 
 Dans la [cour inclinée de Brune](https://corentincarratier.github.io/aldoria/essais/godot-brune/?vue=inclinee), l’archer peut viser Tornade, Prison de glace et Séisme près du muret, du chêne et de l’avant-toit. Le premier plan s’estompe lorsqu’il recouvre l’archer ou un adversaire.
