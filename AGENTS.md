@@ -1,5 +1,7 @@
 # Travailler sur Aldoria
 
+La publication conserve le jeu Godot, l’atelier des sorts en modérateur et les versions numérotées de la cour de Brune. Ajouter chaque nouvelle variante jouable au répertoire `essais/index.html` avec le numéro suivant.
+
 Ces consignes s’appliquent à Claude et à ChatGPT. Le dépôt GitHub `corentincarratier/aldoria` contient la version de référence du jeu. GitHub Pages publie `main`. La version officielle jouable est le projet Godot `godot/aldoria/`. Pour une modification du jeu officiel, vérifie son export Web depuis la racine du site.
 
 ## Commencer une tâche
