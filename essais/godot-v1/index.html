@@ -110,8 +110,20 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":42571216,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45444288,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
+if (new URLSearchParams(location.search).get('atelier') !== '1') {
+    const surface = document.getElementById('canvas');
+    GODOT_CONFIG.canvasResizePolicy = 0;
+    surface.dataset.portrait = 'true';
+    surface.width = surface.height = 96;
+    surface.style.opacity = '0';
+    document.body.style.backgroundColor = '#0b0a0f';
+    surface.style.width = '100vw';
+    surface.style.height = '100%';
+    surface.style.position = 'fixed';
+    surface.style.inset = '0';
+}
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
@@ -200,7 +212,7 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		function lancerAldoria(options) {
             const fichier = 'index.pck';
-            return Promise.all([engine.init('index'), engine.preloadFile(fichier + '?v=67fad8ac61b2f1cb', fichier)])
+            return Promise.all([engine.init('index'), engine.preloadFile(fichier + '?v=d5c172ad3e070beb', fichier)])
                 .then(() => engine.start({...options, args:['--main-pack', fichier, ...GODOT_CONFIG.args]}));
         }
         lancerAldoria({
