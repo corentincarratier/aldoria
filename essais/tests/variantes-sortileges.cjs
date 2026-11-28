@@ -66,6 +66,12 @@ const assert = require('node:assert/strict');
     await page.getByLabel('Version 2 — Deuxième', {exact:true}).check();
     assert.equal(await page.evaluate(() => __aldoria.G.Z.find(z => z.spell === 'TE3').version.id), 'essai-4');
     await page.getByLabel('Compétence ou statut').selectOption('AI8');
+    const tornado = await page.evaluate(() => ({
+      ids: SpellVersions.forSpell('AI8').versions.map(v => v.id),
+      status: SpellVersions.status('AI8'),
+      fallback: SpellVersions.resolve('AI8','ellipses').name
+    }));
+    assert.deepEqual(tornado, {ids:['originale'], status:'Non validé', fallback:'Entonnoir de poussière sombre'});
     assert.equal(await scenes().count(), 1);
     assert.ok(await page.locator('#spellVersions').isHidden());
 
