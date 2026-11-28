@@ -1,5 +1,7 @@
 # Historique
 
+La cour d’entraînement reprend les sols, les maisons et la source animée du Hameau dans les trois essais.
+
 La [version test 4 de Brune](essais/godot-brune/?monstres=1) permet de créer, dupliquer et sauvegarder une rencontre de un à six monstres. Choisis une apparence, des comportements, des attaques et une éventuelle seconde phase. Rejoue la rencontre près du pont, dans le marais ou au milieu d’un incendie, puis examine en pause les observations et les décisions de chaque adversaire.
 
 L’adresse publique du jeu devient `godot-v1/`. Les anciens favoris officiels y conduisent automatiquement.
