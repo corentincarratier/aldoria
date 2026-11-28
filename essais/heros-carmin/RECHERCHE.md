@@ -1,5 +1,13 @@
 # Études pour le premier personnage d’Aldoria
 
+## Appuis, allure et tissu à mains nues
+
+Daniel Holden conserve un point du pied en coordonnées monde pendant le contact et résout la chaîne vers la cheville. Dans le demi-tour, l’avant de la botte gauche reste au même endroit pendant que le bassin et les deux épaules tournent. Le genou fléchit avec la distance entre hanche et cheville. [Appuis](https://www.theorangeduck.com/page/inverse-kinematics-foot-locking) · [Chaîne à deux articulations](https://theorangeduck.com/page/simple-two-joint)
+
+Slow Rush Games fixe les attaches supérieures du tissu et amortit le déplacement des points libres. Dans le studio, les plis partent du col et l’ourlet brodé poursuit sa course après le freinage avant de retomber. [Simulating Cloth Capes](https://www.slowrush.dev/news/simulating-cloth-capes/)
+
+Dermot O’Connor décompose chaque demi-pas en contact, descente, passage et point haut. La bande reprend ces quatre poses sur chaque jambe. Le bras opposé avance et le bassin descend pendant la prise de poids. [Les quatre poses du pas](https://www.linkedin.com/learning/2d-animation-walk-cycles-basics/the-poses-contact-down-passing-and-high-point)
+
 ## Ce qui doit rester visible à l’échelle du jeu
 
 En vue zénithale, l’intervalle entre la main et le buste renseigne davantage sur une pose que la musculature sous la manche. La tête peut masquer le plastron. Une cape large jusqu’aux poignets peut avaler une parade entière. La solution proposée consiste à réserver le devant du corps à la tête et aux mains, l’arrière au carmin du tissu et un côté à la silhouette de l’arme. Jan Loos montre comment une vue à vol d’oiseau rend l’orientation et l’anatomie lisibles sur une petite figurine. Riot propose un contrôle complémentaire par la silhouette unie et par la hiérarchie visuelle des actions. [Jan Loos, *Tokens for Virtual Tabletop*](https://janloos.com/blogs/blog/tokens-for-virtual-tabletop) · [Riot Games, *Clarity in League*](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)

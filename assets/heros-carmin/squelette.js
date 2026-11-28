@@ -6,7 +6,7 @@ function place(v,x,y,z) {v.x=x; v.y=y; v.z=z; return v;}
 function chain() {return {base:point(),joint:point(),tip:point()};}
 
 // Deux segments de longueur constante, genou ou coude orienté par un pôle local.
-function bend(limb, bx,by,bz, tx,ty,tz, first,second, poleX,poleY,poleZ) {
+export function bend(limb, bx,by,bz, tx,ty,tz, first,second, poleX,poleY,poleZ) {
   const dx=tx-bx, dy=ty-by, dz=tz-bz, distance=Math.max(.001,Math.hypot(dx,dy,dz));
   const x=dx/distance, y=dy/distance, z=dz/distance;
   const d=clamp(distance, Math.abs(first-second)+.01, first+second-.025);

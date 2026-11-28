@@ -1,12 +1,16 @@
 # L’aventurier carmin
 
-[Ouvrir le studio publié](https://aldoria-atelier-carmin.fairloon6.chatgpt.site) · [Voir les quinze mouvements en vidéo](apercus/mouvements.mp4) · [Références et licences](RECHERCHE.md) · [Résultats des essais](VERIFICATION.md)
+Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à ×4, cape et ombre visibles. **Zoom ×1 · Jeu** reprend l’échelle de la V1 pour les dimensions de la fenêtre. [Ouvrir l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site)
 
-Ce héros brun sert de base de travail pour la future personnalisation. La cape carmin descend depuis le col et prolonge le mouvement du buste au freinage. [Examiner le demi-tour dans le studio](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=turn) · [Voir les deux études côte à côte](apercus/avant-apres.mp4)
+## Étude du corps à mains nues
 
-En regardant un tir de dessus, on doit pouvoir suivre l’avancée de la poignée, le recul de la corde puis l’ouverture de la main au lâcher. Le studio s’ouvre sur fond blanc, au repos, avec l’épée, à ×4. **Zoom ×1 · Jeu** restitue l’échelle de la V1 pour les dimensions de la fenêtre.
+La prise de 8,60 s enchaîne le repos, le départ, la marche, la course, le demi-tour sur le pied gauche, le freinage, la roulade sur l’épaule droite et le retour au repos. Le film la montre à taille de jeu puis à ×3 et à la moitié de sa vitesse. Les bandes utilisent le même angle de 75°, le même agrandissement et une croix fixe au sol. [Film](apercus/prise-mains-nues.mp4) · [Huit poses de marche](apercus/marche-mains-nues.png) · [Huit poses de roulade](apercus/roulade-mains-nues.png)
 
-![Le héros sur fond blanc à quatre fois la taille du jeu](apercus/agrandi.png)
+Sous le lecteur, quatre arrêts ouvrent directement la phase à examiner. Les commandes **Cape carmin** et **Ombre portée** permettent d’isoler le corps sur la même image. [Marche, main gauche au passage](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=walk&t=0.24) · [Début du pivot](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=4.5567) · [Cape après l’arrêt](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=6.28) · [Semelles au-dessus du bassin](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=roll&t=0.60)
+
+Les genoux rejoignent les chevilles par deux segments de longueur fixe. Une main basse disparaît sous chaque surface qui la recouvre dans la projection verticale. La pose entière tourne dans l’espace pendant la roulade et son point le plus bas suit le sol. La lumière oblique projette les triangles du costume et du tissu. Les crampons, la fibule et le dessin des cheveux appartiennent au costume, indépendamment de la piste de mouvement. [Locomotion](../../assets/heros-carmin/locomotion.js) · [Costume](../../assets/heros-carmin/costume-volume.js) · [Drapé](../../assets/heros-carmin/drape.js) · [Rendu](../../assets/heros-carmin/volume.js)
+
+Les études d’armes antérieures restent accessibles dans les commandes de présentation. Les ressources Godot décrites plus bas proviennent de cette étude antérieure. [Références des mouvements](RECHERCHE.md) · [Contrôles des poses](VERIFICATION.md)
 
 ## De la silhouette au costume
 
@@ -24,7 +28,7 @@ Les grandes faces mates du cuir viennent de l’observation des plaques de Séis
 - La barre de lecture permet de chercher une pose, ralentir à ×0,25 ou ×0,5, boucler, revenir au début et avancer de 1/60 s. Les mouvements réduits du système ouvrent le studio en pause.
 - **Comparer avec le héros officiel** affiche la pose de repos à l’arc des deux costumes sur le fond choisi. Les deux images ont le même pivot, la même orientation et la même échelle. La référence V1 est une capture fixe de son sous-viewport. [Voir la comparaison](apercus/comparaison-v1.png)
 
-## Sources et articulation
+## Sources des études de gestes équipés
 
 Le [patron SVG](../../assets/heros-carmin/pieces.svg) contient les bottes, le corps habillé, les manches, les brassards, les mains fermée et ouverte, l’épaule, le crâne, les cheveux, les armes, le bouclier et le patron de cape. Le groupe de repos permet de l’ouvrir directement dans un éditeur vectoriel. Le devant est dirigé vers −y. Le point (0, 0) de chaque arme est sa prise. La corde et la flèche utilisent la position de la main à chaque pose.
 
@@ -38,7 +42,7 @@ Trois attaches suivent le col, douze points mobiles portent le reste de la cape.
 
 La [composition du personnage](../../assets/heros-carmin/rendu.js) prépare les pièces rigides une fois. Un canevas transparent reçoit la pose complète avant son affichage sur les fonds.
 
-## Ressource Godot
+## Ressource Godot de l’étude équipée
 
 Copier ensemble [carmin.tres](../../assets/heros-carmin/godot/carmin.tres) et [atlas.png](../../assets/heros-carmin/godot/atlas.png) dans le projet de destination, puis assigner le fichier `.tres` à la propriété `sprite_frames` d’un `AnimatedSprite2D` centré. L’atlas contient 12 poses par séquence, en cases de 128 × 128 à pivot (64, 64). Les pistes font face au nord, à l’exception des orientations successives du demi-tour. Les armes et leurs phases y sont précomposées. Le SVG et le rig restent les sources pour changer l’équipement, la visée et les appuis séparément.
 

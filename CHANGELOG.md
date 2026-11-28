@@ -1,5 +1,7 @@
 # Historique
 
+L’atelier artistique présente le héros brun à mains nues, avec une marche sur huit poses, une course avec suspension et une roulade sur l’épaule. La prise continue et les deux bandes sont accessibles dans le studio.
+
 Dans le profil de comparaison, l’épée prend l’apparence d’une massue et le projectile S4 change de couleur. La partie conserve l’arme équipée et ses caractéristiques.
 
 Le profil visuel témoin permet de comparer le même combat avec un autre portrait et d’autres cristaux. La secousse de caméra préserve la direction de visée et le bestiaire enregistre les rencontres à toutes les cadences de dessin.

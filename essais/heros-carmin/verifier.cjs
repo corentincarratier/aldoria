@@ -15,6 +15,8 @@ async function verify() {
     },u);
     const capture=()=>page.locator('#stage canvas').first().evaluate(c=>c.toDataURL());
     assert.equal(await page.textContent('#colorCode'),'#FFFFFF');
+    assert.equal(await page.locator('#weapon').inputValue(),'none');
+    assert(await page.locator('#cape').isChecked() && await page.locator('#shadow').isChecked());
     const clips=await page.locator('#action option').evaluateAll(options=>options.map(o=>o.value));
     for(const clip of clips) {
       await page.selectOption('#action',clip);

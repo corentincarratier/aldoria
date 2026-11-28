@@ -77,7 +77,7 @@ function bow(c,parts,p,grip,drawHand) {
 }
 
 // Un rendu sans horloge et sans référence au jeu. L'appelant place le pivot aux coordonnées souhaitées.
-export function drawHero(c,parts,p,shadow = false) {
+export function drawHero(c,parts,p,shadow = false,cape = true) {
   c.save(); c.rotate(p.face+Math.PI/2);
   if (shadow) {
     c.fillStyle='rgba(47,36,44,.15)'; c.beginPath(); c.ellipse(1,2,16,9,0,0,TAU); c.fill();
@@ -88,7 +88,7 @@ export function drawHero(c,parts,p,shadow = false) {
   c.translate(body.cx,body.cy);
   c.rotate(p.twist); c.scale(1+p.dip*.14,1-p.dip*.53);
   stamp(c,parts,'torso',0,.4);
-  drawMantle(c,p,parts.mantle);
+  if(cape)drawMantle(c,p,parts.mantle);
   // L’emmanchure passe sous l’épaulette. Le brassard recouvre le coude et s'arrête au poignet.
   limbPiece(c,parts,'upper-arm',left.base,left.joint,10,-1);
   limbPiece(c,parts,'upper-arm',right.base,right.joint,10,1);

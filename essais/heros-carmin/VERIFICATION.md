@@ -1,5 +1,20 @@
 # Vérification de l’atelier
 
+## Corps à mains nues
+
+Le studio et les captures utilisent le même squelette, le même costume et le même drap. La prise dure 8,60 s. Le film de 25,80 s contient 1 548 images à 60 i/s, avec une seconde lecture agrandie à demi-vitesse. Les deux bandes montrent huit arrêts chacune. [Prise](apercus/prise-mains-nues.mp4) · [Marche](apercus/marche-mains-nues.png) · [Roulade](apercus/roulade-mains-nues.png)
+
+| Arrêt dans le studio | Observation |
+|---|---|
+| Marche, 0,24 s | La main gauche passe entièrement sous l’épaule. À 0,36 s elle ressort et la droite disparaît. Le tampon de profondeur a été contrôlé des deux côtés en tournant le costume. |
+| Prise continue, 4,56 s | Sur la première image suivant le départ du pivot, les lignes d’épaules et de hanches tournent déjà. L’avant-pied gauche conserve son contact dans le monde jusqu’à la fin du demi-tour. |
+| Roulade, 0,48 puis 0,60 s | L’épaule droite touche le sol à 0,48 s. Le haut du dos le touche à 0,60 s, les deux chevilles sont au-dessus du bassin et les barrettes des semelles deviennent visibles. La hanche porte le corps à 0,69 s et la botte droite à 0,78 s. |
+| Prise continue, 6,16 à 6,45 s | La trajectoire du bassin est arrêtée. L’ourlet poursuit son déplacement puis se rabat. Après la roulade les deux pieds retrouvent un appui stable. |
+
+Le contrôle du squelette parcourt 7 896 poses sur quatre directions. Il vérifie les longueurs, les phases de suspension, le pivot, l’altitude du point de contact du costume et les appuis de réception. Le contrôle d’interface couvre les seize séquences du studio, les neuf fonds, huit visées et huit directions de déplacement. Exécuter `node essais/heros-carmin/verifier-volume.mjs` et le contrôle Playwright `verifier.cjs` depuis le dépôt servi en HTTP.
+
+## Étude équipée précédente
+
 La deuxième étude reprend la première proposition de la PR #126 et la base officielle `09d6d0d5`, qui intègre le travail natif de la PR #127. Le comparatif vidéo utilise la première proposition de cette même branche à gauche et la révision à droite. Les deux prises ont le même angle, la même échelle et la même chronologie. [Comparatif de six mouvements](apercus/avant-apres.mp4)
 
 ## Lecture et commandes
