@@ -91,4 +91,6 @@ Slow Rush Games distingue les attaches de sa cape des points qui peuvent bouger 
 
 ## Une cape qui accompagne les changements d’allure
 
+Slow Rush Games déplace les attaches de la cape avec les poses de course de son personnage pour en garder le volume. Dans Aldoria, la vérification se joue à l’échelle d’une couture. Pendant que la manche droite avance, les mêmes points de lin doivent rester en contact avec le bord carmin. La vue de dos permet de juger les deux côtés simultanément. [Slow Rush Games, *Simulating Cloth Capes*](https://www.slowrush.dev/news/simulating-cloth-capes/)
+
 Dans son journal de développement, Slow Rush Games explique que la première simulation donnait un coup de fouet excessif à la réception. Le développeur a ajusté la résistance de l’air et l’amortissement, puis regardé si la cape conservait son volume pendant la course. Dans Aldoria, la scène qui départage les réglages est un aller-retour à l’épée. On doit sentir la différence entre le premier pas et la course, puis pouvoir suivre le bord extérieur autour du héros quand les épaules ont déjà changé de direction. La prise se prolonge après l’arrêt pour juger le poids de l’étoffe. [Slow Rush Games, *Simulating Cloth Capes*](https://www.slowrush.dev/news/simulating-cloth-capes/)

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {studyBody, durations, rollKeys, takeRollStart} from '../../assets/heros-carmin/locomotion.js';
 import {presentationBody,weaponClips,weaponWalkTime,restPorts} from '../../assets/heros-carmin/gestes-armes.js';
-import {createDrape,stepDrape,drapeFaces,collarAnchorIndices,collarFoldIndices} from '../../assets/heros-carmin/drape.js';
-import {costumeFloor,pauldronBackPlane,pauldronCollarPlane,pauldronFaces} from '../../assets/heros-carmin/costume-volume.js';
+import {createDrape,stepDrape,drapeFaces,collarAnchorIndices,collarFoldIndices,shoulderAnchorIndices} from '../../assets/heros-carmin/drape.js';
+import {costumeFaces,costumeFloor,pauldronBackPlane,pauldronCollarPlane,pauldronSeamPlanes,pauldronFaces} from '../../assets/heros-carmin/costume-volume.js';
 
 const distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
 const near=(actual,expected,tolerance=1e-6)=>assert(Math.abs(actual-expected)<tolerance,`${actual} ≠ ${expected}`);
@@ -115,16 +115,87 @@ for(const weapon of ['none','sword','bow']) {
     assert(Math.max(...forward)-Math.min(...forward)>minSwing,weapon+' '+side+' '+joint);
   }
 }
+// Une couture matérialise un point précis du même triangle du costume, pendant
+// toute la prise. L'appariement vient du dessin au repos, indépendamment du solveur.
+const subtract=(a,b)=>a.map((v,k)=>v-b[k]);
+const dot=(a,b)=>a.reduce((sum,v,k)=>sum+v*b[k],0);
+function shouldersDrawn(body) {
+  const shoulders=[[],[]];
+  costumeFaces(body,(a,b,c,color,part)=>{
+    if(part==='epauleG')shoulders[0].push([a,b,c]);
+    if(part==='epauleD')shoulders[1].push([a,b,c]);
+  });
+  return shoulders;
+}
+function materialPoint(triangle,weights) {
+  return triangle[0].map((_,k)=>triangle.reduce((sum,p,i)=>sum+p[k]*weights[i],0));
+}
+function matchClothToCostume(point,faces) {
+  // Coordonnées barycentriques de la projection sur chaque face visible du patron.
+  for(const [index,[a,b,c]] of faces.entries()) {
+    const u=subtract(b,a),v=subtract(c,a),p=subtract(point,a);
+    const uu=dot(u,u),vv=dot(v,v),uv=dot(u,v),up=dot(u,p),vp=dot(v,p);
+    const det=uu*vv-uv*uv;
+    if(det<1e-10)continue;
+    const beta=(up*vv-vp*uv)/det,gamma=(vp*uu-up*uv)/det;
+    const weights=[1-beta-gamma,beta,gamma];
+    if(Math.min(...weights)>=-1e-7 && distance(point,materialPoint(faces[index],weights))<1e-6)
+      return {index,weights};
+  }
+  assert.fail('Couture sans contact avec un triangle du costume rendu');
+}
+const atRest=presentationBody('idle',0,0,'sword'),restCloth=createDrape();
+stepDrape(restCloth,atRest,0);
+const restShoulders=shouldersDrawn(atRest);
+function drawnCollar(cloth) {
+  const faces=[];
+  drapeFaces(cloth,(a,b,c)=>faces.push([a,b,c]),{yokeOnly:true});
+  return faces;
+}
+const restCollar=drawnCollar(restCloth);
+const armor=[];
+pauldronFaces(atRest,(a,b,c)=>armor.push([a,b,c]));
+assert.deepEqual(shoulderAnchorIndices.map(g=>g.length),[5,5]);
+const stitches=shoulderAnchorIndices.flatMap((group,side)=>group.map(index=>{
+  const point=restCloth.points[index];
+  if(side===0)matchClothToCostume(point,armor);
+  const face=restCollar.findIndex(tri=>tri.some(p=>distance(p,point)<1e-7));
+  assert(face>=0,'La couture doit appartenir au col rendu');
+  const corner=restCollar[face].findIndex(p=>distance(p,point)<1e-7);
+  return {index,side,face,corner,material:matchClothToCostume(point,restShoulders[side])};
+}));
+
 // Une face de tissu doit rester entièrement du même côté de l'un des deux
 // plans qui séparent la coque de l'empiècement et du grand pan, y compris à la jonction.
 assert.equal(collarAnchorIndices.length,10);
-for(const id of ['sword','sword-walk','heavy','strafe','roll','take','turn','cape-study']) {
+for(const id of ['run','sword','sword-walk','heavy','strafe','roll','take','turn','cape-study']) {
   const cloth=createDrape(),duration=weaponClips[id]?.duration??durations[id];
-  let initial,restHem;
+  let initial,restHem,previousStitches,previousForward;
+  let opposedSteps=0;
   const movement=[0,0];
   for(let tick=0;tick<=Math.round(duration*120);tick++) {
     const body=presentationBody(id,tick/120,id==='strafe'?Math.PI/2:0,id==='cape-study'?'sword':'none');
     stepDrape(cloth,body,tick?1/120:0);
+    const supports=shouldersDrawn(body),collar=drawnCollar(cloth);
+    const current=stitches.map(({index,side,face,corner,material},j)=>{
+      const seam=collar[face][corner],skin=materialPoint(supports[side][material.index],material.weights);
+      near(distance(seam,cloth.points[index]),0);
+      assert(distance(skin,seam)<1e-6,id+' couture '+index+' hors du costume à '+tick);
+      if(previousStitches) {
+        const previous=previousStitches[j];
+        const motion=subtract(skin,previous.skin);
+        near(distance(subtract(seam,previous.seam),motion),0);
+      }
+      return {skin,seam:seam.slice()};
+    });
+    previousStitches=current;
+    if(id==='run') {
+      const forward=shoulderAnchorIndices.map(group=>
+        group.reduce((sum,i)=>sum+cloth.points[i][1]-body.root[1],0)/group.length);
+      if(previousForward&&(forward[0]-previousForward[0])*(forward[1]-previousForward[1])<-.0004)
+        opposedSteps++;
+      previousForward=forward;
+    }
     const center=body.point(0,0,0);
     const axes=[[1,0,0],[0,1,0],[0,0,1]].map(v=>body.point(...v).map((x,i)=>x-center[i]));
     const local=p=>axes.map(axis=>axis.reduce((s,v,i)=>s+v*(p[i]-center[i]),0));
@@ -134,6 +205,11 @@ for(const id of ['sword','sword-walk','heavy','strafe','roll','take','turn','cap
       const hem=local(cloth.points.at(-4));
       if(tick===0)restHem=hem;
       // L'ourlet est encore en l'air quand le bassin s'arrête puis revient sur le dos.
+      if(tick===Math.round(4.8*120)) {
+        // Sur la même pose du pivot, l'ourlet lancé à la course conserve son inertie.
+        const fresh=createDrape();stepDrape(fresh,body,0);
+        assert(distance(cloth.points.at(-4),fresh.points.at(-4))>10);
+      }
       if(tick===Math.round(6.16*120))assert(distance(hem,restHem)>10);
       if(tick===duration*120)assert(distance(hem,restHem)<2);
     }
@@ -144,16 +220,22 @@ for(const id of ['sword','sword-walk','heavy','strafe','roll','take','turn','cap
     });
     const planes=[pauldronBackPlane(body),pauldronCollarPlane(body)];
     const gap=(p,plane)=>p.reduce((s,v,i)=>s+v*plane.normal[i],0)-plane.offset;
-    for(const plane of planes) {
-      let closest=-Infinity;
-      pauldronFaces(body,(a,b,c)=>{closest=Math.max(closest,gap(a,plane),gap(b,plane),gap(c,plane));});
-      near(closest,-.30);
-    }
+    const seamPlanes=pauldronSeamPlanes(body);
+    const allPlanes=[...planes,...seamPlanes],closest=allPlanes.map(()=>-Infinity);
+    pauldronFaces(body,(a,b,c)=>allPlanes.forEach((pl,j)=>{
+      closest[j]=Math.max(closest[j],gap(a,pl),gap(b,pl),gap(c,pl));
+    }));
+    closest.forEach((g,j)=>near(g,j<planes.length?-.30:0));
+    const sewnToLeather=new Set(shoulderAnchorIndices[0].map(i=>cloth.points[i]));
     drapeFaces(cloth,(a,b,c)=>{
-      const separate=planes.some(pl=>Math.min(gap(a,pl),gap(b,pl),gap(c,pl))>-.05);
-      assert(separate,id+' col/pan/coque à '+tick);
+      const triangle=[a,b,c];
+      const outside=(pl,tolerance)=>triangle.every(p=>gap(p,pl)>=-tolerance);
+      if(planes.some(pl=>outside(pl,.05)))return;
+      assert(triangle.some(p=>sewnToLeather.has(p))&&seamPlanes.some(pl=>outside(pl,1e-6)),
+        id+' col/pan/coque à '+tick);
     });
   }
+  if(id==='run')assert(opposedSteps>duration*120/2,'Balancier opposé des coutures en course');
   if(id==='sword'||id==='take')assert(movement.every(d=>d>.35),id+' plis du col');
 }
-console.log('Six propositions, prises des mains, balancier des bras, dix coutures et séparation du col et du pan vérifiés.');
+console.log('Six propositions, prises des mains, balancier des bras, dix attaches de nuque, deux coutures matérielles aux épaules et inertie de l’ourlet vérifiés.');

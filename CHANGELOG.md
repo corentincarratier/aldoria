@@ -1,5 +1,7 @@
 # Historique
 
+Dans l’[atelier carmin](essais/heros-carmin/#cape-vive), la cape est cousue sur le cuir de l’épaule gauche et sur la manche droite. Une comparaison de la course vue de dos montre comment chaque épaule emporte le tissu pendant la foulée.
+
 La V1 propose Continuer la partie, Nouvelle partie et Réglages devant la citadelle au clair de lune. L’[espace concepteur](ateliers/) rassemble les quatre ateliers et la préproduction jouable. Graphismes, Audio et Commandes partagent le même volet sur les deux accueils.
 
 Dans l’[atelier carmin](essais/heros-carmin/#cape-vive), la pointe de l’épée se relève au repos et à la marche. Une prise à caméra fixe suit la cape depuis le premier pas jusqu’au demi-tour et au freinage. Le film rejoue le même trajet au ralenti pour suivre les plis des épaules à l’ourlet.

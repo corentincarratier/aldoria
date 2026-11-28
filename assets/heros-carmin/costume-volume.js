@@ -265,13 +265,19 @@ function drawPiece(m,point,emit) {
   const points=m.points.map(p=>point(p[0],p[1],p[2]));
   for(const [a,b,c,color,uvs] of m.faces) emit(points[a],points[b],points[c],color,m.part,uvs);
 }
+function rightSleevePoint(body,right,front) {
+  const arm=body.arms[1];
+  return bonePoint(arm.base,arm.joint,right,front);
+}
+function torsoAxes(body) {
+  const origin=body.point(0,0,0);
+  return {right:unit(sub(body.point(1,0,0),origin)),front:unit(sub(body.point(0,-1,0),origin))};
+}
 function visitCostume(body, visit) {
   visit(pelvis,body.hipPoint);
   visit(chest,body.point);
   visit(head,body.headPoint);
-  const origin=body.point(0,0,0);
-  const right=unit(sub(body.point(1,0,0),origin));
-  const front=unit(sub(body.point(0,-1,0),origin));
+  const {right,front}=torsoAxes(body);
   for(let i=0;i<2;i++) {
     const art=limbs[i], arm=body.arms[i], leg=body.legs[i];
     visit(art.thigh,bonePoint(leg.base,leg.joint,right,front));
@@ -286,7 +292,7 @@ function visitCostume(body, visit) {
       const fit=Math.hypot(...sub(arm.joint,mount))/10.2;
       const fabric=bonePoint(mount,arm.joint,right,front);
       visit(art.sleeve,(x,y,z)=>fabric(x,y,z*fit));
-    } else visit(art.sleeve,bonePoint(arm.base,arm.joint,right,front));
+    } else visit(art.sleeve,rightSleevePoint(body,right,front));
     visit(art.bracer,bonePoint(arm.joint,arm.wrist,right,front));
     if(arm.hold)visit(art[arm.hold.style],arm.hold.point);
     else visit(art.hand,bonePoint(arm.wrist,arm.tip,right,front));
@@ -307,6 +313,54 @@ function tangentToArmor(n) {
 export const pauldronBackPlane=tangentToArmor([.43,.89,-.19]);
 // L'empiècement passe sur le bord intérieur de la coque, à côté de la fibule.
 export const pauldronCollarPlane=tangentToArmor([.49,.40,.78]);
+// Hauteur du plastron et du baudrier sous le biais. Les triangles supérieurs
+// sont indexés dans le patron, puis consultés dans le repère actuel du thorax.
+const chestBins=new Map();
+const chestCell=(x,y)=>Math.floor(x)+32*Math.floor(y);
+for(const [a,b,c] of chest.faces) {
+  const p=chest.points[a],q=chest.points[b],r=chest.points[c];
+  const n=cross(sub(q,p),sub(r,p));
+  if(n[2]<=1e-6||Math.max(p[2],q[2],r[2])<-.5)continue;
+  const facet={p,q,r,n};
+  for(let y=Math.floor(Math.min(p[1],q[1],r[1]));y<=Math.floor(Math.max(p[1],q[1],r[1]));y++)
+    for(let x=Math.floor(Math.min(p[0],q[0],r[0]));x<=Math.floor(Math.max(p[0],q[0],r[0]));x++) {
+      const key=chestCell(x,y);
+      if(!chestBins.has(key))chestBins.set(key,[]);
+      chestBins.get(key).push(facet);
+    }
+}
+const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
+export function upperTorsoHeight(x,y) {
+  const faces=chestBins.get(chestCell(x,y));
+  let height=-Infinity;
+  if(faces)for(const {p,q,r,n} of faces) {
+    if(edge(p,q,x,y)<-1e-6||edge(q,r,x,y)<-1e-6||edge(r,p,x,y)<-1e-6)continue;
+    height=Math.max(height,p[2]-((x-p[0])*n[0]+(y-p[1])*n[1])/n[2]);
+  }
+  return height;
+}
+// Le fil parcourt quatre arêtes consécutives de chaque pièce dessinée. La
+// coque suit le thorax et la calotte droite suit le véritable os de la manche.
+const shellStitches=[11,0,1,2,3].map(i=>armor.points[6*12+i]);
+const linenStitches=[2,1,0,7,6].map(i=>limbs[1].sleeve.points[7*8+i]);
+export function shoulderSeams(body) {
+  const {right,front}=torsoAxes(body),sleeve=rightSleevePoint(body,right,front);
+  return {left:shellStitches.map(v=>body.point(...v)),right:linenStitches.map(v=>sleeve(...v))};
+}
+// Chaque segment est une arête d'appui de la coque. Un plan traversant
+// cette arête sépare le tissu de la coque et du losange forgé à l'avant.
+const stitchPlanes=shellStitches.slice(1).map((end,i)=>{
+  const start=shellStitches[i],[x,y]=sub(end,start);
+  const normal=unit([y,-x,1.3*Math.hypot(x,y)]);
+  return {normal,start};
+});
+export function pauldronSeamPlanes(body) {
+  const origin=body.point(0,0,0);
+  return stitchPlanes.map(({normal,start})=>{
+    const axis=sub(body.point(...normal),origin);
+    return {normal:axis,offset:dot(body.point(...start),axis)};
+  });
+}
 export function pauldronFaces(body,face) {
   drawPiece(armor,body.point,face);
 }

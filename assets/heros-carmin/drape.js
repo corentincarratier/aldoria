@@ -1,6 +1,6 @@
 // Patron dans le repère du thorax. La trame horizontale se déploie depuis
 // la nuque et le cuir des épaules. Les points mobiles vivent dans le monde.
-import {pauldronBackPlane,pauldronCollarPlane} from './costume-volume.js';
+import {pauldronBackPlane,pauldronCollarPlane,pauldronSeamPlanes,shoulderSeams,upperTorsoHeight} from './costume-volume.js';
 
 const ROW = [0, .13, .31, .53, .73, .89, 1];
 const SELVAGE = [-1, -.78, -.47, -.21, .06, .39, .68, 1];
@@ -14,7 +14,12 @@ const BACK=YOKE_WIDTH*YOKE_RADIUS.length;
 export const collarAnchorIndices=Object.freeze(Array.from({length:10},(_,i)=>i*2));
 // Deux plis de l'empiècement, à mi-chemin entre la couture et la lisière.
 export const collarFoldIndices=Object.freeze([YOKE_WIDTH*2+4,YOKE_WIDTH*2+14]);
-const pinned=i=>i<YOKE_WIDTH && i%2===0;
+const rim=c=>BACK-YOKE_WIDTH+c;
+export const shoulderAnchorIndices=Object.freeze([
+  Object.freeze([0,1,2,3,4].map(rim)),Object.freeze([14,15,16,17,18].map(rim))
+]);
+const contacts=new Set([...collarAnchorIndices,...shoulderAnchorIndices.flat()]);
+const pinned=i=>contacts.has(i);
 const LENGTH = 23.5;
 const TAU = Math.PI * 2;
 const PANELS = ['#86364a','#aa4554','#b34c59','#a24152','#a34151','#ab4755','#963e50'];
@@ -112,13 +117,55 @@ function weave(offset,width,height) {
   }
 }
 const leftJoin=5, rightJoin=15;
-const rim=c=>BACK-YOKE_WIDTH+c;
 const upperJoin=i=>i>=rim(leftJoin)&&i<=rim(rightJoin);
-const patternFrame={point:(x,y,z)=>[x,y,z+45]};
-const backRest=pauldronBackPlane(patternFrame), innerRest=pauldronCollarPlane(patternFrame);
+// Le biais du col est entraîné par son côté. L'influence décroît vers
+// le milieu du dos et le bas du pan, où les plis gardent toute leur inertie.
+const binding=restShape.map((_,i)=>{
+  const yoke=i<BACK,row=yoke?Math.floor(i/YOKE_WIDTH):Math.floor((i-BACK)/WIDTH);
+  const c=yoke?i%YOKE_WIDTH:(i-BACK)%WIDTH;
+  const side=yoke?(c<9?0:1):(SELVAGE[c]<0?0:1);
+  const slot=yoke?clamp(side?c-14:c,0,4):(side?0:4);
+  const reach=yoke?Math.max(0,side?14-c:c-4):0;
+  const weight=yoke?YOKE_RADIUS[row]**1.18*(1-smooth(clamp(reach/5,0,1))):
+    (.11+.62*Math.abs(SELVAGE[c])**1.5)*(1-ROW[row])**3;
+  return {side,slot,weight};
+});
+const patternFrame={point:(x,y,z)=>[x,y,z+45],arms:[null,{base:[10,0,44.35],joint:[10,0,34.15]}]};
+const restSources=shoulderAnchorIndices.map(indices=>indices.map(i=>restShape[i].slice()));
+function shoulderFrame(body) {
+  const {left,right}=shoulderSeams(body),a=delta(right[4],right[0]),b=delta(right[2],right[0]);
+  const n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const length=Math.hypot(...n),normal=n.map(v=>v/length);
+  const points=[left,right],offsets=points.map((line,s)=>line.map((p,j)=>delta(p,body.point(...restSources[s][j]))));
+  return {points,offsets,left:pauldronSeamPlanes(body),right:{normal,offset:dot(normal,right[0])}};
+}
+function fitShoulders(p,i,frame) {
+  const {side,slot,weight}=binding[i],move=frame.offsets[side][slot];
+  for(let k=0;k<3;k++)p[k]+=weight*move[k];
+}
+function clearTorso(p,center,right,behind,up) {
+  const d=delta(p,center),x=dot(d,right),y=dot(d,behind);
+  // Le biais franchit les angles du plastron entre deux points du patron.
+  // Sa courbure s'appuie un peu au-delà de l'arête, même au sommet de la foulée.
+  const support=Math.max(upperTorsoHeight(x,y),upperTorsoHeight(x*.89,y*.77));
+  const lift=support+.64-dot(d,up);
+  if(lift>0)for(let k=0;k<3;k++)p[k]+=lift*up[k];
+}
+function shoulderClearance(p,i,frame) {
+  if(i<2*YOKE_WIDTH||i>=BACK||pinned(i))return;
+  const c=i%YOKE_WIDTH;
+  if(c<=5) {
+    for(let j=Math.max(0,c-1);j<=Math.min(3,c);j++)clearPlane(p,frame.left[j]);
+    if(c===5)clearPlane(p,frame.left[3]);
+  } else if(c>=13)clearPlane(p,frame.right);
+}
+const backRest=pauldronBackPlane(patternFrame), innerRest=pauldronCollarPlane(patternFrame),mountRest=shoulderFrame(patternFrame);
 restShape.forEach((p,i)=>{
   p[2]+=45;
+  fitShoulders(p,i,mountRest);
+  if(shoulderAnchorIndices.some(line=>line.includes(i)))return;
   clearArmor(p,i,backRest,innerRest,[0,0,1],[0,1,0]);
+  shoulderClearance(p,i,mountRest);
 });
 weave(0,YOKE_WIDTH,YOKE_RADIUS.length);
 weave(BACK,WIDTH,ROW.length);
@@ -223,6 +270,7 @@ export function stepDrape(state,body,dt) {
   const carried=reset?[0,0,0]:delta(body.root,state.root);
   pressure(state,body,center,right,behind,dt,reset);
   const tuck=body.roll==null?0:smooth(Math.sin(Math.PI*clamp(body.roll,0,1)));
+  const shoulders=shoulderFrame(body);
   const goals=[];
   for(let r=0;r<YOKE_RADIUS.length;r++) {
     const air=airAt(state,.022*YOKE_RADIUS[r],right,behind);
@@ -232,7 +280,15 @@ export function stepDrape(state,body,dt) {
     const air=airAt(state,.023+.205*ROW[r],right,behind);
     for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(body,r,c,air)));
   }
-  goals.forEach((p,i)=>clearArmor(p,i,back,inner,up,behind));
+  goals.forEach((p,i)=>{
+    fitShoulders(p,i,shoulders);
+    if(i<BACK&&!pinned(i))clearTorso(p,center,right,behind,up);
+    clearArmor(p,i,back,inner,up,behind);
+    shoulderClearance(p,i,shoulders);
+  });
+  shoulderAnchorIndices.forEach((line,s)=>line.forEach((i,j)=>{goals[i]=shoulders.points[s][j]}));
+  const last=state.mounts??shoulders.points,older=state.previousMounts??last;
+  state.mounts=shoulders.points;state.previousMounts=reset?shoulders.points:last;
   if(reset) {
     state.points=goals;state.previous=goals.map(p=>[...p]);return state;
   }
@@ -248,18 +304,21 @@ export function stepDrape(state,body,dt) {
     const yoke=i<BACK, row=yoke?Math.floor(i/YOKE_WIDTH):Math.floor((i-BACK)/WIDTH);
     const u=yoke?YOKE_RADIUS[row]:ROW[row];
     // Le patron exerce surtout un rappel de courbure par rapport au rang voisin.
-    // Seuls les dix points cousus reçoivent une position imposée.
+    // Les deux emmanchures et le bord de nuque se déplacent dans cette image.
     const parent=yoke?Math.max(0,row-1)*YOKE_WIDTH+i%YOKE_WIDTH:
       row>0?i-WIDTH:rim(leftJoin+Math.round((i-BACK)%WIDTH*(rightJoin-leftJoin)/(WIDTH-1)));
     const stiffness=yoke?205+130*(1-u):106-49*u+175*tuck+115*settle;
     const coupling=yoke?.38*u:.44+.26*u;
+    const {side,slot,weight}=binding[i];
+    const anchor=shoulders.points[side][slot],before=last[side][slot],prior=older[side][slot];
     const memory=Math.exp(-(12.3-5.0*activity+3.0*(1-u)+7*tuck+4*settle)*dt);
     for(let k=0;k<3;k++) {
       const p=now[i][k];
       const target=goals[i][k]+coupling*(now[parent][k]-goals[parent][k]);
       // L'amortissement agit relativement au corps. Soustraire la translation
       // commune évite une traction permanente qui raidissait le pan à la marche.
-      const drift=carried[k]*(1-memory)*carriedFraction;
+      const relativeMotion=anchor[k]-before[k]-(before[k]-prior[k])*memory;
+      const drift=weight*relativeMotion+(1-weight)*carried[k]*(1-memory)*carriedFraction;
       now[i][k]+=(p-previous[i][k])*memory+drift+(target-p)*stiffness*dt*dt;
       previous[i][k]=p;
     }
@@ -293,7 +352,9 @@ export function stepDrape(state,body,dt) {
         const j=i-BACK,col=j%WIDTH,u=ROW[Math.floor(j/WIDTH)];
         separate(now[i],behind,origin+1.4+2.45*(1-SELVAGE[col]**2)+1.6*Math.sin(Math.PI*u*.88));
       }
+      if(i<BACK)clearTorso(now[i],center,right,behind,up);
       clearArmor(now[i],i,back,inner,up,behind);
+      shoulderClearance(now[i],i,shoulders);
     }
   }
   return state;

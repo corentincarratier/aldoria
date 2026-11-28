@@ -282,6 +282,11 @@ $('loop').onclick=()=>{settings.loop=!settings.loop; $('loop').setAttribute('ari
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{previousTime=document.hidden?0:performance.now();});
 const query=new URLSearchParams(location.search);
+if(query.has('face') && Number.isFinite(Number(query.get('face')))) {
+  settings.face=clamp(Math.round(Number(query.get('face'))),0,360);
+  $('face').value=settings.face;
+  $('faceValue').textContent=settings.face+'°';
+}
 const requested=query.get('animation');
 if(Object.hasOwn(durations,requested)||Object.hasOwn(restPorts,requested)||Object.hasOwn(weaponClips,requested)||Object.hasOwn(clips,requested)) selectClip(requested);
 // Les liens d’étude préparent les mêmes commandes que le lecteur manuel.
