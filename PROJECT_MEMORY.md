@@ -1,5 +1,9 @@
 # Mémoire technique
 
+Les valeurs de référence des ennemis (PV, dégâts, XP, armure, parade), la puissance directe des sorts et les paramètres communs de progression sont dans `godot/aldoria/equilibrage/v1.tres`. Godot transmet ces données aux règles V1 communes au jeu officiel et à Brune. Les identifiants des ennemis, les ratios de PV des sauvegardes et la conversion des anciennes progressions gardent leur format.
+
+La cour d’équilibrage s’ouvre avec `?equilibrage=1` ou `--equilibrage`. Chaque relance recrée le duel dans la cour avec les règles V1, un troll et le budget d’étoiles du niveau choisi. La classe de départ est accordée. Les PV et les dégâts saisis désignent des valeurs de base, auxquelles s’appliquent les passifs, la défense et les règles habituelles du combat. Les résultats et les réglages sont conservés dans la session et la partie d’essai ne s’écrit pas dans les sauvegardes du jeu.
+
 La V1 HTML et les sources Godot partagent les mêmes identifiants de compétences. EA3 conserve le sort historique sous le nom Lame aqueuse et EW1 désigne la nouvelle Vague. Au chargement, les nœuds retirés sont remboursés et les compétences déjà acquises conservent leur ancien prix. Un tir déjà en vol prend immédiatement le rythme temporel, tandis qu’un nouveau tir du joueur parcourt 80 unités à sa vitesse normale. Après une perte de vue, l’ennemi cherche à la dernière position observée. Les améliorations Soif et Siphon sont exclusives. Villageois reçoit une étoile une seule fois en parlant à Nell.
 
 La cour de Brune utilise la même vue du dessus que le jeu. Ses deux accès publics sont la cour d’entraînement et la partie modérateur.

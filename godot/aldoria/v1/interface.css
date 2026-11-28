@@ -243,3 +243,13 @@ button:not(:disabled):hover{border-color:#c3ae7f}
 
 html,body,#scr-game{background:transparent}
 #scr-tree{background:var(--bg)}
+
+#mbox:has(#balance-form){max-width:760px;max-height:90svh;overflow:auto}
+.balance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px;margin:12px 0}
+.balance-grid label{display:grid;align-content:start;gap:4px;color:#f2d6a3;font-size:.9em}
+.balance-grid input,.balance-grid select{min-width:0;width:100%;padding:7px;border:1px solid #79694c;border-radius:4px;background:#18191e;color:#f3ead9;font:inherit}
+.balance-results{margin-top:16px;overflow-x:auto}
+.balance-results table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+.balance-results caption{text-align:left;color:#f2d6a3}
+.balance-results :is(th,td){padding:5px 8px;border-bottom:1px solid #ffffff20}
+#balance-form [role=alert]{color:#ffc1af}

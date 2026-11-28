@@ -6,6 +6,8 @@ on:
       - 'godot/brune/**'
       - 'godot/aldoria/**'
       - 'godot/partie-brune/**'
+      - 'godot/outils-v1/sols.cjs'
+      - 'godot/outils-v1/v1-extraction.gd'
       - '.github/workflows/brune-godot.yml'
 permissions:
   contents: write
@@ -55,6 +57,7 @@ jobs:
         run: |
           cd "$GITHUB_WORKSPACE"
           python3 -m http.server 8090 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-equilibrage.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/brune/outils/verifier-web.cjs "$RUNNER_TEMP"
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier.cjs
           python3 -m venv "$RUNNER_TEMP/images"
