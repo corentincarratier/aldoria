@@ -41,11 +41,26 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
     console.log('Illustrations en jeu',art);
     // Comparer directement avec le jeu principal livré dans la même révision.
     const original=fs.readFileSync('aldoria.html','utf8'),rules=fs.readFileSync('godot/aldoria/v1/regles.js','utf8');
-    for(const name of ['pickMove','startAct','runAct','goAct','meleeHit','hitE','drawSkillMotion','drawSkillAim','heroStats','drawSkillTree']){
+    for(const name of ['pickMove','startAct','runAct','goAct','meleeHit','hitE','drawSkillMotion','drawSkillAim','drawSkillTree']){
       const start=rules.indexOf('function '+name+'(');
       const section=rules.slice(start,rules.indexOf('\nfunction ',start+8)).split('\n/*')[0].trim();
       assert.ok(start>=0&&original.includes(section),name+' diffère dans le jeu de référence');
     }
+    const refStart=original.indexOf('function heroStats(');
+    const refStats=original.slice(refStart,original.indexOf('\n/*',refStart));
+    const heroStatPairs=await game.evaluate(source=>{
+      const {S,has,heroStats}=__aldoria;
+      const reference=new Function('S','B','has',source+'\nreturn heroStats();');
+      const tree=Object.fromEntries(N.map(n=>[n.id,n]));
+      const owned=S.owned;
+      try {
+        return [[],['C1','C3'],['R1','R3'],['M1','FE1']].map(build=>{
+          S.owned=new Set(['root',...build]);
+          return [heroStats(),reference(S,tree,has)];
+        });
+      } finally {S.owned=owned}
+    },refStats);
+    for(const [actual,expected] of heroStatPairs)assert.deepEqual(actual,expected,'statistiques historiques du héros');
     assert.ok(original.includes(fs.readFileSync('godot/aldoria/v1/competences.js','utf8').trim()),'compétences de référence');
     await game.locator('#cv').click({position:{x:400,y:360}});
     const startX=await game.evaluate(()=>__aldoria.G.p.x);

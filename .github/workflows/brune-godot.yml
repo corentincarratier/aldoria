@@ -6,6 +6,8 @@ on:
       - 'godot/brune/**'
       - 'godot/aldoria/**'
       - 'godot/partie-brune/**'
+      - 'godot/outils-v1/sols.cjs'
+      - 'godot/outils-v1/v1-extraction.gd'
       - '.github/workflows/brune-godot.yml'
 permissions:
   contents: write
