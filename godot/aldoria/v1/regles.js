@@ -4030,6 +4030,27 @@ function paintedCostume(t,swing=0,actor=null,clock=0){
   return (ctx,radius)=>BRUNE.costume(ctx,t,radius,swing,actor,clock);
 }
 function enemyIcon(c,t,x,y,r){const L=lookOf(t);if(BRUNE.animal(t)&&BRUNE.beast(c,t,x,y,r,0))return;if(L.beast)ART.beast(c,L.beast,x,y,r,-Math.PI/2,{col:L.col});else ART.humanoid(c,x,y,r,0,{...L,paintBody:paintedCostume(t),glow:.5,edge:'#000'})}
+// Isoler le flash et son halo sur la surface couverte par la cible.
+// Sur le canevas du monde, les filtres cumulés peuvent bloquer une image entière.
+let impactInk;
+function impactSurface(world,x,y,r){
+  if(!impactInk)impactInk=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+  if(!impactInk)return null;
+  const ink=impactInk,m=world.getTransform();
+  // Cinq rayons couvrent les armes en extension. Les 16 pixels bordent le flou.
+  const reach=Math.ceil(Math.max(52,5*r)*m.a)+16;
+  const side=2*reach,left=Math.floor(m.a*x+m.e)-reach,top=Math.floor(m.d*y+m.f)-reach;
+  if(ink.canvas.width<side||ink.canvas.height<side){
+    ink.canvas.width=side;
+    ink.canvas.height=side;
+  }
+  ink.resetTransform();ink.clearRect(0,0,side,side);
+  ink.setTransform(m.a,m.b,m.c,m.d,m.e-left,m.f-top);
+  ink.globalAlpha=world.globalAlpha;ink.lineWidth=world.lineWidth;
+  ink.lineCap=world.lineCap;ink.lineJoin=world.lineJoin;
+  ink.imageSmoothingEnabled=world.imageSmoothingEnabled;
+  return {ink,left,top,side};
+}
 function drawEnemy(c,e){
   const d=e.d,r=e.r,a=e.act;let x=e.x,y=e.y,f=e.face||0;
   let alpha=e.alpha??1;if(d.ghost&&!(a&&(a.ph==='go'||a.m==='slash'||a.m==='combo')))alpha=Math.min(alpha,e.state==='hunt'?0.45:0.3);
@@ -4087,12 +4108,16 @@ function drawEnemy(c,e){
   else if(a&&a.ph==='go')sw=1;else if(a&&a.ph==='rec'&&a.t<0.15)sw=1-a.t/0.15;
   const skin=e.profile?.skin||e.t;
   const L={...lookOf(skin)};if(e.freeze>0)L.col='#bfefff';
-  if(e.impact && G.t-e.impact.time<0.13){L.col='#ff373a';c.shadowColor=e.impact.col;c.shadowBlur=8}
+  const impact=e.impact&&G.t-e.impact.time<.13;
+  if(impact)L.col='#ff373a';
   if(e.weaponMode==='melee'&&!L.beast)L.main='dagger';
   else if(e.weaponMode==='ranged'&&!L.beast)L.main='bow';
   const pull=L.main==='bow'&&tell?k:0;
   const glow=tell?1:0.35+0.2*Math.sin(G.t*4+x),walk=(e.x+e.y)*0.09;
+  const world=c,layer=impact?impactSurface(world,x,y,r):null;
+  if(layer)c=layer.ink;
   c.save();
+  if(impact){c.shadowColor=e.impact.col;c.shadowBlur=8}
   if(e.freeze>0)c.filter='saturate(.4) brightness(1.3)';
   else if(e.impact&&G.t-e.impact.time<.10)c.filter='brightness(1.4) saturate(1.3)';
   const illustrated=BRUNE.animal(skin)&&BRUNE.beast(c,skin,x,y,r,f,sw,e,G.t);
@@ -4103,7 +4128,13 @@ function drawEnemy(c,e){
     const broken=e.stun>0||e.freeze>0||e.exposedUntil>G.t;
     ART.bulwarkGear(c,x,y,r,f,open?k:0,open||broken,a?.shieldCounter&&a.ph==='rec'?a.t:null);
   }
-  c.restore();c.shadowBlur=0;
+  c.restore();
+  if(layer){
+    c=world;
+    c.save();c.resetTransform();c.globalAlpha=1;
+    c.drawImage(layer.ink.canvas,0,0,layer.side,layer.side,layer.left,layer.top,layer.side,layer.side);
+    c.restore();
+  }
   if(tell&&a.t<0.12&&!d.ghost){c.beginPath();c.arc(x+Math.cos(f)*r*0.6,y+Math.sin(f)*r*0.6-2,3,0,7);c.fillStyle='#ffffff';c.fill()}
   if(e.shield>0){c.beginPath();c.arc(x,y,r+7,0,7);c.strokeStyle=GOLD;c.lineWidth=3;c.stroke()}
   if(e.dot.some(q=>q.el==='poison')){c.beginPath();c.arc(x,y,r+3,0,7);c.strokeStyle='#7bd66b88';c.lineWidth=2;c.stroke()}

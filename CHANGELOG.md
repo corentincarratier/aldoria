@@ -1,5 +1,7 @@
 # Historique
 
+Le flash et le halo qui signalent un coup au but se dessinent désormais sur une petite surface autour de la cible. Cela réduit la saccade à l’impact pour les armes de mêlée et les projectiles, dans le jeu officiel et dans Brune.
+
 Le [Bastion](essais/godot-brune/?monstres=1&profil=bastion) est disponible dans l’atelier des monstres. En retrait derrière son bouclier, il attend que tu le frappes. Son marteau s’arme lentement et sa garde revient à l’impact.
 
 Le jeu Web réduit le travail graphique derrière le canevas de combat. En mode concepteur, Pause → Graphismes → Afficher les FPS indique la cadence mesurée du monde et le temps moyen entre ses dessins.
