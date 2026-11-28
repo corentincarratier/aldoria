@@ -5,7 +5,7 @@ const project = path.resolve(process.argv[3] || 'godot/aldoria');
 const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
 (async()=>{
   const {regions,balance} = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  const mapping = {VISUAL:'presentation.js',EFFECTS:'effets.js',ICE_ART:'prison-rendu.js',MONSTERS:'monstres.js',MONSTER_EDITOR:'atelier-monstres.js',PRISON:'prison.js',CSS:'interface.css',HOST:'hote.js',SKILLS:'competences.js',ILLUSTRATIONS:'illustrations.js',ART:'personnages.js',GAME:'regles.js'};
+  const mapping = {SPELL_GEOMETRY:'geometrie-sorts.js',VISUAL:'presentation.js',EFFECTS:'effets.js',ICE_ART:'prison-rendu.js',MONSTERS:'monstres.js',MONSTER_EDITOR:'atelier-monstres.js',PRISON:'prison.js',CSS:'interface.css',HOST:'hote.js',SKILLS:'competences.js',ILLUSTRATIONS:'illustrations.js',ART:'personnages.js',GAME:'regles.js'};
   let html=read('interface.html').replace('/*ALDORIA_PLANCHES*/',()=> 'window.aldoriaPlanches='+read('planches.json')+';');
   for(const [key,file] of Object.entries(mapping)){
     let value=read(file);
