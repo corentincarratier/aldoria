@@ -1150,7 +1150,7 @@ function los(a,b){for(const k of allRocks(G.l)){if(k.kind==='water')continue;if(
 
 /* emplacements des ennemis d'une zone (toujours les mêmes) */
 function zoneFoes(z){
-  if(workshop&&z.id==='cour-brune')return [{t:'brute',x:830,y:670,face:Math.PI,idx:0}];
+  if(workshop&&z.id==='cour-brune')return [{t:workshop.config.enemy,x:830,y:670,face:Math.PI,idx:0}];
   if(z._foes)return z._foes;
   const rencontre=essai?.rencontre(z);if(rencontre)return z._foes=rencontre;
   const T=terrain(z),rnd=seeded(hashS(z.id)*13+5),out=[];
@@ -1258,7 +1258,7 @@ const BOSSK={hp:TUNING.boss_hp,dmg:TUNING.boss_damage};
 function spawnE(t,x,y,o={}){
   const base=ET[t],k=t==='clone'?{hp:1,dmg:1}:base.boss?BOSSK:tierK(G.l);
   const d={...base,hp:base.hp*k.hp*G.hk,dmg:base.dmg*k.dmg};
-  if(workshop&&G.zid==='cour-brune'&&t==='brute'&&o.idx===0){
+  if(workshop&&G.zid==='cour-brune'&&t===workshop.config.enemy&&o.idx===0){
     const {enemyHp,enemyDamage,enemyXp}=workshop.config;
     Object.assign(d,{hp:enemyHp,dmg:enemyDamage,xp:enemyXp});
   }
@@ -1314,6 +1314,30 @@ for(const [name,base,ov] of [
  ['abime','orvain',{n:'Le Dévoreur',col:'#2a1030',mv:{starfall:2,beam:1.6,combo:1.6,lunge:1.2,slam:1.6,fissure:1.4,summon:0.8},desc:'Le boss le plus dur du jeu.'}]
 ])ET[name]={...ET[base],...ov};
 for(const [id,stats] of Object.entries(BALANCE.enemies))Object.assign(ET[id],stats);
+const monsterLab = window.aldoriaSettings.monsterWorkshop;
+const referenceProfiles = {
+  loup:{name:'Loup',response:'flank'},
+  brute:{name:'Troll',response:'in'},
+  archere:{name:'Archer',response:'out'}
+};
+// Transient observations belong to the actor and disappear when the encounter ends.
+const combatMemory = new WeakMap();
+function observeCombat(e,target,visible){
+  if(!visible || target!==G.p || !referenceProfiles[e.t])return;
+  let memory=combatMemory.get(e);
+  if(!memory){memory={swings:[],swinging:false};combatMemory.set(e,memory)}
+  const swinging=target.swingT>0;
+  if(swinging&&!memory.swinging){
+    memory.swings=memory.swings.filter(time=>G.t-time<5).slice(-2);
+    memory.swings.push(G.t);
+  }
+  memory.swinging=swinging;
+}
+function tacticalResponse(e){
+  const memory=combatMemory.get(e);
+  if(!memory || memory.swings.length<2 || G.t-memory.swings.at(-2)>5 || e.lostSight>0)return null;
+  return referenceProfiles[e.t].response;
+}
 const workshop = window.aldoriaSettings.workshop ? {
   classes: {
     R: {name:'Archer', entry:'R1', weapon:'R'},
@@ -1321,7 +1345,7 @@ const workshop = window.aldoriaSettings.workshop ? {
     M: {name:'Magicien', entry:'M1', weapon:'S'}
   },
   config: {
-    role:'R', level:10, heroHp:TUNING.hero_hp, enemyHp:ET.brute.hp,
+    enemy:'brute', role:'R', level:10, heroHp:TUNING.hero_hp, enemyHp:ET.brute.hp,
     enemyDamage:ET.brute.dmg, enemyXp:ET.brute.xp, enemyStars:1, spellPower:1
   },
   loadouts: {R:['R2'], C:['C2'], M:['FE2']},
@@ -1458,7 +1482,12 @@ function formationTarget(e,p){
   return null;
 }
 function footwork(e,dt){
-  const p=enemyTarget(e),D=e.d,d=dist(e,p)||1;e.footT-=dt;if(e.footT<=0)pickFoot(e,d);
+  const p=enemyTarget(e),D=e.d,d=dist(e,p)||1;e.footT-=dt;if(e.footT<=0){
+    pickFoot(e,d);
+    const response=tacticalResponse(e);
+    if(response)e.foot=response;
+    e.tacticalReason=response?'Frappes de mêlée répétées observées':'Distance et formation';
+  }
   const ux=(p.x-e.x)/d,uy=(p.y-e.y)/d,want=(D.pref[0]+D.pref[1])/2;let vx=0,vy=0,k=1;
   switch(e.foot){
     case 'in':vx=ux;vy=uy;break;
@@ -2862,18 +2891,20 @@ function openWorkshop(){
   keys.clear();
   const cfg=workshop.config;
   const number=(name,label,min,max,step=1)=>`<label>${label}<input name="${name}" type="number" min="${min}" max="${max}" step="${step}" value="${cfg[name]}" required></label>`;
-  const results=workshop.results.map(r=>`<tr title="Troll : ${r.config.enemyHp} PV, ${r.config.enemyDamage} dégâts · Héros : ${r.config.heroHp} PV de base · Sorts ×${r.config.spellPower}"><td>${r.role}</td><td>${r.level}</td><td>${r.result}</td><td>${r.time.toFixed(1)} s</td><td>${r.hits}</td><td>${r.hp}/${r.maxHp}</td><td>${r.xp} XP · ${r.stars} ★</td></tr>`).join('');
-  modal(`<h2>Atelier d’équilibrage</h2>
-    <p class="help">Cour de Brune · Duel contre un troll. La classe de départ est offerte. Le niveau fixe le budget d’étoiles des autres compétences.</p>
+  const results=workshop.results.map(r=>`<tr title="${referenceProfiles[r.config.enemy].name} : ${r.config.enemyHp} PV, ${r.config.enemyDamage} dégâts · Héros : ${r.config.heroHp} PV de base · Sorts ×${r.config.spellPower}"><td>${r.role}</td><td>${r.level}</td><td>${r.result}</td><td>${r.time.toFixed(1)} s</td><td>${r.hits}</td><td>${r.hp}/${r.maxHp}</td><td>${r.xp} XP · ${r.stars} ★</td></tr>`).join('');
+  modal(`<h2>${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</h2>
+    <p class="help">Cour de Brune · ${monsterLab?'Essai de comportement.':'Duel contre un troll.'} La classe de départ est offerte. Le niveau fixe le budget d’étoiles des autres compétences.</p>
+    ${monsterLab&&G?.duel?.target?`<p>Dernière décision de déplacement · ${G.duel.target.foot} · ${G.duel.target.tacticalReason||'En observation'}</p>`:''}
     <form id="balance-form">
       <div class="balance-grid">
+        ${monsterLab?`<label>Monstre<select name="enemy">${Object.entries(referenceProfiles).map(([id,p])=>`<option value="${id}" ${cfg.enemy===id?'selected':''}>${p.name}</option>`).join('')}</select></label>`:''}
         <label>Classe<select name="role">${Object.entries(workshop.classes).map(([id,c])=>`<option value="${id}" ${id===cfg.role?'selected':''}>${c.name}</option>`).join('')}</select></label>
         ${number('level','Niveau de départ',1,99)}
         ${number('heroHp','PV de base du héros',1,100000)}
-        ${number('enemyHp','PV du troll',1,100000)}
-        ${number('enemyDamage','Dégâts de base du troll',0,10000,.1)}
-        ${number('enemyXp','XP du troll',0,10000)}
-        ${number('enemyStars','Étoiles du troll',0,1000)}
+        ${number('enemyHp','PV du monstre',1,100000)}
+        ${number('enemyDamage','Dégâts de base du monstre',0,10000,.1)}
+        ${number('enemyXp','XP du monstre',0,10000)}
+        ${number('enemyStars','Étoiles du monstre',0,1000)}
         ${number('spellPower','Puissance des sorts (×)',0,10,.05)}
       </div>
       <div class="balance-grid" id="balance-loadout"></div>
@@ -2890,6 +2921,12 @@ function openWorkshop(){
     $('#balance-loadout').innerHTML=Array.from({length:4},(_,i)=>`<label>Sort ${i+1}<select name="spell${i}"><option value="">Vide</option>${active.map(n=>`<option value="${n.id}" ${draft[role][i]===n.id?'selected':''}>${n.name}</option>`).join('')}</select></label>`).join('');
   };
   form.addEventListener('change',event=>{
+    if(monsterLab&&event.target.name==='enemy'){
+      const profile=ET[event.target.value];
+      form.elements.enemyHp.value=profile.hp;
+      form.elements.enemyDamage.value=profile.dmg;
+      form.elements.enemyXp.value=profile.xp;
+    }
     if(event.target===form.elements.role)renderLoadout();
     else if(event.target.name.startsWith('spell')){
       draft[form.elements.role.value]=Array.from({length:4},(_,i)=>form.elements['spell'+i].value);
@@ -2905,7 +2942,7 @@ function startWorkshopDuel(event){
   const form=event.currentTarget;
   const values=new FormData(form);
   const role=values.get('role'),preset=workshop.classes[role];
-  const cfg={...workshop.config,role};
+  const cfg={...workshop.config,role,enemy:monsterLab?values.get('enemy'):'brute'};
   for(const field of form.querySelectorAll('input[type=number]'))cfg[field.name]=field.valueAsNumber;
   const slots=Array.from({length:4},(_,i)=>values.get('spell'+i)||null);
   const builds=new Set(['root',preset.entry]);
@@ -3116,7 +3153,9 @@ function update(dt){
     const edt=worldDt;
     if(e.state==='hunt'){
       const target=enemyTarget(e);
-      if(sees(e,target)){e.lostSight=0;e.lastSeen={x:target.x,y:target.y}}
+      const visible=sees(e,target);
+      observeCombat(e,target,visible);
+      if(visible){e.lostSight=0;e.lastSeen={x:target.x,y:target.y}}
       else if((e.lostSight=(e.lostSight||0)+edt)>0.35)lose(e);
     }
     for(const d of e.dot){d.t-=edt;e.hp-=d.dps*edt}e.dot=e.dot.filter(d=>d.t>0);if(e.dot.some(d=>d.el==='feu')&&Math.random()<0.35)G.F.push({type:'fl',x:e.x+(Math.random()-0.5)*e.r*1.4,y:e.y+(Math.random()-0.5)*e.r,vx:(Math.random()-0.5)*15,vy:-50-Math.random()*40,col:Math.random()<0.5?'#ffb347':'#ff5a1a',s:3+Math.random()*3,t:0,dur:0.45});if(e.hp<=0){killE(e);continue}

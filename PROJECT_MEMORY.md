@@ -1,5 +1,7 @@
 # Mémoire technique
 
+La cour accepte `?monstres=1` ou `--monstres`. Elle partage le cycle de duel isolé de l’atelier d’équilibrage. Les observations de mêlée appartiennent à chaque acteur dans une WeakMap. Deux frappes visibles en cinq secondes influencent son prochain choix de déplacement. Les règles de formation, de danger et de franchissement gardent la priorité.
+
 Les valeurs de référence des ennemis (PV, dégâts, XP, armure, parade), la puissance directe des sorts et les paramètres communs de progression sont dans `godot/aldoria/equilibrage/v1.tres`. Godot transmet ces données aux règles V1 communes au jeu officiel et à Brune. Les identifiants des ennemis, les ratios de PV des sauvegardes et la conversion des anciennes progressions gardent leur format.
 
 La cour d’équilibrage s’ouvre avec `?equilibrage=1` ou `--equilibrage`. Chaque relance recrée le duel dans la cour avec les règles V1, un troll et le budget d’étoiles du niveau choisi. La classe de départ est accordée. Les PV et les dégâts saisis désignent des valeurs de base, auxquelles s’appliquent les passifs, la défense et les règles habituelles du combat. Les résultats et les réglages sont conservés dans la session et la partie d’essai ne s’écrit pas dans les sauvegardes du jeu.

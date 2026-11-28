@@ -1,5 +1,7 @@
 # Historique
 
+La version test 4 de Brune permet de relancer un duel contre un loup, un troll ou un archer, avec les statistiques V1 du profil choisi. Les trois profils peuvent adapter leur déplacement aux frappes de mêlée répétées.
+
 Un monstre qui pare une attaque ordinaire de face bloque le coup et son effet élémentaire. Une véritable brise-garde ouvre une vulnérabilité pour les coups suivants.
 
 L’eau, la boue, les marécages et les sables mouvants bloquent les ruées et les téléportations de combat. Les ponts restent praticables.
