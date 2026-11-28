@@ -1,0 +1,34 @@
+name: Nettoyer les branches fusionnées de la cour
+on:
+  push:
+    branches: ['codex/retirer-vue-inclinee']
+    paths: ['.github/workflows/nettoyage-branches-cour.yml']
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  branches:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier chaque fusion et son dernier commit avant retrait
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          refs=()
+          while read -r ref pr sha; do
+            fusion=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '[.merged, .head.ref, .head.sha] | @tsv')
+            [[ "$fusion" == "$(printf 'true\t%s\t%s' "$ref" "$sha")" ]]
+            tip=$(git ls-remote --refs origin "refs/heads/$ref" | cut -f1)
+            if [[ -z "$tip" ]]; then continue; fi
+            [[ "$tip" == "$sha" ]]
+            refs+=(":refs/heads/$ref")
+          done <<'BRANCHES'
+          codex/brune-cour-inclinaison-20 97 962a90d00f1cac926776eeca45c2728261df13f6
+          codex/brune-perspective-relief 101 68a47ddb941af329137e7934459bf597c9808680
+          codex/brune-textures-trois-quarts 104 83c22034d2cf604a3bc35a701ba50c59ad5ab975
+          codex/essai-brune-inclinee 89 dd2f23c85d4989c4827b53f97887ca09ef672c7d
+          BRANCHES
+          if (( ${#refs[@]} )); then git push --atomic origin "${refs[@]}"; fi
