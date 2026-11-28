@@ -31,11 +31,14 @@ const fs = require('node:fs');
     await page.clock.pauseAt(new Date('2026-01-05T12:00:02Z'));
     await page.goto(query.href);
     const pair = await frames();
-    // Le contrôle reconnaît le modèle par son URL, quel que soit l’ordre de présentation.
-    pair.sort((a,b)=>Number(new URL(a.url()).searchParams.get('variante')==='sillage')-
-                     Number(new URL(b.url()).searchParams.get('variante')==='sillage'));
     for (const frame of pair) await frame.evaluate(() => {
       window.iceDraws = [0, 0, 0];
+      window.actorKinds = new Set();
+      const actor = CorpsBrune.draw;
+      CorpsBrune.draw = function(ctx, pose, kind) {
+        window.actorKinds.add(kind);
+        return actor(ctx, pose, kind);
+      };
       const wake = IceWake.draw, original = SpellArt.draw;
       IceWake.draw = function(ctx, zone, front) {
         window.iceDraws[front ? 1 : 0]++;
@@ -60,10 +63,11 @@ const fs = require('node:fs');
     await page.clock.runFor(540);
     const centre = await Promise.all(pair.map(sample));
     await page.screenshot({path: output+'/prison-centre.png'});
-    assert.deepEqual(centre[0].calls.slice(0,2),[0,0]);
-    assert.ok(centre[0].calls[2] > 0);
-    assert.ok(centre[1].calls[0] > 0 && centre[1].calls[1] > 0);
-    assert.equal(centre[1].calls[2],0);
+    assert.deepEqual(centre[1].calls.slice(0,2),[0,0]);
+    assert.ok(centre[1].calls[2] > 0);
+    assert.ok(centre[0].calls[0] > 0 && centre[0].calls[1] > 0);
+    assert.equal(centre[0].calls[2],0);
+    for (const frame of pair) assert.deepEqual(await frame.evaluate(()=>[...window.actorKinds].sort()),[0,1]);
     for (let n=0;n<2;n++) {
       assert.ok(outer[n].age>0 && outer[n].age<middle[n].age);
       assert.equal(middle[n].done,false);
