@@ -1,5 +1,7 @@
 # Historique
 
+Graphismes accessibles depuis l’accueil et la pause. Faible, Normal et Élevé ajustent la résolution du monde, le plafond de dessin, la poussière de roulade et les ombres de contact. Chaque option peut être modifiée séparément.
+
 Un monstre qui pare une attaque ordinaire de face bloque le coup et son effet élémentaire. Une véritable brise-garde ouvre une vulnérabilité pour les coups suivants.
 
 L’eau, la boue, les marécages et les sables mouvants bloquent les ruées et les téléportations de combat. Les ponts restent praticables.
