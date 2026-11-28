@@ -109,7 +109,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46703328,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46704736,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -198,7 +198,7 @@ const engine = new Engine(GODOT_CONFIG);
 	} else {
 		setStatusMode('progress');
 		function lancerCour(options) {
-            return Promise.all([engine.init('index'), engine.preloadFile('index.pck?v=91d0143f35965407', 'index.pck')])
+            return Promise.all([engine.init('index'), engine.preloadFile('index.pck?v=1d63811d0d7fddc8', 'index.pck')])
                 .then(() => engine.start({...options, args:['--main-pack','index.pck']}));
         }
         lancerCour({
