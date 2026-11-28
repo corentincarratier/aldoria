@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 92" width="756" height="276">
+<rect width="252" height="92" fill="#fff"/>
+<g fill="#3a3238">
+<!-- A, une cape enveloppante : les poignets disparaissent dans la masse. -->
+<path transform="translate(41 43)" d="M-2-15 Q7-17 10-6 Q20-4 20 5 Q20 11 18 13 L17 21 Q4 30-15 23 Q-23 16-21 5 Q-20-4-9-7 Q-9-14-2-15Z M15-6l13-23 1 2-12 24Z"/>
+<!-- B, pans brisés symétriques et bras presque à l'équerre. -->
+<path transform="translate(124 43)" d="M-6-14L3-16 9-12 10-6 18-5 22 4 19 12 15 8 14 16 7 23 2 20-4 24-13 20-14 9-21 13-23 4-17-4-10-6Z M16 6l17-24 .4 6L19 9Z"/>
+<!-- C, épaule cuir marquée, pan principal décentré, vide autour des mains. -->
+<path transform="translate(207 43)" d="M-8-10 Q-6-17 2-16 L6-17 Q11-14 9-7 Q15-7 18-3 L21 3 20 5 18 7 16 4 15 2 13 3 Q15 11 12 16 L9 20 7 18 3 21-8 24-8 20-13 19-13 8-14 3-16 7-17 12-21 12 Q-23 8-20 3 L-17-3Q-16-8-9-7Z M19 4l8-25 1-2 .5 3-6 26Z"/>
+</g>
+<g font-family="Georgia,serif" font-size="6" text-anchor="middle" fill="#3b3239"><text x="41" y="82">Pèlerine enveloppante</text><text x="124" y="82">Pans brisés</text><text x="207" y="82">Découpe asymétrique</text></g>
+</svg>
