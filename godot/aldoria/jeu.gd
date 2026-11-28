@@ -32,7 +32,7 @@ func _ready() -> void:
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
 	graphics.load(GRAPHICS_FILE)
-	var partie_officielle := not OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json"
+	var partie_officielle := false
 	if OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
 		var adresse = JavaScriptBridge.get_interface("location")
 		if adresse != null:
