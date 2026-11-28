@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {studyBody, durations, rollKeys, takeRollStart} from '../../assets/heros-carmin/locomotion.js';
 import {presentationBody,weaponClips,weaponWalkTime,restPorts} from '../../assets/heros-carmin/gestes-armes.js';
-import {createDrape,stepDrape,drapeFaces} from '../../assets/heros-carmin/drape.js';
-import {costumeFloor,pauldronBackPlane,pauldronFaces} from '../../assets/heros-carmin/costume-volume.js';
+import {createDrape,stepDrape,drapeFaces,collarAnchorIndices,collarFoldIndices} from '../../assets/heros-carmin/drape.js';
+import {costumeFloor,pauldronBackPlane,pauldronCollarPlane,pauldronFaces} from '../../assets/heros-carmin/costume-volume.js';
 
 const distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
 const near=(actual,expected,tolerance=1e-6)=>assert(Math.abs(actual-expected)<tolerance,`${actual} ≠ ${expected}`);
@@ -74,6 +74,20 @@ near(distance(after.prop.arrow.tail,release.nock.map((v,i)=>v+350*.05*release.ax
 console.log({armedSamples,maxGrip,maxSlide});
 
 
+// Une prise commence et se termine dans la pose portée réellement par le repos équipé.
+const slash=t=>presentationBody('sword',t,0);
+for(const time of [0,weaponClips.sword.duration]) {
+  const atRest=presentationBody('idle',time,0,'sword'),inTake=slash(time);
+  near(distance(inTake.prop.grip,atRest.prop.grip),0,.1);
+  near(distance(inTake.prop.axis,atRest.prop.axis),0,.01);
+}
+const low=slash(0), raised=slash(.44), swung=slash(.77), returning=slash(1.16);
+assert(raised.prop.grip[2]>returning.prop.grip[2]+2);
+assert(returning.prop.grip[2]>low.prop.grip[2]+1);
+assert(distance(raised.hipPoint(0,0,0),swung.hipPoint(0,0,0))>1);
+assert(distance(raised.legs[0].joint,swung.legs[0].joint)>1);
+assert(distance(raised.arms[0].tip,swung.arms[0].tip)>2);
+
 for(const [id,port] of Object.entries(restPorts)) {
   for(const t of [0,.75,1.5,2.25]) {
     const body=presentationBody(id,t,0),hand=body.arms[port.weapon==='sword'?1:0];
@@ -89,22 +103,38 @@ for(const weapon of ['none','sword','bow']) {
     assert(Math.max(...forward)-Math.min(...forward)>minSwing,weapon+' '+side+' '+joint);
   }
 }
-// Le plan tangent inclut la marge de la coque. Les ornements de la cape
-// sont émis par drapeFaces et doivent également rester du côté de l'étoffe.
-for(const id of ['sword-walk','heavy','strafe','roll','turn']) {
+// Une face de tissu doit rester entièrement du même côté de l'un des deux
+// plans qui séparent la coque de l'empiècement et du grand pan, y compris à la jonction.
+assert.equal(collarAnchorIndices.length,10);
+for(const id of ['sword','sword-walk','heavy','strafe','roll','take','turn']) {
   const cloth=createDrape(),duration=weaponClips[id]?.duration??durations[id];
+  let initial;
+  const movement=[0,0];
   for(let tick=0;tick<=Math.round(duration*120);tick++) {
     const body=presentationBody(id,tick/120,id==='strafe'?Math.PI/2:0);
     stepDrape(cloth,body,tick?1/120:0);
-    const {normal,offset}=pauldronBackPlane(body);
-    const gap=p=>p.reduce((sum,v,i)=>sum+v*normal[i],0)-offset;
-    let closestSurface=-Infinity;
-    pauldronFaces(body,(a,b,c)=>{closestSurface=Math.max(closestSurface,gap(a),gap(b),gap(c));});
-    near(closestSurface,-.30);
-    for(const p of cloth.points)assert(gap(p)>-1e-5,id+' tissu/coque');
+    const center=body.point(0,0,0);
+    const axes=[[1,0,0],[0,1,0],[0,0,1]].map(v=>body.point(...v).map((x,i)=>x-center[i]));
+    const local=p=>axes.map(axis=>axis.reduce((s,v,i)=>s+v*(p[i]-center[i]),0));
+    const tracked=[...collarAnchorIndices,...collarFoldIndices].map(i=>local(cloth.points[i]));
+    if(tick===0)initial=tracked;
+    collarAnchorIndices.forEach((_,i)=>near(distance(tracked[i],initial[i]),0));
+    collarFoldIndices.forEach((_,i)=>{
+      const j=collarAnchorIndices.length+i;
+      movement[i]=Math.max(movement[i],distance(tracked[j],initial[j]));
+    });
+    const planes=[pauldronBackPlane(body),pauldronCollarPlane(body)];
+    const gap=(p,plane)=>p.reduce((s,v,i)=>s+v*plane.normal[i],0)-plane.offset;
+    for(const plane of planes) {
+      let closest=-Infinity;
+      pauldronFaces(body,(a,b,c)=>{closest=Math.max(closest,gap(a,plane),gap(b,plane),gap(c,plane));});
+      near(closest,-.30);
+    }
     drapeFaces(cloth,(a,b,c)=>{
-      for(const p of [a,b,c])assert(gap(p)>-.29,id+' broderie/coque');
+      const separate=planes.some(pl=>Math.min(gap(a,pl),gap(b,pl),gap(c,pl))>-.05);
+      assert(separate,id+' col/pan/coque à '+tick);
     });
   }
+  if(id==='sword'||id==='take')assert(movement.every(d=>d>.35),id+' plis du col');
 }
-console.log('Six propositions, prises des mains, balancier des deux bras et séparation cape–épaulière vérifiés.');
+console.log('Six propositions, prises des mains, balancier des bras, dix coutures et séparation du col et du pan vérifiés.');

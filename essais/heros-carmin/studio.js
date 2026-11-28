@@ -151,7 +151,7 @@ function setOff() {
 }
 function selectClip(id) {
   if (!settings.playing) take=createTake();
-  settings.id=id; $('action').value=id; clock=age=0;
+  settings.id=id; $('action').value=id; clock=age=0; previousTime=performance.now();
   if(id==='strafe' && settings.travel===0){settings.travel=90; $('travel').value=90; $('travelValue').textContent='90°';}
   if(id==='take'||id==='roll'){settings.main='none';settings.off='';}
   if(activeWeaponClip())settings.off='';
@@ -214,7 +214,9 @@ function seek(t) {
   settings.playing=false; syncPlay(); dirty=true; draw(true);
 }
 function tick(now) {
-  const dt=previousTime?Math.min(.07,(now-previousTime)/1000):0; previousTime=now;
+  // Le curseur suit le temps réel, même si le rendu d’une image prend plus longtemps.
+  const dt=previousTime && !document.hidden ? Math.max(0,(now-previousTime)/1000) : 0;
+  previousTime=now;
   if(settings.playing) {
     const advance=dt*settings.rate; clock+=advance; age+=advance;
     if(settings.auto) autoTurn=(autoTurn+advance*42)%360;
@@ -269,17 +271,26 @@ for(const button of document.querySelectorAll('[data-clip]'))button.onclick=()=>
   selectClip(button.dataset.clip);seek(+button.dataset.time);
 };
 $('shadow').onchange=e=>{settings.shadow=e.target.checked; dirty=true;};
-$('play').onclick=()=>{if(!settings.playing&&clock>=duration()){clock=0;age=0;} settings.playing=!settings.playing; syncPlay();};
-$('restart').onclick=()=>{clock=age=0;autoTurn=0;draw(true);dirty=true;};
+$('play').onclick=()=>{if(!settings.playing&&clock>=duration()){clock=0;age=0;} settings.playing=!settings.playing; previousTime=performance.now(); syncPlay();};
+$('restart').onclick=()=>{clock=age=0;autoTurn=0;previousTime=performance.now();draw(true);dirty=true;};
 $('step').onclick=()=>seek(clock>=duration()&&settings.loop?0:clock+1/60);
 $('scrub').oninput=e=>seek(+e.target.value*duration()/1000);
 $('rate').onchange=e=>{settings.rate=+e.target.value;};
 $('loop').onclick=()=>{settings.loop=!settings.loop; $('loop').setAttribute('aria-pressed',String(settings.loop));};
 addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{previousTime=0;});
+document.addEventListener('visibilitychange',()=>{previousTime=document.hidden?0:performance.now();});
 const query=new URLSearchParams(location.search);
 const requested=query.get('animation');
 if(requested==='take'||Object.hasOwn(restPorts,requested)||Object.hasOwn(weaponClips,requested)||Object.hasOwn(clips,requested)) selectClip(requested);
+// Les liens d’étude préparent les mêmes commandes que le lecteur manuel.
+if(requested==='idle' && ['sword','bow'].includes(query.get('weapon'))) {
+  settings.main=query.get('weapon');$('weapon').value=settings.main;setOff();
+}
+for(const key of ['zoom','rate']) {
+  const value=Number(query.get(key));
+  const option=Array.from($(key).options).find(o=>Number(o.value)===value);
+  if(option){settings[key]=value;$(key).value=option.value;}
+}
 syncPlay(); makeCells();
 try {
   const embedded=document.getElementById('dessin-inclus');
@@ -294,7 +305,8 @@ try {
   mountPortGallery(makeVolumeRenderer(parts),basePixelScale);
   if(query.has('t')&&Number.isFinite(Number(query.get('t'))))seek(Number(query.get('t')));
   else draw(true);
-  drawReference(); document.body.dataset.ready='true'; requestAnimationFrame(tick);
+  drawReference(); document.body.dataset.ready='true';
+  previousTime=performance.now();requestAnimationFrame(tick);
 } catch(error) {
   $('error').hidden=false; $('error').textContent='Le dessin du héros n’a pas pu être chargé. '+error.message;
   throw error;

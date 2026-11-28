@@ -65,6 +65,31 @@ async function verify() {
     await seek(500);
     assert.equal(await page.locator('#weapon').inputValue(),'none');
     assert((await page.locator('#time').textContent()).endsWith('/ 0,70 s'));
+    const film=page.locator('#frappe video');
+    await film.scrollIntoViewIfNeeded();
+    await film.evaluate(async video=>{
+      video.muted=true;
+      await video.play();
+      video.pause();
+    });
+    assert(await film.evaluate(v=>v.duration>3 && v.videoWidth>0));
+    const studies=[
+      ['Frappe à taille de jeu','sword','sword','1','1'],
+      ['Frappe agrandie au ralenti','sword','sword','4','.5'],
+      ['Arrêt sur le retour haut','sword','sword','4','1'],
+      ['Épée au flanc','idle','sword','1','1'],
+      ['Arc au flanc','idle','bow','1','1'],
+    ];
+    for(const [label,id,gear,zoom,rate] of studies) {
+      await page.getByRole('link',{name:label,exact:true}).click();
+      await page.waitForSelector('[data-ready="true"]');
+      for(const [control,value] of [['action',id],['weapon',gear],['zoom',zoom],['rate',rate]])
+        assert.equal(await page.locator('#'+control).inputValue(),value,label+' '+control);
+      if(label.includes('Arrêt')) {
+        assert((await page.locator('#time').textContent()).startsWith('1,16 /'));
+        assert.equal(await page.locator('#play').getAttribute('aria-label'),'Lecture');
+      }
+    }
     assert.deepEqual(errors,[]);
     console.log(clips.length+' séquences, 8 visées, 8 directions de pas et 9 fonds synchronisés.');
   } finally {await browser.close();}

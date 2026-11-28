@@ -2,9 +2,15 @@
 
 Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à ×4, cape et ombre visibles. **Zoom ×1 · Jeu** reprend l’échelle de la V1 pour les dimensions de la fenêtre. [Ouvrir l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site)
 
+## Repos équipés et grand slash
+
+À l’épée, le héros porte la poignée près de la cuisse. La lame descend et rentre légèrement vers le corps. À l’arc, le poignet bas accompagne l’inclinaison du bois. Les entrées directes ouvrent le nouveau repos au zoom du jeu. Le sélecteur de zoom permet ensuite de lire les prises en détail. [Repos à l’épée](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=idle&weapon=sword&zoom=1#lecteur) · [Repos à l’arc](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=idle&weapon=bow&zoom=1#lecteur)
+
+La prise à caméra fixe montre la montée, le balayage du corps, le retour de la main au-dessus de son point de départ et la descente au repos. Le film présente le geste à vitesse normale puis agrandi au ralenti. L’arrêt sur le retour haut et le gros plan du col permettent d’examiner les deux passages séparément. [Film complet](apercus/grand-slash.mp4) · [Jouer à taille de jeu](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=sword&zoom=1&rate=1#lecteur) · [Jouer au ralenti](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=sword&zoom=4&rate=0.5#lecteur)
+
 ## Comparer les ports et les mouvements
 
-Les trois ports de chaque arme se lisent côte à côte à taille de jeu, puis agrandis. Le curseur tourne les six propositions ensemble. Un clic sur le nom d’un port l’ouvre dans le lecteur, où il est possible de tourner, d’enlever la cape ou de changer le fond. Le repos équipé conserve sa pose de référence pendant le choix artistique. [Comparer les six propositions](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#ports)
+Les trois ports de chaque arme se lisent côte à côte à taille de jeu, puis agrandis. Le curseur tourne les six propositions ensemble. Un clic sur le nom d’un port l’ouvre dans le lecteur, où il est possible de tourner, d’enlever la cape ou de changer le fond. La galerie conserve les six propositions de la première comparaison. [Comparer les six propositions](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#ports)
 
 La roulade traverse les mêmes 44 unités en 0,70 s. À partir de la poussée, on peut arrêter le lecteur sur l’épaule à 0,278 s, sur le dos à 0,353 s et près du premier retour au pied à 0,455 s. Le comparatif rejoue la prise précédente de 1,12 s sous le même angle. [Voir les films](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#mouvements) · [Comparer les roulades](apercus/roulades-comparees.mp4) · [Course, roulade, frappe et tir](apercus/mouvements-revises.mp4)
 

@@ -117,7 +117,8 @@ function phaseAt(id,t) {
   return (i+clamp((t-keyTimes[i])/(keyTimes[i+1]-keyTimes[i])))*.5;
 }
 
-export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
+const still={hipTurn:0,shift:0,advance:0,sink:0,lean:0,bank:0,freeArm:0,freeFlex:0,breath:0};
+export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0,gesture=still) {
   const id=clip==='turn'?'take':clip;
   const t=clip==='turn'?elapsed+4.08:elapsed;
   const rolling=id==='roll'||(id==='take'&&t>=takeRollStart&&t<=takeRollEnd);
@@ -146,10 +147,13 @@ export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
   const footInfo=[0,1].map(i=>footTrack(id,t,i,travel));
   const stanceShift=(-1.36*Math.sin(a+.15)*gait - 2.25*turnLoad + 1.25*start);
   let hipHeight=28.45+bob-2.7*brake-1.9*turnLoad-1.15*start;
-  const hipTwist=Math.cos(a)*.10*gait;
-  const counter=chestTurn-hipTwist*(.85+1.7*run);
-  const shoulderBank=.065*run*gait*Math.sin(a+.3);
-  const hipside=[stanceShift,0,0];
+  const hipTwist=Math.cos(a)*.10*gait+gesture.hipTurn;
+  const counter=chestTurn-Math.cos(a)*.10*gait*(.85+1.7*run);
+  const shoulderBank=.065*run*gait*Math.sin(a+.3)+gesture.bank;
+  // La trajectoire des semelles reste celle de la locomotion. Le bassin se
+  // déplace au-dessus des appuis, puis les genoux rejoignent les chevilles.
+  const hipside=[stanceShift+gesture.shift,gesture.advance,0];
+  hipHeight+=gesture.sink;
   const hipBase=side=>add(hipside,rz([side*5.05,0,0],hipTwist));
   const localGround=p=>rz(sub(p,root),-yaw);
   function sole(f) {
@@ -165,8 +169,8 @@ export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
   let lift=hipHeight;
   const actorPoint=p=>add(worldRoot,add([0,0,lift],rz(rot(p),yawWorld)));
   const hipPoint=(x,y,z)=>actorPoint(add(hipside,rz([x,y,z],hipTwist)));
-  const breath=.13*Math.sin(elapsed*TAU/2.65);
-  const lean=rolling?key([0,.24,.44,.73,.88,.82,.60,.34,0]):.042+(.10+.50*run)*gait+.18*start-.18*brake;
+  const breath=.13*Math.sin(elapsed*TAU/2.65)+gesture.breath;
+  const lean=rolling?key([0,.24,.44,.73,.88,.82,.60,.34,0]):.042+(.10+.50*run)*gait+.18*start-.18*brake+gesture.lean;
   const chestOffset=rx([0,0,15.0+breath],lean);
   if(rolling)chestOffset[1]-=2.45*(ease(.353,.41,rt)-ease(.449,.51,rt));
   const chestLean=lean+(rolling?.15*Math.sin(Math.PI*roll):0);
@@ -178,8 +182,8 @@ export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
   const headPoint=(x,y,z)=>actorPoint(add(headCentre,rz(rx([x,y,z],chestLean*.62+tuck*.85),counter-.76*chestTurn)));
   function arm(side) {
     const swing=side*Math.cos(a-.13)*gait;
-    const pend=-.07+swing*mix(.48,1.12,run);
-    const elbowFlex=.24+gait*(.16+(.95+.18*swing)*run);
+    const pend=-.07+swing*mix(.48,1.12,run)+(side<0?gesture.freeArm:0);
+    const elbowFlex=.24+gait*(.16+(.95+.18*swing)*run)+(side<0?gesture.freeFlex:0);
     // Le coude part légèrement en arrière au repos et le poignet rejoint le flanc.
     const shoulder=chestLocal(side*10.0,0,-.65);
     const upper=ry(rx([0,0,-10.2],mix(-pend,-.32,tuck)),side*mix(-.16-.13*run*gait,.05,tuck));
