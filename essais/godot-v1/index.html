@@ -110,7 +110,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45457744,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45457760,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 // WebKit conserve la voie RGBA : la copie directe WebGL vers Canvas 2D
 // peut provoquer une alerte native lors du premier portrait.
@@ -214,7 +214,7 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		function lancerAldoria(options) {
             const fichier = 'index.pck';
-            return Promise.all([engine.init('index'), engine.preloadFile(fichier + '?v=42b094905876b758', fichier)])
+            return Promise.all([engine.init('index'), engine.preloadFile(fichier + '?v=0f834976e4bd811a', fichier)])
                 .then(() => engine.start({...options, args:['--main-pack', fichier, ...GODOT_CONFIG.args]}));
         }
         lancerAldoria({
