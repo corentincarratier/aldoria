@@ -4072,6 +4072,7 @@ function blitImpact(world,layer,color,blur,filter='none'){
     }
   }
   world.save();world.resetTransform();world.globalAlpha=1;
+  if(color&&!haloInk){world.shadowColor=color;world.shadowBlur=blur;world.filter=filter}
   world.drawImage(sprite,0,0,side,side,left,top,side,side);
   world.restore();
 }
@@ -4141,7 +4142,9 @@ function drawEnemy(c,e){
   const world=c,layer=impact?impactSurface(world,x,y,r):null;
   if(layer)c=layer.ink;
   c.save();
-  const grouped=layer&&e.bulwark;
+  // Une seule passe pour la silhouette opaque. Le gel et les fantômes ont
+  // une teinte ou une transparence propre à certaines pièces.
+  const grouped=layer&&(e.bulwark||(!(e.freeze>0)&&alpha===1));
   const filter=e.freeze>0?'saturate(.4) brightness(1.3)':impact&&G.t-e.impact.time<.10?'brightness(1.4) saturate(1.3)':'none';
   if(!grouped){
     if(impact){c.shadowColor=e.impact.col;c.shadowBlur=8}
