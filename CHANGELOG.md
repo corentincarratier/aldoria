@@ -1,5 +1,7 @@
 # Historique
 
+La première touche déclenche le flash et le passage du panneau de vie en combat avec moins de retard, sur le jeu officiel et dans Brune.
+
 La cour de Brune suit le réglage de cadence choisi. En qualité Élevée, elle peut dépasser 30 FPS. Le flash du Bastion touché à l’épée et celui du joueur touché au marteau sont calculés sur la silhouette entière.
 
 Le flash et le halo qui signalent un coup au but se dessinent désormais sur une petite surface autour de la cible. Cela réduit la saccade à l’impact pour les armes de mêlée et les projectiles, dans le jeu officiel et dans Brune.

@@ -90,7 +90,11 @@ async function verifier(navigateur) {
         g.dlg=null;g.banner=null;g.over=false;
       },id,lecturePixels);
       try{
-        await pilote.wait(()=>pilote.executeScript("return !!window.controleSol.capture && window.__aldoria.G.zoneT>0.09"),20000);
+        // Le relevé du sol seul est déjà pris dans dessinerSol. Un dialogue
+        // peut figer l’horloge de la zone juste après cette capture.
+        await pilote.wait(()=>pilote.executeScript(function(avecPersonnages){
+          return !!window.controleSol.capture && (!avecPersonnages || window.__aldoria.G.zoneT>0.09);
+        },avecPersonnages),20000);
       }catch(error){
         const state=await pilote.executeScript("const g=__aldoria.G,s=aldoriaHost.sol;return {zone:g.zid,temps:g.zoneT,pause:g.paused,dialogue:!!g.dlg,sol:s?.id,largeur:s?.image.naturalWidth,capture:!!window.controleSol.capture}");
         console.error('Rendu attendu',id,state);

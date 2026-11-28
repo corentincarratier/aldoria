@@ -220,7 +220,8 @@ button:not(:disabled):hover{border-color:#c3ae7f}
 .menu .big{font-size:17px;letter-spacing:.035em;border-radius:3px 11px;min-height:44px}.menu .save{text-align:center}
 .testbtn,.home summary{font:inherit;font-size:14px;color:#eee4cd}.testbtn{border:1px solid #98a9a66b;background:#11202edb}
 .home details{width:min(100%,340px);background:#13202bd9;border-radius:5px;padding:4px 10px}.home summary{cursor:pointer}.home .keys{color:#e3e0d4;padding:6px 0;line-height:1.5}
-.topinfo .who,.hud .hp,.dlg,.box,.card{background:linear-gradient(135deg,#22333bf5,#111c26f5);border:1px solid #8d917875;box-shadow:0 4px 14px #06101855}
+:root{--fond-panneau:linear-gradient(135deg,#22333bf5,#111c26f5)}
+.topinfo .who,.hud .hp,.dlg,.box,.card{background:var(--fond-panneau);border:1px solid #8d917875;box-shadow:0 4px 14px #06101855}
 .topinfo .who{border-left:3px solid #d4b47b;border-radius:3px 12px 9px 3px}.topinfo .rep,.topinfo #lvTxt{background:none;padding:0}
 .hud .hp{border-radius:4px 12px}.hpbar i{background:linear-gradient(90deg,#b7404a,#fa8570)}.abar i{background:linear-gradient(90deg,#6c919e,#c1e2e6)}.abar.m i{background:linear-gradient(90deg,#8e76b9,#d6b4ed)}
 .hud .sk{border-color:var(--skill-rim,#68747a);background:radial-gradient(circle at 42% 18%,#3c4950,#182630 65%,#101922);box-shadow:inset 0 0 0 2px #0e1920,0 2px 6px #07101999}
@@ -237,7 +238,14 @@ button:not(:disabled):hover{border-color:#c3ae7f}
 #bossStatus{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(35vw,370px);text-align:center;padding:4px 10px;background:#13202ce8;color:#f5d399;border-radius:5px;pointer-events:none}
 #bossStatus progress{display:block;width:100%;height:7px;accent-color:#e77867}
 #scr-game.critical-health .hpbar{outline:2px solid #ff806e}
-.hud.at-rest .hp{background:#17242ad9}.hud:not(.at-rest) .hp{border-color:#b6a779}
+/* Le fond et la bordure arrondie ont chacun leur dessin au premier passage en combat. */
+.hud .hp{position:relative;isolation:isolate}
+.hud.at-rest .hp{background:#17242ad9}
+.hud:not(.at-rest) .hp{background:transparent;border-color:#b6a779}
+.hud:not(.at-rest) .hp::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  border-radius:3px 11px;background:var(--fond-panneau)
+}
 #hudSk .ready-flash{box-shadow:0 0 9px #e9ca86}
 @media(max-width:620px){#bossStatus{top:78px;width:60vw}}
 

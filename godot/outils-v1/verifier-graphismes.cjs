@@ -3,15 +3,15 @@ const assert=require('node:assert/strict');
 
 // Intervalle entre le dessin où le coup est visible et le dessin suivant.
 // Le temps de simulation est plafonné par Godot et masquerait les saccades.
-async function mesurerImpacts(cv,armes){
+async function mesurerImpacts(frame,cv,armes){
   await cv.evaluate(c=>{
     const a=window.__aldoria,g=a.G;
     a.enterZone('1,6',{x:795,y:600});
     g.dlg=null;g.paused=false;g.god=true;g.A=[];
     const cible=g.E.find(e=>e.t==='chien');
-    g.E=[cible];cible.hp=cible.hpMax=100000;cible.stun=10000;
+    g.E=[cible];cible.hp=cible.hpMax=100000;cible.stun=10000;cible.state='idle';g.mdown=false;
     for(const id of ['W1','R1','M1','V1','VL1'])a.S.owned.add(id);
-    const mesure=window.mesureImpacts={coups:0,images:[],intervalles:[],actif:false};
+    const mesure=window.mesureImpacts={coups:0,images:[],intervalles:[],actif:false,premierCoup:null,dernierDessin:null};
     const host=window.aldoriaHost,advance=host.advance.bind(host);
     host.advance=dt=>{
       if(mesure.actif){
@@ -19,15 +19,20 @@ async function mesurerImpacts(cv,armes){
         const tir=['R','S'].includes(a.S.weapon);
         g.mdown=!tir||!g.chg||g.chg.t<.45;
       }
-      const pv=cible.hp,resultat=advance(dt);
-      if(cible.hp<pv)mesure.coups++;
+      const pv=cible.hp,debut=performance.now();
+      const resultat=advance(dt);
+      if(cible.hp<pv){
+        mesure.coups++;
+        mesure.premierCoup??=debut;
+      }
       return resultat;
     };
     const ctx=c.getContext('2d'),clear=ctx.clearRect.bind(ctx);
     let impactPrecedent=false;
     ctx.clearRect=(...args)=>{
+      const t=performance.now();
+      mesure.dernierDessin=t;
       if(mesure.actif){
-        const t=performance.now();
         if(impactPrecedent&&mesure.images.length)mesure.intervalles.push(t-mesure.images.at(-1));
         mesure.images.push(t);
         impactPrecedent=g.t-g.E[0].impact?.time<.13;
@@ -35,11 +40,12 @@ async function mesurerImpacts(cv,armes){
       return clear(...args);
     };
   });
+  await frame.locator('#scr-game .hud.at-rest').waitFor();
   for(const arme of armes){
     await cv.evaluate((c,arme)=>{
       const m=window.mesureImpacts,g=__aldoria.G;
       __aldoria.S.weapon=arme;g.atkCd=0;g.mdown=false;g.chg=null;
-      m.coups=0;m.images=[];m.intervalles=[];m.actif=true;
+      m.coups=0;m.images=m.dernierDessin===null?[]:[m.dernierDessin];m.intervalles=[];m.premierCoup=null;m.actif=true;
       const rect=c.getBoundingClientRect();
       c.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:rect.left+g.ox+(g.p.x+100)*g.sc,clientY:rect.top+g.oy+g.p.y*g.sc}));
     },arme);
@@ -48,9 +54,19 @@ async function mesurerImpacts(cv,armes){
       const m=window.mesureImpacts;
       m.actif=false;__aldoria.G.mdown=false;
       const t=m.intervalles.sort((a,b)=>a-b);
-      return {coups:m.coups,images:t.length,fps:1000*(m.images.length-1)/(m.images.at(-1)-m.images[0]),p95:t[Math.floor(t.length*.95)]};
+
+      // Inclure le dessin qui encadre le premier dégât et le changement
+      // du panneau de vie, que le HUD actualise toutes les 100 ms.
+      const debut=m.premierCoup;
+      const premiere=m.images.slice(1).flatMap((fin,i)=>
+        debut!==null&&fin>=debut&&m.images[i]<debut+300?[fin-m.images[i]]:[]
+      );
+      return {pireDebut:Math.max(...premiere),coups:m.coups,images:t.length,fps:1000*(m.images.length-1)/(m.images.at(-1)-m.images[0]),p95:t[Math.floor(t.length*.95)]};
     });
     assert.ok(stats.coups>0 && stats.images>0,'Aucun impact mesuré pour '+arme);
+    assert.ok(Number.isFinite(stats.pireDebut));
+    await frame.locator('#scr-game .hud:not(.at-rest)').waitFor();
+    console.log(`Pic à la première touche de l’arme ${arme} (300 ms) ${stats.pireDebut.toFixed(1)} ms`);
     console.log(`Arme ${arme}, ${stats.coups} coups, ${stats.fps.toFixed(1)} FPS, P95 sur ${stats.images} images d’impact ${stats.p95.toFixed(1)} ms`);
   }
 }
@@ -129,7 +145,7 @@ async function mesurerImpacts(cv,armes){
         const mean=(stamps.at(-1)-stamps[0])/intervals.length;
         console.log(`Faible prolongé: ${(1000/mean).toFixed(1)} FPS; médiane ${intervals[Math.floor(intervals.length*.5)].toFixed(1)} ms; P95 ${intervals[Math.floor(intervals.length*.95)].toFixed(1)} ms`);
       }
-      await mesurerImpacts(cv,profile==='Faible'?['C','V','L','R','S']:['C']);
+      await mesurerImpacts(frame,cv,profile==='Faible'?['C','V','L','R','S']:['C']);
       await page.reload();
       const saved=frame.locator('#scr-home [data-graphics=preset]');
       await saved.waitFor({state:'attached',timeout:90000});
