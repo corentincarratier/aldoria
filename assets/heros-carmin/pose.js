@@ -80,31 +80,31 @@ export function solvePose(frame, p = {}) {
   const step = Math.cos(cycle) * speed;
   const body = frame.bodyFace ?? frame.face, travel = (frame.heading ?? body) - body;
   p.face = body; p.headTurn = angleDiff(frame.face, body) * .76;
-  p.travel = travel; p.step = step; p.speed = speed; p.cycle = cycle;
+  p.running = frame.action === 'run'; p.travel = angleDiff(travel,0); p.step = step; p.speed = speed; p.cycle = cycle;
   p.hip = clamp(angleDiff(frame.heading ?? body, body), -.54, .54) * speed + step * .12;
   p.twist = -step * .15 + breath * .018;
-  p.lx = -18.5 - .7 * breath; p.ly = -4.5 + step * 4.3;
-  p.rx = 18.2 + .35 * breath; p.ry = -8 - step * 4.3;
+  p.lx = -18.5 - .7 * breath; p.ly = -4.5 + step * 7.2;
+  p.rx = 18.2 + .35 * breath; p.ry = -8 - step * 7.2;
   p.bladeLength = 1; p.wa = .40 + step * .13; p.ba = -.65 - step * .12;
   p.roll = 0; p.reach = 0; p.breath = breath; p.dip = 0; p.pull = 0; p.arrow = false;
   p.off = frame.off || ''; p.weapon = frame.weapon || 'sword';
-  p.hemX = clamp((frame.hemSide || 0) - Math.sin(travel) * speed * 6, -13, 13);
-  p.hemY = clamp((frame.hemBack || 0) + Math.cos(travel) * speed * 5, -5, 8);
-  p.hemWave = .52 * breath + Math.sin(cycle - .82) * speed * 1.3;
   const a = frame.action;
+  p.twoHanded = a === 'heavy' || a === 'spear';
   p.openRight = a === 'bow' && t >= .65 && t < .9;
   p.openLeft = a === 'cast' && t > .31 && t < .85;
   if (a === 'sword' || a === 'heavy' || a === 'dagger' || a === 'spear') {
     const keys = {sword:swordKeys, heavy:heavyKeys, dagger:daggerKeys, spear:spearKeys}[a];
     sampleKeys(keys, t, p);
     if (frame.brune) bruneStrike(p, t, a === 'heavy');
-    else if (a === 'spear') p.wa -= p.twist;
+    else if (a === 'spear') {
+      p.wa -= p.twist;
+      p.rx += 8 * ease(.31,.52,t) * (1-ease(.8,1,t));
+    }
     const effort = Math.sin(Math.PI * t);
     p.lx -= effort * 2; p.ly += effort * 2;
-    p.hemX += Math.sin(TAU * (t - .10)) * effort * (a === 'heavy' ? 9 : 4.8);
     p.dip = effort * .085;
     if (a === 'heavy' || a === 'spear') {
-      const d = a === 'spear' ? 9 : 4.5, join = ease(0, .21, t) * (1 - ease(.78, 1, t));
+      const d = a === 'spear' ? 8 : 4.5, join = ease(0, .21, t) * (1 - ease(.78, 1, t));
       p.lx = mix(p.lx, p.rx - d * Math.sin(p.wa), join);
       p.ly = mix(p.ly, p.ry + d * Math.cos(p.wa), join);
     }
@@ -127,7 +127,6 @@ export function solvePose(frame, p = {}) {
       p.ry -= 8 * aim - 4 * recoil;
       p.lx += 9 * aim; p.ly -= 10 * aim;
     }
-    p.hemX += aim * 2.8 - recoil * 3.2;
   } else if (a === 'parry' || a === 'cast' || a === 'hurt') {
     const guard = ease(0,.24,t) * (1 - ease(.69,1,t));
     if (a === 'parry') {
@@ -137,19 +136,17 @@ export function solvePose(frame, p = {}) {
       const send = ease(.39,.54,t) * (1 - ease(.66,1,t));
       p.lx += 7 * guard; p.ly += 3 * guard - 16 * send;
       p.twist += guard * .25 - send * .45; p.wa += guard * .40;
-      p.hemX += guard * 3 - send * 6;
     } else {
       const impact = ease(0,.11,t) * (1 - ease(.17,.78,t));
       p.dip = impact * .24; p.twist -= .39 * impact; p.ry += 8 * impact;
-      p.ly -= 3 * impact; p.hemY -= impact * 4; p.wa += impact * .55;
+      p.ly -= 3 * impact; p.wa += impact * .55;
     }
   } else if (a === 'roll') {
     p.roll = t;
     const tuck = Math.pow(Math.sin(Math.PI * t), .85);
     p.dip = tuck * .48; p.twist -= tuck * .39;
     p.rx -= tuck * 6; p.ry += tuck * 5; p.lx += tuck * 6;
-    p.wa += tuck * 1.16; p.hemY -= tuck * 7;
-    p.hemX += 5 * Math.sin(TAU * t) * tuck;
+    p.wa += tuck * 1.16;
   }
   p.hx = step * .56 + p.twist * 1.55;
   p.hy = -3.5 + p.dip * 11 - breath * .44;

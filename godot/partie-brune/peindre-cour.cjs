@@ -4,7 +4,7 @@ module.exports=function peindreCour(){
   const sol=document.createElement('canvas');
   sol.width=896;sol.height=560;
   const c=sol.getContext('2d');
-  const zone={...village,_ground:null,plaza:{x:180,y:195,r:145},
+  const zone={...village,plaza:{x:180,y:195,r:145},
     roads:[[[175,195],[260,420],[405,646],[410,750]],[[405,646],[770,620],[1070,695],[1488,995]]]};
   c.scale(sol.width/WW,sol.height/WH);
   c.fillStyle=zone.theme[0];c.fillRect(0,0,WW,WH);

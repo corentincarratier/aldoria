@@ -1,6 +1,6 @@
 # Vérification de l’atelier
 
-L’étude a démarré sur `66f10681`. La branche a ensuite intégré `ee2d97fa`, qui fusionne la PR [#125 sur les profils de présentation](https://github.com/corentincarratier/aldoria/pull/125). Les PR #64 (bestiaire) et #13 (prototype Roblox) portent sur d’autres sujets. Le diff de l’atelier est limité au costume, à sa présentation, à l’entrée du répertoire des essais et à la mémoire technique.
+La deuxième étude reprend la première proposition de la PR #126 et la base officielle `09d6d0d5`, qui intègre le travail natif de la PR #127. Le comparatif vidéo utilise la première proposition de cette même branche à gauche et la révision à droite. Les deux prises ont le même angle, la même échelle et la même chronologie. [Comparatif de six mouvements](apercus/avant-apres.mp4)
 
 ## Lecture et commandes
 
@@ -8,9 +8,9 @@ Chrome 158.0.8127.37 a ouvert le studio en HTTP à 1280 × 800 pixels CSS. Une s
 
 | Vérification | Résultat |
 |---|---|
-| Quinze séquences | Repos, marche, course, demi-tour et arrêt, deux tailles à l’épée, dagues, lance, deux tirs à l’arc, bâton, sort, parade, roulade et impact. Cinq phases distinctes rendues pour chaque séquence. Inspection d’une planche de 75 poses et production de la vidéo depuis le même rig. |
-| Appuis et visée | Huit orientations de regard et huit directions de pas ont fourni huit rendus distincts dans chaque série. Le tir latéral conserve la visée pendant l’alternance des bottes. |
-| Poignets et cape | Contrôle des poses au lâcher, au balayage, pendant les deux pivots du demi-tour et au passage sur l’épaule. L’arc a été décalé vers la joue pour dégager la main de corde. L’écartement des bras au repos a été repris pour mieux distinguer le cuir et le lin. |
+| Quinze séquences | Repos, marche, course, demi-tour et arrêt, deux tailles à l’épée, dagues, lance, deux tirs à l’arc, bâton, sort, parade, roulade et impact. Cinq phases distinctes rendues pour chaque séquence. Inspection des prises de marche, demi-tour et estoc. Le film complet contient 821 images produites avec le même squelette que le studio. |
+| Appuis et visée | Huit orientations de regard et huit directions de pas ont fourni huit rendus distincts dans chaque série. Le pied posé garde sa position en coordonnées monde. En vue de dessus, le buste masque brièvement la botte qui passe sous lui. |
+| Poignets et cape | Contrôle des poses au lâcher, au balayage, pendant les deux pivots du demi-tour et au passage sur l’épaule. À l’estoc, les deux gants se lisent sur le fût au contact. Sur le demi-tour, l’ourlet poursuit visiblement sa course après le freinage. |
 | Équipement et transition | Les cinq armes et les mains libres produisent six rendus distincts au repos. Le bouclier apparaît sur la main secondaire. Sa commande se désactive pour la frappe lourde à deux mains. Les changements de prise utilisent une transition visuelle de 0,16 s. |
 | Fonds | Les neuf échantillons ont été sélectionnés et la teinte libre a été changée. En comparaison, les neuf canevas transparents de la même image ont des pixels identiques. Seule la couleur derrière eux varie. |
 | Taille et contraste | Captures [à ×1](apercus/taille-jeu.png), [à ×4](apercus/agrandi.png) et [sur les neuf fonds](apercus/neuf-fonds.png). À ×1, le volume carmin et le tranchant restent identifiables. Le motif d’ourlet et les doigts ouverts se distinguent surtout à l’agrandissement. |
@@ -21,9 +21,15 @@ Chrome 158.0.8127.37 a ouvert le studio en HTTP à 1280 × 800 pixels CSS. Une s
 
 Pour répéter le contrôle d’interface, servir la racine du dépôt puis lancer `node essais/heros-carmin/verifier.cjs URL_DU_STUDIO` dans un environnement disposant de Playwright et de Chromium. Les contrôles du lecteur doivent être visibles pour cette commande.
 
+## Articulations et inertie
+
+Le contrôle numérique parcourt 30 920 poses des quinze séquences sur huit directions. Il mesure les longueurs de chaque bras et de chaque jambe, la coïncidence entre cheville et appui et le déplacement du pied posé. Glissement maximal mesuré pendant un appui continu : 0 unité. Les trois attaches du col gardent leur position locale. Entre 2,36 et 2,52 secondes du demi-tour, le personnage est arrêté et un point de l’ourlet se déplace encore de 4,90 unités sur un axe local. La lecture continue et le retour arrière donnent le même état du tissu à l’instant contrôlé.
+
+Exécuter `node essais/heros-carmin/verifier-articulations.mjs` pour répéter ces mesures.
+
 ## Flux de présentation et Godot
 
-Quatre états produits par `aldoriaHost.tick(0)` dans l’export officiel de `ee2d97fa` ont été transmis au lecteur dans une page distincte. Le repos à l’arc a donné la phase 0, la charge partielle une pose de tir à 0,406, une roulade à moitié parcourue la phase 0,5 et une taille en récupération la phase 0,765. Les coordonnées et la visée proviennent de l’hôte. Les horloges de démonstration appartiennent au studio.
+Quatre états produits par `aldoriaHost.tick(0)` dans l’export officiel de `09d6d0d5` ont été transmis au lecteur dans une page distincte. Le repos à l’arc a donné la phase 0, la charge partielle une pose de tir à 0,406, une roulade à moitié parcourue la phase 0,5 et une taille en récupération la phase 0,765. Les coordonnées et la visée proviennent de l’hôte. Les horloges de démonstration appartiennent au studio.
 
 Un test séparé a figé l’état, l’équipement et la pose, puis remplacé les pièces de chevelure et d’épaule. Le dessin a changé. Revenir aux pièces de départ a restitué les mêmes pixels. Les données d’entrée ont gardé leur contenu initial.
 
@@ -36,9 +42,9 @@ Mesure sur Apple M1 Pro, Chrome 158 en mode headless, viewport 1280 × 800, DPR 
 | Affichage | Médiane du rappel | 95e centile | Maximum | Cadence observée |
 |---|---:|---:|---:|---:|
 | Un fond, ×1 | 0,3 ms | 0,4 ms | 0,6 ms | 60,0 i/s |
-| Un fond, ×4 | 0,2 ms | 0,4 ms | 1,3 ms | 60,0 i/s |
-| Neuf fonds, ×1 | 0,2 ms | 0,3 ms | 0,4 ms | 60,0 i/s |
-| Neuf fonds, ×4 | 0,2 ms | 0,4 ms | 0,5 ms | 60,0 i/s |
+| Un fond, ×4 | 0,2 ms | 0,3 ms | 0,4 ms | 60,0 i/s |
+| Neuf fonds, ×1 | 0,3 ms | 0,3 ms | 0,4 ms | 60,0 i/s |
+| Neuf fonds, ×4 | 0,2 ms | 0,3 ms | 0,4 ms | 60,0 i/s |
 
 Le 99e centile des intervalles d’affichage est de 16,8 ms dans les quatre séries. Les mesures couvrent une machine et un navigateur. Le héros V1 est animé dans un sous-viewport Godot, puis transféré au jeu hybride. Chronométrer sa capture PNG dans le studio aurait mesuré seulement une copie d’image. La comparaison de coût entre les deux animations reste à faire sur un même parcours du jeu.
 

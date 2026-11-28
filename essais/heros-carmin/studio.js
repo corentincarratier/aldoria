@@ -1,6 +1,7 @@
-import {solvePose, angleDiff, clamp, mix, TAU} from '../../assets/heros-carmin/pose.js';
+import {createTake, sampleTake} from './prise.js';
+import {clamp} from '../../assets/heros-carmin/pose.js';
 import {preparePieces, drawHero} from '../../assets/heros-carmin/rendu.js';
-import {clips, backgrounds, motionSample, phaseLabel} from './sequences.js';
+import {clips, backgrounds, phaseLabel} from './sequences.js';
 
 const $ = id => document.getElementById(id);
 const rad = Math.PI/180;
@@ -17,9 +18,8 @@ function icon(id,key) {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const settings = {id:'idle', main:'sword', off:'', bg:backgrounds[0], multi:false,
   zoom:4, face:30, travel:0, auto:false, shadow:false, loop:true, playing:!reduced, rate:1};
-let clock=0, age=0, autoTurn=0, dirty=true, previousTime=0, lastPaint=0;
-let bodyAngle=30*rad, hemAngle=bodyAngle, motionAngle=bodyAngle;
-let pose={}, transition=null, transitionAge=0, parts, targets=[], frameWidth=0;
+let clock=0, age=0, autoTurn=0, dirty=true, previousTime=0;
+let take=createTake(), parts, targets=[], frameWidth=0;
 const sprite=document.createElement('canvas'), ink=sprite.getContext('2d');
 const basePixelScale=()=>clamp(Math.min(innerWidth/1150,innerHeight/760),.55,1.6);
 const duration=()=>clips[settings.id].duration;
@@ -43,7 +43,7 @@ function drawReference() {
     const c=view.getContext('2d'); c.fillStyle=settings.bg[1]; c.fillRect(0,0,view.width,view.height);
     c.setTransform(scale*dpr,0,0,scale*dpr,view.width/2,view.height/2);
     if(id==='old'){c.rotate(angle); c.drawImage(prior,-48,-48,96,96);}
-    else drawHero(c,parts,solvePose(motionSample('idle',0,angle-Math.PI/2,angle-Math.PI/2,{main:'bow'})));
+    else drawHero(c,parts,sampleTake(createTake(),'idle',0,angle-Math.PI/2,angle-Math.PI/2,{main:'bow'}));
   }
 }
 $('reference').ontoggle=drawReference; prior.onload=drawReference;
@@ -107,35 +107,19 @@ function setOff() {
   settings.off=settings.main==='dagger'?'dagger':$('shield').checked?'shield':'';
 }
 function selectClip(id) {
-  if (pose.weapon) {transition={...pose}; transitionAge=0;}
-  settings.id=id; $('action').value=id; clock=0;
+  if (!settings.playing) take=createTake();
+  settings.id=id; $('action').value=id; clock=age=0;
   if(id==='strafe' && settings.travel===0){settings.travel=90; $('travel').value=90; $('travelValue').textContent='90°';}
   const clip=clips[id];
   if(clip.weapon) settings.main=clip.weapon;
   if(clip.off) settings.off=clip.off;
   $('weapon').value=settings.main; setOff(); dirty=true;
 }
-function draw(dt=0, exact=false) {
+function draw(exact=false) {
   if(!parts) return;
-  const facing=(settings.face+autoTurn)*rad;
-  if(exact) bodyAngle=hemAngle=motionAngle=facing;
-  const follow=(a,b,s)=>a+angleDiff(b,a)*(1-Math.exp(-s*dt));
-  bodyAngle=follow(bodyAngle,facing,14); hemAngle=follow(hemAngle,bodyAngle,8);
-  motionAngle=follow(motionAngle,facing,10);
-  const strafe=settings.travel;
-  const frame=motionSample(settings.id,clock,facing-Math.PI/2,motionAngle-Math.PI/2+strafe*rad,
-    {main:settings.main,off:settings.off},age);
-  frame.bodyFace=(frame.bodyFace??frame.face)+angleDiff(bodyAngle,facing);
-  frame.hemSide=(frame.hemSide||0)+Math.sin(bodyAngle-hemAngle)*10;
-  solvePose(frame,pose);
-  if(transition && !exact) {
-    // Laisser la transition se terminer même si la nouvelle prise est en pause.
-    transitionAge+=dt; const u=clamp(transitionAge/.16); const w=u*u*(3-2*u);
-    for(const k in pose) if(typeof pose[k]==='number'&&k!=='face'&&k!=='cycle'&&k!=='travel') {
-      pose[k]=mix(transition[k],pose[k],w);
-    }
-    if(u===1) transition=null;
-  }
+  if(exact) take=createTake();
+  const facing=(settings.face+autoTurn)*rad-Math.PI/2;
+  const pose=sampleTake(take,settings.id,age,facing,facing+settings.travel*rad,settings);
   const px=sprite.width;
   ink.setTransform(1,0,0,1,0,0); ink.clearRect(0,0,px,px);
   const scale=px/frameWidth*basePixelScale()*settings.zoom;
@@ -150,8 +134,8 @@ function draw(dt=0, exact=false) {
   dirty=false;
 }
 function seek(t) {
-  clock=clamp(t,0,duration()); age=clock; transition=null;
-  settings.playing=false; syncPlay(); dirty=true; draw(0,true);
+  clock=clamp(t,0,duration()); age=clock;
+  settings.playing=false; syncPlay(); dirty=true; draw(true);
 }
 function tick(now) {
   const dt=previousTime?Math.min(.07,(now-previousTime)/1000):0; previousTime=now;
@@ -160,14 +144,11 @@ function tick(now) {
     if(settings.auto) autoTurn=(autoTurn+advance*42)%360;
     if(clock>=duration()) {
       if(settings.loop) clock%=duration();
-      else {clock=duration(); settings.playing=false; syncPlay();}
+      else {age-=clock-duration(); clock=duration(); settings.playing=false; syncPlay();}
     }
     dirty=true;
   }
-  const facing=(settings.face+autoTurn)*rad;
-  if(dirty||transition||Math.abs(angleDiff(facing,hemAngle))>.0005) {
-    draw(lastPaint?Math.min(.09,(now-lastPaint)/1000):dt); lastPaint=now;
-  }
+  if(dirty) draw();
   requestAnimationFrame(tick);
 }
 for (const [id,clip] of Object.entries(clips)) $('action').add(new Option(clip.name,id));
@@ -187,21 +168,23 @@ $('weapon').onchange=e=>{
   setOff(); dirty=true;
 };
 $('shield').onchange=e=>{settings.off=e.target.checked?'shield':''; setOff(); dirty=true;};
-$('face').oninput=e=>{settings.face=+e.target.value; autoTurn=0; $('faceValue').textContent=settings.face+'°'; drawReference(); dirty=true;};
-$('travel').oninput=e=>{settings.travel=+e.target.value; $('travelValue').textContent=settings.travel+'°'; dirty=true;};
+$('face').oninput=e=>{settings.face=+e.target.value; autoTurn=0; if(!settings.playing){age=clock;take=createTake();} $('faceValue').textContent=settings.face+'°'; drawReference(); dirty=true;};
+$('travel').oninput=e=>{settings.travel=+e.target.value; if(!settings.playing){age=clock;take=createTake();} $('travelValue').textContent=settings.travel+'°'; dirty=true;};
 $('auto').onchange=e=>{
   if(!e.target.checked){settings.face=Math.round((settings.face+autoTurn)%360); $('face').value=settings.face; $('faceValue').textContent=settings.face+'°'; autoTurn=0;}
   settings.auto=e.target.checked; dirty=true;
 };
 $('shadow').onchange=e=>{settings.shadow=e.target.checked; dirty=true;};
 $('play').onclick=()=>{if(!settings.playing&&clock>=duration()){clock=0;age=0;} settings.playing=!settings.playing; syncPlay();};
-$('restart').onclick=()=>{clock=age=0;transition=null;autoTurn=0;draw(0,true);dirty=true;};
+$('restart').onclick=()=>{clock=age=0;autoTurn=0;draw(true);dirty=true;};
 $('step').onclick=()=>seek(clock>=duration()&&settings.loop?0:clock+1/60);
 $('scrub').oninput=e=>seek(+e.target.value*duration()/1000);
 $('rate').onchange=e=>{settings.rate=+e.target.value;};
 $('loop').onclick=()=>{settings.loop=!settings.loop; $('loop').setAttribute('aria-pressed',String(settings.loop));};
 addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{previousTime=lastPaint=0;});
+document.addEventListener('visibilitychange',()=>{previousTime=0;});
+const requested=new URLSearchParams(location.search).get('animation');
+if(Object.hasOwn(clips,requested)) selectClip(requested);
 syncPlay(); makeCells();
 try {
   const embedded=document.getElementById('dessin-inclus');
@@ -212,7 +195,7 @@ try {
     source=await response.text();
   }
   parts=await preparePieces(source);
-  draw(0,true); drawReference(); document.body.dataset.ready='true'; requestAnimationFrame(tick);
+  draw(true); drawReference(); document.body.dataset.ready='true'; requestAnimationFrame(tick);
 } catch(error) {
   $('error').hidden=false; $('error').textContent='Le dessin du héros n’a pas pu être chargé. '+error.message;
   throw error;

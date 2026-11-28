@@ -39,8 +39,6 @@ export function motionSample(id,t,face,move,gear,age=t) {
     extra.heading = move + turnOffset(t-.09);
     s.face += turnOffset(t);
     extra.bodyFace = face + turnOffset(t-.055);
-    extra.hemSide = 8 * Math.sin(turnOffset(t)-turnOffset(t-.17));
-    extra.hemBack = -2.8*Math.sin(Math.PI*ease(1.94,2.38,t));
   }
   if (id === 'bow' || id === 'staff' || id === 'strafe') {
     action = id === 'staff' ? 'staff' : 'bow';

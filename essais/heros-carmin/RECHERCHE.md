@@ -55,3 +55,9 @@ Sur le commit `66f10681`, les sept scènes ont tourné dans Chrome en vue vertic
 | Bouclier sacré | Les écus or et turquoise se déploient en couronne. À l’impact, un seul écu monte fortement en valeur et les autres conservent leur teinte. | Placer l’accent lumineux près de la main active ou sur l’attache métallique. La cape carmin doit rester lisible quand le sort occupe le premier plan. |
 
 Ce vocabulaire distingue trois matières déjà présentes dans le jeu. Le tissu suit une courbe qui se brise au pli, le cuir porte une face large et mate, le métal prend une arête courte et claire. Les teintes de glace, d’eau et de lumière restent disponibles pour les sorts.
+
+## Reprise de la cape et des appuis
+
+Slow Rush Games montre comment trois attaches au sommet d’une cape et des distances bornées entre les points de tissu conservent son volume. Le développeur règle aussi l’amortissement en observant les réceptions. Dans Aldoria, le col suit les épaules et le bas conserve sa vitesse pendant le demi-tour. Les plis dessinés et la broderie suivent les mêmes points pour que l’étoffe se déforme d’un seul tenant. [Slow Rush Games, *Simulating Cloth Capes*](https://www.slowrush.dev/news/simulating-cloth-capes/)
+
+Daniel Holden décrit une chaîne articulée qui atteint une cible tout en conservant les longueurs des os. Son étude du déplacement explique aussi le verrouillage temporaire du pied au contact du sol. J’ai appliqué ces deux principes aux passages qui trahissaient le montage du personnage. Le brassard et la paume partagent un poignet. Le bassin passe au-dessus du pied planté pendant que la jambe opposée prépare la réception. [*Simple Two Joint IK*](https://theorangeduck.com/page/simple-two-joint) · [*Code vs Data Driven Displacement*](https://theorangeduck.com/page/code-vs-data-driven-displacement)

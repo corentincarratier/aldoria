@@ -13,9 +13,9 @@ async function main() {
     await page.goto(studio);
     await page.waitForSelector('body[data-ready="true"]');
     const result = await page.evaluate(async () => {
-      const {solvePose} = await import('../../assets/heros-carmin/pose.js');
+      const {createTake,sampleTake} = await import('./prise.js');
       const {preparePieces,drawHero} = await import('../../assets/heros-carmin/rendu.js');
-      const {clips,motionSample} = await import('./sequences.js');
+      const {clips} = await import('./sequences.js');
       const response = await fetch('../../assets/heros-carmin/pieces.svg');
       const parts = await preparePieces(await response.text());
       const entries = Object.entries(clips), count = 12, cell = 128;
@@ -23,11 +23,12 @@ async function main() {
       sheet.width=count*cell; sheet.height=entries.length*cell;
       const c=sheet.getContext('2d');
       for (const [row,[id,clip]] of entries.entries()) {
+        const take=createTake();
         const gear = {main:clip.weapon||'sword',off:clip.off||(id==='dagger'?'dagger':'')};
         const heading = id==='strafe'?0:-Math.PI/2;
         for (let i=0;i<count;i++) {
           const time=clip.duration*i/count;
-          const pose=solvePose(motionSample(id,time,-Math.PI/2,heading,gear,time));
+          const pose=sampleTake(take,id,time,-Math.PI/2,heading,gear);
           c.setTransform(1,0,0,1,(i+.5)*cell,(row+.5)*cell);
           drawHero(c,parts,pose,false);
         }

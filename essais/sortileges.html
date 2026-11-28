@@ -840,7 +840,7 @@ assets.details.src='../assets/source/textile-details.webp';
 </script>
 <script src="source/corps.js"></script>
 <script src="matieres-sortileges.js?v=gestes3"></script>
-<script src="../godot/aldoria/v1/presentation.js?v=profils-1"></script>
+<script src="../godot/aldoria/v1/presentation.js?v=profils-2"></script>
 <script src="../godot/aldoria/v1/prison.js?v=profils-1"></script>
 <script src="../godot/aldoria/v1/prison-rendu.js?v=profils-1"></script>
 <script>
@@ -1114,7 +1114,7 @@ function drawAilments(c,e){
   c.restore();
 }
 function spellGesture(c,p,a,age){
-  const k=Math.min(1,age/.22),fade=1-k,col=a.col||elCol(a.el);
+  const k=Math.min(1,age/.22),fade=1-k,col=AldoriaVisual.profile.skillColors[p.castPose.id]||elCol(a.el);
   if(a.k!=='chain'&&!(a.k==='proj'&&a.el==='air'))return;
   c.save();c.translate(p.x,p.y);c.rotate(p.castPose.face);c.globalAlpha=fade;
   c.translate(17+k*19,-5);c.fillStyle=col;c.strokeStyle=col;c.lineWidth=1.8;
@@ -1262,27 +1262,27 @@ const AB={
  TE3:{k:'zone',r:90,dmg:2.2,cd:7,el:'terre',range:420},
  TE8:{k:'nova',r:210,dmg:1.9,stun:1.5,cd:18,el:'terre',chan:0.5},
  TE10:{k:'zone',r:150,dur:5,softGround:true,cd:14,el:'terre',range:420},
- FE2:{k:'proj',dmg:2.2,boom:80,spd:620,cd:5,el:'feu',col:'#ff7a3a',big:true},
+ FE2:{k:'proj',dmg:2.2,boom:80,spd:620,cd:5,el:'feu',big:true},
  EA3:{k:'arc',dmg:1.5,r:190,push:170,cd:9,el:'eau'},
  MA4:{k:'zone',r:150,dmg:7,delay:0.4,cd:20,el:'feu',range:480,chan:0.6},
  MA7:{k:'lava',r:270,half:0.5,dmg:2.5,dps:0.35,dur:4,cd:14,el:'feu'},
  BR4:{k:'zone',r:170,dur:5,blind:0.5,cd:16,el:'eau',range:420},
- GL4:{k:'proj',dmg:2,pierce:true,slow:0.4,spd:760,cd:7,el:'glace',col:'#9fe8ff'},
+ GL4:{k:'proj',dmg:2,pierce:true,slow:0.4,spd:760,cd:7,el:'glace'},
  GL6:{k:'zone',r:140,dmg:1.2,freeze:2,cd:16,el:'glace',range:420,chan:0.4},
  AI3:{k:'nova',r:150,dmg:1.5,cd:8,el:'air'},
  AI8:{k:'tornado',r:80,dmg:0.5,slow:0.6,dur:5,cd:14,el:'air'},
- AI9:{k:'proj',dmg:5,spd:1000,cd:7,el:'air',col:'#d6f5ff',big:true},
+ AI9:{k:'proj',dmg:5,spd:1000,cd:7,el:'air',big:true},
  FO5:{k:'chain',dmg:1.6,n:4,stun:0.5,cd:9,el:'foudre'},
  FO7:{k:'dash',dist:320,dmg:1.5,cd:6,el:'foudre',trail:true},
- R2:{k:'proj',dmg:3.5,pierce:true,spd:950,cd:9,el:'rng',col:'#ec8f3a',big:true,arrow:true},
- F2:{k:'proj',dmg:3,spd:900,cd:8,el:'rng',col:'#ec8f3a',big:true,arrow:true},
+ R2:{k:'proj',dmg:3.5,pierce:true,spd:950,cd:9,el:'rng',big:true,arrow:true},
+ F2:{k:'proj',dmg:3,spd:900,cd:8,el:'rng',big:true,arrow:true},
  F4:{k:'buff',b:'heavy',dur:8,cd:16},
  G3:{k:'recoil',dmg:5,spd:1050,cd:7,el:'rng',back:170},
  V2:{k:'behind',dmg:2.5,cd:8,el:'mel'},
  S3:{k:'buff',b:'shadow',dur:3,cd:12},
- S4:{k:'proj',dmg:4,spd:950,cd:10,el:'mel',col:'#a371f7',big:true},
+ S4:{k:'proj',dmg:4,spd:950,cd:10,el:'mel',big:true},
  SP:{k:'blink',r:130,stun:1,cd:4},
- EA10:{k:'zone',r:140,dur:3,dmg:0.9,cd:12,el:'eau',range:500,rain:1,rainCol:'#8fd0ff',chan:0.7},
+ EA10:{k:'zone',r:140,dur:3,dmg:0.9,cd:12,el:'eau',range:500,rain:1,chan:0.7},
  TM2:{k:'global',slow:0.7,dur:4,cd:30},
  TM4:{k:'global',freeze:3,cd:60},
  DS2:{k:'global',dmg:12,cd:45,el:'feu',chan:1}
@@ -2825,13 +2825,13 @@ function cast(i,fromChan){
       if(a.b==='rage')p.buffs.rage=a.dur;if(a.b==='heavy'){p.buffs.heavy=a.dur;p.braceAt=G.t;}if(a.b==='inv')p.buffs.inv=a.dur;if(a.b==='hot')p.buffs.hot=a.dur;if(a.b==='flower')p.buffs.flower=a.dur;
       if(a.b==='shadow'){p.buffs.shadow=a.dur;p.buffs.shadowHit=has('V5')?2:0}
       break;
-    case 'proj':G.P.push({spell:1,spellId:id,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:a.wide?14:a.big?9:6,dmg:a.dmg,el:a.el,pierce:a.pierce,boom:a.boom,slow:a.slow,from:'p',life:(a.arrow?1.3*(1+G.st.range/100):2.1),hit:new Set(),col:a.col||'#fff',arrow:a.arrow,fire:a.el==='feu'});break;
+    case 'proj':G.P.push({spell:1,spellId:id,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:a.wide?14:a.big?9:6,dmg:a.dmg,el:a.el,pierce:a.pierce,boom:a.boom,slow:a.slow,from:'p',life:(a.arrow?1.3*(1+G.st.range/100):2.1),hit:new Set(),col:AldoriaVisual.profile.skillColors[id]||'#fff',arrow:a.arrow,fire:a.el==='feu'});break;
     case 'lava':
       G.Z.push({spell:id,x:p.x,y:p.y,r:a.r,cone:{a:ang,half:a.half},t:0,dur:a.dur,delay:0,inst:a.dmg,dps:a.dps,burn:.12,el:'feu',from:'p',done:false,tick:.5});break;
     case 'zone':{
       if(id==='GL6'){G.Z.push(IcePrison.create(tx,ty,a));break}
       const visualDuration={TE3:.93,D2:a.root,MA4:.72};
-      G.Z.push({spell:id,softGround:a.softGround,rain:a.rain,rainCol:a.rainCol,x:tx,y:ty,r:a.r,t:0,dur:a.dur||visualDuration[id]||.3,delay:a.delay||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});
+      G.Z.push({spell:id,softGround:a.softGround,rain:a.rain,rainCol:AldoriaVisual.profile.rainColors[id],x:tx,y:ty,r:a.r,t:0,dur:a.dur||visualDuration[id]||.3,delay:a.delay||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});
       break;
     }
     case 'tornado':G.Z.push({spell:id,delay:0,x:p.x,y:p.y,r:a.r,t:0,dur:a.dur,dps:a.dmg,slow:a.slow,el:a.el,from:'p',vx:Math.cos(ang)*110,vy:Math.sin(ang)*110,tick:0});break;
@@ -2977,7 +2977,7 @@ function heroGear(pf){
     if(TWO.has(g.main)||TWO.has(b.main))g.back=b.main;else{g.off=b.main;if(b.main==='staff')g.cry2=pf.pcol}}
   return g;
 }
-function heroLook(pf,extra={}){const gr=heroGear(pf);return Object.assign({col:pf.col==='#f3ead9'?'#3d5a9a':pf.col,head:'cape',hair:'#5a3a22',cape:'#8e2a3a',crown:0,main:gr.main,off:gr.off,back:gr.back,cry:pf.pcol,cry2:gr.cry2,shieldCol:'#2d4a8a'},extra)}
+function heroLook(pf,extra={}){const gr=heroGear(pf),skins=AldoriaVisual.profile.weaponSkins;return Object.assign({col:pf.col==='#f3ead9'?'#3d5a9a':pf.col,head:'cape',hair:'#5a3a22',cape:'#8e2a3a',crown:0,main:skins[gr.main]||gr.main,off:skins[gr.off]||gr.off,back:skins[gr.back]||gr.back,cry:pf.pcol,cry2:gr.cry2,shieldCol:'#2d4a8a'},extra)}
 function heroIcon(c,x,y,r){const pf=heroProfile();ART.humanoid(c,x,y,r,-Math.PI/2,heroLook(pf,{glow:.5}))}
 /* ---------- projectiles : ennemis en rouge sombre, alliés en clair, sorts bien plus visibles ---------- */
 // Effets de combat dessinés dans le repère local du projectile.
