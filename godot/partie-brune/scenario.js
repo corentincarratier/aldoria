@@ -86,9 +86,9 @@
       if(e.freeze>0)c.filter='saturate(0.4) brightness(1.25)';
       c.drawImage(images.pas,Math.floor(step.phase*8)*128,row*128,128,128,-39,-39,78,78);
       c.filter='none';
-      if(e.freeze>0 && ready(window.aldoriaPrison.cristaux)){
+      if(e.freeze>0 && ready(images.cristaux)){
         c.globalAlpha*=clamp(e.freeze/.22);
-        for(let i=0;i<3;i++)c.drawImage(window.aldoriaPrison.cristaux,i*100,0,100,112,-14+i*8,-4+(i%2)*5,10,14);
+        for(let i=0;i<3;i++)c.drawImage(images.cristaux,i*100,0,100,112,-14+i*8,-4+(i%2)*5,10,14);
       }
       c.restore();return true;
     },

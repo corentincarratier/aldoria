@@ -124,7 +124,7 @@ const RAW=[
 ['GL3','Armure de givre','M',"Glace (liée à l'eau)",'p',196,1080,'GL1',"Aura passive : les ennemis qui te frappent au corps à corps sont ralentis de 30 %. +10 % de défense magique."],
 ['GL4','Pic de glace','M',"Glace (liée à l'eau)",'a',187,1190,'GL2',"Un pic de glace qui transperce les ennemis en ligne. Recharge 7 s."],
 ['GL5','Grand froid','M',"Glace (liée à l'eau)",'p',196,1200,'GL2 GL3',"Les ennemis ralentis ont 10 % de chance d'être gelés pendant 1 s."],
-['GL6','Prison de glace','M',"Glace (liée à l'eau)",'a',191,1310,'GL4 GL5',"Canalise 0,4 s, puis gèle complètement un groupe d'ennemis pendant 2 s. Recharge 16 s."],
+['GL6','Prison de glace','M',"Glace (liée à l'eau)",'a',191,1310,'GL4 GL5',"Canalise 0,4 s. Sept crêtes de glace fendent le sol, repoussent les ennemis vers le centre et les y gèlent pendant 2 s. Recharge 16 s."],
 ['GL7','Zéro absolu','M',"Glace (liée à l'eau)",'k',191,1420,'GL6',"Les ennemis gelés subissent +50 % de dégâts."],
 
 ['AI1',"Magie de l'air",'M','Air','e',206,480,'M5',"+15 % de dégâts d'air."],

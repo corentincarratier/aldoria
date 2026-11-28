@@ -494,7 +494,7 @@ const RAW=[
 ['GL3','Armure de givre','M',"Glace (liée à l'eau)",'p',196,1080,'GL1',"Aura passive : les ennemis qui te frappent au corps à corps sont ralentis de 30 %. +10 % de défense magique."],
 ['GL4','Pic de glace','M',"Glace (liée à l'eau)",'a',187,1190,'GL2',"Un pic de glace qui transperce les ennemis en ligne. Recharge 7 s."],
 ['GL5','Grand froid','M',"Glace (liée à l'eau)",'p',196,1200,'GL2 GL3',"Les ennemis ralentis ont 10 % de chance d'être gelés pendant 1 s."],
-['GL6','Prison de glace','M',"Glace (liée à l'eau)",'a',191,1310,'GL4 GL5',"Canalise 0,4 s, puis des pics de glace repoussent les ennemis des bords vers le centre et les y gèlent pendant 2 s. Recharge 16 s."],
+['GL6','Prison de glace','M',"Glace (liée à l'eau)",'a',191,1310,'GL4 GL5',"Canalise 0,4 s. Sept crêtes de glace fendent le sol, repoussent les ennemis vers le centre et les y gèlent pendant 2 s. Recharge 16 s."],
 ['GL7','Zéro absolu','M',"Glace (liée à l'eau)",'k',191,1420,'GL6',"Les ennemis gelés subissent +50 % de dégâts."],
 
 ['AI1',"Magie de l'air",'M','Air','e',206,480,'M5',"+15 % de dégâts d'air."],
@@ -834,7 +834,7 @@ ART.beast=(c,kind,x,y,r,f,o={})=>{
 
 </script>
 <script src="matieres-sortileges.js?v=gestes3"></script>
-<script src="sillage-glace.js?v=2"></script>
+<script src="../godot/aldoria/v1/prison.js?v=sillage-1"></script>
 <script>
 {
 'use strict';
@@ -946,7 +946,7 @@ const stageId=labQuery.get('scene');
 const actorScenes={duel:'Passe d’armes · garde',pounce:'Bond et morsure · loup',maul:'Frappe lourde · brute'};
 const potionScenes=['AL2','AL3','AL4','AL5','XP1','XP2'];
 const statusScenes={...actorScenes,venin:'Poison',mix:'Gel et poison',choc:'Collision contre un rocher'};
-const iceWakeScene=stageId==='GL6'&&labQuery.get('variante')==='sillage';
+const iceWakeScene=stageId!=='GL6'||labQuery.get('variante')==='sillage';
 let waitForPair=stageId==='GL6'&&labQuery.has('comparaison')&&window.parent!==window;
 if(waitForPair)window.addEventListener('message',event=>{
   if(event.source===window.parent&&event.origin===location.origin&&event.data==='aldoria-jouer-gl6')waitForPair=false;
@@ -962,7 +962,7 @@ function stageFrame(id,variant,paired=false){
   frame.className='spell-frame';frame.tabIndex=-1;return frame;
 }
 function showcase(id){
-  $('#det').querySelector('h3').after(stageFrame(id));
+  $('#det').querySelector('h3').after(stageFrame(id,id==='GL6'?'sillage':undefined));
 }
 function openStudio(){
   show('scr-game');G.paused=true;
@@ -1010,7 +1010,7 @@ function prepareScene(){
   const a=abil(id),p=G.p;
   G.scene={id,age:0,cast:false,strike:false,period:1.7+(a.chan||0)+(a.delay||0)+Math.max(a.dur||0,a.root||0,a.freeze||0,a.stun||0,a.b==='inv'?3:0,stageId==='venin'||stageId==='mix'?5:1.1)};
   if(actorScenes[stageId])G.scene.period=3.6;
-  if(id==='GL6')G.scene.period+=SpellArt.prisonTravel;
+  if(id==='GL6')G.scene.period+=IceWake.travel;
   if(potionScenes.includes(stageId))G.scene.period=stageId==='AL4'||stageId==='XP1'?6.3:2.6;
   G.P=[];G.F=[];G.E=[];G.A=[];G.V=[];G.Z=[];G.W=[];G.TG=[];G.tmp=[];G.bub=[];
   G.banner=null;G.dlg=null;G.over=false;G.hitstop=0;G.finishSlow=0;G.fires=[];G.global={slowT:0,slow:0,freeze:0};
@@ -2821,7 +2821,8 @@ function cast(i,fromChan){
     case 'lava':
       G.Z.push({spell:id,x:p.x,y:p.y,r:a.r,cone:{a:ang,half:a.half},t:0,dur:a.dur,delay:0,inst:a.dmg,dps:a.dps,burn:.12,el:'feu',from:'p',done:false,tick:.5});break;
     case 'zone':{
-      const visualDuration={TE3:.93,D2:a.root,MA4:.72,GL6:SpellArt.prisonTravel+a.freeze};
+      if(id==='GL6'){G.Z.push(IceWake.create(tx,ty,a));break}
+      const visualDuration={TE3:.93,D2:a.root,MA4:.72};
       G.Z.push({spell:id,softGround:a.softGround,rain:a.rain,rainCol:a.rainCol,x:tx,y:ty,r:a.r,t:0,dur:a.dur||visualDuration[id]||.3,delay:a.delay||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});
       break;
     }
@@ -3585,25 +3586,6 @@ function advanceWhirl(p,dt){
   }
   if(spin.t<=.00001)delete p.buffs.spin;
 }
-function advanceIceWall(z,dt){
-  if(z.done)return;
-  const travel=SpellArt.prisonTravel,front=IceWake.radius(z,z.t/travel);
-  z.caught??=new Set();
-  for(const e of G.E){
-    if(e.hp<=0||e.dummy||!inZ(z,e))continue;
-    const d=dist(e,z);
-    if(d+e.r<front&&!z.caught.has(e))continue;
-    z.caught.add(e);e.iceWallUntil=G.t+dt*1.5;
-    if(d>front){const move=Math.min(d-front,dt*z.r*3);
-      const angle=Math.atan2(z.y-e.y,z.x-e.x);
-      for(let left=move;left>.001;left-=6)step(e,angle,Math.min(6,left));
-    }
-  }
-  if(z.t<travel)return;
-  z.done=true;
-  for(const e of G.E)if(e.hp>0&&(z.caught.has(e)||inZ(z,e)))hitE(e,z.inst,z.el,{freeze:z.freeze});
-  z.caught.clear();
-}
 function advanceRoll(p,dt){
   const dx=Math.cos(p.roll.a)*520*dt,dy=Math.sin(p.roll.a)*520*dt,f=dashFraction(p,dx,dy);
   p.roll.t-=dt;p.x+=dx*f;p.y+=dy*f;clampW(p);pushOut(G.l,p,true);
@@ -3751,7 +3733,7 @@ function update(dt){
   updFires(dt);
   for(const z of G.Z){z.t+=dt;if(z.vx){z.x+=z.vx*dt;z.y+=z.vy*dt}
     if(z.visualOnly||z.t<z.delay)continue;
-    if(z.spell==='GL6'){advanceIceWall(z,dt);continue}
+    if(z.spell==='GL6'){IceWake.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
     if(z.from==='p'){
       if(!z.done){if(z.el==='feu'&&z.from==='p'){if(z.cone){for(const q of [0.35,0.7])igniteAt(z.x+Math.cos(z.cone.a)*z.r*q,z.y+Math.sin(z.cone.a)*z.r*q,z.r*0.2)}else igniteAt(z.x,z.y,z.r)}z.done=true;if(z.inst||z.freeze||z.root)for(const e of G.E)if(inZ(z,e))hitE(e,z.inst||0.01,z.el,{freeze:z.freeze,root:z.root});if(!z.cone&&!SpellArt.has(z.spell))fx('ring',z.x,z.y,z.r,elCol(z.el))}
       z.tick-=dt;if(z.tick<=0){z.tick=0.5;for(const e of G.E)if(inZ(z,e)){if(z.dps)hitE(e,z.dps,z.el,{dot:true});if(z.burn){const cur=e.dot.find(x=>x.burn);const bd=BASE*mult('feu')*z.burn;if(cur){cur.t=Math.max(cur.t,2);cur.dps=Math.max(cur.dps,bd)}else e.dot.push({dps:bd,t:2,el:'feu',burn:1})}if(z.slow)e.slow={v:z.slow,t:0.6};if(z.blind)e.blind=0.6}}}

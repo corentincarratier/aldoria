@@ -170,6 +170,7 @@ Inchangé. 5 classes disposées autour du personnage, dans le sens des aiguilles
 - **Archer** : **Longue vue**, **Flèche perçante**, **Pointe lestée** ; côté Puissance **Tir lourd** (pendant 8 s : +100 % de dégâts, −30 % de vitesse d'attaque) et **Tireur embusqué** ; côté Agilité vitesse, flèches multiples, **Flèche de recul** [Validé, remplace Roulade : une grosse flèche qui fait de lourds dégâts au premier ennemi et te projette en arrière ; recharge 7 s], Lecture des trajectoires.
 
 ### Magicien
+- **Prison de glace [Validé]**. Sept crêtes de glace fendent le sol depuis les bords de la zone, ramènent les ennemis au centre puis les gèlent. La V1 reprend les cristaux agrandis de l’atelier.
 - **Tronc** : Attaque magique, Esprit vif et Esprit affûté, Concentration, Puissance arcanique, Barrière arcanique, Éveil élémentaire.
 - **4 éléments de base** :
   - Terre : Pics de roche, Sables mouvants, Séisme, **Maître des roches** ;

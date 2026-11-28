@@ -3,7 +3,6 @@ extends Node2D
 @export var save_file := "user://aldoria_v1_godot.json"
 var inclinee := false
 const SOURCE := "res://v1/"
-const CRISTAUX: Texture2D = preload("res://v1/prison-cristaux.webp")
 var region_paths: Dictionary
 var slots: Dictionary = {}
 var region_id := ""
@@ -41,16 +40,10 @@ func _ready() -> void:
 	var settings := {"regions":definitions, "saves":slots, "moderator":true, "inclinee":inclinee, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
-	var prison := FileAccess.get_file_as_string(SOURCE + "prison.js")
-	var image_cristaux := CRISTAUX.get_image()
-	if image_cristaux.is_compressed():
-		image_cristaux.decompress()
-	var atlas := "data:image/png;base64," + Marshalls.raw_to_base64(image_cristaux.save_png_to_buffer())
-	html = html.replace("/*ALDORIA_PRISON*/", prison.replace("/*ATLAS_CRISTAUX*/", atlas))
 	var scenario := SOURCE + "scenario.js"
 	if FileAccess.file_exists(scenario):
 		html = html.replace("/*ALDORIA_SCENARIO*/", FileAccess.get_file_as_string(scenario))
-	var includes := {"CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","GAME":"regles.js"}
+	var includes := {"PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","GAME":"regles.js"}
 	for key in includes:
 		html = html.replace("/*ALDORIA_" + key + "*/", FileAccess.get_file_as_string(SOURCE + includes[key]))
 	html = html.replace("/*ALDORIA_SETTINGS*/", "window.aldoriaSettings=" + JSON.stringify(settings).replace("<", "\\u003c") + ";")
