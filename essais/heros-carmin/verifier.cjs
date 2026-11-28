@@ -41,8 +41,10 @@ async function verify() {
     await page.selectOption('#action','idle');
     const before=await capture();await page.selectOption('#weapon','none');await seek(300);
     assert.notEqual(before,await capture());
-    await page.click('summary');
+    await page.click('#reference summary');
     assert(await page.locator('#old').evaluate(c=>c.width>0&&c.height>0));
+    await page.click('#script-cape summary');
+    assert(await page.getByText('Première foulée.',{exact:true}).isVisible());
     await page.setViewportSize({width:390,height:844});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.locator('#ports').scrollIntoViewIfNeeded();
@@ -65,15 +67,20 @@ async function verify() {
     await seek(500);
     assert.equal(await page.locator('#weapon').inputValue(),'none');
     assert((await page.locator('#time').textContent()).endsWith('/ 0,70 s'));
-    const film=page.locator('#frappe video');
-    await film.scrollIntoViewIfNeeded();
-    await film.evaluate(async video=>{
-      video.muted=true;
-      await video.play();
-      video.pause();
-    });
-    assert(await film.evaluate(v=>v.duration>3 && v.videoWidth>0));
+    for(const section of ['frappe','cape-vive']) {
+      const film=page.locator('#'+section+' video');
+      await film.scrollIntoViewIfNeeded();
+      await film.evaluate(async video=>{
+        video.muted=true;
+        await video.play();
+        video.pause();
+      });
+      assert(await film.evaluate(v=>v.duration>3 && v.videoWidth>0));
+    }
     const studies=[
+      ['Trajet à taille de jeu','cape-study','sword','1','1'],
+      ['Demi-tour et freinage au ralenti','cape-study','sword','1','.5'],
+      ['Pendant la marche','walk','sword','1','1'],
       ['Frappe à taille de jeu','sword','sword','1','1'],
       ['Frappe agrandie au ralenti','sword','sword','4','.5'],
       ['Arrêt sur le retour haut','sword','sword','4','1'],
@@ -85,6 +92,12 @@ async function verify() {
       await page.waitForSelector('[data-ready="true"]');
       for(const [control,value] of [['action',id],['weapon',gear],['zoom',zoom],['rate',rate]])
         assert.equal(await page.locator('#'+control).inputValue(),value,label+' '+control);
+      if(id==='cape-study'){
+        await seek(940);
+        assert.equal(await page.locator('#phase').textContent(),'Repos');
+        assert((await page.locator('#time').textContent()).endsWith('/ 8,00 s'));
+        assert(await page.locator('#shield').isDisabled());
+      }
       if(label.includes('Arrêt')) {
         assert((await page.locator('#time').textContent()).startsWith('1,16 /'));
         assert.equal(await page.locator('#play').getAttribute('aria-label'),'Lecture');

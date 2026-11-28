@@ -9,7 +9,7 @@ const HEM = [-4.7, -.62, 1.25, 1.5, -.65, .37, -.7, -4.8];
 const WIDTH = SELVAGE.length;
 // Le col suit la nuque en fer à cheval. Dix points de couture prennent le bord
 // intérieur, les trois rangées suivantes portent l'ampleur de l'empiècement.
-const NECK=4, YOKE_WIDTH=19, YOKE_RADIUS=[0,.28,.63,1];
+const YOKE_WIDTH=19, YOKE_RADIUS=[0,.28,.63,1];
 const BACK=YOKE_WIDTH*YOKE_RADIUS.length;
 export const collarAnchorIndices=Object.freeze(Array.from({length:10},(_,i)=>i*2));
 // Deux plis de l'empiècement, à mi-chemin entre la couture et la lisière.
@@ -26,36 +26,49 @@ const delta = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const crossZ = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 
-function patron(body, row, col) {
-  const u=ROW[row], side=SELVAGE[col];
-  const walking=clamp(body.speed/47,0,1), running=clamp(body.run,0,1);
-  const tuck=body.roll == null ? 0 : smooth(Math.sin(Math.PI*clamp(body.roll,0,1)));
-  const stride=TAU*body.phase;
-  const flutter=(.16*walking+.75*running)*(1-tuck);
+const stillAir={across:0,astern:0,strength:0,run:0,beat:0,turn:0,brake:0,twist:0};
+
+// Un pli traverse la largeur de l'étoffe. Son déphasage longitudinal provient
+// du temps de transmission de la pression entre les rangées (stepDrape).
+function foldPulse(air,side) {
+  return air.strength*(.76*Math.sin(air.beat+side*1.18)+.24*Math.sin(2*air.beat-side*.84));
+}
+// À l'arrêt, un souffle de faible amplitude se transmet depuis le haut du dos.
+function breath(body,air,delay) {
+  if(body.time==null || body.roll!=null)return 0;
+  const quiet=1-clamp((air.strength+Math.abs(air.turn))/.14,0,1);
+  return quiet*Math.sin((body.time-delay)*TAU/2.65);
+}
+function patron(body,row,col,air=stillAir) {
+  const u=ROW[row], side=SELVAGE[col], edge=Math.abs(side);
+  const tuck=body.roll==null?0:smooth(Math.sin(Math.PI*clamp(body.roll,0,1)));
+  const str=air.strength*(1-tuck),running=air.run*(1-tuck);
+  const windX=air.across*(1-tuck),windY=air.astern;
+  const wave=foldPulse(air,side)*(1-tuck);
+  const flare=.29*str+.76*running;
+  const tilt=(.097+flare*(.63+.37*Math.max(0,windY))+.24*wave)*(1-.85*tuck);
   const reach=(LENGTH+HEM[col]*u)*u;
-  // L’angle de l'étoffe change, sa longueur déroulée reste presque constante.
-  const tilt=(.097-.083*walking+1.11*running)*(1-.87*tuck);
-  const edge=Math.abs(side);
+  const sail=reach*Math.sin(tilt);
   const spread=Math.sin(Math.PI*u*.83);
-  const half=8.65+spread*(1.2+3.15*running)-1.9*u*u*u;
-  // Les deux plis partent de la nuque, s'écartent, puis se recourbent
-  // au bord libre. Aux coins, le revers remonte vers la hanche.
+  const half=8.65+spread*(1.2+3.15*running)-1.9*u**3;
   const fan=(1-u)*(.32+.68*edge**1.2)+u;
-  const fold=CREASE[col]*(.45+1.12*spread)*(1-.19*running);
-  const span=col<=NECK?col/NECK:(col-NECK)/(WIDTH-1-NECK);
-  const arch=Math.sin(Math.PI*span)**2;
-  const mobile=.22*arch*(1-u)+.86*Math.sin(Math.PI*u*.57);
-  const ripple=flutter*mobile*Math.sin(stride-3.8*u+side*1.38);
-  const sway=flutter*mobile*Math.sin(stride-2.6*u);
-  // Au repos le pan gauche retombe en dedans du bord de cuir, sans bec latéral.
-  const returnEdge=(1.95+.46*spread)*Math.min(u/.24,1)*Math.max(0,-side)**2.25*(1-.72*running);
-  const x=side*fan*half-1.1*u*u+.85*spread*(1-edge)+sway+tuck*u*u*2.4+returnEdge;
-  const y=2.05+3.08*(1-side*side)+3.5*Math.max(-side,0)**3*(1-u)**2+(3.55-1.23*walking)*Math.sin(Math.min(u/.38,1)*Math.PI/2)
-    +reach*Math.sin(tilt)+fold*Math.cos(tilt)
-    -1.85*(u*edge)**3 +.34*u*Math.sin(side*5.5)+ripple*(.66+.26*CREASE[col]);
-  const z=1.55-.92*side*side-reach*Math.cos(tilt)+fold*Math.sin(tilt)
-    +ripple*(.40+.57*u)+flutter*u*u*.55*side;
-  return [x,y+1.8*(1-u)**3,z-1.48*(1-u)**4];
+  const fold=CREASE[col]*(.45+1.12*spread)*(1+.32*wave+.23*side*windX);
+  const transverse=clamp(windX*1.23,-.94,.94);
+  const returning=(1.95+.46*spread)*Math.min(u/.24,1)*Math.max(0,-side)**2.25*(1-.72*running);
+  const flex=Math.sin(Math.PI*(.06+.48*u));
+  const yaw=air.turn*(1-tuck);
+  const across=side*fan*half,twist=air.twist*(1-tuck);
+  const resting=breath(body,air,.12+.22*u);
+  const x=.09*u*resting+across*Math.cos(twist)-1.1*u*u+.85*spread*(1-edge)+returning+tuck*u*u*2.4
+    +sail*transverse+flex*(2.7*wave+2.4*yaw)+u*wave*(1.22+side*.77);
+  const y=2.05+(.12+.20*u)*resting+across*Math.sin(twist)+3.08*(1-side*side)+3.5*Math.max(-side,0)**3*(1-u)**2
+    +(3.55-.86*str)*Math.sin(Math.min(u/.38,1)*Math.PI/2)
+    +sail*Math.sqrt(1-transverse**2)+fold*Math.cos(tilt)-1.85*(u*edge)**3
+    +.34*u*Math.sin(side*5.5)+1.8*(1-u)**3+flex*(1.53*wave+1.32*side*yaw)
+    +air.brake*(1-tuck)*spread*(2.1+side);
+  const z=1.55+(.11+.18*u)*resting-.92*side*side-reach*Math.cos(tilt)+fold*Math.sin(tilt)-1.48*(1-u)**4
+    +flex*wave*(2.0+.58*side)+spread*(side*yaw*1.6+str*(1-edge)*1.23);
+  return [x,y,z];
 }
 
 // Le bord intérieur longe le cou. De part et d’autre, la grande pièce s’évase
@@ -63,7 +76,7 @@ function patron(body, row, col) {
 // L'encoche à gauche épouse le cuir puis s'évase sur son bord arrière.
 const leftLobe=[[-6.40,-3.45,2.5],[-7.04,-2.12,2.38],[-7.85,.18,2.07],[-8.58,2.93,1.68],
   [-9.64,4.74,1.15],[-9.60,5.77,.76],[-7.82,6.96,.72],[-5.27,7.89,.85],[-2.66,8.38,.84]];
-function yokePattern(body,r,c,turn,brake) {
+function yokePattern(body,r,c,air=stillAir) {
   const u=YOKE_RADIUS[r], t=(c-9)/9, theta=t*2.14;
   const sa=Math.sin(theta), ca=Math.cos(theta);
   const inner=[4.1*sa,.15+3.28*ca,2.08+.30*ca];
@@ -71,21 +84,20 @@ function yokePattern(body,r,c,turn,brake) {
   const x=inner[0]+u*(outer[0]-inner[0]);
   const y=inner[1]+u*(outer[1]-inner[1]);
   const arch=Math.sin(Math.PI*u);
-  const running=clamp(body.run,0,1), side=Math.sin(theta);
+  const side=Math.sin(theta),pulse=foldPulse(air,side),resting=breath(body,air,.12*u)*u;
   const crease=Math.cos(2.6*theta+.27); // Revers plus étroit à l'épaule de cuir.
-  const pulse=Math.cos(3.35*theta+u*1.8+body.phase*TAU);
-  const strain=turn*side+.46*brake*(.52+side);
-  return [x+arch*(.23*crease+.48*strain),
-    y+u*(.51*strain+.26*running*pulse),
-    inner[2]+u*(outer[2]-inner[2])+arch*(.72+.68*crease+.78*strain)+
-      u*(running*.31*pulse+brake*.47)-.53*u**3];
+  const strain=air.turn*side+.63*air.brake*(.52+side)+.48*air.across*side;
+  return [x+arch*(.23*crease+1.04*strain)+u*(.68*pulse+.92*air.across),
+    y+.14*resting+u*(1.24*strain+.79*pulse+.46*air.strength),
+    inner[2]+.12*resting+u*(outer[2]-inner[2])+arch*(.72+.68*crease+1.14*strain)+
+      u*(.72*pulse+air.brake*.76)-.53*u**3];
 }
 
 const seams=[], bridge=[];
 const rest={speed:0,run:0,roll:null,phase:0};
 const restShape=[];
 for(let r=0;r<YOKE_RADIUS.length;r++)for(let c=0;c<YOKE_WIDTH;c++)
-  restShape.push(yokePattern(rest,r,c,0,0));
+  restShape.push(yokePattern(rest,r,c));
 for(let r=0;r<ROW.length;r++)for(let c=0;c<WIDTH;c++)restShape.push(patron(rest,r,c));
 function seam(a,b,stretch) {
   seams.push([a,b,distance(restShape[a],restShape[b])*stretch]);
@@ -124,7 +136,7 @@ while(high<rightJoin||low<WIDTH-1) {
 seam(rim(high),BACK+low,1.10);
 
 export function createDrape() {
-  return {points:[],previous:[],shoulder:null,right:null,speed:0,turn:0,brake:0};
+  return {points:[],previous:[],shoulder:null,right:null,root:null,history:[],clock:0,quiet:0};
 }
 
 function separate(point,normal,offset) {
@@ -161,53 +173,112 @@ function clearArmor(p,i,back,inner,up,behind) {
     if(upperJoin(i))clearPlane(p,back);
   }
 }
-function followPose(p,target,limit) {
-  const d=distance(p,target);
-  if(d<=limit)return;
-  const k=limit/d;
-  for(let j=0;j<3;j++)p[j]=target[j]+(p[j]-target[j])*k;
+// Le vent apparent est la vitesse du terrain relative au costume. La direction
+// est mémorisée dans le monde : au pivot le bas reçoit encore le vent de l'aller.
+function pressure(state,body,center,right,behind,dt,reset) {
+  const root=body.root,old=state.history.at(-1);
+  let vx=-behind[0]*body.speed,vy=-behind[1]*body.speed,rotation=0,braking=0;
+  if(!reset && dt>0) {
+    vx=(root[0]-state.root[0])/dt;vy=(root[1]-state.root[1])/dt;
+    // Le balancement du thorax déplace aussi l'air quand le bassin reste sur place.
+    vx+=.36*((center[0]-state.shoulder[0])/dt-vx);
+    vy+=.36*((center[1]-state.shoulder[1])/dt-vy);
+    rotation=clamp(dot(delta(right,state.right),behind)/dt*.24,-1.25,1.25);
+    braking=clamp((old.speed-body.speed)/dt/135,0,1);
+  }
+  const k=reset?1:1-Math.exp(-dt*22);
+  const damp=(a,b)=>a+(b-a)*k;
+  const speed=Math.hypot(vx,vy);
+  const target={time:state.clock,wx:-vx/88,wy:-vy/88,rx:right[0],ry:right[1],
+    str:clamp(speed/88,0,1.25),run:body.run,beat:body.phase*TAU,
+    turn:rotation,brake:braking,speed:body.speed};
+  if(!reset && old) {
+    for(const key of ['wx','wy','str','turn','brake'])target[key]=damp(old[key],target[key]);
+  }
+  if(reset){state.history=[];state.quiet=0;}
+  if(!old||reset||dt>0)state.history.push(target);
+  while(state.history.length>1 && state.history[1].time<state.clock-.36)state.history.shift();
+  state.root=root.slice();state.shoulder=center;state.right=right;
 }
-
+function airAt(state,delay,right,behind) {
+  const t=state.clock-delay,history=state.history;
+  let i=history.length-1;
+  while(i>0&&history[i].time>t)i--;
+  const a=history[i],b=history[i+1]||a;
+  const k=clamp((t-a.time)/Math.max(1e-8,b.time-a.time),0,1);
+  const get=key=>a[key]+k*(b[key]-a[key]);
+  const wx=get('wx'),wy=get('wy'),rx=get('rx'),ry=get('ry');
+  const angle=Math.atan2(rx*behind[0]+ry*behind[1],rx*right[0]+ry*right[1]);
+  return {across:clamp(wx*right[0]+wy*right[1],-1.25,1.25),
+    astern:clamp(wx*behind[0]+wy*behind[1],-1,1),
+    strength:get('str'),run:get('run'),beat:get('beat'),turn:get('turn'),brake:get('brake'),
+    twist:clamp(angle,-1.3,1.3)};
+}
 export function stepDrape(state,body,dt) {
   const center=body.point(0,0,0),right=delta(body.point(1,0,0),center);
   const behind=delta(body.point(0,1,0),center),up=delta(body.point(0,0,1),center);
   const back=pauldronBackPlane(body),inner=pauldronCollarPlane(body);
   const reset=!state.shoulder||distance(center,state.shoulder)>55;
-  if(reset){state.turn=0;state.brake=0;}
-  else if(dt>0) {
-    const fall=1-Math.exp(-dt*9);
-    const rotation=dot(delta(right,state.right),behind)/dt;
-    state.turn+=fall*(clamp(rotation*.22,-1,1)-state.turn);
-    state.brake+=fall*(clamp((state.speed-body.speed)/dt/130,0,1)-state.brake);
-  }
-  state.shoulder=center;state.right=right;state.speed=body.speed;
+  state.clock=reset?0:state.clock+dt;
+  const carried=reset?[0,0,0]:delta(body.root,state.root);
+  pressure(state,body,center,right,behind,dt,reset);
   const tuck=body.roll==null?0:smooth(Math.sin(Math.PI*clamp(body.roll,0,1)));
   const goals=[];
-  for(let r=0;r<YOKE_RADIUS.length;r++)for(let c=0;c<YOKE_WIDTH;c++)
-    goals.push(body.point(...yokePattern(body,r,c,state.turn,state.brake)));
-  for(let r=0;r<ROW.length;r++)for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(body,r,c)));
+  for(let r=0;r<YOKE_RADIUS.length;r++) {
+    const air=airAt(state,.022*YOKE_RADIUS[r],right,behind);
+    for(let c=0;c<YOKE_WIDTH;c++)goals.push(body.point(...yokePattern(body,r,c,air)));
+  }
+  for(let r=0;r<ROW.length;r++) {
+    const air=airAt(state,.023+.205*ROW[r],right,behind);
+    for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(body,r,c,air)));
+  }
   goals.forEach((p,i)=>clearArmor(p,i,back,inner,up,behind));
   if(reset) {
     state.points=goals;state.previous=goals.map(p=>[...p]);return state;
   }
   const now=state.points,previous=state.previous;
-  const walking=clamp(body.speed/47,0,1)*(1-clamp(body.run,0,1));
+  const gust=state.history.at(-1);
+  const activity=clamp(gust.str+.54*Math.abs(gust.turn),0,1);
+  if(activity<.065)state.quiet+=dt;else state.quiet=0;
+  const settle=smooth(clamp((state.quiet-.12)/.37,0,1));
+  const carriedFraction=.93-.30*body.run;
   for(let i=0;i<now.length;i++) {
     if(pinned(i)) {now[i]=goals[i];previous[i]=[...goals[i]];continue;}
     if(dt<=0)continue;
-    const yoke=i<BACK;
-    const u=yoke?YOKE_RADIUS[Math.floor(i/YOKE_WIDTH)]:ROW[Math.floor((i-BACK)/WIDTH)];
-    const stiffness=yoke?260+185*(1-u):82+193*walking+132*(1-u)**2+195*tuck;
-    const memory=Math.exp(-(10.3+3.7*(1-u)+7*tuck)*dt);
+    const yoke=i<BACK, row=yoke?Math.floor(i/YOKE_WIDTH):Math.floor((i-BACK)/WIDTH);
+    const u=yoke?YOKE_RADIUS[row]:ROW[row];
+    // Le patron exerce surtout un rappel de courbure par rapport au rang voisin.
+    // Seuls les dix points cousus reçoivent une position imposée.
+    const parent=yoke?Math.max(0,row-1)*YOKE_WIDTH+i%YOKE_WIDTH:
+      row>0?i-WIDTH:rim(leftJoin+Math.round((i-BACK)%WIDTH*(rightJoin-leftJoin)/(WIDTH-1)));
+    const stiffness=yoke?205+130*(1-u):106-49*u+175*tuck+115*settle;
+    const coupling=yoke?.38*u:.44+.26*u;
+    const memory=Math.exp(-(12.3-5.0*activity+3.0*(1-u)+7*tuck+4*settle)*dt);
     for(let k=0;k<3;k++) {
       const p=now[i][k];
-      now[i][k]+=(p-previous[i][k])*memory+(goals[i][k]-p)*stiffness*dt*dt;
+      const target=goals[i][k]+coupling*(now[parent][k]-goals[parent][k]);
+      // L'amortissement agit relativement au corps. Soustraire la translation
+      // commune évite une traction permanente qui raidissait le pan à la marche.
+      const drift=carried[k]*(1-memory)*carriedFraction;
+      now[i][k]+=(p-previous[i][k])*memory+drift+(target-p)*stiffness*dt*dt;
       previous[i][k]=p;
     }
   }
   if(dt<=0)return state;
   const origin=dot(center,behind);
+  // Résistance à la flexion transversale : une bande peut se plisser, mais ses
+  // deux lisières ne se replient pas ensemble lors d'un brusque changement de cap.
+  const widths=ROW.map((_,r)=>{
+    const j=BACK+r*WIDTH,d=delta(goals[j+WIDTH-1],goals[j]),len=Math.hypot(...d);
+    return {axis:d.map(v=>v/len),minimum:len*(.72-.23*tuck)};
+  });
   for(let pass=0;pass<5;pass++) {
+    for(let r=0;r<ROW.length;r++) {
+      const j=BACK+r*WIDTH,{axis,minimum}=widths[r];
+      const missing=minimum-dot(delta(now[j+WIDTH-1],now[j]),axis);
+      if(missing<=0)continue;
+      for(let c=0;c<WIDTH;c++)for(let k=0;k<3;k++)now[j+c][k]+=.23*missing*.5*SELVAGE[c]*axis[k];
+    }
     for(const [a,b,len] of seams) {
       const p=now[a],q=now[b],d=distance(p,q);
       if(d<=len)continue;
@@ -218,10 +289,7 @@ export function stepDrape(state,body,dt) {
     }
     for(let i=0;i<now.length;i++) {
       if(pinned(i))continue;
-      if(i<BACK) {
-        const u=YOKE_RADIUS[Math.floor(i/YOKE_WIDTH)];
-        followPose(now[i],goals[i],.34+1.39*u);
-      } else {
+      if(i>=BACK) {
         const j=i-BACK,col=j%WIDTH,u=ROW[Math.floor(j/WIDTH)];
         separate(now[i],behind,origin+1.4+2.45*(1-SELVAGE[col]**2)+1.6*Math.sin(Math.PI*u*.88));
       }

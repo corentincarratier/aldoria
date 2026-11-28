@@ -19,6 +19,18 @@ for(const [id,duration] of Object.entries(durations)) {
   }
 }
 const scheduled=t=>studyBody('take',t);
+const capeStudy=t=>presentationBody('cape-study',t,0,'sword');
+const stopped=capeStudy(6.50);
+for(let tick=0;tick<=durations['cape-study']*120;tick++) {
+  const t=tick/120,body=capeStudy(t);
+  assert.equal(body.roll,null);assert.equal(body.prop.kind,'sword');
+  const feet=t<6.5?scheduled(t):stopped;
+  for(const side of [0,1])near(distance(body.legs[side].ankle,feet.legs[side].ankle),0);
+  if(t>=6.5) {
+    near(body.speed,0);near(distance(body.root,stopped.root),0);
+    assert(body.legs.every(leg=>leg.contact));
+  }
+}
 const support=b=>b.legs[0].bootPoint(0,-5.7,-2.7);
 const pivot=support(scheduled(4.54));
 for(let i=0;i<=50;i++)near(distance(support(scheduled(4.54+i/120)),pivot),0);
@@ -106,18 +118,25 @@ for(const weapon of ['none','sword','bow']) {
 // Une face de tissu doit rester entièrement du même côté de l'un des deux
 // plans qui séparent la coque de l'empiècement et du grand pan, y compris à la jonction.
 assert.equal(collarAnchorIndices.length,10);
-for(const id of ['sword','sword-walk','heavy','strafe','roll','take','turn']) {
+for(const id of ['sword','sword-walk','heavy','strafe','roll','take','turn','cape-study']) {
   const cloth=createDrape(),duration=weaponClips[id]?.duration??durations[id];
-  let initial;
+  let initial,restHem;
   const movement=[0,0];
   for(let tick=0;tick<=Math.round(duration*120);tick++) {
-    const body=presentationBody(id,tick/120,id==='strafe'?Math.PI/2:0);
+    const body=presentationBody(id,tick/120,id==='strafe'?Math.PI/2:0,id==='cape-study'?'sword':'none');
     stepDrape(cloth,body,tick?1/120:0);
     const center=body.point(0,0,0);
     const axes=[[1,0,0],[0,1,0],[0,0,1]].map(v=>body.point(...v).map((x,i)=>x-center[i]));
     const local=p=>axes.map(axis=>axis.reduce((s,v,i)=>s+v*(p[i]-center[i]),0));
     const tracked=[...collarAnchorIndices,...collarFoldIndices].map(i=>local(cloth.points[i]));
     if(tick===0)initial=tracked;
+    if(id==='cape-study') {
+      const hem=local(cloth.points.at(-4));
+      if(tick===0)restHem=hem;
+      // L'ourlet est encore en l'air quand le bassin s'arrête puis revient sur le dos.
+      if(tick===Math.round(6.16*120))assert(distance(hem,restHem)>10);
+      if(tick===duration*120)assert(distance(hem,restHem)<2);
+    }
     collarAnchorIndices.forEach((_,i)=>near(distance(tracked[i],initial[i]),0));
     collarFoldIndices.forEach((_,i)=>{
       const j=collarAnchorIndices.length+i;

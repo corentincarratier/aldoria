@@ -10,7 +10,7 @@
 <header class="masthead"><div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#8d3748" d="M14 1 27 25l-9-3-4 9-4-9-9 3z"/><path fill="#e3b5a3" d="m14 7 1 11-5 3z"/></svg><b>ALDORIA</b></div><span class="division"></span><span>Atelier artistique</span><a class="notes" href="https://github.com/corentincarratier/aldoria/blob/main/essais/heros-carmin/README.md">Dossier artistique <span aria-hidden="true">↗</span></a></header>
 <main>
   <div class="intro"><div><p class="type">Étude de personnage</p><h1>L’aventurier carmin</h1></div><p class="view-note"><i></i> Vue zénithale</p></div>
-  <nav class="study-nav" aria-label="Études du héros"><a href="#frappe">Le grand slash</a><a href="#ports">Études de ports d’armes</a><a href="#mouvements">Mouvements et roulades</a></nav>
+  <nav class="study-nav" aria-label="Études du héros"><a href="#cape-vive">La cape en mouvement</a><a href="#frappe">Le grand slash</a><a href="#ports">Études de ports d’armes</a><a href="#mouvements">Mouvements et roulades</a></nav>
   <div class="workspace" id="lecteur">
     <section class="viewer" aria-label="Présentation du personnage">
       <div class="viewbar"><div class="segmented" aria-label="Mode de présentation"><button id="single" aria-pressed="true">Vue seule</button><button id="compare" aria-pressed="false">Comparer les fonds</button></div>
@@ -33,11 +33,33 @@
       <div class="shadow-row"><label class="check"><input type="checkbox" id="cape" checked> Cape carmin</label><label class="check"><input type="checkbox" id="shadow" checked> Ombre portée</label><label id="ground-control" class="check" hidden><input type="checkbox" id="ground" checked> Repères d’appui au sol</label></div>
     </aside>
   </div>
+  <section id="cape-vive" class="study-prints" aria-labelledby="cape-title">
+    <h2 id="cape-title">La cape en mouvement</h2>
+    <div class="slash-layout">
+      <div class="slash-film"><video controls playsinline preload="none" poster="apercus/cape-en-mouvement.webp" aria-label="Marche à l’épée, course, demi-tour et freinage à caméra fixe, à taille de jeu puis au ralenti"><source src="apercus/cape-en-mouvement.mp4" type="video/mp4"></video>
+        <div class="proof-links"><a href="apercus/cape-en-mouvement.mp4">Ouvrir le film</a><a href="apercus/cape-en-mouvement.mp4#t=8">Voir le passage au ralenti</a></div>
+      </div>
+      <div class="slash-links">
+        <h3>Dans le lecteur</h3>
+        <a href="?animation=cape-study&amp;zoom=1#lecteur">Trajet à taille de jeu</a>
+        <a href="?animation=cape-study&amp;zoom=1&amp;rate=0.5#lecteur">Demi-tour et freinage au ralenti</a>
+        <a href="?animation=cape-study&amp;t=4.75&amp;zoom=1#lecteur">Examiner le pli dans le virage</a>
+        <h3>Port de l’épée</h3>
+        <a href="?animation=idle&amp;weapon=sword&amp;zoom=2#lecteur">Au repos</a>
+        <a href="?animation=walk&amp;weapon=sword&amp;zoom=1#lecteur">Pendant la marche</a>
+      </div>
+    </div>
+    <details id="script-cape"><summary>Lire le script de la passe</summary>
+      <p><b>Repos et marche.</b> Garde la poignée près de la cuisse et relève légèrement la pointe. L’acier doit se lire à taille de jeu. Raccorde le nouveau port à la montée du grand slash et à sa descente après le retour haut.</p>
+      <p><b>Première foulée.</b> Suspends une seule étoffe à dix coutures autour de la nuque. Les épaules tendent le tissu dès le départ. En course, un pli né près de l’épaule traverse le dos et atteint l’ourlet avec du retard.</p>
+      <p><b>Demi-tour et arrêt.</b> Laisse le bord extérieur poursuivre sa course pendant que le côté intérieur se replie. Quand les pieds se posent, l’ourlet les suit un instant, retombe et retrouve un léger frémissement.</p>
+    </details>
+  </section>
   <section id="frappe" class="study-prints slash-study" aria-labelledby="frappe-title">
     <h2 id="frappe-title">Le grand slash</h2>
     <div class="slash-layout">
       <div class="slash-film"><video controls playsinline preload="none" poster="apercus/grand-slash.webp" aria-label="Repos à l’épée et à l’arc, frappe à vitesse normale puis au ralenti, retour haut et détail du col"><source src="apercus/grand-slash.mp4" type="video/mp4"></video>
-        <div class="proof-links"><a href="apercus/grand-slash.mp4">Film complet</a><a href="apercus/grand-slash.mp4#t=12.10">Gros plan du col</a><a href="apercus/col-avant-apres.webp">Comparer le col avant et après</a></div>
+        <div class="proof-links"><a href="apercus/grand-slash.mp4">Film du premier grand slash</a><a href="apercus/grand-slash.mp4#t=12.10">Gros plan du col</a><a href="apercus/col-avant-apres.webp">Comparer le col avant et après</a></div>
       </div>
       <div class="slash-links">
         <h3>Dans le lecteur</h3>
