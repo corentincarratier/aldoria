@@ -18,6 +18,7 @@ var awaiting_frame := false
 var elapsed := 0.0
 var bow_active := false
 var capture_pending := false
+var surface_portrait: Sprite2D
 var acteur
 var etait_en_visee := false
 var last_pos := Vector2.INF
@@ -64,6 +65,12 @@ func _ready() -> void:
 		web = JavaScriptBridge.get_interface("AldoriaGodot")
 		web_save = JavaScriptBridge.create_callback(_on_web_save)
 		web.mount(html, web_save)
+		if web.canCopyPortrait():
+			get_viewport().transparent_bg = true
+			surface_portrait = Sprite2D.new()
+			surface_portrait.centered = false
+			surface_portrait.texture = portrait.get_texture()
+			add_child(surface_portrait)
 	elif ClassDB.class_exists("WebView"):
 		desktop = ClassDB.instantiate("WebView")
 		desktop.full_window_size = true
@@ -152,8 +159,11 @@ func transmettre_sol() -> void:
 	var donnees := PackedByteArray()
 	var format_image := "image/webp"
 	# Dans le projet source, transmettre directement le fichier choisi dans la scène.
-	if FileAccess.file_exists(region.image_du_sol):
-		donnees = FileAccess.get_file_as_bytes(region.image_du_sol)
+	var fond: String = region.image_du_sol
+	if FileAccess.file_exists(fond):
+		donnees = FileAccess.get_file_as_bytes(fond)
+	elif FileAccess.file_exists(fond + ".source"):
+		donnees = FileAccess.get_file_as_bytes(fond + ".source")
 	# L’export Godot peut contenir uniquement la texture importée.
 	if donnees.is_empty():
 		var image := sol.texture.get_image()
@@ -204,7 +214,11 @@ func update_archer(state: Dictionary, dt: float) -> void:
 	viewport_transform.origin = Vector2(48,48) - viewport_transform * pos
 	$PortraitArcher.canvas_transform = viewport_transform
 	outfit_time += dt
-	if outfit_time >= 1.0 / 24.0 and not capture_pending:
+	# Au repos seul le souffle varie. La simulation des appuis continue à chaque tick.
+	var cadence := 24.0
+	if state.get("lowPresentation", false) and distance.is_zero_approx() and not acteur.charging and not acteur.slashing and acteur.roll_left <= 0 and acteur.release_left <= 0:
+		cadence = 12.0
+	if outfit_time >= 1.0 / cadence and not capture_pending:
 		outfit_time = 0.0
 		capture_pending = true
 		$PortraitArcher.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -214,6 +228,13 @@ func send_archer() -> void:
 	capture_pending = false
 	if not bow_active:
 		return
+	if surface_portrait != null:
+		if web.copyPortrait():
+			return
+		# Le navigateur ne fournit pas une image avec transparence.
+		surface_portrait.queue_free()
+		surface_portrait = null
+		get_viewport().transparent_bg = false
 	var pixels: Image = $PortraitArcher.get_texture().get_image()
 	if pixels == null:
 		return

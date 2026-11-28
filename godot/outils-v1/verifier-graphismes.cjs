@@ -25,11 +25,22 @@ const assert=require('node:assert/strict');
         a.enterZone('1,6',{x:795,y:600});
         a.G.dlg=null;a.G.paused=false;a.G.god=true;
       });
+      // Lecture réservée au banc Chromium. Safari peut demander une autorisation
+      // native quand une page relit les pixels d’un canevas.
+      await cv.evaluate(async()=>{
+        const host=window.aldoriaHost;
+        for(let i=0;i<200 && !host.archerReady;i++)await new Promise(r=>setTimeout(r,50));
+        const pixels=host.archer.getContext('2d').getImageData(0,0,96,96).data;
+        if(pixels[3]!==0 || !pixels.some((v,i)=>i%4===3 && v>192))throw Error('Portrait transparent ou opaque');
+      });
       await cv.focus();
       await page.keyboard.press('Escape');
       await frame.locator('#mbox summary').filter({hasText:'Graphismes'}).click();
       const options=frame.locator('#mbox .graphics');
       await options.locator('[data-graphics=preset]').selectOption(profile);
+      if(brune)await frame.locator('#showFrameRate').check();
+      else assert.equal(await frame.locator('#showFrameRate').count(),0);
+      assert.deepEqual(await moteur.locator('#canvas').evaluate(c=>[c.width,c.height]),[96,96]);
       assert.equal(await cv.evaluate(c=>c.width),Math.round(await cv.evaluate(c=>c.getBoundingClientRect().width*devicePixelRatio)*scale));
       await frame.locator('[data-m=resume]').click();
       const before=await cv.evaluate(c=>{
@@ -49,10 +60,26 @@ const assert=require('node:assert/strict');
       assert.ok(sample.stamps.length>2);
       const ms=(sample.stamps.at(-1)-sample.stamps[0])/(sample.stamps.length-1);
       console.log(`${brune?'Brune':'Officiel'} ${profile}: ${(1000/ms).toFixed(1)} FPS, ${ms.toFixed(1)} ms entre dessins`);
+      if(brune)assert.match(await frame.locator('#frameMeter').innerText(),/FPS · [\d.]+ ms/);
+      if(profile==='Faible'){
+        // Échantillon prolongé, avec déplacement dans les deux sens puis retour au repos.
+        await cv.evaluate(()=>{window.paintStamps.length=0});
+        for(const key of ['ArrowLeft','ArrowRight','ArrowLeft','ArrowRight']){
+          await page.keyboard.down(key);await page.waitForTimeout(1000);await page.keyboard.up(key);
+          await page.keyboard.press('Space');
+        }
+        await page.waitForTimeout(6000);
+        const stamps=await cv.evaluate(()=>window.paintStamps);
+        const intervals=stamps.slice(1).map((v,i)=>v-stamps[i]).sort((a,b)=>a-b);
+        assert.ok(intervals.length>2);
+        const mean=(stamps.at(-1)-stamps[0])/intervals.length;
+        console.log(`Faible prolongé: ${(1000/mean).toFixed(1)} FPS; médiane ${intervals[Math.floor(intervals.length*.5)].toFixed(1)} ms; P95 ${intervals[Math.floor(intervals.length*.95)].toFixed(1)} ms`);
+      }
       await page.reload();
       const saved=frame.locator('#scr-home [data-graphics=preset]');
       await saved.waitFor({state:'attached',timeout:90000});
       assert.equal(await saved.inputValue(),profile);
+      if(brune)await frame.locator('#frameMeter').filter({hasText:'FPS'}).waitFor();
       assert.deepEqual(errors,[]);
       await page.close();
     }

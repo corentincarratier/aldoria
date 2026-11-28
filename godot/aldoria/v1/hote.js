@@ -57,6 +57,15 @@ window.aldoriaHost = {
     ctx.restore();
     return true;
   },
+  copyPortrait(surface){
+    // Remplacer aussi les pixels transparents de la pose précédente.
+    ink.globalCompositeOperation='copy';
+    try { ink.drawImage(surface,0,0); }
+    catch { return false; }
+    finally { ink.globalCompositeOperation='source-over'; }
+    this.archerReady=true;
+    return true;
+  },
   outfit(base64){
     const bytes=atob(base64);
     if(bytes.length!==costume.data.length)return;
