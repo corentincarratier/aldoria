@@ -5,6 +5,8 @@ on:
     paths:
       - 'aldoria.html'
       - 'godot/aldoria/v1/prison.js'
+      - 'godot/aldoria/v1/prison-rendu.js'
+      - 'godot/aldoria/v1/presentation.js'
       - 'essais/sortileges.html'
       - 'essais/matieres-sortileges.js'
       - 'essais/tests/prison-de-glace.cjs'

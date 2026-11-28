@@ -1,5 +1,7 @@
 # Historique
 
+Le profil visuel témoin permet de comparer le même combat avec un autre portrait et d’autres cristaux. La secousse de caméra préserve la direction de visée et le bestiaire enregistre les rencontres à toutes les cadences de dessin.
+
 Pendant la charge d’un tir, l’archer conserve 70 % de sa vitesse de marche et le porteur du bâton 25 %.
 
 Au Hameau de Brune, Gaspard indique où mènent les trois routes pavées qui partent de la source.

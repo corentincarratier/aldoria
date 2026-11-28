@@ -28,7 +28,7 @@ La V1 HTML et les sources Godot partagent les mêmes identifiants de compétence
 
 La cour de Brune utilise la même vue du dessus que le jeu. Ses deux accès publics sont la cour d’entraînement et la partie modérateur.
 
-Prison de glace utilise le sillage agrandi validé dans l’atelier. Le jeu HTML, la copie Godot, Brune et l’atelier chargent le même modèle et la même simulation dans `godot/aldoria/v1/prison.js`. Le rayon du front commande le rabattement. Le gel intervient après 0,76 s de traversée et dure 2 s. Les anciens pics restent visibles dans le comparatif.
+Prison de glace utilise le sillage agrandi validé dans l’atelier. Le jeu HTML, la copie Godot, Brune et l’atelier chargent la simulation `godot/aldoria/v1/prison.js` et son dessin `prison-rendu.js`. Le rayon du front commande le rabattement. Le gel intervient après 0,76 s de traversée et dure 2 s. Les anciens pics restent visibles dans le comparatif.
 
 Pour prolonger la DA de Brune, ancrer les détails de métier aux bâtiments réels et les traces de terrain aux données de région. Les échantillons des sols sont raccordés dans leur orientation d’origine. La maçonnerie utilise des rangs de pierres de taille irrégulière. Les supports, les seuils et les petits accessoires sont dessinés à la taille du jeu et n’ajoutent aucune collision.
 
@@ -86,3 +86,16 @@ Une zone peut décrire ses bords à la main (`border`, segments `cliff`, `woods`
 Faire évoluer le jeu par élément. Lors d’une refonte, placer les nouvelles ressources visuelles dans `assets/` et isoler progressivement le dessin ou l’animation concernés des règles de jeu. Par exemple, l’animation de l’archer utilise sa direction et son état de tir fournis par le combat. Changer son apparence doit rester possible en conservant les déplacements, les dégâts et les sauvegardes existants.
 
 Réutiliser la même logique dans les zones et les versions test. Pour une maison, distinguer son apparence de son emplacement et de sa zone de collision. Extraire uniquement ce qui sert au changement en cours, puis vérifier l’élément dans son contexte de jeu.
+
+
+### Contrat de présentation V1
+
+Les régions Godot fournissent les emplacements et la texture du sol. Le monde JS garde les coordonnées, rayons, passages, états, temps, entrées, déplacements, dégâts, IA et données de partie. Les identifiants existants restent les clés de référence, par exemple `1,6` pour une région, `loup` pour une espèce, `doubleThrust` pour une attaque et `GL6` pour Prison de glace. Le type de bâtiment hérité détermine son obstacle. Changer la case d’atlas dans le catalogue conserve cette emprise. Les quatre attaques configurables de Brune utilisent `MonsterAI.attackGeometry` au télégraphe et à l’exécution.
+
+Le catalogue [presentation.js](godot/aldoria/v1/presentation.js) contient les correspondances d’atlas, les remplacements de fonds par région, la teinte du portrait Godot, la taille des cristaux, la pointe des flèches et la densité de pluie. Les profils sont figés au chargement. Le jeu utilise `classique` par défaut. Ajouter `?habillage=temoin` à l’entrée officielle, à la cour ou à l’atelier des sorts permet une comparaison sans écrire le profil dans la partie. Pour remplacer une pose du héros, la scène de portrait reçoit position, direction, phase d’attaque, tension et roulade. Sa physique est désactivée dans le jeu hybride. Les déformations de marche du bestiaire restent dans la mémoire du dessin.
+
+Les observations du bestiaire s’enregistrent au tick du jeu. La visée et l’observation utilisent la caméra avant secousse. La lumière des fissures dépend d’un attribut de l’attaque. Le tirage des particules et de la poussière de qualité est indépendant des décisions et des critiques. Prison de glace fournit au dessin son rayon de front et sa durée de traversée. Séisme, Tornade et les bulles du marais se dessinent à partir de valeurs numériques dans [effets.js](godot/aldoria/v1/effets.js). Un futur effet ambiant peut employer ce même contrat.
+
+Le test [verifier-presentation.cjs](godot/outils-v1/verifier-presentation.cjs) rejoue un déplacement, une roulade et Prison de glace avec deux profils et deux cadences. Il compare le terrain, l’état à chaque tick, le tirage du combat, les pixels de glace et la chaîne de sauvegarde du jeu officiel. Pour une nouvelle apparence, vérifier en particulier la limite du sort depuis la caméra de jeu. Riot décrit comment son équipe compare les effets et les zones de contact afin de préserver la lecture d’une compétence entre deux habillages. [La clarté dans League](https://www.leagueoflegends.com/fr-fr/news/dev/clarity-in-league/)
+
+**Limites.** Les planches et les fonds précalculés se remplacent à la construction ou par région. Les dessins procéduraux de secours, les couleurs de nombreuses compétences et plusieurs animations d’armes restent dans `regles.js`. Les fiches d’atelier peuvent encore contenir une préférence cosmétique explicite. L’atelier HTML historique conserve ses variantes de comparaison et sa propre boucle de jeu. Il partage le catalogue et le couple simulation/dessin de GL6 avec la V1. Les autres anciennes pages HTML autonomes conservent leur implémentation.

@@ -5,7 +5,7 @@ const project = path.resolve(process.argv[3] || 'godot/aldoria');
 const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
 (async()=>{
   const {regions,balance} = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  const mapping = {MONSTERS:'monstres.js',MONSTER_EDITOR:'atelier-monstres.js',PRISON:'prison.js',CSS:'interface.css',HOST:'hote.js',SKILLS:'competences.js',ILLUSTRATIONS:'illustrations.js',ART:'personnages.js',GAME:'regles.js'};
+  const mapping = {VISUAL:'presentation.js',EFFECTS:'effets.js',ICE_ART:'prison-rendu.js',MONSTERS:'monstres.js',MONSTER_EDITOR:'atelier-monstres.js',PRISON:'prison.js',CSS:'interface.css',HOST:'hote.js',SKILLS:'competences.js',ILLUSTRATIONS:'illustrations.js',ART:'personnages.js',GAME:'regles.js'};
   let html=read('interface.html').replace('/*ALDORIA_PLANCHES*/',()=> 'window.aldoriaPlanches='+read('planches.json')+';');
   for(const [key,file] of Object.entries(mapping)){
     let value=read(file);
@@ -15,8 +15,9 @@ const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
       const can=document.createElement('canvas');can.width=size;can.height=size;
       const ctx=can.getContext('2d');ctx.translate(size/2-raw.x,size/2-raw.y);
       if(house){
-        const v=raw.v||HOUSEV[(hashS(id)+index*3)%HOUSEV.length];
-        drawHouse(ctx,{x:raw.x,y:raw.y,v,r:HOUSER[v]||46},zone);
+        const obstacle=houseObstacle(id,raw,index);
+        // La vignette historique de la forge est cadrée à 50 unités.
+        drawHouse(ctx,{...obstacle,r:obstacle.v==='forge'?50:obstacle.r},zone);
       }else{
         const smith=field==='smith', r=smith?15:(raw.small?11:14);
         shadow(ctx,raw.x,raw.y,r);
@@ -41,7 +42,7 @@ const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
   const folder=path.join(project,'sols'), stamp=path.join(folder,'recette.txt');
   const digest=require('node:crypto').createHash('sha256')
     .update(JSON.stringify(regions)).update(read('illustrations.js')).update(read('regles.js'))
-    .update(read('planches.json')).update(fs.readFileSync(__filename)).digest('hex');
+    .update(read('presentation.js')).update(read('planches.json')).update(fs.readFileSync(__filename)).digest('hex');
   const current=fs.existsSync(stamp)&&fs.readFileSync(stamp,'utf8')===digest;
   const browser=await chromium.launch();
   try{

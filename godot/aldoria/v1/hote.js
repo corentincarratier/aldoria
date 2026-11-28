@@ -45,7 +45,9 @@ window.aldoriaHost = {
   terrain(id,source,placement){
     const image=new Image();
     this.sol={id,image,placement};
-    image.src=source;
+    const replacement=AldoriaVisual.profile.grounds[id];
+    if(replacement)image.onerror=()=>{image.onerror=null;image.src=source};
+    image.src=replacement||source;
   },
   dessinerSol(ctx,zone){
     const sol=this.sol;

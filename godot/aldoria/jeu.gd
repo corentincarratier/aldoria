@@ -1,5 +1,6 @@
 extends Node2D
 
+@export var portrait_scene: PackedScene = preload("res://archer/brune/archer.tscn")
 @export var save_file := "user://aldoria_v1_godot.json"
 var atelier_monstres := false
 var atelier_equilibrage := false
@@ -27,7 +28,7 @@ var outfit_time := 0.0
 func _ready() -> void:
 	var portrait: SubViewport = $PortraitArcher
 	portrait.world_2d = World2D.new()
-	acteur = preload("res://archer/brune/archer.tscn").instantiate()
+	acteur = portrait_scene.instantiate()
 	portrait.add_child(acteur)
 	acteur.set_physics_process(false)
 	acteur.collision_layer = 0
@@ -56,7 +57,7 @@ func _ready() -> void:
 	var scenario := SOURCE + "scenario.js"
 	if FileAccess.file_exists(scenario):
 		html = html.replace("/*ALDORIA_SCENARIO*/", FileAccess.get_file_as_string(scenario))
-	var includes := {"MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","GAME":"regles.js"}
+	var includes := {"VISUAL":"presentation.js","EFFECTS":"effets.js","ICE_ART":"prison-rendu.js","MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","GAME":"regles.js"}
 	for key in includes:
 		html = html.replace("/*ALDORIA_" + key + "*/", FileAccess.get_file_as_string(SOURCE + includes[key]))
 	html = html.replace("/*ALDORIA_SETTINGS*/", "window.aldoriaSettings=" + JSON.stringify(settings).replace("<", "\\u003c") + ";")
@@ -195,6 +196,7 @@ func update_archer(state: Dictionary, dt: float) -> void:
 		acteur.reset_pose()
 	last_pos = pos
 	bow_active = true
+	acteur.modulate = Color(state.get("heroTint", "#ffffff"))
 	acteur.body.equipped_bow = state.bow
 	acteur.slashing = not state.bow and state.get("swing", 0.0) > 0.0
 	acteur.heavy = state.get("heavy", false)
