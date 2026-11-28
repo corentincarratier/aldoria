@@ -1,5 +1,7 @@
 # Historique
 
+Dans Safari, la poussière de la Tornade officielle conserve son aspect sombre jusqu’en haut de l’entonnoir.
+
 Dans l’atelier du héros carmin, la frappe à l’épée et le tir à l’arc se jouent en marchant à caméra fixe. Les repères au sol et le [film au ralenti](essais/heros-carmin/apercus/armes-en-marche.mp4) permettent de suivre les bottes et les prises des mains.
 
 L’atelier artistique présente le héros brun à mains nues, avec une marche sur huit poses, une course avec suspension et une roulade sur l’épaule. La prise continue et les deux bandes sont accessibles dans le studio.
