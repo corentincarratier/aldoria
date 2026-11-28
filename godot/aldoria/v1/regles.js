@@ -3173,7 +3173,7 @@ function drawWorldExtras(c){
     const a=vis?Math.max(0,Math.min(1,(150-d)/60)):0;if(a>0){c.save();c.globalAlpha=a;if(!BRUNE.draw(c,'architecture',13,ch.x,ch.y-3,40)){c.fillStyle='#5a3a1a';c.fillRect(ch.x-16,ch.y-10,32,22);c.fillStyle='#7a5228';c.fillRect(ch.x-16,ch.y-16,32,8);c.fillStyle=GOLD;c.fillRect(ch.x-3,ch.y-8,6,7);c.strokeStyle='#2a1a0a';c.lineWidth=2;c.strokeRect(ch.x-16,ch.y-16,32,28)}c.restore()}}
 }
 function drawTotalFog(c){
-  const x=G.ox+G.p.x*G.sc,y=G.oy+G.p.y*(G.sc||G.sc),r=64*G.sc;
+  const x=G.ox+G.p.x*G.sc,y=G.oy+G.p.y*G.sc,r=64*G.sc;
   const haze=c.createRadialGradient(x,y,7,x,y,Math.max(8,r));
   haze.addColorStop(0,'rgba(114,138,145,0.35)');
   haze.addColorStop(1,'rgb(100,123,132)');
