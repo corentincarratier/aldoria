@@ -2,6 +2,8 @@
 
 [Jouer à Aldoria sur Godot](https://corentincarratier.github.io/aldoria/). La partie se conserve dans ce navigateur. [Ouvrir la version HTML historique](https://corentincarratier.github.io/aldoria/aldoria.html?version=html).
 
+[Ouvrir l’espace concepteur et les ateliers](https://corentincarratier.github.io/aldoria/ateliers/). Les versions jouées en préproduction et en public suivent la [procédure de promotion](PROJECT_MEMORY.md#figer-et-promouvoir-un-export).
+
 ## Travailler depuis plusieurs ordinateurs
 
 Sur chaque ordinateur, installe Git, Claude Code et Node.js LTS (pour Playwright). Connecte-toi au même compte Claude et au compte GitHub ayant accès au dépôt. Clone le projet une fois avec `git clone https://github.com/corentincarratier/aldoria.git`, puis entre dans le dossier avec `cd aldoria`.

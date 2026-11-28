@@ -1,5 +1,7 @@
 # Historique
 
+La V1 propose Continuer la partie, Nouvelle partie et Réglages devant la citadelle au clair de lune. L’[espace concepteur](ateliers/) rassemble les quatre ateliers et la préproduction jouable. Graphismes, Audio et Commandes partagent le même volet sur les deux accueils.
+
 Dans l’[atelier carmin](essais/heros-carmin/#cape-vive), la pointe de l’épée se relève au repos et à la marche. Une prise à caméra fixe suit la cape depuis le premier pas jusqu’au demi-tour et au freinage. Le film rejoue le même trajet au ralenti pour suivre les plis des épaules à l’ourlet.
 
 Dans l’[atelier carmin](essais/heros-carmin/#frappe), les repos à l’épée et à l’arc ont été repris. Le grand slash engage les appuis, le bassin et le buste avant un retour haut de la main. Le film le montre à vitesse normale et au ralenti, avec un gros plan de la cape entre la nuque et les épaules.

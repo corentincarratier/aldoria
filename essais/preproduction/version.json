@@ -1,0 +1,14 @@
+{
+  "canal": "preproduction",
+  "export": "9da8bb461cc3138a9ab63c1fd90a95641d86ef26",
+  "origine": "9da8bb461cc3138a9ab63c1fd90a95641d86ef26",
+  "sha256": {
+    "index.html": "1fb6470a22f83ff6a54205d489b61779406da342b063d34f8ed202417bc8302b",
+    "index.js": "19eb180d568bb8e17bcf4c72ca034ed3af44deeb90304deefee4e665562dfe31",
+    "index.wasm": "e4a43dbae28662b2a68f6136857a94db6695430901515800b9883f6327cb7116",
+    "index.pck": "499f41963e986d046d8cd78e3f66973496a0274a49832c3f6562e359a8d8d217",
+    "index.png": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
+    "index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+    "index.audio.position.worklet.js": "347b512529c5dca302093f7b9de6d184dd09d10e9a6fba62cbab098a891b2368"
+  }
+}

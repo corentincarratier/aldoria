@@ -52,6 +52,8 @@ jobs:
           python3 godot/outils-v1/editeur.py "$RUNNER_TEMP/editor.zip" "$RUNNER_TEMP/wry.zip"
       - name: Jouer sur la copie et lancer la partie depuis l’éditeur
         run: |
+          mkdir -p essais/stable-v1
+          cp essais/godot-v1/index.* essais/stable-v1/
           python3 -m http.server 8090 --bind 127.0.0.1 > "$RUNNER_TEMP/http-v1.log" 2>&1 &
           node godot/outils-v1/verifier.cjs godot/outils-v1/capacites.json
           node godot/outils-v1/verifier-sols.cjs chrome
@@ -113,7 +115,10 @@ jobs:
           sudo safaridriver --enable
           npm install --prefix "$RUNNER_TEMP/controle-sols" --no-audit --no-fund selenium-webdriver@4.27.0 sharp@0.33.5
           export NODE_PATH="$RUNNER_TEMP/controle-sols/node_modules"
+          mkdir -p essais/stable-v1
+          cp essais/godot-v1/index.* essais/stable-v1/
           python3 -m http.server 8090 --bind 127.0.0.1 > "$RUNNER_TEMP/http-sols.log" 2>&1 &
+          node godot/outils-v1/verifier-accueils-safari.cjs
           node godot/outils-v1/verifier-sols.cjs safari
       - uses: actions/upload-artifact@v4
         if: always()

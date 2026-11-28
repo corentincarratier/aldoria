@@ -35,31 +35,49 @@ func _ready() -> void:
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
 	graphics.load(GRAPHICS_FILE)
+	var preproduction := OS.has_feature("web") and OS.get_cmdline_user_args().has("--preproduction")
 	var partie_officielle := false
-	if OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
+	if not preproduction and OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
 		var adresse = JavaScriptBridge.get_interface("location")
 		if adresse != null:
 			partie_officielle = "partie=officielle" in str(adresse.search).trim_prefix("?").split("&")
-	if partie_officielle:
+	if preproduction:
+		save_file = "user://aldoria_preproduction.json"
+	elif partie_officielle:
 		save_file = "user://aldoria_officielle.json"
 	if FileAccess.file_exists(save_file):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_file))
 		if saved is Dictionary:
 			slots = saved
+	var ancien_test := ""
+	if preproduction and not slots.has("aldoria-test"):
+		# Une ancienne partie de test pouvait être lancée depuis les deux accueils.
+		for ancien in ["user://aldoria_officielle.json", "user://aldoria_v1_godot.json"]:
+			if FileAccess.file_exists(ancien):
+				var contenu = JSON.parse_string(FileAccess.get_file_as_string(ancien))
+				if contenu is Dictionary and contenu.get("aldoria-test") is String:
+					var test = JSON.parse_string(contenu["aldoria-test"])
+					if test is Dictionary and test.get("test") == true and test.has("zone"):
+						ancien_test = contenu["aldoria-test"]
+						break
 	var definitions := {}
 	for id in region_paths:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"
 	if FileAccess.file_exists(scenario):
 		html = html.replace("/*ALDORIA_SCENARIO*/", FileAccess.get_file_as_string(scenario))
-	var includes := {"SPELL_GEOMETRY":"geometrie-sorts.js","VISUAL":"presentation.js","EFFECTS":"effets.js","ICE_ART":"prison-rendu.js","MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","TERRAIN_ART":"rendu-terrain.js","ACTOR_ART":"rendu-acteurs.js","COMBAT_ART":"rendu-combat.js","GAME":"regles.js"}
+	var includes := {"PREFERENCES":"accueil/preferences.js","HOME":"accueil/accueil.js","HOME_CSS":"accueil/accueil.css","SPELL_GEOMETRY":"geometrie-sorts.js","VISUAL":"presentation.js","EFFECTS":"effets.js","ICE_ART":"prison-rendu.js","MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","TERRAIN_ART":"rendu-terrain.js","ACTOR_ART":"rendu-acteurs.js","COMBAT_ART":"rendu-combat.js","GAME":"regles.js"}
 	for key in includes:
 		html = html.replace("/*ALDORIA_" + key + "*/", FileAccess.get_file_as_string(SOURCE + includes[key]))
+	var paysage := SOURCE + "accueil/paysage.webp"
+	if FileAccess.file_exists(paysage + ".source"):
+		paysage += ".source"
+	html = html.replace('url("paysage.webp")', 'url("data:image/webp;base64,' + Marshalls.raw_to_base64(FileAccess.get_file_as_bytes(paysage)) + '")')
 	html = html.replace("/*ALDORIA_SETTINGS*/", "window.aldoriaSettings=" + JSON.stringify(settings).replace("<", "\\u003c") + ";")
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval(FileAccess.get_file_as_string("res://surface_web.js"), true)

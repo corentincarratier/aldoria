@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Aldoria</title>
   <style>
     html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; }
@@ -13,7 +14,7 @@
 <body>
   <iframe id="jeu" title="Aldoria" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
   <script>
-    const exportGodot = new URL('../essais/godot-v1/', location.href);
+    const exportGodot = new URL('../essais/stable-v1/', location.href);
     exportGodot.search = location.search;
     exportGodot.searchParams.set('partie', 'officielle');
     exportGodot.hash = location.hash;

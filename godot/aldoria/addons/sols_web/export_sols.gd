@@ -6,7 +6,7 @@ class SolsWeb extends EditorExportPlugin:
 		return "AldoriaSolsWeb"
 
 	func _export_file(path: String, _type: String, features: PackedStringArray) -> void:
-		if features.has("web") and path.begins_with("res://sols/") and path.ends_with(".webp"):
+		if path == "res://v1/accueil/paysage.webp" or (features.has("web") and path.begins_with("res://sols/") and path.ends_with(".webp")):
 			add_file(path + ".source", FileAccess.get_file_as_bytes(path), false)
 
 var sols := SolsWeb.new()

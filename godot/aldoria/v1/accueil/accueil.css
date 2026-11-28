@@ -1,0 +1,74 @@
+.accueil, .accueil * { box-sizing: border-box }
+.accueil {
+  position:relative; height:100vh; height:100svh; width:100%; overflow:auto;
+  color:#f4ead3; color-scheme:dark;
+  background:#152336 var(--paysage,url("paysage.webp")) center / cover no-repeat;
+  font:16px/1.4 Georgia,serif;
+}
+.accueil.on { display:flex; align-items:safe center }
+.accueil [hidden] { display:none !important }
+.accueil .composition {
+  position:relative; margin:auto 0 auto clamp(20px,9vw,340px); padding:5vh 0;
+  width:max-content; max-width:calc(100% - clamp(20px,9vw,340px) - 12px);
+}
+.accueil .surtitre {
+  margin:0 0 .6em .25em; color:#e8cb95; font:600 clamp(12px,1.05vw,27px)/1.4 Georgia,serif;
+  text-transform:uppercase; letter-spacing:.29em;
+}
+.accueil .surtitre span { display:inline-block; margin-right:.45em }
+.accueil h1 { margin:0 0 .24em -.025em; font:500 clamp(58px,7.4vw,275px)/1 Georgia,serif;
+  color:#fff1d3; text-transform:uppercase; letter-spacing:-.045em; text-shadow:0 2px 6px #11192680 }
+.accueil h1 small { font-size:.36em; letter-spacing:0; white-space:nowrap }
+.accueil .choix, .accueil .preferences {
+  border:1px solid #a78d5f80; border-radius:10px; background:linear-gradient(120deg,#101f2ce8,#10171edc);
+  box-shadow:0 10px 30px #07121b33;
+}
+.accueil .choix { display:grid; gap:clamp(6px,.85vh,16px); width:clamp(270px,23vw,740px); max-width:100%;
+  padding:clamp(10px,1.05vw,30px) }
+.accueil button, .accueil .choix a {
+  display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none;
+  border:1px solid #9c8c696e; border-radius:5px; background:linear-gradient(#26333be6,#1a272eea);
+  color:#efe3cb; cursor:pointer; padding:.48em .75em; min-height:38px;
+  font:600 clamp(16px,1.24vw,37px)/1.14 Georgia,serif; font-variant:small-caps; letter-spacing:.025em;
+}
+.accueil .choix :is(a,button) { min-height:clamp(41px,5.1vh,102px) }
+.accueil :is(button,a):is(:hover,:focus-visible) { border-color:#eacd92; color:#fff0cc }
+.accueil :is(a,button,select,input):focus-visible { outline:2px solid #fff0b6; outline-offset:2px }
+.accueil .prioritaire:not(:disabled), .accueil .choix:has(#hContinue:disabled) #hNew {
+  border:1px solid #f0cd8b; background:linear-gradient(105deg,#f4d393,#dbb473 76%,#c79c62);
+  color:#28231e; box-shadow:inset 0 0 0 2px #72572f, inset 0 0 0 3px #f9e3ae;
+}
+.accueil button:disabled { cursor:default; opacity:.56 }
+.accueil #hSave { margin:0; color:#dfcba9; font:clamp(12px,.83vw,25px)/1.35 Georgia,serif; text-align:center }
+.accueil .preferences { padding:clamp(14px,1.45vw,34px); width:clamp(380px,34vw,1000px); max-width:100%; font-size:clamp(15px,1.04vw,30px) }
+.accueil .entete, .accueil .categories { display:flex; align-items:center; gap:.45em }
+.accueil .entete { justify-content:space-between; margin-bottom:.8em }
+.accueil .preferences h2 { margin:0; font:500 1.65em/1.1 Georgia,serif; color:#f8e5be }
+.accueil .preferences button { min-height:32px; font-size:1em }
+.accueil .retour { background:transparent }
+.accueil .categories { border-bottom:1px solid #817357; padding-bottom:.7em; margin-bottom:.6em }
+.accueil .categories button { flex:1 }
+.accueil .categories [aria-pressed=true] { border-color:#d3b583; color:#ffdfa3 }
+.accueil .graphics { display:grid; gap:.4em }
+.accueil .graphics label { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.8em; align-items:center; color:inherit; font:inherit }
+.accueil select { min-height:34px; font:inherit; border:1px solid #766b56; border-radius:4px; padding:.28em .35em; color:#f2e9d6; background:#18242c; max-width:100% }
+.accueil .case { display:flex; align-items:center; gap:.45em; margin:.6em 0; font:inherit }
+.accueil input { accent-color:#dfba77 }
+.accueil .touches { margin:0; display:grid; grid-template-columns:auto 1fr; gap:.35em .85em; font-size:.92em }
+.accueil .touches dt { color:#efcd94 }
+.accueil .touches dd { margin:0 }
+.accueil .astres { position:absolute; inset:0; overflow:hidden; pointer-events:none }
+.astres i { position:absolute; top:-6%; left:var(--x); width:3px; height:3px; border-radius:50%; background:#fff3c0;
+  box-shadow:0 0 8px 2px #f2c14e80; animation:etoile-filante var(--d) linear var(--w) infinite; opacity:0 }
+.astres i::after { content:""; position:absolute; right:1px; bottom:1px; width:clamp(42px,5vw,120px); height:1.5px;
+  transform-origin:right center; transform:rotate(-35deg); background:linear-gradient(90deg,transparent,#e6c784cf) }
+@keyframes etoile-filante { 0%{transform:translate(0,0);opacity:0} 6%,55%{opacity:.85} 70%,100%{transform:translate(-260px,46vh);opacity:0} }
+@media(prefers-reduced-motion:reduce) { .astres i { animation:none } }
+@media(max-width:650px) {
+  .accueil { background-position:61% center }
+  .accueil .composition { margin-left:5vw; max-width:90vw }
+  .accueil .choix { width:min(78vw,310px) }
+  .accueil h1 { font-size:clamp(48px,13vw,78px) }
+  .accueil .preferences { width:90vw }
+}
+@media(max-height:550px) { .accueil .composition { padding-block:12px } .accueil .choix { gap:4px } .accueil .choix :is(a,button) { min-height:32px } }
