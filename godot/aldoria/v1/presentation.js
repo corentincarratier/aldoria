@@ -71,7 +71,7 @@ const AldoriaVisual = (() => {
     },
     rainColors: {EA10:'#8fd0ff'},
     grounds: {}, heroTint: '#ffffff', iceScale: 1.8, arrowTip: '#e6e9ee', rainStrokes: 6};
-  const profiles = freeze({classique, temoin: {...classique, heroTint: '#a3cffa',
+  const profiles = freeze({classique, 'premier-atelier': {...classique, firstWorkshopSpells:true}, temoin: {...classique, heroTint: '#a3cffa',
     weaponSkins: {sword:'club'},
     skillColors: {...classique.skillColors, S4:'#76e1c2'},
     iceScale: 0.9, arrowTip: '#92d2ef', rainStrokes: 3,

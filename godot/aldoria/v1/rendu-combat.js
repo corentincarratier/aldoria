@@ -11,6 +11,68 @@ function effectColor(key){
   return skillColors[key]||elements[key]||effectColors[key]||mageProjectileColors[key]||enemyColors[key]||allyColors[key]||key;
 }
 
+// Premier atelier publié (b8bf70e, essais/sortileges.html). Coordonnées en unités du monde.
+const firstWorkshopSpells=AldoriaVisual.profile.firstWorkshopSpells===true;
+function atelierRing(c,x,y,r,age,color){
+  if(age<0||age>=.4)return;
+  const k=age/.4;
+  c.save();c.globalAlpha=1-k;c.beginPath();c.arc(x,y,r*(.6+.4*k),0,7);
+  c.strokeStyle=color;c.lineWidth=4;c.stroke();c.restore();
+}
+function atelierZone(c,x,y,r,color){
+  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=color+'44';c.fill();
+  c.lineWidth=2;c.strokeStyle=color+'88';c.stroke();
+}
+function atelierTornado(c,x,y,r,t){
+  c.save();c.strokeStyle='#d5f6ff';c.lineWidth=2;
+  for(let j=0;j<5;j++){
+    const angle=t*7+j;c.beginPath();c.ellipse(x,y-j*6,12+j*9,4+j*3,-.12,angle,angle+4.8);c.stroke();
+  }
+  atelierZone(c,x,y,r,elCol('air'));c.restore();
+}
+function atelierPrison(c,z){
+  if(z.t<0||z.t>=z.dur)return;
+  c.save();
+  if(z.t<IcePrison.travel)atelierZone(c,z.x,z.y,IcePrison.radius(z,z.t/IcePrison.travel),elCol('glace'));
+  atelierRing(c,z.x,z.y,z.r,z.t,elCol('glace'));
+  if(z.t<.42)drawSkillMotion(c,{id:'GL6',x:z.x,y:z.y},z.t/.42,z);
+  c.restore();
+}
+function atelierIceShell(c,x,y,r,remaining){
+  c.save();c.translate(x,y);c.lineCap='round';
+  c.fillStyle='#a9eafa48';c.strokeStyle='#c9f6ffc9';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(-r*1.2,3);c.lineTo(-r*.8,-r);c.lineTo(-r*.2,-r*1.42);
+  c.lineTo(r*.64,-r);c.lineTo(r*1.18,1);c.lineTo(r*.8,r);c.lineTo(-r*.62,r*1.1);
+  c.closePath();c.fill();c.stroke();
+  c.beginPath();c.moveTo(-r*.8,-r);c.lineTo(-r*.48,1);c.lineTo(-r*.62,r*1.1);c.stroke();
+  if(remaining<.48){c.beginPath();c.moveTo(0,-r);c.lineTo(-4,-3);c.lineTo(3,1);c.lineTo(-2,r*.8);c.stroke()}
+  c.restore();
+}
+function atelierSpellStatus(c,e,x,y){
+  if(e.freeze>0){atelierIceShell(c,x,y,e.r,e.freeze);return}
+  if(e.stun>0&&G.F.some(f=>f.type==='seisme'&&Math.hypot(x-f.x,y-f.y)<f.a+e.r)){
+    c.save();c.fillStyle='#ffe89f';
+    for(let i=0;i<2;i++){
+      const angle=G.t*8+i*Math.PI,sx=x+Math.cos(angle)*e.r*.8,sy=y-e.r*1.45+Math.sin(angle)*3;
+      c.beginPath();c.moveTo(sx,sy-4);c.lineTo(sx+2,sy-1);c.lineTo(sx+5,sy);c.lineTo(sx+1,sy+2);
+      c.lineTo(sx,sy+5);c.lineTo(sx-2,sy+1);c.lineTo(sx-4,sy);c.closePath();c.fill();
+    }
+    c.restore();
+  }else if(e.slow.t>0&&G.Z.some(z=>z.tornado&&Math.hypot(x-z.x,y-z.y)<z.r+e.r)){
+    c.save();c.translate(x,y);c.rotate(e.face);c.lineCap='round';c.strokeStyle='#a1ceec99';
+    for(let j=-1;j<=1;j++){c.beginPath();c.moveTo(-e.r*.6,j*5);c.lineTo(-e.r*(1.4+.25*Math.sin(G.t*5+j)),j*5);c.stroke()}
+    c.restore();
+  }
+}
+function atelierCastLight(c,p,angle,age,element){
+  if(age>=.22)return;
+  const k=age/.22,fade=1-k,x=15+k*17;
+  c.save();c.translate(p.x,p.y);c.rotate(angle);c.globalAlpha=fade;
+  c.fillStyle=c.shadowColor=elCol(element);c.shadowBlur=12;
+  c.beginPath();c.arc(x,-5,3+4*fade,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='#ffffd9';
+  for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(x,-5);c.lineTo(x+8+k*8,-5+i*5);c.stroke()}
+  c.restore();
+}
 function showcase(id){
   const canvas=document.createElement('canvas'),c=canvas.getContext('2d'),a=abil(id);
   canvas.width=480;canvas.height=210;canvas.style.cssText='display:block;width:100%;margin:10px 0;background:radial-gradient(ellipse,#2b414c,#101c29);border-radius:8px';
@@ -28,10 +90,15 @@ function showcase(id){
       const age=(now-start)/1000%(a.chan+IcePrison.travel+a.freeze+.65)-a.chan;
       const distance=Math.min(99,IcePrison.radius({r:a.r},age/IcePrison.travel));
       const frozen=age>=IcePrison.travel&&age<IcePrison.travel+a.freeze;
-      IceWake.preview(c,age,a,false);
+      if(firstWorkshopSpells){
+        c.save();c.translate(285,118);c.scale(.52,.52);
+        atelierPrison(c,{x:0,y:0,r:a.r,t:age,dur:IcePrison.travel+a.freeze});c.restore();
+      }else IceWake.preview(c,age,a,false);
       ART.humanoid(c,285+distance*.52,118,18,Math.PI,{col:frozen?'#bfefff':'#805950',main:'sword',head:'helm',edge:'#201d24'});
       ART.humanoid(c,hero.x,hero.y,18,0,heroLook(heroProfile(),{}));
-      IceWake.preview(c,age,a,true);
+      if(firstWorkshopSpells){
+        if(frozen)atelierIceShell(c,285+distance*.52,118,18,IcePrison.travel+a.freeze-age);
+      }else IceWake.preview(c,age,a,true);
       requestAnimationFrame(draw);return;
     }
     ART.humanoid(c,target.x,target.y,18,Math.PI,{paintBody:paintedCostume('garde'),col:'#805950',main:'sword',head:'helm',edge:'#201d24'});
@@ -40,6 +107,8 @@ function showcase(id){
       const center=a.k==='zone'?target:hero;
       c.save();c.translate(center.x,center.y);
       const scale=Math.min(1,83/(a.r||78));c.scale(scale,scale);
+      if(firstWorkshopSpells&&id==='TE8')atelierRing(c,0,0,a.r,k*.42,elCol(a.el));
+      if(firstWorkshopSpells&&id==='AI8')atelierTornado(c,85*k,0,a.r,k);
       drawSkillMotion(c,{id,x:travel?(100-hero.x)/scale:0,y:0,endX:0,endY:0,angle:0},k,{x:0,y:0});c.restore();
       if(a.k==='arc')combatSweep(c,{x:hero.x,y:hero.y,a:80,col:color,full:a.full,half:a.half},k);
       if(a.k==='chain'){stormBolt(c,{x:100,y:110,x2:285,y2:110,col:'#d4b4ff'},k);stormBolt(c,{x:285,y:110,x2:368,y2:66,col:'#d4b4ff'},k)}
@@ -348,11 +417,14 @@ function draw(){
     drawMarsh(c);if(l.k==='swamp')marshPaths(c,l);drawTerrain(c,l);
   }
   drawFires(c);if(!courDessinee)drawWorldExtras(c);essai?.panneauRetour(c,l);drawSkillAim(c);
-  for(const f of G.F)if(f.type==='seisme')AldoriaEffects.quake(c,f.x,f.y,f.a,f.t,f.dur);
-  for(const z of G.Z)if(z.tornado)AldoriaEffects.tornado(c,z.x,z.y,z.r,z.t,z.dur,z.vx);
+  for(const f of G.F)if(f.type==='seisme'&&!firstWorkshopSpells)AldoriaEffects.quake(c,f.x,f.y,f.a,f.t,f.dur);
+  for(const z of G.Z)if(z.tornado){
+    if(firstWorkshopSpells)atelierTornado(c,z.x,z.y,z.r,z.t);
+    else AldoriaEffects.tornado(c,z.x,z.y,z.r,z.t,z.dur,z.vx);
+  }
   for(const z of G.Z)if(z.rain&&z.t<z.dur){for(let q=0;q<AldoriaVisual.profile.rainStrokes;q++){const aa=AldoriaVisual.random()*6.28,rr2=Math.sqrt(AldoriaVisual.random())*z.r,lx=z.x+Math.cos(aa)*rr2,ly=z.y+Math.sin(aa)*rr2;c.strokeStyle=rainColors[z.spell]||'#d6f5ff';c.lineWidth=2;c.beginPath();c.moveTo(lx-6,ly-18);c.lineTo(lx,ly);c.stroke()}}
   for(const z of G.Z)if(z.lava){const k=z.t/z.dur,al=k>0.75?(1-k)/0.25:1,a0=z.cone.a-z.cone.half,a1=z.cone.a+z.cone.half;c.save();c.globalAlpha=al;c.beginPath();c.moveTo(z.x,z.y);c.arc(z.x,z.y,z.r,a0,a1);c.closePath();const g=c.createRadialGradient(z.x,z.y,10,z.x,z.y,z.r);g.addColorStop(0,'#ffd27acc');g.addColorStop(0.45,'#ff6a1acc');g.addColorStop(1,'#7a1a0a99');c.fillStyle=g;c.fill();c.restore()}
-  for(const z of G.Z){if(z.prison){IceWake.draw(c,z,false);continue}if(z.lava||z.tornado)continue;const pend=z.t<z.delay;c.beginPath();c.arc(z.x,z.y,z.r,0,7);c.fillStyle=(z.col||elCol(z.el))+(pend?'22':'44');c.fill();c.lineWidth=2;c.strokeStyle=(z.col||elCol(z.el))+(pend?'cc':'88');c.setLineDash(pend?[8,6]:[]);c.stroke();c.setLineDash([])}
+  for(const z of G.Z){if(z.prison){if(firstWorkshopSpells)atelierPrison(c,z);else IceWake.draw(c,z,false);continue}if(z.lava||z.tornado)continue;const pend=z.t<z.delay;c.beginPath();c.arc(z.x,z.y,z.r,0,7);c.fillStyle=(z.col||elCol(z.el))+(pend?'22':'44');c.fill();c.lineWidth=2;c.strokeStyle=(z.col||elCol(z.el))+(pend?'cc':'88');c.setLineDash(pend?[8,6]:[]);c.stroke();c.setLineDash([])}
   drawTmp(c);
   for(const v of G.V)drawVillager(c,v);
   drawTele(c);
@@ -362,12 +434,18 @@ function draw(){
   for(const e of G.E)if(!forestMasked(e))drawEnemy(c,e);
   for(const a of G.A){if(a.dead>0)continue;drawAlly(c,a)}
   drawCharge(c);drawHero(c,p);
-  for(const z of G.Z)if(z.prison)IceWake.draw(c,z,true);
+  for(const z of G.Z)if(z.prison){
+    if(!firstWorkshopSpells)IceWake.draw(c,z,true);
+    else atelierCastLight(c,p,p.face,z.t,'glace');
+  }
   if(p.inForest||p.sneak||p.buffs.shadow||p.buffs.invis)eyeOff(c,p.x,p.y-44);
   drawSpellActors(c);
   for(const b of G.P)drawShot(c,b);
   for(const f of G.F){const k=f.t/f.dur;c.globalAlpha=Math.max(0,1-k);
-    if(f.type==='skillMotion')drawSkillMotion(c,f,k);
+    if(f.type==='skillMotion'){
+      drawSkillMotion(c,f,k);
+      if(firstWorkshopSpells&&(f.id==='TE8'||f.id==='AI8'))atelierCastLight(c,p,f.angle,f.t,AB[f.id].el);
+    }else if(firstWorkshopSpells&&f.type==='seisme')atelierRing(c,f.x,f.y,f.a,f.t,elCol('terre'));
     else if(f.type==='impact'&&f.element)elementalBurst(c,f,k);
     else if(f.type==='impact'){
       c.save();c.globalAlpha=1-k;c.strokeStyle=effectColor(f.col);c.lineWidth=2.8*(1-k)+0.6;
