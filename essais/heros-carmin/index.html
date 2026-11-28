@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>L’aventurier carmin · Atelier artistique d’Aldoria</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%238f3849' d='m16 1 13 24-9-3-4 8-4-8-9 3z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="masthead"><div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#8d3748" d="M14 1 27 25l-9-3-4 9-4-9-9 3z"/><path fill="#e3b5a3" d="m14 7 1 11-5 3z"/></svg><b>ALDORIA</b></div><span class="division"></span><span>Atelier artistique</span><a class="notes" href="https://github.com/corentincarratier/aldoria/blob/codex/atelier-heros-carmin/essais/heros-carmin/README.md">Dossier artistique <span aria-hidden="true">↗</span></a></header>
+<main>
+  <div class="intro"><div><p class="type">Étude de personnage</p><h1>L’aventurier carmin</h1></div><p class="view-note"><i></i> Vue zénithale</p></div>
+  <div class="workspace">
+    <section class="viewer" aria-label="Présentation du personnage">
+      <div class="viewbar"><div class="segmented" aria-label="Mode de présentation"><button id="single" aria-pressed="true">Vue seule</button><button id="compare" aria-pressed="false">Comparer les fonds</button></div>
+        <label class="zoom-label">Zoom <select id="zoom" aria-label="Zoom du studio"><option value="1">×1 · Jeu</option><option value="2">×2</option><option value="4" selected>×4</option><option value="8">×8</option></select></label></div>
+      <div id="stage" role="img" aria-label="Aventurier animé sur fond blanc"></div>
+      <p id="error" role="alert" hidden></p>
+      <div class="transport"><div class="clip-row"><div class="clip-field"><label for="action">Animation</label><select id="action"></select></div><output id="phase">Repos</output></div>
+        <label class="sr" for="scrub">Position de lecture</label><input id="scrub" type="range" min="0" max="1000" value="0">
+        <div class="play-row"><button id="play" class="play" aria-label="Pause" title="Pause"></button><button id="restart" class="icon" aria-label="Revenir au début" title="Revenir au début"></button><button id="step" class="icon" aria-label="Avancer d’une image" title="Avancer d’une image (1/60 s)"></button><output id="time">0,00 s</output>
+        <div class="end-tools"><button id="loop" class="icon" title="Lecture en boucle" aria-label="Lecture en boucle" aria-pressed="true"></button><select id="rate" aria-label="Vitesse de lecture"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option></select></div></div>
+      </div>
+    </section>
+    <aside><h2>Présentation</h2>
+      <fieldset class="pane"><legend>Fond uni</legend><div id="swatches"></div><label class="custom"><input type="color" id="custom" value="#ffffff"><span id="colorName">Blanc</span><output id="colorCode">#FFFFFF</output></label></fieldset>
+      <fieldset class="pane"><legend>Orientation</legend><label class="rangeLabel" for="face">Visée <output id="faceValue">30°</output></label><input type="range" id="face" min="0" max="360" value="30">
+      <label class="rangeLabel" for="travel">Direction du pas <output id="travelValue">0°</output></label><input type="range" id="travel" min="-180" max="180" value="0" title="Angle du déplacement par rapport à la visée">
+      <label class="check"><input type="checkbox" id="auto"> Rotation automatique</label></fieldset>
+      <fieldset class="pane"><legend>Équipement</legend><label class="sr" for="weapon">Arme en main</label><select id="weapon"><option value="sword">Épée</option><option value="bow">Arc</option><option value="staff">Bâton</option><option value="dagger">Dagues</option><option value="spear">Lance</option><option value="none">Mains libres</option></select>
+      <label class="check"><input type="checkbox" id="shield"> Bouclier secondaire</label></fieldset>
+      <div class="shadow-row"><label class="check"><input type="checkbox" id="shadow"> Ombre de contact</label></div>
+    </aside>
+  </div>
+  <details id="reference"><summary>Comparer avec le héros officiel <span>Arc au repos</span></summary>
+    <div class="portraits"><figure><figcaption>Héros officiel · V1</figcaption><canvas id="old" aria-label="Héros V1 à l’arc"></canvas></figure><figure><figcaption>Aventurier carmin</figcaption><canvas id="new" aria-label="Étude carmin à l’arc"></canvas></figure></div>
+  </details>
+</main>
+<script type="module" src="studio.js"></script>
+</body></html>
