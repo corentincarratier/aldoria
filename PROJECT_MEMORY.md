@@ -1,5 +1,7 @@
 # Mémoire technique
 
+Tornade (AI8) ouvre dans l’atelier sur le dessin historique à cinq ellipses. L’entonnoir reste disponible en comparaison. Les deux versions sont en expérimentation. Le catalogue peut enregistrer une préférence d’essai (`preferred`), subordonnée à toute référence officielle.
+
 Au passage du repos au combat, le panneau de vie peint son dégradé sur un pseudo-élément derrière les barres. Sur Chromium en rendu logiciel, peindre le dégradé et la bordure arrondie opaque sur le même élément déclenchait une longue image à la première alerte. Le flash des ennemis opaques applique la couleur et le halo à la silhouette assemblée en une passe. Les fantômes et les pièces gelées gardent leur traitement par pièce, et le Bastion garde sa composition dédiée. Le banc des graphismes relève le pire intervalle pendant les 300 premières millisecondes suivant les premiers dégâts de chaque arme.
 
 Pour le Bastion et le héros, le corps et l’équipement sont dessinés à la pose courante sur une petite surface. Un second canevas réutilisé applique le halo à cette silhouette en une seule opération. Le déplacement des mains, du marteau et du bouclier suit toujours la phase de combat. Les deux pièces rigides sont mises en cache à partir de leur dessin V1.

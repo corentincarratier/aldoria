@@ -1,5 +1,7 @@
 # Historique
 
+Tornade (AI8) ouvre dans l’atelier sur le dessin historique à cinq ellipses. L’entonnoir reste disponible en comparaison. Les deux versions sont en expérimentation. Le catalogue peut enregistrer une préférence d’essai (`preferred`), subordonnée à toute référence officielle.
+
 Dans le profil de comparaison, l’épée prend l’apparence d’une massue et le projectile S4 change de couleur. La partie conserve l’arme équipée et ses caractéristiques.
 
 Dans l’[atelier des sortilèges](essais/sortileges.html?sort=GL6), chaque sort regroupe ses versions. On peut les rejouer seules ou en comparer deux en même temps. Pour Prison de glace, la version 2 « Glace qui fend le sol » porte la mention « Officiel » et se lance par défaut. Le « Pic d’origine » a été retiré de l’atelier.

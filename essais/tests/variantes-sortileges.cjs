@@ -66,6 +66,11 @@ const assert = require('node:assert/strict');
     await page.getByLabel('Version 2 — Deuxième', {exact:true}).check();
     assert.equal(await page.evaluate(() => __aldoria.G.Z.find(z => z.spell === 'TE3').version.id), 'essai-4');
     await page.getByLabel('Compétence ou statut').selectOption('AI8');
+    assert.equal(await page.locator('#spellVersions input:checked').inputValue(), 'ellipses');
+    assert.equal(await page.locator('#spellVersions .official-version').count(), 0);
+    await page.getByLabel('Comparer avec').selectOption('originale');
+    assert.equal(await scenes().count(), 2);
+    await page.getByLabel('Compétence ou statut').selectOption('AI3');
     assert.equal(await scenes().count(), 1);
     assert.ok(await page.locator('#spellVersions').isHidden());
 
