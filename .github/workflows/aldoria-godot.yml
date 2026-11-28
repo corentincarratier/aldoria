@@ -118,6 +118,7 @@ jobs:
           mkdir -p essais/stable-v1
           cp essais/godot-v1/index.* essais/stable-v1/
           python3 -m http.server 8090 --bind 127.0.0.1 > "$RUNNER_TEMP/http-sols.log" 2>&1 &
+          node godot/outils-v1/verifier-accueils-safari.cjs
           node godot/outils-v1/verifier-sols.cjs safari
       - uses: actions/upload-artifact@v4
         if: always()

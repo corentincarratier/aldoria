@@ -2349,6 +2349,7 @@ function openWorkshop(){
   const number=(name,label,min,max,step=1)=>`<label>${label}<input name="${name}" type="number" min="${min}" max="${max}" step="${step}" value="${cfg[name]}" required></label>`;
   const results=workshop.results.map(r=>`<tr title="${r.lineup} · Héros : ${r.config.heroHp} PV de base · Sorts ×${r.config.spellPower}"><td>${r.role}</td><td>${r.level}</td><td>${r.result}</td><td>${r.time.toFixed(1)} s</td><td>${r.hits}</td><td>${r.hp}/${r.maxHp}</td><td>${r.xp} XP · ${r.stars} ★</td></tr>`).join('');
   modal(`<h2>${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</h2>
+    ${settings.webSlot && window.parent===window.top ? '<a href="../../ateliers/" target="_top">Espace concepteur</a>' : ''}
     <p class="help">Cour de Brune · ${monsterLab?'Essai de comportement.':'Duel contre un troll.'} La classe de départ est offerte. Le niveau fixe le budget d’étoiles des autres compétences.</p>
     <form id="balance-form">
       ${monsterLab?'<section id="monster-editor"></section>':''}

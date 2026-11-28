@@ -49,6 +49,7 @@ func _ready() -> void:
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_file))
 		if saved is Dictionary:
 			slots = saved
+	var ancien_test := ""
 	if preproduction and not slots.has("aldoria-test"):
 		# Une ancienne partie de test pouvait être lancée depuis les deux accueils.
 		for ancien in ["user://aldoria_officielle.json", "user://aldoria_v1_godot.json"]:
@@ -57,14 +58,14 @@ func _ready() -> void:
 				if contenu is Dictionary and contenu.get("aldoria-test") is String:
 					var test = JSON.parse_string(contenu["aldoria-test"])
 					if test is Dictionary and test.get("test") == true and test.has("zone"):
-						slots["aldoria-test"] = contenu["aldoria-test"]
+						ancien_test = contenu["aldoria-test"]
 						break
 	var definitions := {}
 	for id in region_paths:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"preproduction":preproduction, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"

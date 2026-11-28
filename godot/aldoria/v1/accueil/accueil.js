@@ -71,7 +71,7 @@ function monterAccueil(root, {destinations, moderator = false} = {}) {
     categories.firstElementChild.focus();
   };
   panel.querySelector('.retour').onclick = close;
-  root.addEventListener('keydown', e => {
+  window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); close(); }
   });
 }

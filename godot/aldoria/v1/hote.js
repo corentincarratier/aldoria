@@ -17,12 +17,14 @@ if(hostSettings.webSlot){
     if(hostSettings.officielle && chemin.endsWith('/essais/stable-v1/'))chemin=new URL('../godot-v1/',adresse.href).pathname;
     storagePrefix='aldoria-godot/'+chemin+'/'+hostSettings.webSlot+'/';
     if(hostSettings.preproduction && !browserSlots.getItem(storagePrefix+'aldoria-test') && !slots['aldoria-test']){
-      const ancien=new URL('../godot-v1/',window.parent.location.href).pathname;
-      for(const fichier of ['aldoria_officielle.json','aldoria_v1_godot.json']){
-        const copie=browserSlots.getItem('aldoria-godot/'+ancien+'/user://'+fichier+'/aldoria-test');
+      const ancien=new URL('../godot-v1/',adresse.href).pathname;
+      const copies=['aldoria_officielle.json','aldoria_v1_godot.json'].map(fichier =>
+        browserSlots.getItem('aldoria-godot/'+ancien+'/user://'+fichier+'/aldoria-test'));
+      for(const copie of [...copies,hostSettings.ancienTest,browserSlots.getItem('aldoria-test')]){
         try{
           const partie=JSON.parse(copie);
           if(partie?.test===true && partie.zone && Array.isArray(partie.owned)){
+            slots['aldoria-test']=copie;
             browserSlots.setItem(storagePrefix+'aldoria-test',copie);
             break;
           }
@@ -42,6 +44,7 @@ if(hostSettings.webSlot){
     }
   }catch{browserSlots=null}
 }
+if(hostSettings.preproduction && !slots['aldoria-test'] && hostSettings.ancienTest)slots['aldoria-test']=hostSettings.ancienTest;
 window.aldoriaHost = {
   archer, archerReady:false, clockActive:false, sol:null,
   moderator:hostSettings.moderator, regions:hostSettings.regions,
