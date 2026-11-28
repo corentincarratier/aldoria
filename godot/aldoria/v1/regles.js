@@ -1692,7 +1692,9 @@ function drawTmp(c){for(const o of G.tmp){const k=Math.min(1,o.t/Math.max(o.grow
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const nearestE=(x,y,max=1e9,ex,flt)=>{let b=null,bd=max;for(const e of G.E){if(e===ex||e.hp<=0||(flt&&!flt(e)))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;b=e}}return b};
-function aimPoint(){const p=G.p;if(touchMode||!mouse.on){const e=nearestE(p.x,p.y,700);return e?{x:e.x,y:e.y}:{x:p.x+Math.cos(p.face)*200,y:p.y+Math.sin(p.face)*200}}return{x:(mouse.x-G.ox)/G.sc,y:(mouse.y-G.oy)/G.sy}}
+function aimPoint(){const p=G.p;if(touchMode||!mouse.on){const e=nearestE(p.x,p.y,700);return e?{x:e.x,y:e.y}:{x:p.x+Math.cos(p.face)*200,y:p.y+Math.sin(p.face)*200}}
+  const sol=essai?.ecranVersPlan?.(G,mouse) || mouse;
+  return{x:(sol.x-G.ox)/G.sc,y:(sol.y-G.oy)/G.sy}}
 const clampW=(o)=>{o.x=Math.max(o.r||10,Math.min(WW-(o.r||10),o.x));o.y=Math.max(o.r||10,Math.min(WH-(o.r||10),o.y))};
 function mult(el){const s=G.st;let m=1;if(el==='mel')m+=s.mel/100;else if(el==='rng')m+=s.rng/100;else if(el){m+=s.mag/100+(s.el[el]||0)/100}if(G.p.buffs.rage)m+=0.3;const pp=G.p;if(pp.inForest&&has('D14'))m+=0.15;if(el==='rng'&&pp.inForest&&has('R8'))m+=0.25;if(el==='terre'&&has('TE12')&&nearRock(G.l,pp,40))m+=0.25;if(G.p.buffs.shadowHit)m+=0.5;return m}
 const inZ=(z,e)=>{const d=Math.hypot(e.x-z.x,e.y-z.y);if(d>=z.r+e.r)return false;if(!z.cone)return true;if(d<e.r+10)return true;const da=Math.abs(((Math.atan2(e.y-z.y,e.x-z.x)-z.cone.a+Math.PI*3)%(Math.PI*2))-Math.PI);return da<z.cone.half+Math.atan2(e.r,d)};
@@ -2278,6 +2280,7 @@ const say=(t,s)=>{if(!G)return;G.msg=t;G.msgT=s||2.4};
 function queueSay(list){G.msgQ=(G.msgQ||[]).concat(list)}
 
 function startWorld(){
+  essai?.cadrerEntree?.(S);
   if(essai?.sortsImposes) S.slots=essai.sortsImposes.slice();
   $('#scr-game').classList.remove('map-open');
   $('#scr-game .hud').style.opacity=S.hudOpacity||1;
@@ -3011,7 +3014,9 @@ function dessinerTornade(c,z){
   c.restore();
 }
 function draw(){
-  const c=cx,l=G.l,p=G.p;camera();
+  const l=G.l,p=G.p;camera();
+  let c=essai?.surfaceMonde?.(cv,G) || cx;
+  if(c!==cx)cx.clearRect(0,0,G.vw,G.vh);
   c.clearRect(0,0,G.vw,G.vh);
   c.save();c.translate(G.ox,G.oy);c.scale(G.sc,G.sy);
   const courDessinee=essai?.dessinerCour(c,l,G.t);
@@ -3092,6 +3097,7 @@ function draw(){
     c.globalAlpha=1}
   for(const b of G.bub){const a=b.t<0.2?b.t/0.2:b.t>2.7?(3.2-b.t)/0.5:1;c.save();c.globalAlpha=a;c.font='700 14px Alegreya Sans';const w=c.measureText(b.txt).width+18,x=b.e.x,y=b.e.y-b.e.r-(b.e.d&&b.e.d.boss?64:44);c.fillStyle='#efe7d8';c.beginPath();c.roundRect(x-w/2,y-16,w,26,8);c.fill();c.beginPath();c.moveTo(x-6,y+10);c.lineTo(x,y+18);c.lineTo(x+6,y+10);c.fill();c.fillStyle='#1e1b26';c.textAlign='center';c.fillText(b.txt,x,y+2);c.restore()}
   c.restore();
+  c=cx;
   if(l.dark||G.fogT>0)drawDark();
   if(G.global.slowT>0||G.global.freeze>0){c.fillStyle=G.global.freeze>0?'#9fe8ff22':'#a371f71a';c.fillRect(0,0,G.vw,G.vh)}
   if(l.cold){c.fillStyle='#ffffff10';c.fillRect(0,0,G.vw,G.vh)}
