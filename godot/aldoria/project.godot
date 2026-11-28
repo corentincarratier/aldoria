@@ -7,6 +7,9 @@ config/custom_user_dir_name="aldoria-v1-godot"
 run/main_scene="res://jeu.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
+[editor_plugins]
+enabled=PackedStringArray("res://addons/sols_web/plugin.cfg")
+
 [display]
 window/size/viewport_width=1150
 window/size/viewport_height=760

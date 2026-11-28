@@ -254,9 +254,20 @@ html,body,#scr-game{background:transparent}
 .balance-results :is(th,td){padding:5px 8px;border-bottom:1px solid #ffffff20}
 #balance-form [role=alert]{color:#ffc1af}
 
+#monster-editor fieldset {margin: .6rem 0; border: 1px solid #827156}
+#monster-editor details {margin: .5rem 0}
+#monster-editor details label {display: inline-flex; align-items: center; gap: .3rem; margin: .25rem .6rem .25rem 0}
+#monster-editor .monster-fields {display: grid; grid-template-columns: repeat(auto-fit,minmax(11rem,1fr))}
+#monster-editor .monster-fields input[type=number] {width: 5rem}
+#monster-editor textarea {display: block; width: 95%; min-height: 5rem}
+#monster-editor output {display: block}
+
 .graphics { display:grid; gap:.45rem; margin:.6rem auto; max-width:27rem }
 .graphics label { display:flex; justify-content:space-between; align-items:center; gap:.75rem; text-align:left }
 .graphics select { font:inherit; color:#efe7d8; background:#211e29; border:1px solid var(--line); border-radius:.3rem; padding:.2rem }
 #mbox:has(.graphics) { max-height:90svh; overflow:auto }
 
 #frameMeter { color:#efe7d8; background:#15131bd9; font:600 13px monospace; font-variant-numeric:tabular-nums; pointer-events:none }
+
+.monster-scene {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;margin:.65rem 0}
+.monster-scene label {display:inline-flex;align-items:center;gap:.35rem}

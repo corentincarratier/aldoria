@@ -1,6 +1,7 @@
 extends Node2D
 
 @export var save_file := "user://aldoria_v1_godot.json"
+var atelier_monstres := false
 var atelier_equilibrage := false
 const EQUILIBRAGE = preload("res://equilibrage/v1.tres")
 const SOURCE := "res://v1/"
@@ -49,13 +50,13 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"
 	if FileAccess.file_exists(scenario):
 		html = html.replace("/*ALDORIA_SCENARIO*/", FileAccess.get_file_as_string(scenario))
-	var includes := {"PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","GAME":"regles.js"}
+	var includes := {"MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","GAME":"regles.js"}
 	for key in includes:
 		html = html.replace("/*ALDORIA_" + key + "*/", FileAccess.get_file_as_string(SOURCE + includes[key]))
 	html = html.replace("/*ALDORIA_SETTINGS*/", "window.aldoriaSettings=" + JSON.stringify(settings).replace("<", "\\u003c") + ";")
@@ -158,8 +159,11 @@ func transmettre_sol() -> void:
 	var donnees := PackedByteArray()
 	var format_image := "image/webp"
 	# Dans le projet source, transmettre directement le fichier choisi dans la scène.
-	if FileAccess.file_exists(region.image_du_sol):
-		donnees = FileAccess.get_file_as_bytes(region.image_du_sol)
+	var fond: String = region.image_du_sol
+	if FileAccess.file_exists(fond):
+		donnees = FileAccess.get_file_as_bytes(fond)
+	elif FileAccess.file_exists(fond + ".source"):
+		donnees = FileAccess.get_file_as_bytes(fond + ".source")
 	# L’export Godot peut contenir uniquement la texture importée.
 	if donnees.is_empty():
 		var image := sol.texture.get_image()

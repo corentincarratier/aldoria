@@ -110,7 +110,13 @@ async function verifier(navigateur) {
         g.paused=false;g.dlg=null;g.god=true;a.enterZone(id,{x:800,y:550});
         g.dlg=null;g.banner=null;g.over=false;
       },id,lecturePixels);
-      await pilote.wait(()=>pilote.executeScript("return !!window.controleSol.capture && window.__aldoria.G.zoneT>0.09"),20000);
+      try{
+        await pilote.wait(()=>pilote.executeScript("return !!window.controleSol.capture && window.__aldoria.G.zoneT>0.09"),20000);
+      }catch(error){
+        const state=await pilote.executeScript("const g=__aldoria.G,s=aldoriaHost.sol;return {zone:g.zid,temps:g.zoneT,pause:g.paused,dialogue:!!g.dlg,sol:s?.id,largeur:s?.image.naturalWidth,capture:!!window.controleSol.capture}");
+        console.error('Rendu attendu',id,state);
+        throw error;
+      }
       const camera=await pilote.executeScript(function(avecPersonnages){
         const g=window.__aldoria.G;g.paused=true;
         if(!avecPersonnages)return window.controleSol.capture;
