@@ -1,6 +1,7 @@
 // Profils, observations et décisions. Le monde V1 conserve la simulation du combat.
 const MonsterAI = (() => {
   const modules = {
+    feint:'Feinte', rally:'Appel de renforts',
     defensive:'Défensif', timid:'Craintif', daring:'Courageux', impulsive:'Impulsif',
     tenacious:'Tenace', vengeful:'Vengeur', instinct:'Instinctif', tactical:'Tactique',
     unpredictable:'Imprévisible', solitary:'Solitaire', support:'Soutien à distance',

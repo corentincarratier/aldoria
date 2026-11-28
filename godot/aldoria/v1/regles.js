@@ -1331,6 +1331,7 @@ function spawnE(t,x,y,o={}){
     face:o.face||0,homeFace:o.face||0,lookTo:o.face||0,lookT:Math.random()*2,idle:o.idle||'post',px:o.px||x,py:o.py||y,leg:0,
     state:'idle',sus:0,act:null,foot:'hold',footT:0,sd:Math.random()<0.5?1:-1,think:Math.random()*0.5,idx:o.idx};
   e.behaviors=profile?.modules||referenceProfiles[t]?.modules;
+  if(e.behaviors?.includes('feint'))e.feintCooldown=TUNING.feint_cooldown;
   if(profile){
     e.profile=profile;e.inspectAttacks=!!(monsterLab&&workshop.config.debug);e.attackRules=profile.rules;
     e.team=o.team;e.stages=profile.stages.slice();
@@ -1438,6 +1439,35 @@ function investigate(e,point){
   e.sleeping=false;e.ambush=false;e.state='search';e.last={x:point.x,y:point.y};e.searchT=4;
   e.lookTo=Math.atan2(point.y-e.y,point.x-e.x);
 }
+function acceptsRally(e){
+  return !e.d.boss&&!e.behaviors?.includes('solitary')&&!e.behaviors?.includes('passive');
+}
+function nearestReinforcement(caller){
+  let nearest=null,range=TUNING.rally_radius;
+  for(const ally of G.E){
+    if(ally===caller||ally.hp<=0||ally.dummy||!allies(caller,ally)||!acceptsRally(ally))continue;
+    if(!['idle','sus','search'].includes(ally.state)||ally.ralliedUntil>G.t)continue;
+    if(ally.behaviors?.includes('territory')&&dist(caller,{x:ally.hx,y:ally.hy})>330)continue;
+    const distance=dist(caller,ally);
+    if(distance<=range){nearest=ally;range=distance}
+  }
+  return nearest;
+}
+function answerRally(caller){
+  const ally=nearestReinforcement(caller);
+  if(!ally)return;
+  investigate(ally,caller);
+  ally.searchLook=0;
+  ally.searchT+=dist(ally,caller)/Math.max(1,ally.d.spd*.6);
+  ally.ralliedUntil=G.t+ally.searchT;
+  fx('ring',caller.x,caller.y,85,'#eac77c');
+  fx('txt',ally.x,ally.y-ally.r-18,'En renfort','#eac77c',1);
+  playCue('rally');
+  if(monsterLab){
+    caller.lastTactic='Renfort appelé · '+(ally.profile?.name||ally.d.n);
+    ally.lastTactic='Rejoint '+(caller.profile?.name||caller.d.n);
+  }
+}
 function hearNearby(e){
   const sound=G.noise;
   if(sound&&sound!==e.heard&&sound.zone===G.zid&&sound.until>G.t&&dist(e,sound)<sound.radius*e.cunning){
@@ -1490,7 +1520,7 @@ function idleMove(e,dt){
   if(e.sleeping||e.ambush)return;
   const D={...e.d,spd:e.d.spd*(inMarsh(G.l,e)?0.4:1)*(inForest(G.l,e)?0.8:1)};e.lookT-=dt;
   if(e.state==='search'){const tx=e.last.x,ty=e.last.y,d=Math.hypot(tx-e.x,ty-e.y);e.searchT-=dt;
-    if(d>30){const a=Math.atan2(ty-e.y,tx-e.x);turnTo(e,a,4,dt);enemyWalk(G.l,e,{x:tx,y:ty},D.spd*0.6*dt)}
+    if(d>30){const a=Math.atan2(ty-e.y,tx-e.x);turnTo(e,a,4,dt);enemyWalk(G.l,e,{x:tx,y:ty},D.spd*(e.ralliedUntil>G.t?1:.6)*dt)}
     else{e.searchLook=(e.searchLook||0)+dt;e.face+=dt*3.2;if(e.searchLook>=2)e.searchT=0;}
     if(e.searchT<=0){e.state='idle';e.last=null}return}
   if(e.state==='sus'){turnTo(e,e.lookTo,3.2,dt);return}
@@ -1504,7 +1534,7 @@ function idleMove(e,dt){
   else turnTo(e,e.lookTo,1.3,dt)}
 
 /* --- en chasse : jeu de jambes et choix des coups --- */
-const attackers=()=>G.E.filter(o=>o.hp>0&&!o.d.boss&&o.act&&(o.act.ph==='tell'||o.act.ph==='go')&&o.act.m!=='guard'&&o.act.m!=='hop').length;
+const attackers=()=>G.E.filter(o=>o.hp>0&&!o.d.boss&&o.act&&(o.act.ph==='tell'||o.act.ph==='go')&&!['guard','hop','rally'].includes(o.act.m)).length;
 function pickFoot(e,d){
   const D=e.d,[lo,hi]=D.pref,ranged=D.ranged;let w;
   if(D.erratic)w={erratic:1};
@@ -1658,7 +1688,12 @@ function startAct(e,m,tell){
   const M=MV[m],k=e.rage?0.78:1;
   const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
   a.ang=aimAt(e,a.lead);
-  if(M.feint&&Math.random()<M.feint)a.feintAt=a.T*(0.45+Math.random()*0.35);
+  if(e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
+    // Le faux départ conserve la pose du coup équipé, puis rend la main à la décision.
+    a.withdrawAt=Math.max(.28,a.T*.65);
+    a.T=Math.max(a.T,a.withdrawAt+.1);
+    e.cd.feint=e.feintCooldown;
+  }else if(!e.profile&&M.feint&&Math.random()<M.feint)a.feintAt=a.T*(0.45+Math.random()*0.35);
   if(m==='combo'||m==='rake')a.n=2+ri(3)+(e.finalPattern?1:0);
   if(m==='dashchain'){a.n=e.t==='maitre'&&e.hp<=e.hpMax*0.3?3+ri(2):1+ri(4);a.path=[]}
   e.act=a;e.cd[m]=rr(M.cd)*(e.finalPattern?0.72:1)*(e.attackRules?.[m]?.cooldown||1);e.lastM2=e.lastM;e.lastM=m;
@@ -1694,6 +1729,13 @@ function brain(e,dt){
   }
   if(footwork(e,dt))return;
   e.think-=dt;if(e.think>0)return;e.think=(e.profile?e.profile.reaction/1000:0.12+Math.random()*0.4)*(e.behaviors?.includes('impulsive') ? 0.65 : 1);
+  if(e.behaviors?.includes('rally')&&!(e.cd.rally>0)&&nearestReinforcement(e)){
+    e.act={m:'rally',ph:'tell',t:0,T:TUNING.rally_windup,ang:e.face,lead:0,signal:answerRally};
+    e.cd.rally=TUNING.rally_cooldown;
+    fx('txt',e.x,e.y-e.r-18,'Appel…','#eac77c',TUNING.rally_windup);
+    if(monsterLab)e.attackReason='Appelle un allié en renfort';
+    return;
+  }
   if(!D.boss&&attackers()>=2){if(monsterLab)e.attackReason='Deux alliés attaquent déjà';return}
   if(e.behaviors?.includes('patient')&&!MonsterAI.habit(e,G.t,enemyTarget(e))&&!(enemyTarget(e).stun>0)&&D.pref[0]>dist(e,enemyTarget(e))){if(monsterLab)e.attackReason='Temporiser';return}
   if(e.behaviors){
@@ -1708,15 +1750,27 @@ function runAct(e,dt){
   const a=e.act;a.t+=dt;
   if(a.ph!=='rec'&&(DASHY.has(a.m)||ENEMY_BLINKS.has(a.m))&&movementBlockedAt(G.l,e.x,e.y)){e.alpha=1;recover(a);return}
   if(a.ph==='tell'){
+    if(a.m==='rally'){
+      if(a.t>=a.T){a.signal(e);recover(a,.3,.45)}
+      return;
+    }
     if(a.t<a.T*0.6)a.ang=aimAt(e,a.lead);
     e.face=a.ang;
     if(a.m==='blink')e.alpha=Math.max(0.05,1-a.t/a.T);
+    if(a.withdrawAt&&a.t>=a.withdrawAt){
+      e.feintedLastAttack=true;
+      recover(a,.35,.5);
+      fx('txt',e.x,e.y-e.r-14,'Feinte','#cfc6b4',.65);
+      e.lastTactic='Feinte';
+      return;
+    }
     if(a.feintAt&&a.t>=a.feintAt){a.feintAt=0;
       if(Math.random()<0.6){const alt=pickMove(e,true);if(alt&&alt!==a.m&&MV[alt].rng[1]>=dist(e,G.p)-e.r){startAct(e,alt);e.act.T*=0.5;e.cd[a.m]=0.5;fx('txt',e.x,e.y-e.r-14,'feinte','#cfc6b4',0.7);return}}
       if(e.attackRules&&(!e.d.mv.hop||e.cd.hop>0)){recover(a);return}
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
       if(G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
+      if(e.feintedLastAttack&&!['guard','hop','howl'].includes(a.m))e.feintedLastAttack=false;
       a.ph='go';a.t=0;exec(e,a)}
   }else if(a.ph==='go')goAct(e,a,dt);
   else if(a.t>=a.T)e.act=null}
@@ -2724,6 +2778,7 @@ function lightR(){const fl=Math.sin(G.t*11)*6+Math.sin(G.t*4.3)*5;if(!G.l.dark&&
 let G=null;
 const cv=$('#cv'),cx=cv.getContext('2d');
 const cues={
+  rally:['triangle',370,560,.32],
   fullCharge:['sine',740,1050,0.16],menu:['sine',510,680,0.075],swing:['triangle',260,68,0.11],
   bow:['triangle',650,155,0.12],spell:['sine',340,890,0.22],
   hit:['triangle',115,48,0.09],hurt:['sawtooth',142,58,0.16],critical:['triangle',820,285,0.17]
@@ -3127,6 +3182,25 @@ function openWorkshop(){
   }else form.elements.role.focus();
 }
 
+function placeWorkshopReserve(){
+  const caller=G.E.find(e=>e.behaviors?.includes('rally'));
+  if(!caller)return null;
+  const ally=G.E.find(e=>e!==caller&&acceptsRally(e)&&!e.behaviors.includes('territory'));
+  if(!ally)return null;
+  const away=Math.atan2(caller.y-G.p.y,caller.x-G.p.x);
+  for(let i=0;i<12;i++){
+    const angle=away+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/6;
+    const radius=TUNING.rally_radius*.85;
+    const x=caller.x+Math.cos(angle)*radius,y=caller.y+Math.sin(angle)*radius;
+    if(x<60||y<60||x>WW-60||y>WH-60||rockAt(G.l,x,y,ally.r+12)||movementBlockedAt(G.l,x,y))continue;
+    if(dist({x,y},G.p)<ally.d.det+30||G.E.some(o=>o!==ally&&dist(o,{x,y})<525))continue;
+    if(!ally.d.fly&&allRocks(G.l).some(k=>!(k.riv&&ally.d.swim)&&segDist(k,x,y,caller.x,caller.y)<k.r+ally.r))continue;
+    ally.px+=x-ally.x;ally.py+=y-ally.y;
+    ally.x=ally.hx=x;ally.y=ally.hy=y;
+    return ally;
+  }
+  return null;
+}
 function startWorkshopDuel(event){
   event.preventDefault();
   const form=event.currentTarget;
@@ -3192,8 +3266,9 @@ function startWorkshopDuel(event){
   }
   const target=G.E[0];
   G.duel={target,actors:G.E.slice(),hits:0,xp:0,startStars:stars};
+  const reserve=monsterLab?placeWorkshopReserve():null;
   if(!cfg.observeIdle){
-    for(const actor of G.duel.actors)if(!actor.behaviors?.includes('passive')&&!actor.ambush)aggro(actor,true);
+    for(const actor of G.duel.actors)if(actor!==reserve&&!actor.behaviors?.includes('passive')&&!actor.ambush)aggro(actor,true);
   }
   closeModal();
   cv.focus();
