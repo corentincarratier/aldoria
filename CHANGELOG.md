@@ -1,5 +1,11 @@
 # Historique
 
+Un monstre qui pare une attaque ordinaire de face bloque le coup et son effet élémentaire. Une véritable brise-garde ouvre une vulnérabilité pour les coups suivants.
+
+L’eau, la boue, les marécages et les sables mouvants bloquent les ruées et les téléportations de combat. Les ponts restent praticables.
+
+Les impacts à l’épée et les coups critiques laissent la simulation et le déplacement avancer à chaque image. Le recul, le son et les effets de touche signalent toujours le contact.
+
 Dans l’[atelier d’équilibrage](essais/godot-brune/?equilibrage=1), joue un Archer, un Combattant ou un Magicien face au même troll dans la cour de Brune. Choisis le niveau, les sorts, les PV, les dégâts et les récompenses, puis compare le temps, les coups reçus et les PV restants à l’issue de chaque duel.
 
 L’Arbre aux Étoiles intègre Villageois et les voies Dresseur, Alchimiste et Lancier. Les quatre écoles primaires commencent chacune par deux sorts, avec les améliorations en dérivation. De nouveaux sorts jouables prolongent les voies combattant, druide, brume et foudre, ainsi que les magies secrètes. La recherche après perte de vue, les collisions de projection et l’effet du temps sur les projectiles s’appliquent en combat. Les niveaux demandent moins d’expérience et les nœuds profonds davantage d’étoiles.
