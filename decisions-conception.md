@@ -106,6 +106,14 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 - En mode test aussi, les étoiles se dépensent uniquement près d’une source.
 - **Pas de téléportation pour le moment** [Validé le 27 novembre, remplace « un clic sur la carte te téléporte »] : personne ne peut se téléporter d'une zone à l'autre, même en mode test ; on voyage à pied par les chemins. Les capacités de combat Frappe de l'ombre et Faille spatiale (déplacements courts dans la zone) ne sont pas concernées.
 
+## Atelier des sortilèges
+
+**Tornade (AI8) — Officiel.** Le concepteur valide explicitement l’entonnoir historique de poussière sombre et dense jusqu’au sommet (dessin `funnel` de `f7c35c4`). Il se lance par défaut. Les autres propositions sont rejetées.
+
+**[Validé]** L’atelier sert de référence pour le geste, le projectile, l’impact, les effets au sol, les zones et le comportement de chaque sort. Une nouvelle proposition significative s’ajoute sous le sort et conserve les versions déjà essayables. Le concepteur peut en garder plusieurs en comparaison. Lui seul décide de leur validation, de leur remplacement ou de leur retrait. La référence officielle reste proposée par défaut pendant les essais ultérieurs. L’équilibrage et l’intégration dans Godot restent des décisions distinctes.
+
+**[Validé le 28 novembre 2026]** Pour Prison de glace (`GL6`), la version 2 « Glace qui fend le sol » (`sillage`) est officielle. Les sept crêtes, le rabattement et le gel actuels sont la référence. Le concepteur a rejeté la version 1 « Pic d’origine » et l’a retirée de l’atelier.
+
 ## Dialogues [Validé]
 - Des dialogues entre le héros et les villageois, et entre le héros et les boss.
 - [Proposition] Fenêtre en bas de l'écran avec portrait ; F ou Espace pour continuer, Échap pour passer ; le jeu s'arrête pendant le dialogue. Les villageois se parlent avec F. Chaque boss parle à la rencontre, lance une réplique en bulle quand il entre en furie, et dit une dernière phrase en tombant. Le chef des pillards parle avant la seconde vague.

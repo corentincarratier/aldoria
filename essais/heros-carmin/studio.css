@@ -17,3 +17,5 @@ aside{padding:17px 17px 0}aside h2{font-size:1.35rem;margin:0 0 16px}.pane{min-w
 .shadow-row{display:grid;gap:10px}.study-prints{margin-top:20px;padding:16px 18px;border:1px solid var(--rule);border-radius:9px;background:#fcfbf9}.study-prints h2{font-size:1.3rem}.proof-links,.bookmarks{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px}.proof-links{margin:8px 0 14px;color:#713344;font-size:.94rem}.bookmarks{border-top:1px solid var(--rule);padding-top:10px;gap:6px 10px}.bookmarks span{font-size:.83rem;color:var(--muted);margin-right:2px}.bookmarks button{border:1px solid var(--rule);border-radius:4px;font-size:.83rem;padding:4px 8px}.clip-row{gap:6px}#phase{text-align:right}
 
 .cell canvas{height:var(--stamp-h)}.cells.multi{grid-template-rows:repeat(3,minmax(var(--cell-h),1fr))}.cells.multi .cell{min-height:var(--cell-h)}
+
+#ground-control[hidden]{display:none}.study-prints .proof-links:last-child{margin-bottom:0}

@@ -1,5 +1,6 @@
 // Projection orthographique du maillage habillé et projection oblique du même maillage au sol.
-import {studyBody} from './locomotion.js';
+import {presentationBody,weaponClips} from './gestes-armes.js';
+import {accessoryFaces} from './accessoires.js';
 import {createDrape,stepDrape,drapeFaces} from './drape.js';
 import {costumeFaces} from './costume-volume.js';
 
@@ -11,16 +12,16 @@ function rgb(hex) {
   }
   return tint.get(hex);
 }
-function history(id,travel) {
-  let tick=id==='walk'||id==='run'?-60:0;
+function history(id,travel,weapon) {
+  let tick=id==='walk'||id==='run'||weaponClips[id]?.moving?-60:0;
   const cloth=createDrape(),frames=[];
-  stepDrape(cloth,studyBody(id,tick/HZ,0,travel),0);
+  stepDrape(cloth,presentationBody(id,tick/HZ,travel,weapon),0);
   const save=()=>{if(tick>=0)frames[tick]=cloth.points.map(p=>p.slice());};
   save();
   return n=>{
     while(tick<n) {
       tick++;
-      stepDrape(cloth,studyBody(id,tick/HZ,0,travel),1/HZ);
+      stepDrape(cloth,presentationBody(id,tick/HZ,travel,weapon),1/HZ);
       save();
     }
     return {points:frames[n]};
@@ -32,13 +33,13 @@ export function makeVolumeRenderer(parts) {
   const histories=new Map();
   let image,depth;
   function render(ctx,{id='idle',time=0,x=0,y=0,scale=1,face=0,travel=0,cape=true,shadow=true,
-    centered=false, inspect=false, only=null}={}) {
-    const tick=Math.round(Math.max(0,time)*HZ), key=id+'/'+travel;
+    centered=false, inspect=false, only=null,weapon='none'}={}) {
+    const tick=Math.round(Math.max(0,time)*HZ), key=id+'/'+travel+'/'+weapon;
     if(!histories.has(key)) {
       if(histories.size>=6)histories.delete(histories.keys().next().value);
-      histories.set(key,history(id,travel));
+      histories.set(key,history(id,travel,weapon));
     }
-    const cloth=histories.get(key)(tick), body=studyBody(id,tick/HZ,0,travel);
+    const cloth=histories.get(key)(tick), body=presentationBody(id,tick/HZ,travel,weapon);
     const co=Math.cos(face),si=Math.sin(face), root=body.root;
     const orient=p=>[(p[0]-root[0])*co-(p[1]-root[1])*si,(p[0]-root[0])*si+(p[1]-root[1])*co,p[2]];
     const faces=[];
@@ -46,6 +47,7 @@ export function makeVolumeRenderer(parts) {
       if(!only||only.includes(part))faces.push({a:orient(a),b:orient(b),c:orient(c),color:rgb(color),part,uv});
     }
     costumeFaces(body,collect);
+    if(body.prop)accessoryFaces(body,collect);
     if(cape)drapeFaces(cloth,collect);
     const res=Math.min(12,Math.max(2,scale*1.35));
     const projectShadow=p=>[p[0]+p[2]*.14,p[1]+p[2]*.63,0];

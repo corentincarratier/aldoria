@@ -28,6 +28,17 @@ Les versions de référence partagées sont sur GitHub. Si une conversation Clau
 
 Pour une tâche de design sur la V1, consulte les [références visuelles](REFERENCES-VISUELLES.md) et complète la sélection lorsqu’un exemple est validé.
 
+## Concevoir et valider un sort dans l’atelier
+
+Pour Codex, ChatGPT et Claude, l’atelier des sortilèges est la référence de conception. Avant de retoucher un sort ou une compétence, retrouver sa fiche et sa version officielle éventuelle dans le catalogue de l’atelier.
+
+1. Conserver le rendu et le comportement de chaque version existante. Pour toute nouvelle proposition significative, ajouter une variante au même sort avec un identifiant permanent, le prochain numéro inédit et un nom descriptif. Une correction technique peut se faire dans la version concernée.
+2. Rendre les versions sélectionnables sous le sort. Les rejouer dans la même situation et vérifier également la version de départ. Garder toutes les propositions encore en discussion.
+3. Attendre la décision explicite du concepteur. En cas de validation, inscrire la variante retenue comme référence officielle et comme choix par défaut. Retirer les variantes rejetées ou remplacées. En cas de simple rejet, conserver le statut des survivantes. Garder les numéros attribués et vérifier les dépendances avant de supprimer une ressource.
+4. Consigner la décision dans les documents de référence. L’équilibrage et le portage dans le jeu principal font chacun l’objet d’une demande spécifique.
+
+Le format du catalogue est décrit dans la [mémoire technique](PROJECT_MEMORY.md#variantes-de-latelier-des-sortilèges). Les décisions du concepteur figurent dans les [décisions de conception](decisions-conception.md#atelier-des-sortilèges).
+
 ## Modifier et publier
 
 - Limite le diff aux fonctions et aux fichiers de ta tâche. Préserve les modifications locales d’autrui et les sauvegardes du joueur. Pour un travail en cours à partager, ouvre une demande de fusion en brouillon et indique les fonctions concernées.

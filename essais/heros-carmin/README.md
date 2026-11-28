@@ -12,6 +12,10 @@ Les genoux rejoignent les chevilles par deux segments de longueur fixe. Une main
 
 Les études d’armes antérieures restent accessibles dans les commandes de présentation. Les ressources Godot décrites plus bas proviennent de cette étude antérieure. [Références des mouvements](RECHERCHE.md) · [Contrôles des poses](VERIFICATION.md)
 
+## Épée et arc sur le corps en volume
+
+Dans les deux prises, la caméra fixe laisse le héros traverser des repères au sol. À l’épée, la main droite suit la poignée pendant la frappe et le retour en garde. À l’arc, la main gauche porte la poignée et la droite ramène la corde près de la joue. Au lâcher, la flèche poursuit sa course pendant que l’archer termine son pas latéral. Choisir **Zoom ×1 · Jeu** pour juger la silhouette, puis **×0,5** ou l’avance d’une image pour examiner une prise. [Frappe en marchant](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=sword-walk) · [Tir en marchant](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=strafe) · [Film comparatif](apercus/armes-en-marche.mp4)
+
 ## De la silhouette au costume
 
 Les [trois silhouettes de recherche](apercus/silhouettes.svg) ont permis d’essayer une cape enveloppante, des pans anguleux et un pan court décalé. La première étude retenait le pan court. La révision allonge le dos, resserre le col et ouvre le bas en plusieurs plis. Une seule tenue a été développée pour concentrer les retouches sur les poses. L’épaule gauche porte une protection de cuir. À droite, le lin plus clair permet de retrouver la main qui tient la lame.

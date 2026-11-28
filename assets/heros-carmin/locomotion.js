@@ -16,7 +16,7 @@ const rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.co
 const fract=x=>x-Math.floor(x);
 
 // Cubique monotone : la vitesse traverse les clés sans rebondir aux extrema.
-function curve(times, values, t) {
+export function curve(times, values, t) {
   let i=0;
   while(i<times.length-2 && t>times[i+1]) i++;
   const width=times[i+1]-times[i], u=clamp((t-times[i])/width);
@@ -114,7 +114,7 @@ function phaseAt(id,t) {
   return (i+clamp((t-keyTimes[i])/(keyTimes[i+1]-keyTimes[i])))*.5;
 }
 
-export function studyBody(clip,elapsed,angle=0,travel=0) {
+export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
   const id=clip==='turn'?'take':clip;
   const t=clip==='turn'?elapsed+4.08:elapsed;
   const rolling=id==='roll'||(id==='take'&&t>=6.55&&t<=7.67);
@@ -143,7 +143,7 @@ export function studyBody(clip,elapsed,angle=0,travel=0) {
   const footInfo=[0,1].map(i=>footTrack(id,t,i,travel));
   const stanceShift=(-1.36*Math.sin(a+.15)*gait - 2.25*turnLoad + 1.25*start);
   let hipHeight=28.45+bob-2.7*brake-1.9*turnLoad-1.15*start;
-  const hipTwist=Math.cos(a)*.10*gait, counter=-.85*hipTwist;
+  const hipTwist=Math.cos(a)*.10*gait, counter=-.85*hipTwist+chestTurn;
   const hipside=[stanceShift,0,0];
   const hipBase=side=>add(hipside,rz([side*5.05,0,0],hipTwist));
   const localGround=p=>rz(sub(p,root),-yaw);
@@ -170,7 +170,7 @@ export function studyBody(clip,elapsed,angle=0,travel=0) {
   const tuck=rolling?key([0,.10,.30,.91,1,.95,.72,.25,0]):0;
   const chin=rolling?ease(.49,.55,rt)-ease(.65,.76,rt):0;
   const headCentre=chestLocal(-4.70*tuck,-1.35-3.60*tuck-3.25*chin,7.15-4.95*tuck);
-  const headPoint=(x,y,z)=>actorPoint(add(headCentre,rz(rx([x,y,z],chestLean*.62+tuck*.85),counter)));
+  const headPoint=(x,y,z)=>actorPoint(add(headCentre,rz(rx([x,y,z],chestLean*.62+tuck*.85),counter-.76*chestTurn)));
   function arm(side) {
     const swing=side*Math.cos(a-.13)*gait;
     const pend=-.07+swing*mix(.48,.98,run);

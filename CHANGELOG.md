@@ -1,8 +1,14 @@
 # Historique
 
+Dans l’atelier du héros carmin, la frappe à l’épée et le tir à l’arc se jouent en marchant à caméra fixe. Les repères au sol et le [film au ralenti](essais/heros-carmin/apercus/armes-en-marche.mp4) permettent de suivre les bottes et les prises des mains.
+
 L’atelier artistique présente le héros brun à mains nues, avec une marche sur huit poses, une course avec suspension et une roulade sur l’épaule. La prise continue et les deux bandes sont accessibles dans le studio.
 
+Dans l’atelier, [Tornade](essais/sortileges.html?sort=AI8) porte la mention « Officiel ». Son entonnoir historique de poussière sombre reste le seul dessin proposé.
+
 Dans le profil de comparaison, l’épée prend l’apparence d’une massue et le projectile S4 change de couleur. La partie conserve l’arme équipée et ses caractéristiques.
+
+Dans l’[atelier des sortilèges](essais/sortileges.html?sort=GL6), chaque sort regroupe ses versions. On peut les rejouer seules ou en comparer deux en même temps. Pour Prison de glace, la version 2 « Glace qui fend le sol » porte la mention « Officiel » et se lance par défaut. Le « Pic d’origine » a été retiré de l’atelier.
 
 Le profil visuel témoin permet de comparer le même combat avec un autre portrait et d’autres cristaux. La secousse de caméra préserve la direction de visée et le bestiaire enregistre les rencontres à toutes les cadences de dessin.
 

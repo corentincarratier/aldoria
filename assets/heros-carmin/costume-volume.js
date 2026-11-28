@@ -167,6 +167,24 @@ function hand(side) {
     [-.84,.58,.69,-side*.12,-1.62]],['#bf8968','#d3a17a'],6);
   return m;
 }
+// Poing de prise dans le repère du manche. Les quatre doigts passent devant
+// la poignée, le pouce revient sur son côté. L'origine correspond au contact.
+function grippingHand(side,pinch) {
+  const m=mesh(side<0?'mainG':'mainD');
+  const breadth=pinch?1.17:1.73;
+  loft(m,[[-.40,breadth,.95,0,-1.65],[.35,breadth+.21,1.65,0,-1.04],
+    [1.30,breadth,1.37,0,-.72],[1.67,breadth*.68,1.02,0,-.82]],
+    ['#ae7d60','#ca9873','#dfb18c']);
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*(pinch?.56:.82),y=(pinch?1.05:1.30)-.16*Math.abs(i-1);
+    loft(m,[[-.72,.31,.62,x,y-.30],[-.22,.44,.68,x,y],[.83,.46,.72,x,y-.12],
+      [1.27,.37,.68,x,y-.44]],['#b47e5b','#cf9973','#dca982'],6);
+  }
+  loft(m,[[-.53,.50,.61,side*breadth,-.39],[.35,.68,1.07,side*(breadth-.15),-.13],
+    [1.48,.63,.84,side*(breadth-.44),.08],[1.78,.40,.45,side*(breadth-.68),.30]],
+    ['#ba8767','#deb18a','#d19e78'],7);
+  return m;
+}
 function thigh(side) {
   const m=mesh(side<0?'cuisseG':'cuisseD');
   loft(m,[[-14.47,2.64,2.94],[-13.85,2.95,3.34],[-11.73,3.11,3.45],
@@ -211,7 +229,7 @@ function boot(side) {
 }
 
 const chest=bodyMesh(), pelvis=pelvisMesh(), head=headMesh(), armor=pauldronMesh();
-const limbs=[-1,1].map(s=>({sleeve:sleeve(s),bracer:bracer(s),hand:hand(s),
+const limbs=[-1,1].map(s=>({sleeve:sleeve(s),bracer:bracer(s),hand:hand(s),wrap:grippingHand(s,false),pinch:grippingHand(s,true),
   thigh:thigh(s),shin:shin(s),boot:boot(s)}));
 
 function sub(a,b) { return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; }
@@ -246,7 +264,8 @@ function visitCostume(body, visit) {
     visit(art.boot,leg.bootPoint);
     visit(art.sleeve,bonePoint(arm.base,arm.joint,right,front));
     visit(art.bracer,bonePoint(arm.joint,arm.wrist,right,front));
-    visit(art.hand,bonePoint(arm.wrist,arm.tip,right,front));
+    if(arm.hold)visit(art[arm.hold.style],arm.hold.point);
+    else visit(art.hand,bonePoint(arm.wrist,arm.tip,right,front));
   }
   visit(armor,body.point);
 }

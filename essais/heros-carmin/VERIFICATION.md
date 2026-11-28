@@ -1,5 +1,24 @@
 # Vérification de l’atelier
 
+## Prises et appuis en mouvement
+
+Le contrôle à 120 Hz porte sur 6 544 poses équipées, réparties entre cinq séquences et huit directions du pas. La paume coïncide avec la poignée de l’arme. Les deux bras gardent leurs longueurs. Pendant la prise de corde du tir en marche, les doigts, la corde et l’encoche coïncident. Après le lâcher à 1,20 s, le contrôle retrouve la flèche sur sa trajectoire indépendante du marcheur. L’écart maximal d’un contact de semelle entre deux images d’appui atteint moins de 0,000001 unité. Les chevilles suivent exactement la piste à mains nues à la même distance parcourue.
+
+Le [film comparatif](apercus/armes-en-marche.mp4) montre la frappe en avant et le tir latéral, à vitesse normale puis à mi-vitesse. La caméra et les marques au sol restent fixes dans chaque prise.
+
+## Coût des deux animations
+
+À l’échelle de jeu dans Chrome 158 sur M1 Pro, 242 images du héros, cape et ombre comprises, ont été comparées pixel par pixel à la lecture des deux mêmes séquences depuis une planche précalculée. Les 242 comparaisons RGBA sont identiques pour l’orientation testée. Le tableau donne le 95e percentile du temps CPU de dessin du héros. Le coût de la commande de dessin d’une image exclut la présentation finale par le GPU.
+
+| Mode de dessin | Épée | Arc |
+|---|---:|---:|
+| Calcul du volume dans l’atelier | 5,1 ms | 5,2 ms |
+| Lecture d’une image précalculée | 0,2 ms | 0,1 ms |
+| Calcul du volume, CPU Chrome ralenti ×4 | 18,1 ms | 17,7 ms |
+| Lecture d’une image, CPU Chrome ralenti ×4 | 0,2 ms | 0,2 ms |
+
+Les deux planches rectangulaires à 60 images/s occupent ensemble 19,62 Mio en RGBA pour cette seule orientation. Le détourage, la cadence d’animation et le chargement par tenue sont donc des paramètres de production à mesurer. Le ralentissement logiciel s’applique au poste de développement. Une mesure du jeu complet sur le PC cible reste nécessaire, en particulier au premier combat et aux transitions.
+
 ## Corps à mains nues
 
 Le studio et les captures utilisent le même squelette, le même costume et le même drap. La prise dure 8,60 s. Le film de 25,80 s contient 1 548 images à 60 i/s, avec une seconde lecture agrandie à demi-vitesse. Les deux bandes montrent huit arrêts chacune. [Prise](apercus/prise-mains-nues.mp4) · [Marche](apercus/marche-mains-nues.png) · [Roulade](apercus/roulade-mains-nues.png)

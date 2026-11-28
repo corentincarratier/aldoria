@@ -64,6 +64,12 @@ Sur le commit `66f10681`, les sept scènes ont tourné dans Chrome en vue vertic
 
 Ce vocabulaire distingue trois matières déjà présentes dans le jeu. Le tissu suit une courbe qui se brise au pli, le cuir porte une face large et mate, le métal prend une arête courte et claire. Les teintes de glace, d’eau et de lumière restent disponibles pour les sorts.
 
+## Frappe et tir en marchant
+
+Daniel Holden fixe le pied dans le repère du monde pendant son temps d’appui et ajuste la chaîne de la jambe. Pour les armes d’Aldoria, la distance parcourue pilote le même pas qu’à mains nues. Le geste des bras possède sa propre horloge et les repères dessinés au sol permettent de juger le contact pendant le lâcher. [Daniel Holden, *Inverse Kinematics and Foot Locking*](https://theorangeduck.com/page/inverse-kinematics-foot-locking)
+
+Thomas Vasseur explique comment il retouche les poses d’un modèle 3D pour les rendre lisibles une fois converties en petites images de *Dead Cells*. Dans l’atelier, la rotation du buste de l’archer dégage les doigts au niveau de la joue dans la vue zénithale. Le banc du studio compare ensuite les pixels du rendu en volume avec ceux d’une planche de ces mêmes poses. [Thomas Vasseur, *Art Design Deep Dive*](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
+
 ## Reprise de la cape et des appuis
 
 Slow Rush Games montre comment trois attaches au sommet d’une cape et des distances bornées entre les points de tissu conservent son volume. Le développeur règle aussi l’amortissement en observant les réceptions. Dans Aldoria, le col suit les épaules et le bas conserve sa vitesse pendant le demi-tour. Les plis dessinés et la broderie suivent les mêmes points pour que l’étoffe se déforme d’un seul tenant. [Slow Rush Games, *Simulating Cloth Capes*](https://www.slowrush.dev/news/simulating-cloth-capes/)
