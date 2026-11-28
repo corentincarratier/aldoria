@@ -2507,19 +2507,31 @@ function footwork(e,dt){
     }
   }
   turnTo(e,Math.atan2(uy,ux),6,dt);return formation?.placing}
+function moveRejection(e,m,p,d,feint){
+  const M=MV[m],rule=e.attackRules?.[m],mode=e.weaponMode;
+  if(!M)return 'Capacité absente';
+  if((!feint||e.attackRules)&&e.cd[m]>0)return 'En recharge';
+  if(d<M.rng[0]||d>M.rng[1]*(rule?.reach??1)+e.r)return 'Hors de portée';
+  if(M.cond&&!M.cond(e))return 'Condition de combat';
+  if(m==='howl'&&!G.E.some(o=>o!==e&&allies(e,o)&&o.d.pack&&o.state==='hunt'&&o.hp>0&&dist(o,e)<520))return 'Aucun allié de meute';
+  if(DASHY.has(m)&&inForest(G.l,e))return 'Broussailles';
+  if((DASHY.has(m)||ENEMY_BLINKS.has(m))&&movementBlockedAt(G.l,e.x,e.y))return 'Appuis impossibles';
+  const shot=M.shape==='arrow'||['shot','fan','snare','curve','throw'].includes(m);
+  if(shot&&!los(e,p))return 'Ligne de tir bloquée';
+  if(mode==='melee'&&shot||mode==='ranged'&&['slash','combo','bite','rake','heavy','shove'].includes(m))return 'Autre arme équipée';
+  const equipped=mode||(e.d.ranged?'ranged':'melee');
+  if(rule?.when==='wounded'&&e.hp>=e.hpMax*.5)return 'Réservée aux blessures';
+  if(rule?.when==='opening'&&!(p.stun>0))return 'Attend un étourdissement';
+  if(['ranged','melee'].includes(rule?.when)&&rule.when!==equipped)return 'Arme requise';
+  return '';
+}
 function pickMove(e,feint){
   const p=enemyTarget(e),d=dist(e,p),D=e.d;let tot=0;const c=[];
-  for(const m in D.mv){const M=MV[m];if(!M)continue;if((!feint||e.attackRules)&&e.cd[m]>0)continue;if(d<M.rng[0]||d>M.rng[1]+e.r)continue;if(M.cond&&!M.cond(e))continue;
-    if(m==='howl'&&G.E.filter(o=>o.d.pack&&o.state==='hunt'&&o.hp>0).length<2)continue;
-    if(DASHY.has(m)&&inForest(G.l,e))continue;
-    if((DASHY.has(m)||ENEMY_BLINKS.has(m))&&movementBlockedAt(G.l,e.x,e.y))continue;
-    if((m==='shot'||m==='fan'||m==='curve'||m==='throw')&&!los(e,p))continue;
-    const rule=e.attackRules?.[m];
-    const mode=e.weaponMode;
-    if(mode==='melee'&&['shot','fan','curve'].includes(m) || mode==='ranged'&&['slash','combo','bite','rake','heavy'].includes(m))continue;
-    const equipped=mode||(D.ranged?'ranged':'melee');
-    if(rule&&(rule.when==='wounded'&&e.hp>=e.hpMax*.5 || rule.when==='opening'&&!(p.stun>0) ||
-        rule.when==='ranged'&&equipped!=='ranged' || rule.when==='melee'&&equipped!=='melee'))continue;
+  if(e.inspectAttacks)e.considered=[];
+  for(const m in D.mv){
+    const M=MV[m],rule=e.attackRules?.[m],reason=moveRejection(e,m,p,d,feint);
+    if(e.inspectAttacks)e.considered.push({move:m,reason});
+    if(reason)continue;
     let w=D.mv[m]*(rule?.weight||1);
     if(e.biasGuard&&m==='guard'||e.biasFast&&M.tell[0]<.4)w*=3;if(m===e.lastM)w*=0.3;else if(m===e.lastM2)w*=0.7;
     if(p.rollT>-0.8&&(m==='shot'||m==='heavy'||m==='mine'||m==='throw'))w*=1.6;

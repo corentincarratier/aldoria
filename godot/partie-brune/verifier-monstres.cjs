@@ -132,6 +132,38 @@ url.searchParams.set('monstres','1');
       assert.ok(trial.observed,JSON.stringify(trial));
     }
     console.log('FORMATIONS_WEB',JSON.stringify(formations));
+    const attacks=await game.evaluate(()=>{
+      const original=JSON.parse(localStorage.getItem('aldoria/atelier-monstres/v1')).monsters[2];
+      const result=[];
+      for(const move of ['quickShot','aimedShot','shove']){
+        const form=document.querySelector('#balance-form');
+        const data={...original,moves:[move],modules:[],reaction:100,damage:10};
+        data.rules={[move]:{weight:10,when:'always',cooldown:1,windup:1,power:1.5,reach:1,recovery:1}};
+        form.querySelector('textarea').value=JSON.stringify({version:1,monsters:[data]});
+        form.querySelector('[data-edit=import]').click();
+        form.requestSubmit();
+        const {G:g,update}=__aldoria,e=g.E[0];
+        g.god=true;e.root=100;e.cd[move]=0;
+        e.x=g.p.x+(move==='shove'?60:180);e.y=g.p.y;
+        const observed=new Set();
+        let power=null,shoved=false;
+        for(let n=0;n<240;n++){
+          update(1/60);
+          if(e.act?.m===move)observed.add(e.act.ph);
+          const arrow=g.P.find(p=>p.owner===e);
+          if(arrow)power=arrow.dmg;
+          if(g.p.recoil)shoved=true;
+        }
+        result.push({move,phases:[...observed],power,shoved});
+        document.querySelector('#pauseBtn').click();
+        document.querySelector('[data-m=workshop]').click();
+      }
+      return result;
+    });
+    for(const a of attacks)assert.ok(a.phases.includes('tell')&&a.phases.includes('rec'),JSON.stringify(a));
+    assert.equal(attacks[0].power,8.25);
+    assert.equal(attacks[1].power,22.5);
+    assert.ok(attacks[2].shoved);
     const keys=await page.evaluate(()=>Object.keys(localStorage));
     assert.ok(keys.includes('aldoria/atelier-monstres/v1'));
     assert.ok(!keys.some(k=>/aldoria-test$|aldoria-v2$/.test(k)));

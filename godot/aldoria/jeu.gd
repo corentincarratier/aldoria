@@ -6,6 +6,8 @@ var atelier_equilibrage := false
 const EQUILIBRAGE = preload("res://equilibrage/v1.tres")
 const SOURCE := "res://v1/"
 var region_paths: Dictionary
+const GRAPHICS_FILE := "user://graphismes.cfg"
+var graphics := ConfigFile.new()
 var slots: Dictionary = {}
 var region_id := ""
 var region: Node2D
@@ -30,6 +32,7 @@ func _ready() -> void:
 	acteur.collision_layer = 0
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
+	graphics.load(GRAPHICS_FILE)
 	var partie_officielle := false
 	if OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
 		var adresse = JavaScriptBridge.get_interface("location")
@@ -46,7 +49,7 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"
@@ -86,6 +89,12 @@ func receive(message: String) -> void:
 	if packet.get("type") == "frame":
 		awaiting_frame = false
 		apply_frame(packet.state, packet.dt)
+	elif packet.get("type") == "graphics" and packet.get("value") is Dictionary:
+		graphics.set_value("affichage", "options", packet.value)
+		if graphics.save(GRAPHICS_FILE) != OK:
+			push_warning("Écriture des paramètres graphiques impossible.")
+		elif OS.has_feature("web") and JavaScriptBridge.has_method("force_fs_sync"):
+			JavaScriptBridge.call("force_fs_sync")
 	elif packet.get("type") == "save" and packet.get("key") in ["aldoria-v2","aldoria-test","aldoria-audio-muted"]:
 		slots[packet.key] = packet.value
 		var temp := save_file + ".tmp"

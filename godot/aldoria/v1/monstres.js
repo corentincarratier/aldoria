@@ -13,26 +13,33 @@ const MonsterAI = (() => {
     territory:'Défendre son territoire', cover:'Se mettre à couvert'
   };
   const profiles = {
-    loup:{name:'Loup',modules:['flank','pack','counter']},
-    brute:{name:'Troll',modules:['assault','counter']},
-    archere:{name:'Archer',modules:['spacing','cover','counter']}
+    loup:{name:'Loup',extraMoves:{rake:.85},modules:['flank','pack','counter']},
+    brute:{name:'Troll',extraMoves:{shove:1.1},modules:['assault','counter']},
+    archere:{name:'Archer',extraMoves:{quickShot:1,aimedShot:1.2},modules:['spacing','cover','counter']}
+  };
+  const attacks={
+    shove:{name:'Coup repoussant',shape:'cone',rng:[0,95],reach:95,half:.8,push:95,power:.7,tell:[.46,.62],cd:[3,5],recover:[.45,.65]},
+    quickShot:{name:'Tir rapide',shape:'arrow',rng:[80,320],speed:480,power:.55,tell:[.25,.42],cd:[1.1,1.8],recover:[.25,.4]},
+    aimedShot:{name:'Tir chargé',shape:'arrow',rng:[175,540],speed:670,power:1.5,tell:[.85,1.15],cd:[4,7],recover:[.6,.85]}
   };
   const moves = {thrust:'Estoc',lunge:'Fente',sweep:'Balayage',curve:'Tir courbe',mine:'Mine',bite:'Morsure',leap:'Bond',howl:'Hurlement',rake:'Griffades',heavy:'Coup lourd',
     slam:'Onde de choc',throw:'Rocher',charge:'Charge',shot:'Tir simple',fan:'Tir en éventail',
-    snare:'Piège',hop:'Esquive',slash:'Entaille',guard:'Parade',combo:'Enchaînement'};
+    snare:'Flèche ralentissante',hop:'Esquive',slash:'Entaille',guard:'Parade',combo:'Enchaînement'};
+  for(const [id,attack] of Object.entries(attacks))moves[id]=attack.name;
   const actions = {in:'Approcher',out:'Reculer',flank:'Contourner',hold:'Attendre',strafe:'Se décaler'};
-  function observe(actor,kind,time){
+  function observe(actor,kind,time,source){
     const memory=actor.observations??=[];
-    memory.push({kind,time});
+    memory.push({kind,time,source});
     while(memory.length>12 || time-memory[0].time>8)memory.shift();
   }
-  function habit(actor,time){
+  function habit(actor,time,source){
     const events=actor.observations||[];
     for(let i=events.length-1;i>=0;i--){
       const event=events[i];
       if(time-event.time>5)break;
+      if(event.source!==source)continue;
       if(event.kind==='heal' && time-event.time<1.2)return event.kind;
-      if(events.slice(0,i).some(old=>old.kind===event.kind&&time-old.time<=5))return event.kind;
+      if(events.slice(0,i).some(old=>old.source===source&&old.kind===event.kind&&time-old.time<=5))return event.kind;
     }
     return '';
   }
@@ -100,5 +107,5 @@ const MonsterAI = (() => {
     }
     return true;
   }
-  return {modules,profiles,moves,actions,arenas,observe,habit,decide,phaseReady,phase};
+  return {modules,profiles,moves,attacks,actions,arenas,observe,habit,decide,phaseReady,phase};
 })();

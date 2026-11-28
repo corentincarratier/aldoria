@@ -1,0 +1,59 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+
+(async()=>{
+  const brune=process.argv[2]==='brune';
+  const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  try{
+    for(const [profile,scale] of [['Faible',.65],['Normal',.85],['Élevé',1]]){
+      const page=await browser.newPage({viewport:{width:1000,height:700}});
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      await page.goto('http://127.0.0.1:8090/'+(brune?'essais/godot-brune/':''));
+      const frame=page.frameLocator('#aldoria-interface');
+      if(!brune){
+        await frame.locator('#hNew').click({timeout:90000});
+        await frame.locator('[data-m=new-facile]').click();
+        await frame.locator('[data-m=tuto-skip]').click();
+      }
+      const cv=frame.locator('#cv');
+      await cv.waitFor({timeout:90000});
+      // Même région, même point de départ et mêmes entrées pour les six essais.
+      await cv.evaluate(()=>{
+        const a=window.__aldoria;
+        a.enterZone('1,6',{x:795,y:600});
+        a.G.dlg=null;a.G.paused=false;a.G.god=true;
+      });
+      await cv.focus();
+      await page.keyboard.press('Escape');
+      await frame.locator('#mbox summary').filter({hasText:'Graphismes'}).click();
+      const options=frame.locator('#mbox .graphics');
+      await options.locator('[data-graphics=preset]').selectOption(profile);
+      assert.equal(await cv.evaluate(c=>c.width),Math.round(await cv.evaluate(c=>c.getBoundingClientRect().width*devicePixelRatio)*scale));
+      await frame.locator('[data-m=resume]').click();
+      const before=await cv.evaluate(c=>{
+        const stamps=window.paintStamps=[];
+        const ctx=c.getContext('2d'), clear=ctx.clearRect.bind(ctx);
+        ctx.clearRect=(...args)=>{stamps.push(performance.now());return clear(...args)};
+        return __aldoria.G.p.x;
+      });
+      await cv.focus();
+      await page.keyboard.down('ArrowRight');
+      await page.waitForTimeout(180);
+      await page.keyboard.press('Space');
+      await page.keyboard.up('ArrowRight');
+      await page.waitForTimeout(1800);
+      const sample=await cv.evaluate(()=>({x:__aldoria.G.p.x,stamps:window.paintStamps}));
+      assert.ok(sample.x>before);
+      assert.ok(sample.stamps.length>2);
+      const ms=(sample.stamps.at(-1)-sample.stamps[0])/(sample.stamps.length-1);
+      console.log(`${brune?'Brune':'Officiel'} ${profile}: ${(1000/ms).toFixed(1)} FPS, ${ms.toFixed(1)} ms entre dessins`);
+      await page.reload();
+      const saved=frame.locator('#scr-home [data-graphics=preset]');
+      await saved.waitFor({state:'attached',timeout:90000});
+      assert.equal(await saved.inputValue(),profile);
+      assert.deepEqual(errors,[]);
+      await page.close();
+    }
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

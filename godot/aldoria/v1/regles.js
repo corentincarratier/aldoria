@@ -1,6 +1,64 @@
 {
 'use strict';
 const $=s=>document.querySelector(s);
+const profiles = {
+  Faible: {scale: 0.65, fps: 30, dust: 1, shadows: 0},
+  Normal: {scale: 0.85, fps: 60, dust: 2, shadows: 1},
+  Élevé: {scale: 1, fps: 0, dust: 3, shadows: 1}
+};
+const graphicsFields = {
+  scale: ['Résolution du jeu', [[0.65,'65 %'],[0.85,'85 %'],[1,'100 %']]],
+  fps: ['Plafond du dessin', [[30,'30 FPS'],[60,'60 FPS'],[0,'Cadence du moteur']]],
+  dust: ['Poussière de roulade', [[1,'Légère'],[2,'Moyenne'],[3,'Dense']]],
+  shadows: ['Ombres de contact des personnages', [[0,'Masquées'],[1,'Visibles']]]
+};
+const graphicsKey = 'aldoria-graphismes-v1';
+let storedGraphics = window.aldoriaSettings.graphics;
+if(window.aldoriaSettings.webSlot){
+  try { storedGraphics = JSON.parse(localStorage.getItem(graphicsKey)) ?? storedGraphics; } catch {}
+}
+const graphics = {...profiles.Élevé};
+for(const [key,[,options]] of Object.entries(graphicsFields)){
+  if(options.some(([value])=>value===storedGraphics?.[key])) graphics[key]=storedGraphics[key];
+}
+function refreshGraphics(){
+  const preset=Object.keys(profiles).find(name=>Object.keys(graphics).every(key=>profiles[name][key]===graphics[key]));
+  for(const panel of document.querySelectorAll('.graphics')){
+    if(!panel.childElementCount){
+      const fields={preset:['Qualité',[...Object.keys(profiles).map(name=>[name,name]),['custom','Personnalisée']]],...graphicsFields};
+      for(const [key,[title,options]] of Object.entries(fields)){
+        const label=document.createElement('label'), select=document.createElement('select');
+        label.textContent=title;
+        select.dataset.graphics=key;
+        for(const [value,name] of options){
+          const option=new Option(name,value);
+          option.disabled=value==='custom';
+          select.add(option);
+        }
+        label.append(select);panel.append(label);
+      }
+    }
+    for(const select of panel.querySelectorAll('select')){
+      const key=select.dataset.graphics;
+      select.value=key==='preset'?(preset||'custom'):graphics[key];
+    }
+  }
+}
+document.addEventListener('change',event=>{
+  const key=event.target.dataset.graphics;
+  if(!key)return;
+  if(key==='preset')Object.assign(graphics,profiles[event.target.value]);
+  else graphics[key]=Number(event.target.value);
+  refreshGraphics();
+  if(G)resize();
+  if(window.aldoriaSettings.webSlot){
+    try {localStorage.setItem(graphicsKey,JSON.stringify(graphics))} catch {}
+  }
+  const payload=JSON.stringify({type:'graphics',value:graphics});
+  if(window.ipc)window.ipc.postMessage(payload);
+  else window.parent.AldoriaGodot.save(payload);
+});
+refreshGraphics();
 const B=Object.fromEntries(N.map(n=>[n.id,n]));
 const COST={r:0,e:1,p:1,m:1,o:1,a:2,k:3,l:5};const cost=n=>COST[n.t]+(RETIRED.has(n.id)||n.t==='r'?0:Math.floor(n.depth/400));
 const BALANCE=window.aldoriaSettings.balance;
@@ -1274,7 +1332,7 @@ function spawnE(t,x,y,o={}){
     state:'idle',sus:0,act:null,foot:'hold',footT:0,sd:Math.random()<0.5?1:-1,think:Math.random()*0.5,idx:o.idx};
   e.behaviors=profile?.modules||referenceProfiles[t]?.modules;
   if(profile){
-    e.labProfile=profile;e.attackRules=profile.rules;e.team='atelier';e.stages=profile.stages.slice();
+    e.labProfile=profile;e.inspectAttacks=workshop.config.debug;e.attackRules=profile.rules;e.team='atelier';e.stages=profile.stages.slice();
     if(profile.phaseAt)e.stages.unshift({trigger:'health',value:profile.phaseAt,moves:profile.phaseMoves});
   }
   const roll=seeded(hashS(G.l.id+':'+t+':'+(o.idx??Math.round(x)))) ;
@@ -1327,17 +1385,20 @@ for(const [name,base,ov] of [
  ['katniss','archere',{n:'Katniss',spd:125,col:'#6a5a4a',elite:1,mv:{shot:3,fan:2,snare:1.2,hop:1.4},pref:[260,430],desc:'Archère extrêmement puissante.'}],
  ['abime','orvain',{n:'Le Dévoreur',col:'#2a1030',mv:{starfall:2,beam:1.6,combo:1.6,lunge:1.2,slam:1.6,fissure:1.4,summon:0.8},desc:'Le boss le plus dur du jeu.'}]
 ])ET[name]={...ET[base],...ov};
+Object.assign(MV,MonsterAI.attacks);
+for(const [type,profile] of Object.entries(MonsterAI.profiles)){
+  ET[type].mv={...ET[type].mv,...profile.extraMoves};
+}
 for(const [id,stats] of Object.entries(BALANCE.enemies))Object.assign(ET[id],stats);
 const monsterLab = window.aldoriaSettings.monsterWorkshop;
 const referenceProfiles=MonsterAI.profiles;
-function perceiveCombat(kind, direction){
-  const target=G.p;
+function perceiveCombat(kind,direction,target=G.p){
   if(target.buffs.invis || target.buffs.shadow)return;
   for(const actor of G.E){
     if(!actor.behaviors || actor.hp<=0 || actor.state!=='hunt' || actor.blind>0 || actor.sleeping)continue;
     if(!sees(actor,target)||!los(actor,target))continue;
     if(kind==='retreat' && Math.cos(direction-Math.atan2(target.y-actor.y,target.x-actor.x))<0.65)continue;
-    MonsterAI.observe(actor,kind,G.t);
+    MonsterAI.observe(actor,kind,G.t,target);
   }
 }
 const monsterRoster=monsterLab?[MonsterEditor.create('loup',ET)]:[];
@@ -1498,7 +1559,7 @@ function footwork(e,dt){
     pickFoot(e,d);
     if(e.behaviors && !e.lostSight){
       const pack=e.behaviors.includes('pack')?G.E.filter(o=>o.hp>0&&o.state==='hunt'&&o.behaviors?.includes('pack')&&allies(o,e)&&dist(o,e)<360):[];
-      const rank=pack.indexOf(e),habit=p===G.p?MonsterAI.habit(e,G.t):'';
+      const rank=pack.indexOf(e),habit=MonsterAI.habit(e,G.t,p);
       if(e.behaviors.includes('versatile')){
         if(habit==='shot')e.weaponMode='melee';
         else if(habit==='melee')e.weaponMode='ranged';
@@ -1553,19 +1614,31 @@ function footwork(e,dt){
     }
   }
   turnTo(e,Math.atan2(uy,ux),6,dt);return formation?.placing}
+function moveRejection(e,m,p,d,feint){
+  const M=MV[m],rule=e.attackRules?.[m],mode=e.weaponMode;
+  if(!M)return 'Capacité absente';
+  if((!feint||e.attackRules)&&e.cd[m]>0)return 'En recharge';
+  if(d<M.rng[0]||d>M.rng[1]*(rule?.reach??1)+e.r)return 'Hors de portée';
+  if(M.cond&&!M.cond(e))return 'Condition de combat';
+  if(m==='howl'&&!G.E.some(o=>o!==e&&allies(e,o)&&o.d.pack&&o.state==='hunt'&&o.hp>0&&dist(o,e)<520))return 'Aucun allié de meute';
+  if(DASHY.has(m)&&inForest(G.l,e))return 'Broussailles';
+  if((DASHY.has(m)||ENEMY_BLINKS.has(m))&&movementBlockedAt(G.l,e.x,e.y))return 'Appuis impossibles';
+  const shot=M.shape==='arrow'||['shot','fan','snare','curve','throw'].includes(m);
+  if(shot&&!los(e,p))return 'Ligne de tir bloquée';
+  if(mode==='melee'&&shot||mode==='ranged'&&['slash','combo','bite','rake','heavy','shove'].includes(m))return 'Autre arme équipée';
+  const equipped=mode||(e.d.ranged?'ranged':'melee');
+  if(rule?.when==='wounded'&&e.hp>=e.hpMax*.5)return 'Réservée aux blessures';
+  if(rule?.when==='opening'&&!(p.stun>0))return 'Attend un étourdissement';
+  if(['ranged','melee'].includes(rule?.when)&&rule.when!==equipped)return 'Arme requise';
+  return '';
+}
 function pickMove(e,feint){
   const p=enemyTarget(e),d=dist(e,p),D=e.d;let tot=0;const c=[];
-  for(const m in D.mv){const M=MV[m];if(!M)continue;if((!feint||e.attackRules)&&e.cd[m]>0)continue;if(d<M.rng[0]||d>M.rng[1]+e.r)continue;if(M.cond&&!M.cond(e))continue;
-    if(m==='howl'&&G.E.filter(o=>o.d.pack&&o.state==='hunt'&&o.hp>0).length<2)continue;
-    if(DASHY.has(m)&&inForest(G.l,e))continue;
-    if((DASHY.has(m)||ENEMY_BLINKS.has(m))&&movementBlockedAt(G.l,e.x,e.y))continue;
-    if((m==='shot'||m==='fan'||m==='curve'||m==='throw')&&!los(e,p))continue;
-    const rule=e.attackRules?.[m];
-    const mode=e.weaponMode;
-    if(mode==='melee'&&['shot','fan','curve'].includes(m) || mode==='ranged'&&['slash','combo','bite','rake','heavy'].includes(m))continue;
-    const equipped=mode||(D.ranged?'ranged':'melee');
-    if(rule&&(rule.when==='wounded'&&e.hp>=e.hpMax*.5 || rule.when==='opening'&&!(p.stun>0) ||
-        rule.when==='ranged'&&equipped!=='ranged' || rule.when==='melee'&&equipped!=='melee'))continue;
+  if(e.inspectAttacks)e.considered=[];
+  for(const m in D.mv){
+    const M=MV[m],rule=e.attackRules?.[m],reason=moveRejection(e,m,p,d,feint);
+    if(e.inspectAttacks)e.considered.push({move:m,reason});
+    if(reason)continue;
     let w=D.mv[m]*(rule?.weight||1);
     if(e.biasGuard&&m==='guard'||e.biasFast&&M.tell[0]<.4)w*=3;if(m===e.lastM)w*=0.3;else if(m===e.lastM2)w*=0.7;
     if(p.rollT>-0.8&&(m==='shot'||m==='heavy'||m==='mine'||m==='throw'))w*=1.6;
@@ -1618,7 +1691,7 @@ function brain(e,dt){
   if(footwork(e,dt))return;
   e.think-=dt;if(e.think>0)return;e.think=(e.labProfile?e.labProfile.reaction/1000:0.12+Math.random()*0.4)*(e.behaviors?.includes('impulsive') ? 0.65 : 1);
   if(!D.boss&&attackers()>=2){if(monsterLab)e.attackReason='Deux alliés attaquent déjà';return}
-  if(e.behaviors?.includes('patient')&&!MonsterAI.habit(e,G.t)&&!(enemyTarget(e).stun>0)&&D.pref[0]>dist(e,enemyTarget(e))){if(monsterLab)e.attackReason='Temporiser';return}
+  if(e.behaviors?.includes('patient')&&!MonsterAI.habit(e,G.t,enemyTarget(e))&&!(enemyTarget(e).stun>0)&&D.pref[0]>dist(e,enemyTarget(e))){if(monsterLab)e.attackReason='Temporiser';return}
   if(e.behaviors){
     const threat=enemyTarget(e);
     e.biasGuard=e.behaviors.includes('defensive')&&threat.swingT>0;
@@ -1667,6 +1740,19 @@ function blinkTo(e,x,y){
 }
 function exec(e,a){
   const D=e.d,p=enemyTarget(e),ang=a.ang,reach=D.reach||88;
+  const attack=MonsterAI.attacks[a.m];
+  if(attack){
+    const rule=e.attackRules?.[a.m];
+    const power=attack.power*(rule?.power??1);
+    const reachFactor=rule?.reach??1;
+    if(attack.shape==='arrow'){
+      eShot(e,ang,attack.speed,power,{arrow:true,life:attack.rng[1]*reachFactor/attack.speed});
+    }else{
+      meleeHit(e,{k:'cone',x:e.x,y:e.y,a:ang,r:attack.reach*reachFactor,half:attack.half},power,{push:attack.push});
+    }
+    recover(a,attack.recover[0]*(rule?.recovery??1),attack.recover[1]*(rule?.recovery??1));
+    return;
+  }
   switch(a.m){
     case 'slash':case 'bite':case 'rake':{step(e,ang,a.m==='bite'?42:24);meleeHit(e,{k:'cone',x:e.x,y:e.y,a:ang,r:a.m==='bite'?64:reach,half:0.95},a.m==='rake'?0.8:1);
       if(a.n>1){a.n--;a.ph='tell';a.t=0;a.T=0.16+Math.random()*0.3;return}recover(a);break}
@@ -1692,7 +1778,7 @@ function exec(e,a){
         const target=enemyTarget(ally),range=dist(ally,target);
         if(dist(ally,e)>520||!sees(ally,target)||range<MV.leap.rng[0]||range>MV.leap.rng[1]+ally.r||
           inForest(G.l,ally)||movementBlockedAt(G.l,ally.x,ally.y))continue;
-        if(ally.attackRules?.leap?.when&&ally.attackRules.leap.when!=='always')continue;
+        if(moveRejection(ally,'leap',target,range,false))continue;
         startAct(ally,'leap',delay);
       }
       recover(a,0.2,0.4);break}
@@ -2397,7 +2483,7 @@ function drawTele(c){for(const g of G.TG){const k=Math.min(1,g.t/g.delay),col=g.
     else{path(1);c.fillStyle=g.vis==='rift'?'#c9a7ff':'#ffb347';c.fill()}
   }
   c.restore()}}
-function shadow(c,x,y,r){c.beginPath();c.ellipse(x,y+r*0.85,r*1.05,r*0.35,0,0,7);c.fillStyle='#0006';c.fill()}
+function shadow(c,x,y,r){if(!graphics.shadows)return;c.beginPath();c.ellipse(x,y+r*0.85,r*1.05,r*0.35,0,0,7);c.fillStyle='#0006';c.fill()}
 function hpBar(c,x,y,w,v,col,trail=0){c.fillStyle='#000b';c.fillRect(x-w/2,y,w,5);if(trail>v){c.fillStyle='#ffcf81';c.fillRect(x-w/2,y,w*Math.min(1,trail),5)}c.fillStyle=col;c.fillRect(x-w/2,y,w*Math.max(0,v),5)}
 function shapePath(c,kind,x,y,r,a){c.beginPath();const P=(ang,rr)=>[x+Math.cos(ang)*rr,y+Math.sin(ang)*rr];let pts=[];
   if(kind==='star')for(let i=0;i<8;i++)pts.push(P(a+i*Math.PI/4,i%2?r*0.42:r*1.3));
@@ -2769,6 +2855,7 @@ function setWorldMap(open){
   joy=null;G.skillAim=null;G.chg=null;G.mdown=false;
 }
 addEventListener('keydown',e=>{
+  if(e.target.closest?.('.graphics')&&e.code!=='Escape')return;
   if(workshop&&e.target.closest?.('#balance-form'))return;
   if(G&&G.invOpen){if(G.journal&&isMapKey(e)&&!e.repeat){closeInv();setWorldMap(true);return}if((e.code==='KeyE'||e.code==='Escape'||(G.armOpen&&e.code==='KeyF'))&&!e.repeat)closeInv();return}
   if(!G||!$('#scr-game').classList.contains('on')){if(e.code==='Escape'&&$('#scr-tree').classList.contains('on')&&G)closeTree();return}
@@ -3107,9 +3194,9 @@ function finishWorkshopDuel(result,xp){
 }
 
 function togglePause(){if(!G||G.over)return;G.paused=!G.paused;G.pauseMenu=G.paused;
-  if(G.paused){saveNow();modal(`<h2>Pause</h2>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
+  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div></details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
   else{closeModal();last=performance.now();window.aldoriaHost.clockActive = true}}
-function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;refreshGraphics()}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='workshop'&&workshop){openWorkshop();return}
@@ -3171,14 +3258,24 @@ function tutoDone(){closeModal();if(!G)return;G.paused=false;last=performance.no
    BOUCLE
    ===================================================================== */
 let last=0;
+let nextPaint=0;
+function present(now){
+  camera();
+  if(graphics.fps){
+    const period=1000/graphics.fps;
+    if(now+0.01<nextPaint && nextPaint-now<=period)return;
+    nextPaint=now+period-Math.max(0,now-nextPaint)%period;
+  }else nextPaint=0;
+  draw();
+}
 function loop(now){
   if(!G||G.paused||G.over)return;
-  if(G.dlg){last=now;draw();window.aldoriaHost.clockActive = true;return}
+  if(G.dlg){last=now;present(now);window.aldoriaHost.clockActive = true;return}
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(G.mapOpen)updateMapWalk(dt);
   else if(G.finishSlow>0){G.finishSlow-=dt;update(dt*0.45)}
   else update(dt);
-  draw();window.aldoriaHost.clockActive = true}
+  present(now);window.aldoriaHost.clockActive = true}
 function walkingInput(p,s){
   // déplacement
   let mx=0,my=0;
@@ -3203,7 +3300,7 @@ function advanceRoll(p,dt){
   const dx=Math.cos(p.roll.a)*520*dt,dy=Math.sin(p.roll.a)*520*dt,f=dashFraction(p,dx,dy);
   p.roll.t-=dt;p.x+=dx*f;p.y+=dy*f;clampW(p);pushOut(G.l,p,true);
   if(f<1){p.roll=null;p.rollT=0;return}
-    for(let q=0;q<3;q++){const bx=p.x-Math.cos(p.roll.a)*(10+Math.random()*14),by=p.y-Math.sin(p.roll.a)*(10+Math.random()*14)+6;G.F.push({type:'smk',x:bx+(Math.random()-0.5)*14,y:by+(Math.random()-0.5)*14,vx:-Math.cos(p.roll.a)*40+(Math.random()-0.5)*30,vy:-Math.sin(p.roll.a)*40-10,col:Math.random()<0.5?'#cfc6b4':'#9a9284',s:7+Math.random()*6,t:0,dur:0.55+Math.random()*0.35})}
+    for(let q=0;q<graphics.dust;q++){const bx=p.x-Math.cos(p.roll.a)*(10+Math.random()*14),by=p.y-Math.sin(p.roll.a)*(10+Math.random()*14)+6;G.F.push({type:'smk',x:bx+(Math.random()-0.5)*14,y:by+(Math.random()-0.5)*14,vx:-Math.cos(p.roll.a)*40+(Math.random()-0.5)*30,vy:-Math.sin(p.roll.a)*40-10,col:Math.random()<0.5?'#cfc6b4':'#9a9284',s:7+Math.random()*6,t:0,dur:0.55+Math.random()*0.35})}
     if(p.roll.t<=0)p.roll=null
 }
 function updateMapWalk(dt){
@@ -3581,7 +3678,7 @@ function dessinerTornade(c,z){
   c.restore();
 }
 function draw(){
-  const l=G.l,p=G.p;camera();
+  const l=G.l,p=G.p;
   const c=cx;
   c.clearRect(0,0,G.vw,G.vh);
   c.save();c.translate(G.ox,G.oy);c.scale(G.sc,G.sc);
@@ -3796,6 +3893,17 @@ function drawEnemy(c,e){
   }else if(e.sleeping){c.textAlign='center';c.fillStyle='#dbe8ec';c.font='12px sans-serif';c.fillText('Zzz',x,y-r-23)}
   if(e.dummy){c.textAlign='center';c.fillStyle=GOLD;c.font='bold 13px sans-serif';c.fillText('Mannequin · '+Math.round((e.dummyTotal||0)/Math.max(1,G.t-(e.firstStrike??G.t)))+' DPS',x,y-r-24)}
   const tell=a&&a.ph==='tell',k=tell?Math.min(1,a.t/a.T):0;
+  const preview=tell&&MonsterAI.attacks[a.m];
+  if(preview){
+    const reach=(preview.reach||preview.rng[1])*(e.attackRules?.[a.m]?.reach??1);
+    c.save();c.translate(x,y);c.rotate(a.ang);
+    c.strokeStyle=preview.shape==='arrow'?'#f6d18a':'#e9a47f';
+    c.globalAlpha*=.35+.55*k;c.lineWidth=2;c.beginPath();c.moveTo(0,0);
+    if(preview.shape==='cone'){
+      c.arc(0,0,reach,-preview.half,preview.half);c.closePath();
+    }else c.lineTo(reach,0);
+    c.stroke();c.restore();
+  }
   if(tell&&(a.m==='heavy'||a.m==='charge'||a.m==='lunge'||a.m==='leap'||a.m==='dive'||a.m==='dashchain'||a.m==='slam')){x-=Math.cos(f)*7*k+(Math.random()-0.5)*2.5*k;y-=Math.sin(f)*7*k+(Math.random()-0.5)*2.5*k}
   if(a&&a.ph==='go'&&a.vx){c.strokeStyle=d.col+'66';c.lineWidth=r*1.3;c.lineCap='round';c.beginPath();c.moveTo(x-a.vx*0.05,y-a.vy*0.05);c.lineTo(x,y);c.stroke()}
   if(a&&a.m==='charge'&&a.ph==='go')for(let q=0;q<2;q++)G.F.push({type:'smk',x:x-Math.cos(f)*r,y:y-Math.sin(f)*r,vx:(Math.random()-0.5)*40,vy:(Math.random()-0.5)*40,col:'#b9b0a0',s:5,t:0,dur:0.4});
@@ -3880,7 +3988,7 @@ function buildHud(){
   $('#hudSk').innerHTML=sk+pt;
 }
 $('#hudSk').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-sk]'),p=e.target.closest('[data-pot]');if(e.pointerType!=='mouse')touchMode=true;if(b&&e.button===0){beginAim(+b.dataset.sk,e.pointerId);if(G?.skillAim?.owner===e.pointerId){e.currentTarget.setPointerCapture(e.pointerId);updateAimPointer(e)}}if(p)usePotion(+p.dataset.pot);e.preventDefault()});
-function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cx.setTransform(dpr,0,0,dpr,0,0);if(G&&r.width>0&&r.height>0){G.vw=r.width;G.vh=r.height;camera(true)}}
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1)*graphics.scale;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cx.setTransform(dpr,0,0,dpr,0,0);if(G&&r.width>0&&r.height>0){G.vw=r.width;G.vh=r.height;camera(true)}}
 const gro=new ResizeObserver(()=>G&&resize());gro.observe(cv);
 goHome();
 // Godot cadence la simulation. La carte et les menus conservent leurs commandes V1.

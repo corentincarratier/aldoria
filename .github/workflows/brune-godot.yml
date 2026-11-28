@@ -62,6 +62,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-equilibrage.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/brune/outils/verifier-web.cjs "$RUNNER_TEMP"
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier.cjs
+          NODE_PATH="$RUNNER_TEMP/node_modules" node godot/outils-v1/verifier-graphismes.cjs brune
           python3 -m venv "$RUNNER_TEMP/images"
           "$RUNNER_TEMP/images/bin/pip" install --quiet pillow numpy
           "$RUNNER_TEMP/images/bin/python" godot/brune/outils/planche.py "$RUNNER_TEMP" essais/godot-brune/appuis.webp

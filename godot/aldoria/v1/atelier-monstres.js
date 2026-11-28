@@ -42,11 +42,12 @@ const MonsterEditor = (() => {
       if(!Object.hasOwn(moves,m)||!rule||!Number.isFinite(rule.weight)||rule.weight<0.1||rule.weight>10||
         !Number.isFinite(rule.cooldown)||rule.cooldown<0.25||rule.cooldown>4||
         !Number.isFinite(rule.windup)||rule.windup<0.5||rule.windup>3||
+        ['power','reach','recovery'].some(k=>rule[k]!==undefined&&(!MonsterAI.attacks[m]||!Number.isFinite(rule[k])||rule[k]<.5||rule[k]>2))||
         !['always','wounded','opening','ranged','melee'].includes(rule.when))throw Error('Réglage d’attaque invalide.');
     }
     if(typeof p.fly!=='boolean'||!['','terre','feu','eau','air','foudre','glace','plante'].includes(p.element))throw Error('Capacité ou affinité inconnue.');
     if(typeof p.swim!=='boolean')throw Error('Capacité de nage invalide.');
-    if(p.modules.includes('versatile')&&(!p.moves.some(m=>['shot','fan'].includes(m))||
+    if(p.modules.includes('versatile')&&(!p.moves.some(m=>MonsterAI.attacks[m]?.shape==='arrow'||['shot','fan','snare','curve'].includes(m))||
       !p.moves.some(m=>['slash','combo','bite','heavy','rake'].includes(m))))throw Error('L’alternance exige un tir et une attaque de mêlée.');
     return p;
   }
@@ -65,6 +66,7 @@ const MonsterEditor = (() => {
         ${escape(e.tacticalReason||'Observe')} · ${escape(e.attackReason||'Aucune attaque')} · ${escape(e.act?.ph||'libre')}<br>
         Rôle · ${escape(e.role||'Libre')} · arme · ${escape(e.weaponMode||'de base')} · habitude · ${escape(e.habit||'aucune')}<br>
         Capacités · ${Object.keys(e.d.mv).map(m=>escape(moves[m]||m)+(e.cd[m]>0?' (recharge)':'')).join(', ')}<br>
+        ${e.considered?.length?'Dernière évaluation · '+e.considered.map(v=>escape(moves[v.move]||v.move)+' ('+escape(v.reason||'possible')+')').join(', ')+'<br>':''}
         Dernière position perçue ${pos(last)} · prochain détour ${pos(next)}<br>
         Choix envisagés · ${(e.choices||[]).map(o=>escape(actions[o.action]||o.action)+' ('+escape(o.reason)+')').join(', ')||'—'}</p>`;
     }).join('');
@@ -117,8 +119,9 @@ const MonsterEditor = (() => {
     function drawRule(){
       const rule=roster[selected].rules[move]||{weight:1,windup:1,cooldown:1,when:'always'};
       root.querySelector('[data-rule-controls]').innerHTML=[
+        ...(MonsterAI.attacks[move]?[['power','Puissance ×',.5,2,.05],['reach','Portée ×',.5,2,.05],['recovery','Récupération ×',.5,2,.05]]:[]),
         ['weight','Fréquence relative',0.1,10,.1],['windup','Préparation ×',.5,3,.05],['cooldown','Recharge ×',.25,4,.05]
-      ].map(([field,title,min,max,step])=>`<label>${title}<input type="number" required data-rule="${field}" min="${min}" max="${max}" step="${step}" value="${rule[field]}"></label>`).join('')+
+      ].map(([field,title,min,max,step])=>`<label>${title}<input type="number" required data-rule="${field}" min="${min}" max="${max}" step="${step}" value="${rule[field]??1}"></label>`).join('')+
         `<label>Condition <select data-rule="when">${Object.entries({always:'Toujours',wounded:'Blessé',opening:'Cible étourdie',ranged:'Arme à distance',melee:'Arme de mêlée'}).map(([id,n])=>`<option value="${id}" ${id===rule.when?'selected':''}>${n}</option>`).join('')}</select></label>`;
     }
     root.oninput=event=>{
