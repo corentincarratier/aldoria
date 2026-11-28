@@ -9,10 +9,13 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 **[Validé] Progression et carte, 28 novembre 2026.** La fin de campagne demande un build de haut niveau. Réglage initial : niveau 50 recommandé pour Gorvan, 55 pour le Dévoreur. Chaque niveau rapporte une étoile. La carte prend le premier plan et masque les commandes de combat.
 
 > Légende : **[Validé]** = demandé ou validé par toi ; **[Proposition]** = ajouté par Claude, à valider ; **[Plus tard]** = prévu.
-> **27 novembre 2026 : refonte en monde ouvert.** Les entrées sur la campagne, les étapes, la préparation, la vague unique et les anciens boss (Seren, Brann, Kael) ne s'appliquent plus. Le monde, les zones et l'histoire sont dans « histoire-et-niveaux » (v14).
+> **27 novembre 2026 : refonte en monde ouvert.** Les entrées sur la campagne, les étapes, la préparation, la vague unique et les anciens boss (Seren, Brann, Kael) ne s'appliquent plus. Le monde, les zones et l'histoire sont dans « histoire-et-niveaux » (v14). Une contradiction réelle oppose deux règles applicables incompatibles. Une règle validée peut rester à développer. Une idée pour plus tard reste en réserve et une question ouverte demande un arbitrage.
 
 ## Le jeu
-- **Monde ouvert** [Validé] : 15 zones en rectangle (5 × 3) reliées par des chemins sur les bords ; carte sur la touche M avec ta position en temps réel. Remplace la campagne par étapes.
+- **Monde ouvert [Validé].** Le joueur peut aller partout où le décor et les collisions le permettent. La carte (M) suit sa position sur une grille de 5 × 7 zones, complétée par les lieux secrets.
+- **Identité [Validé].** Aldoria vise un RPG exigeant dans l’esprit de Dark Souls. En fin de jeu, le héros peut vaincre facilement les ennemis ordinaires du départ. Les builds donnent envie de rejouer. La durée cible est de 5 à 15 heures ; la durée actuelle reste à mesurer.
+- **Combat et monde [Validé].** Le rythme mêle les différents aspects du combat. Les interactions physiques et élémentaires recherchent une logique réaliste dans la direction artistique actuelle.
+- **Mode Hardcore [Validé, à développer plus tard].** Les modalités restent à définir.
 - **Zones et entrées** [Validé le 28 novembre] : le monde reste découpé en zones (pas de défilement continu), mais les entrées de chaque zone sont **beaucoup plus larges et ouvertes** pour donner l'impression d'un monde ouvert. Carte de **5 cases de large sur 7 de haut** (35 zones). Détail dans « histoire-et-niveaux ».
 - **Accueil** [Validé] : « Continuer la partie » ou « Nouvelle partie » (avec confirmation de perte des données), puis directement sur la carte ; tout tient dans l'écran.
 - **Deux modes, choisis au début d'une partie** (écart volontairement réduit) :
@@ -28,9 +31,9 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 - **Le feu brûle** : brûlure de 2 s, Brûlure FE4, le héros n'est pas blessé. [Validé] **Seuls les sorts de feu** enflamment forêts et maisons. Le feu gagne les bois en contact à vitesse de marche (200) et dure 10 à 12 s ; ensuite les arbres carbonisés **restent dans la sauvegarde** et ne cachent ni ne ralentissent plus.
 - **Forêt et vision** [Validé] : un ennemi à l'orée garde toute sa vue ; le héros en forêt est moins détectable. Les ennemis au fond d'un bois sont **masqués** (bestiaire compris) jusqu'au soupçon ou à la détection.
 - **Brouillard** [Validé] : clair, percé par le héros proche et par les flammes, indépendant de la torche.
-- **Commandes** [Validé] : ZQSD ; souris pour viser ; **clic gauche attaque de base** ; **1, 2, 3, 4** les quatre capacités ; **I inventaire** (torches et potions) ; **Maj discrétion** ; **Espace** esquive ; **M** carte ; Échap pause. Plus de molette, plus de touche E, plus de clic droit. **Plus de A + molette** : on change d'arme chez l'armurier d'un village (voir Combat de base).
+- **Commandes** [Validé] : ZQSD ; souris pour viser ; **clic gauche attaque de base** ; **1, 2, 3, 4** les quatre capacités ; **I inventaire** (torches et potions) ; **Maj discrétion** ; **Espace** esquive ; **M** carte ; Échap pause. E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. **Plus de A + molette** : on change d'arme chez l'armurier d'un village (voir Combat de base).
   - Après l’essai du déplacement au clic droit et de l’attaque sur Espace, le déplacement au clavier ZQSD est confirmé pour la V1. L’essai souris est clos.
-  - [Proposition] **F** interagir (parler, source, coffre, armurier) et faire avancer un dialogue ; **T** arbre, **seulement auprès d'une source** [Validé].
+  - [Proposition] **F** interagir (parler, source, coffre, armurier) et faire avancer un dialogue ; **T** dépense des étoiles, **seulement auprès d'une source** [Validé].
   - [Hypothèse prise] La torche est permanente : on l'allume et l'éteint dans l'inventaire.
 - **Esquive universelle** : roulade courte dans la direction du déplacement, intouchable 0,3 s, recharge 1 s, avec une traînée de fumée.
 - **Caméra** [Proposition] : elle suit le héros avec une légère avance vers le curseur ; des flèches au bord de l'écran montrent les ennemis qui te chassent hors champ. L'ancienne vue d'ensemble (V) et la mini-carte sont remplacées par la carte M.
@@ -39,7 +42,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 ## Ennemis : peu nombreux, coriaces, imprévisibles
 - **Beaucoup moins d'ennemis, durs à tuer** [Validé] : 2 à 4 ennemis par zone.
 - **Jeu plus facile au début, difficulté croissante** [Validé, remplace les PV « environ 240 pour un Éteint du départ »] : chaque zone a un **niveau recommandé, affiché sur la carte** sous son nom et à l'entrée de la zone.
-  - [Proposition] Niveaux : Hameau 1, Bois de Saule 1, Champs Brûlés 2, Côte 3, Mine 4, Bourg-Lanterne 4, Plaine des Statues 6, Forêt des Crocs 6, Marais 7, Fort Écarlate 8, Pic des Corbeaux 9, Grotte de Cristal 9, Caldeira 10, Gouffre 11, Citadelle 12. Sur la carte, le niveau est vert si tu l'as atteint, orange s'il te manque 1 ou 2 niveaux, rouge au-delà.
+  - Paliers recommandés : voir [Histoire et niveaux](histoire-et-niveaux.md). Sur la carte, le niveau est vert si tu l'as atteint, orange s'il te manque 1 ou 2 niveaux, rouge au-delà.
   - **PV des ennemis** [Validé] : un ennemi ordinaire a environ **100 à 110 PV**, une brute (troll) **600 à 800 PV**. [Proposition] Éteint 120, lancier et pillard 110, sorcier 95, archère 90, loup 85, chauve-souris 45, Brak 450, brute et griffon 800, golem 850 (avant le mode : en facile ×0,85). +3 % de PV et +7 % de dégâts par niveau de zone ; dégâts de base à 60 % ; +15 % d'XP par niveau. Exemple en facile : Éteint 102 PV au Bois de Saule, 135 à la Citadelle ; brute de la Plaine 781. Boss : 70 % de leurs PV et 75 % de leurs dégâts (Morwen environ 1 300 PV, Orvain environ 2 900).
 - **Détection** [Validé, remplace le cône de vision] : un ennemi te repère dans une zone autour de lui, **qui n'est pas montrée au joueur** et qui dépend de l'ennemi (courte pour une brute, longue pour les loups). Trois distances :
   - normale : il te repère si tu marches normalement ;
@@ -49,7 +52,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
   - [Proposition] Valeurs (normale, discrète, tout près) : Éteint 260/105/45, archère 340/130/50, loup 440/210/80, brute 220/90/45, boss environ 420/200/75. Un « ? » au-dessus de la tête montre qu'il te soupçonne (environ 0,5 s avant de te repérer). Les rochers coupent la vue, sauf tout près.
 - **Discrétion (Maj)** [Validé] : tu avances plus lentement (−45 %) et les ennemis te repèrent de moins loin.
 - **Indicateur « caché »** [Validé] : un petit œil barré au-dessus du héros quand il est caché. [Proposition] Il s'affiche en forêt, en discrétion (Maj) et quand tu es invisible.
-- **Focus permanent** [Validé] : au moindre dégât, l'ennemi te prend pour cible et ne te lâche plus, **sauf si tu deviens invisible** (Ombre du Voleur, Élixir d'ombre). Il cherche alors à l'endroit où tu as disparu, puis retourne à son poste.
+- **Cible et poursuite [Validé].** Dès qu’il subit des dégâts, l’ennemi prend le héros pour cible. Quand il perd le héros de vue derrière un obstacle, un ennemi doté du trait « prudent » recule s’il est sérieusement blessé. Dans les autres cas, il cherche le héros à la dernière position où il l’a vu. Si le héros devient invisible (Ombre du Voleur, Élixir d’ombre), l’ennemi cherche à l’endroit de sa disparition puis retourne à son poste.
 - **Coup sur un ennemi qui ne t'a pas vu** [Validé, remplace la mise à mort d'un coup] : un tir chargé au maximum sur un ennemi qui ne t'a pas vu fait des **dégâts fixes : 100 à l'arc, 140 au bâton** (« tir parfait »). [Proposition] En mêlée, un coup en discrétion (Maj) fait ×2,5 ; tout autre premier coup fait ×2 (surprise).
 - **Pas de schéma évident** [Validé]. [Proposition] Comment c'est fait :
   - chaque ennemi a plusieurs coups et en choisit un au hasard pondéré, en évitant de répéter le même ; il peut aussi ne rien faire ;
@@ -85,24 +88,22 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 - **Finir une zone donne des étoiles** [Validé]. [Proposition] Zone libérée (tous ses ennemis vaincus) : +1 étoile ; zone de boss : +3.
 - **Coffres cachés** [Validé] : peu nombreux ; torche, étoiles supplémentaires, plans de potions.
 - Remplace les 3 étoiles par étape (terminer, plus de 50 % de PV, sans perdre de PV), qui ne s'appliquent plus.
-- [Proposition] Avec les 15 zones actuelles : environ 12 niveaux, 19 étoiles de zones et 6 de coffres, soit environ 38 points.
-- **L'arbre ne s'ouvre qu'à une source** [Validé le 27 novembre, remplace « quand il veut »] : le héros dépense ses étoiles avec T **seulement près de la source d'un village** (Hameau de Brune, Bourg-Lanterne). Ailleurs, T affiche un message qui le renvoie à une source. Les étoiles gagnées en route attendent le prochain retour au village. Pas de formateurs : les maisons des villages sont du décor.
+- **Arbre et étoiles [Validé].** E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. T permet d’y dépenser les étoiles à la source. Les maisons des villages restent du décor.
 - **Armurier dans chaque village** [Validé le 27 novembre] : voir Combat de base, « Changer d'arme ». **Brom** au Hameau de Brune, **Hilde** à Bourg-Lanterne.
 - **Défendre un village** [Validé] : à Bourg-Lanterne, des pillards attaquent les villageois. Si tous survivent, les villageois offrent une étoile.
-  - [Proposition] Deux vagues (3 pillards et une archère, puis 2 pillards, une archère et Brak, le chef). Les pillards visent les villageois et ne s'en prennent au héros que s'il les frappe (le focus permanent s'applique alors). Les villageois fuient quand un pillard approche. Sans aide, un premier villageois tombe en une vingtaine de secondes. Récompense : +1 étoile pour la zone libérée, +1 si personne n'est tombé. Un villageois tombé ne revient pas.
+  - [Proposition] Deux vagues (3 pillards et une archère, puis 2 pillards, une archère et Brak, le chef). Les pillards visent les villageois et ne s'en prennent au héros que s'il les frappe (la règle de poursuite s’applique alors). Les villageois fuient quand un pillard approche. Sans aide, un premier villageois tombe en une vingtaine de secondes. Récompense : +1 étoile pour la zone libérée, +1 si personne n'est tombé. Un villageois tombé ne revient pas.
   - [Hypothèse prise] Hilde, l'armurière, ne compte pas parmi les 6 villageois à protéger : les pillards l'ignorent, et on ne peut pas lui parler pendant l'attaque.
-- [Proposition] Les **Sceaux** : vaincre Morwen, Varek et Ignar ouvre la porte de la Citadelle.
 
-## Tir ami et réputation [Validé]
-- Tu peux blesser et tuer les villageois. Les tuer fait baisser ta **réputation** ; on s'en servira plus tard.
-- [Proposition] Réputation de 0 à 100, départ à 50 ; −2 par coup (au plus une fois par seconde et par villageois), −15 par villageois tué. Un villageois blessé par toi te fuit 4 s. Un villageois tué ne revient pas. Pour l'instant, seuls les attaques de base et les projectiles touchent les villageois, pas les sorts de zone.
+## Tir ami [Validé] et réputation [Idée pour plus tard]
+- Tu peux blesser et tuer les villageois. Les effets sur la réputation restent une piste reportée, tout comme la réaction de Katniss sous le seuil de 25. Le lien entre honneur et réputation reste ouvert.
+- [Idée pour plus tard] Réputation de 0 à 100, départ à 50 ; −2 par coup (au plus une fois par seconde et par villageois), −15 par villageois tué. Un villageois blessé par toi te fuit 4 s. Un villageois tué ne revient pas. Pour l'instant, seuls les attaques de base et les projectiles touchent les villageois, pas les sorts de zone.
 - [Hypothèse prise] Les **armuriers ne peuvent pas être blessés** (ils arrêtent le tir et protestent, sans perte de réputation) : sinon, en tuer un priverait le village de tout changement d'arme pour le reste de la partie.
 
 ## Mode test [Validé]
 - Les essais Godot démarrent dans une partie modérateur qui conserve le gameplay de la V1. La nouveauté se teste avec les règles ordinaires du jeu.
 - Un mode à part, pour toi : accès par le bouton « Mode test (concepteur) » de l'accueil, avec une sauvegarde séparée qui ne touche pas la vraie partie.
 - Étoiles illimitées et bouton « Tout débloquer » dans l'arbre. [Proposition] Toutes les zones sont visibles sur la carte. Dans la pause : invincibilité, +5 niveaux, soin complet, remise à zéro des zones. Les boutons concepteur de l'arbre (secrets, +10 points) n'apparaissent plus qu'en mode test.
-- La règle « arbre seulement à la source » s'applique aussi en mode test.
+- En mode test aussi, les étoiles se dépensent uniquement près d’une source.
 - **Pas de téléportation pour le moment** [Validé le 27 novembre, remplace « un clic sur la carte te téléporte »] : personne ne peut se téléporter d'une zone à l'autre, même en mode test ; on voyage à pied par les chemins. Les capacités de combat Frappe de l'ombre et Faille spatiale (déplacements courts dans la zone) ne sont pas concernées.
 
 ## Dialogues [Validé]
@@ -123,7 +124,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 - **Aucune régénération de base des PV**. La régénération vient du Druide, du Paladin et de l'Eau.
 - [Proposition] Changements pour le monde ouvert :
   - les **barres de défense** se rechargent hors combat (aucun ennemi ne te chasse et aucun coup reçu depuis 5 s) ;
-  - les **sources** des villages rendent PV, défenses et potions, et deviennent ton point de retour ; **c'est aussi le seul endroit où l'on ouvre l'arbre** [Validé] ;
+  - les **sources** des villages rendent PV, défenses et potions, et deviennent ton point de retour ; **c'est aussi le seul endroit où l'on dépense les étoiles** [Validé] ;
   - si tu tombes, tu te relèves à la dernière source ; tu gardes niveau, étoiles et objets ; les ennemis encore debout dans la zone récupèrent leurs PV ;
   - les potions se rechargent à la source (et non plus à chaque combat).
 
@@ -136,7 +137,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
   - **Les coups du combattant touchent tous les ennemis devant lui et les repoussent** [Validé]. [Proposition] Recul de 90, sauf les boss.
   - **Attaques de base plus fortes pour toutes les armes** [Validé]. [Proposition] Épée ×2,4 par coup, dagues ×1,6 par coup. Sur la durée, les dagues font environ 40 % de dégâts en plus que l'épée, sans recul.
 - **Armes principales** [Validé] : l'arc (Archer), l'épée (Combattant) et les dagues (Voleur). Si tu prends aussi de la magie, tu gardes ton arme, et chaque coup ajoute des **dégâts magiques de ton élément** en plus des dégâts physiques. [Proposition] Ces dégâts magiques valent 45 % du coup : brûlure si c'est du feu, avec les forces et faiblesses des éléments.
-- **Quatre armes seulement** [Validé] : **épée** (Combattant), **arc** (Archer), **bâton** (Magicien ou Druide : le bâton du druide en fait partie) et **dagues** (Voleur). Plus de grande épée, de fouet ni de fioles comme arme. **Le bâton tire comme l'arc** [Validé] (même charge, même cône, même tir puissant), mais **plus lentement**, et ses boules font des **dégâts magiques** et **50 à 60 % de dégâts de plus qu'une flèche** [Validé ; réglé à +55 %]. [Validé : bâton un peu plus lent, arc un peu plus rapide] Visée en 1,1 s (arc 0,6 s), tir puissant après 1,3 s de plus (arc 0,8 s), 0,7 s entre deux tirs (arc 0,25 s). **Le bâton s'obtient dès la classe Magicien** [Validé], sans attendre un élément ; sans élément, il fait moins de dégâts [Validé ; proposition : +10 % au lieu de +55 % par rapport à l'arc]. Pour un druide sans magie, son élément est la plante.
+- **Quatre armes seulement** [Validé] : **épée** (Combattant), **arc** (Archer), **bâton** (Magicien ou Druide : le bâton du druide en fait partie) et **dagues** (Voleur). Plus de grande épée, de fouet ni de fioles comme arme. **Le bâton tire comme l'arc** [Validé] (même charge, même cône, même tir puissant), mais **plus lentement**, et ses boules font des **dégâts magiques** et **50 à 60 % de dégâts de plus qu'une flèche** [Validé ; réglé à +55 %]. [Validé : bâton un peu plus lent, arc un peu plus rapide] Visée en 1,1 s (arc 0,6 s), tir puissant après 1,3 s de plus (arc 0,8 s), 0,7 s entre deux tirs (arc 0,25 s). **Le bâton s'obtient dès la classe Magicien** [Validé], sans attendre un élément ; sans élément, il fait moins de dégâts [Validé ; proposition : +10 % au lieu de +55 % par rapport à l'arc]. Pour un druide sans magie, son élément est la plante. La hache de départ est abandonnée.
 - **Changer d'arme** [Validé le 27 novembre, remplace « maintenir A + molette », qui remplaçait la touche R] : on ne change d'arme **que chez l'armurier d'un village** (Brom au Hameau de Brune, Hilde à Bourg-Lanterne, repérés par ⚒). F près de lui ouvre l'armurerie : les quatre armes, avec « Équipée », « Prendre » ou « Pas apprise ». Ailleurs, l'arme ne change pas ; appuyer sur A rappelle d'aller voir l'armurier.
   - [Hypothèse prise] Ta toute première arme se prend seule quand tu apprends ta première classe. Ensuite, apprendre une nouvelle classe ne change plus ton arme : un message t'envoie chez l'armurier.
 - **4 emplacements** pour les capacités actives [Validé], touches 1 à 4, chacune avec un temps de recharge.
@@ -149,7 +150,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 ## Apparence : des ronds armés et de vraies créatures
 - **Tous les humains sont des ronds** vus du dessus ; **c'est leur arme qui dit ce qu'ils font** (épée, grande épée, épée et bouclier, lance, masse, dagues, fouet, arc, bâton à cristal, bâton de druide).
 - Les **non-humains ont leur vraie silhouette** (loup, troll pour la brute et le golem de cristal, griffon, oiseau pour les chauves-souris…).
-- [Proposition] Le **héros** (Aube) garde la cape rouge, sans couronne. Il prend l'arme de sa classe principale, et une seconde s'il développe une deuxième classe.
+- [Proposition] Le **héros** garde la cape rouge, sans couronne. Il prend l'arme de sa classe principale, et une seconde s'il développe une deuxième classe.
 - [Proposition] Les boss sont à taille humaine, avec couronne, aura et barre de vie nommée.
 - Les armuriers tiennent un marteau, avec ⚒ au-dessus de la tête.
 
@@ -158,10 +159,10 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Points de compétence
 - Des points fixes (les étoiles) plutôt que de l'or. On commence à **0 point**.
-- **Coût selon le type** : passif, amélioration, entrée de branche ou potion = 1 ; capacité active = 2 ; compétence clé = 3 ; légendaire = 5. L'arbre complet coûte 311 points.
+- [Historique v12] **Coût selon le type** : passif, amélioration, entrée de branche ou potion = 1 ; capacité active = 2 ; compétence clé = 3 ; légendaire = 5. L'arbre complet coûte 311 points.
 
-## Arbre de compétences (version de travail v12, 198 compétences, 311 points)
-Inchangé. 5 classes disposées autour du personnage, dans le sens des aiguilles d'une montre en partant du haut : Druide, Combattant, Magicien (la plus grande, en bas), Archer, Voleur. **Il ne s'ouvre qu'auprès d'une source** (voir Progression).
+## Archive de l’arbre v12 (198 compétences, 311 points)
+Les descriptions et coûts de cette section documentent la v12. Pour les compétences actuelles, consulter le [catalogue de la V1](godot/aldoria/v1/competences.js).
 
 - **Druide** : régénération, nature, défense et défense magique. Pont vers le Paladin et le Dresseur, prolongé par l'Alchimiste.
   - **Enfant de la forêt** : en forêt, il n'est plus ralenti, régénère 2 % de ses PV par seconde et fait +15 % de dégâts.
@@ -186,13 +187,18 @@ Inchangé. 5 classes disposées autour du personnage, dans le sens des aiguilles
 - **Tornade de feu** : lien entre Aura de feu et Maelstrom.
 - **Magies secrètes** : Magie temporelle (au bout de la Glace), Magie de destruction (Incinération + Éruption + Dieu de l'orage).
 
+## Idées et travaux reportés
+
+- **Épée céleste [Idée pour plus tard].** Piste d’une épée à portée accrue projetant une onde.
+- **Design combat [À développer].** Les règles validées de résistance, de faiblesse élémentaire, de garde réussie et de brise-garde restent applicables. Leurs distinctions seront approfondies lors du travail sur le combat.
+
 ## Questions ouvertes
 - **Zones cachées** [Plus tard] : où les placer sur les bords, et quels boss cachés.
 - **Multijoueur** [Plus tard, piste notée le 27 novembre] : coopération à 2 joueurs en ligne (l'hôte fait tourner le monde, l'ami le rejoint), à envisager seulement quand le jeu solo sera stable ; d'ici là, le jeu en équipe passe par les compagnons (`COMP`, `makeAllies`). Pistes : pas de pause partagée (un dialogue, l'arbre ou l'armurerie ne bloquent que celui qui les ouvre), étoiles et niveaux propres à chacun, ennemis à environ +60 % de PV, sauvegarde de l'hôte inchangée. À trancher : discrétion à deux, focus permanent et limite de deux attaquants, cercle du duel de Varek, partage des coffres, de la réputation et du mode Facile/Difficile.
-- Faut-il plus de 15 zones, et des ennemis qui réapparaissent pour pouvoir gagner de l'XP en plus ?
+- Les ennemis doivent-ils réapparaître pour permettre de gagner davantage d’XP ?
 - Les ennemis qui te chassent doivent-ils te suivre dans la zone voisine ?
 - Avec seulement deux sources (Hameau, Bourg-Lanterne), faut-il ajouter une source plus loin (par exemple la cabane de la Côte, ou près de la Caldeira) pour ne pas obliger à de longs allers-retours en fin de partie ?
-- Valider ou modifier les propositions ci-dessus (sources, recharge des défenses, valeurs de détection et de charge, table des éléments, histoire, détails de l'attaque du bourg et des dialogues).
+- Valider ou modifier les propositions ci-dessus (sources, recharge des défenses, valeurs de détection et de charge, table des éléments, détails de l'attaque du bourg et des dialogues).
 - Le feu a-t-il un élément supérieur à lui seul ? D'autres légendaires secrets (Archer, Druide…) ?
 
 Maquette de l'arbre : https://claude.ai/artifact/RuD31oEXLbZMRU8VbtrPCS

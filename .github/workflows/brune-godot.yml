@@ -49,7 +49,7 @@ jobs:
           "$engine" --headless --editor --path "$monde" --import
           "$engine" --headless --path "$monde" --script res://v1-extraction.gd -- "$RUNNER_TEMP/regions.json"
           rm "$monde/v1-extraction.gd"
-          NODE_PATH="$RUNNER_TEMP/node_modules" node godot/outils-v1/sols.cjs "$RUNNER_TEMP/regions.json" "$monde"
+          NODE_PATH="$RUNNER_TEMP/node_modules" node godot/outils-v1/sols.cjs "$RUNNER_TEMP/regions.json" "$monde" "$GITHUB_WORKSPACE/godot/brune/art"
           cd godot/brune
           python3 ../partie-brune/preparer.py "$RUNNER_TEMP/brune-v1" "$monde"
           "$engine" --headless --editor --path "$RUNNER_TEMP/brune-v1" --import
@@ -79,7 +79,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- essais/godot-brune
+          git add -- essais/godot-brune godot/brune/art/cour-textile.webp godot/brune/art/source-vivante.webp
           if ! git diff --cached --quiet; then
             git commit -m "Exporter la cour de Brune vérifiée pour le navigateur"
             # Les deux exports Godot peuvent aboutir en même temps sur cette branche.
