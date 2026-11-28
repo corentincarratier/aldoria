@@ -43,7 +43,7 @@ url.searchParams.set('monstres','1');
     const result=await game.evaluate(()=>{
       const {G:g,S,update}=__aldoria;
       const [wolf,troll,archer]=g.E;
-      const spawned=g.E.map(e=>[e.t,e.hpMax,e.labProfile.skin,e.team]);
+      const spawned=g.E.map(e=>[e.t,e.hpMax,e.profile.skin,e.team]);
       const initialArmor=troll.d.armor;
       troll.hp=troll.hpMax*.8;
       g.god=true;
@@ -56,7 +56,7 @@ url.searchParams.set('monstres','1');
       g.mdown=false;
       return {zone:g.zid,moderator:S.test,spawned,initialArmor,maximum,phase:troll.phase,
         exposed:troll.exposedUntil>0,observed:wolf.observations?.some(v=>v.kind==='melee'),
-        distinct:wolf.labProfile!==archer.labProfile};
+        distinct:wolf.profile!==archer.profile};
     });
     assert.equal(result.zone,'cour-brune');
     assert.equal(result.moderator,true);
@@ -164,6 +164,20 @@ url.searchParams.set('monstres','1');
     assert.equal(attacks[0].power,8.25);
     assert.equal(attacks[1].power,22.5);
     assert.ok(attacks[2].shoved);
+    const patrol=await game.evaluate(()=>{
+      const form=document.querySelector('#balance-form');
+      const profile=JSON.parse(localStorage.getItem('aldoria/atelier-monstres/v1')).monsters[0];
+      profile.routine='patrol';
+      form.querySelector('textarea').value=JSON.stringify({version:1,monsters:[profile]});
+      form.querySelector('[data-edit=import]').click();
+      form.elements.observeIdle.checked=true;
+      form.requestSubmit();
+      const g=__aldoria.G,e=g.E[0],x=e.x;
+      g.totalFog=4;e.sleeping=false;
+      for(let i=0;i<75;i++)__aldoria.update(1/30);
+      return [e.idle,e.state,e.x>x+10];
+    });
+    assert.deepEqual(patrol,['patrol','idle',true]);
     const keys=await page.evaluate(()=>Object.keys(localStorage));
     assert.ok(keys.includes('aldoria/atelier-monstres/v1'));
     assert.ok(!keys.some(k=>/aldoria-test$|aldoria-v2$/.test(k)));

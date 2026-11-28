@@ -1210,7 +1210,7 @@ function los(a,b){for(const k of allRocks(G.l)){if(k.kind==='water')continue;if(
 function zoneFoes(z){
   if(monsterLab && workshop.arena.zone===z.id){
     const {x,y}=workshop.arena;
-    return workshop.lineup.map((p,idx)=>({t:p.base,profile:p,idx,x:x+150+Math.floor(idx/3)*75,y:y+[0,-65,65][idx%3],face:Math.PI}));
+    return workshop.lineup.map((p,idx)=>({t:p.base,profile:p,team:'atelier',idx,x:x+150+Math.floor(idx/3)*75,y:y+[0,-65,65][idx%3],face:Math.PI}));
   }
   if(workshop&&!monsterLab&&z.id==='cour-brune')return [{t:workshop.config.enemy,x:830,y:670,face:Math.PI,idx:0}];
   if(z._foes)return z._foes;
@@ -1332,7 +1332,10 @@ function spawnE(t,x,y,o={}){
     state:'idle',sus:0,act:null,foot:'hold',footT:0,sd:Math.random()<0.5?1:-1,think:Math.random()*0.5,idx:o.idx};
   e.behaviors=profile?.modules||referenceProfiles[t]?.modules;
   if(profile){
-    e.labProfile=profile;e.inspectAttacks=workshop.config.debug;e.attackRules=profile.rules;e.team='atelier';e.stages=profile.stages.slice();
+    e.profile=profile;e.inspectAttacks=!!(monsterLab&&workshop.config.debug);e.attackRules=profile.rules;
+    e.team=o.team;e.stages=profile.stages.slice();
+    e.idle=profile.routine||e.idle;
+    if(e.idle==='patrol'&&o.px===undefined){e.px=Math.min(WW-e.r,x+100);e.py=y}
     if(profile.phaseAt)e.stages.unshift({trigger:'health',value:profile.phaseAt,moves:profile.phaseMoves});
   }
   const roll=seeded(hashS(G.l.id+':'+t+':'+(o.idx??Math.round(x)))) ;
@@ -1668,7 +1671,7 @@ function brain(e,dt){
   }
   const stage=e.stages?.[(e.phase||1)-1];
   if(stage&&MonsterAI.phase(e,{
-    time:G.t,alliesLost:stage.trigger==='allies'?G.duel?.actors.filter(a=>a!==e&&a.hp<=0).length:0,
+    time:G.t,alliesLost:e.alliesLost||0,
     nearFire:stage.trigger==='fire'&&G.fires.some(f=>dist(e,f)<f.r+100)
   })){
     stagger(e,0.65);playCue('critical');fx('txt',e.x,e.y-e.r-20,'Phase '+e.phase+' · ouverture',GOLD,0.9);
@@ -1689,7 +1692,7 @@ function brain(e,dt){
     return;
   }
   if(footwork(e,dt))return;
-  e.think-=dt;if(e.think>0)return;e.think=(e.labProfile?e.labProfile.reaction/1000:0.12+Math.random()*0.4)*(e.behaviors?.includes('impulsive') ? 0.65 : 1);
+  e.think-=dt;if(e.think>0)return;e.think=(e.profile?e.profile.reaction/1000:0.12+Math.random()*0.4)*(e.behaviors?.includes('impulsive') ? 0.65 : 1);
   if(!D.boss&&attackers()>=2){if(monsterLab)e.attackReason='Deux alliés attaquent déjà';return}
   if(e.behaviors?.includes('patient')&&!MonsterAI.habit(e,G.t,enemyTarget(e))&&!(enemyTarget(e).stun>0)&&D.pref[0]>dist(e,enemyTarget(e))){if(monsterLab)e.attackReason='Temporiser';return}
   if(e.behaviors){
@@ -2100,6 +2103,9 @@ function hitE(e,base,el,o={}){
   return true;
 }
 function killE(e){if(e.dummy){e.hp=e.hpMax;return}G.kills++;e.hp=0;if(!e.summoned)fieldNotes(e.t).kills++;
+  for(const ally of G.E){
+    if(ally!==e&&ally.hp>0&&ally.stages?.length&&allies(ally,e))ally.alliesLost=(ally.alliesLost||0)+1;
+  }
   if(!e.summoned&&e.idx!==undefined){const st=S.zs[G.zid]||(S.zs[G.zid]={dead:[],hp:{}});if(!st.dead.includes(e.idx))st.dead.push(e.idx);delete st.hp[e.idx]}
   if(e.t==='morwen')for(const o of G.E)if(o.t==='clone')o.hp=0;
   if(!e.summoned&&!G.E.some(o=>o!==e&&o.hp>0&&o.state==='hunt'))G.finishSlow=0.26;
@@ -3072,6 +3078,7 @@ function openWorkshop(){
     <form id="balance-form">
       ${monsterLab?'<section id="monster-editor"></section>':''}
       ${monsterLab?`<label>Terrain <select name="arena">${Object.entries(MonsterAI.arenas).map(([id,a])=>`<option value="${id}" ${(cfg.arena||'court')===id?'selected':''}>${a.name}</option>`).join('')}</select></label>
+      <label><input type="checkbox" name="observeIdle" ${cfg.observeIdle?'checked':''}>Commencer hors combat</label>
       <label><input type="checkbox" name="debug" ${cfg.debug?'checked':''}>Afficher les décisions et les détours</label>
       <label><input type="checkbox" name="slow" ${cfg.slow?'checked':''}>Ralenti × 0,25</label>`:''}
       <div class="balance-grid">
@@ -3153,6 +3160,7 @@ function startWorkshopDuel(event){
     workshop.lineup=structuredClone(monsterRoster);
     cfg.slow=values.get('slow')==='on';
     cfg.debug=values.get('debug')==='on';
+    cfg.observeIdle=values.get('observeIdle')==='on';
   }
   workshop.config=cfg;
   workshop.loadouts[role]=slots;
@@ -3174,7 +3182,9 @@ function startWorkshopDuel(event){
   }
   const target=G.E[0];
   G.duel={target,actors:G.E.slice(),hits:0,xp:0,startStars:stars};
-  for(const actor of G.duel.actors)if(!actor.behaviors?.includes('passive')&&!actor.ambush)aggro(actor,true);
+  if(!cfg.observeIdle){
+    for(const actor of G.duel.actors)if(!actor.behaviors?.includes('passive')&&!actor.ambush)aggro(actor,true);
+  }
   closeModal();
   cv.focus();
 }
@@ -3875,9 +3885,9 @@ function drawEnemy(c,e){
   const d=e.d,r=e.r,a=e.act;let x=e.x,y=e.y,f=e.face||0;
   let alpha=e.alpha??1;if(d.ghost&&!(a&&(a.ph==='go'||a.m==='slash'||a.m==='combo')))alpha=Math.min(alpha,e.state==='hunt'?0.45:0.3);
   c.save();c.globalAlpha=alpha;
-  if(monsterLab&&workshop.config.debug&&e.labProfile){
+  if(monsterLab&&workshop.config.debug&&e.profile){
     c.save();c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='#171521';c.lineWidth=3;
-    const label=e.labProfile.name+' · '+(e.tacticalReason||e.state);
+    const label=e.profile.name+' · '+(e.tacticalReason||e.state);
     c.strokeText(label,x,y-r-38);c.fillText(label,x,y-r-38);
     if(e.detour?.path.length){
       c.beginPath();c.moveTo(x,y);
@@ -3926,7 +3936,7 @@ function drawEnemy(c,e){
   if(e.rt>0)sw=-0.55;
   if(tell){if(a.m==='heavy'||a.m==='slam')sw=-0.75*k;else if(a.m==='slash'||a.m==='combo'||a.m==='rake'||a.m==='bite')sw=-0.45*k;else if(a.m==='thrust'||a.m==='lunge'||a.m==='leap')sw=-0.4*k;else if(a.m==='sweep')sw=-0.6*k}
   else if(a&&a.ph==='go')sw=1;else if(a&&a.ph==='rec'&&a.t<0.15)sw=1-a.t/0.15;
-  const skin=e.labProfile?.skin||e.t;
+  const skin=e.profile?.skin||e.t;
   const L={...lookOf(skin)};if(e.freeze>0)L.col='#bfefff';
   if(e.impact && G.t-e.impact.time<0.13){L.col='#ff373a';c.shadowColor=e.impact.col;c.shadowBlur=8}
   if(e.weaponMode==='melee'&&!L.beast)L.main='dagger';

@@ -1,6 +1,6 @@
 # Atelier des monstres de Brune
 
-Depuis le répertoire des essais, ouvrir la version 4. Le bouton **+** ajoute un loup. Choisir un profil de départ recharge ses statistiques V1. Changer seulement son apparence conserve la fiche. Modifier les attaques ou les comportements, puis lancer la rencontre. Avec Échap, rouvrir l’atelier pour examiner les choix, reprendre le combat ou relancer avec de nouveaux paramètres. Le pas à pas avance la simulation de 1/30 s. Les changements de fiche s’appliquent à la prochaine relance.
+Depuis le répertoire des essais, ouvrir la version 4. Le bouton **+** ajoute un loup. Choisir un profil de départ recharge ses statistiques V1. Changer seulement son apparence conserve la fiche. Modifier les attaques ou les comportements, puis lancer la rencontre. Avec Échap, rouvrir l’atelier pour examiner les choix, reprendre le combat ou relancer avec de nouveaux paramètres. Le pas à pas avance la simulation de 1/30 s. Les changements de fiche s’appliquent à la prochaine relance. Cocher **Commencer hors combat** pour observer le guet, la patrouille ou l’errance avant la détection du joueur. Une fiche fournie à une rencontre V1 peut utiliser ces routines et les transitions sans ouvrir l’éditeur.
 
 ## Répartition des responsabilités
 
@@ -25,3 +25,9 @@ Depuis le répertoire des essais, ouvrir la version 4. Le bouton **+** ajoute un
 Pour la lisibilité, l’équipe de Riot donne davantage de poids visuel et sonore aux actions qui appellent une réponse rapide. Dans Brune, une transition de phase ouvre une vulnérabilité, annoncée par un son et une indication au-dessus de l’acteur. Les explications détaillées sont accessibles en modérateur. [Riot Games, Clarity in League](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)
 
 Le loup dispose aussi des griffades, le troll d’un coup repoussant et l’archer de tirs rapide et chargé. Les trois nouvelles actions partagent une description utilisée pour la sélection, l’annonce visuelle et la résolution du coup. Leur puissance, leur portée et leur récupération sont réglables par fiche. Les combinaisons d’une arme humanoïde et d’une silhouette animale utilisent l’animation de cette silhouette. L’atelier fournit des profils expérimentaux. L’équilibrage final et l’intégration de nouveaux monstres dans les régions restent des décisions de conception séparées.
+
+### Résultats de la revue sur l’export Web
+
+Dans Chrome, un profil mixte a choisi la mêlée après les tirs répétés et le tir après les frappes d’épée. Le même sort a été observé deux fois. Après disparition silencieuse du joueur, la recherche a conservé la dernière position visible. Au contact du rocher de Brune, le troll a été sonné, puis sa navigation a trouvé un détour sans pénétrer dans le rocher. Dans un groupe de deux, la première mort a déclenché une phase de l’allié survivant ; la victoire a été attribuée après le second décès. Une fiche a également été chargée dans une rencontre du jeu hors atelier, où la perte d’un allié de sa faction a déclenché sa seconde phase.
+
+Les vérifications locales ont couvert le paquet Web, les contrôles Chrome, le jeu natif macOS, les trois préréglages graphiques, les 38 régions et les 35 capacités du parcours de non-régression. Le contrôle F5 de l’éditeur Web a réussi dans le workflow Linux. Dans le navigateur local, le moteur de l’éditeur a signalé `ERR_CANT_CREATE` lors de ce contrôle. Ces essais ne mesurent pas la fluidité sur un téléphone physique.

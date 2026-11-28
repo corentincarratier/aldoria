@@ -13,7 +13,7 @@ const MonsterEditor = (() => {
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function create(base,types){
     const d=types[base];
-    return {id:newId(),base,skin:base,size:100,reach:d.reach||88,rules:{},name:profiles[base].name,hp:d.hp,damage:d.dmg,xp:d.xp,speed:d.spd,
+    return {id:newId(),base,skin:base,routine:'post',size:100,reach:d.reach||88,rules:{},name:profiles[base].name,hp:d.hp,damage:d.dmg,xp:d.xp,speed:d.spd,
       armor:Math.round(100*(d.armor||0)),detection:d.det||280,reaction:320,phaseAt:0,phaseMoves:['heavy'],stages:[],
       element:d.el||'',fly:!!d.fly,swim:!!d.swim,modules:[...profiles[base].modules],moves:Object.keys(d.mv)};
   }
@@ -45,6 +45,7 @@ const MonsterEditor = (() => {
         ['power','reach','recovery'].some(k=>rule[k]!==undefined&&(!MonsterAI.attacks[m]||!Number.isFinite(rule[k])||rule[k]<.5||rule[k]>2))||
         !['always','wounded','opening','ranged','melee'].includes(rule.when))throw Error('Réglage d’attaque invalide.');
     }
+    if(p.routine!==undefined&&!['post','patrol','wander'].includes(p.routine))throw Error('Routine hors combat inconnue.');
     if(typeof p.fly!=='boolean'||!['','terre','feu','eau','air','foudre','glace','plante'].includes(p.element))throw Error('Capacité ou affinité inconnue.');
     if(typeof p.swim!=='boolean')throw Error('Capacité de nage invalide.');
     if(p.modules.includes('versatile')&&(!p.moves.some(m=>MonsterAI.attacks[m]?.shape==='arrow'||['shot','fan','snare','curve'].includes(m))||
@@ -62,7 +63,7 @@ const MonsterEditor = (() => {
     return actors.map(e=>{
       const last=e.lastSeen, next=e.detour?.path?.[0];
       const pos=p=>p?Math.round(p.x)+', '+Math.round(p.y):'—';
-      return `<p><b>${escape(e.labProfile.name)}</b> · ${e.hp<=0?'vaincu':escape(e.state)} · phase ${e.phase||1}<br>
+      return `<p><b>${escape(e.profile.name)}</b> · ${e.hp<=0?'vaincu':escape(e.state)} · phase ${e.phase||1}<br>
         ${escape(e.tacticalReason||'Observe')} · ${escape(e.attackReason||'Aucune attaque')} · ${escape(e.act?.ph||'libre')}<br>
         Rôle · ${escape(e.role||'Libre')} · arme · ${escape(e.weaponMode||'de base')} · habitude · ${escape(e.habit||'aucune')}<br>
         Capacités · ${Object.keys(e.d.mv).map(m=>escape(moves[m]||m)+(e.cd[m]>0?' (recharge)':'')).join(', ')}<br>
@@ -87,6 +88,7 @@ const MonsterEditor = (() => {
         <label>Nom <input data-field="name" value="${escape(p.name)}" maxlength="40" required></label>
         <label>Identifiant <input data-field="id" value="${escape(p.id)}" maxlength="64" required></label>
         <label>Apparence <select data-field="skin">${options(p.skin)}</select></label>
+        <label>Hors combat <select data-field="routine">${Object.entries({post:'Monter la garde',patrol:'Patrouiller',wander:'Explorer les alentours'}).map(([id,n])=>`<option value="${id}" ${id===(p.routine||'post')?'selected':''}>${n}</option>`).join('')}</select></label>
         <details><summary>Statistiques et capacités</summary><div class="monster-fields">
         ${Object.entries(stats).map(([field,[label,min,max,step]])=>`<label>${label}<input type="number" data-field="${field}" value="${p[field]}" min="${min}" max="${max}" step="${step}" required></label>`).join('')}
         <label>Affinité élémentaire <select data-field="element">${['','terre','feu','eau','air','foudre','glace','plante'].map(id=>`<option value="${id}" ${id===p.element?'selected':''}>${id||'Neutre'}</option>`).join('')}</select></label>
