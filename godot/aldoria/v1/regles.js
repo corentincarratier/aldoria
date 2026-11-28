@@ -1331,6 +1331,7 @@ function spawnE(t,x,y,o={}){
     face:o.face||0,homeFace:o.face||0,lookTo:o.face||0,lookT:Math.random()*2,idle:o.idle||'post',px:o.px||x,py:o.py||y,leg:0,
     state:'idle',sus:0,act:null,foot:'hold',footT:0,sd:Math.random()<0.5?1:-1,think:Math.random()*0.5,idx:o.idx};
   e.behaviors=profile?.modules||referenceProfiles[t]?.modules;
+  if(e.behaviors?.includes('feint'))e.feintCooldown=TUNING.feint_cooldown;
   if(profile){
     e.profile=profile;e.inspectAttacks=!!(monsterLab&&workshop.config.debug);e.attackRules=profile.rules;
     e.team=o.team;e.stages=profile.stages.slice();
@@ -1687,11 +1688,11 @@ function startAct(e,m,tell){
   const M=MV[m],k=e.rage?0.78:1;
   const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
   a.ang=aimAt(e,a.lead);
-  if(e.behaviors?.includes('feint')&&!e.feintedLastAttack&&MonsterAI.moves[m]&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
+  if(e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
     // Le faux départ conserve la pose du coup équipé, puis rend la main à la décision.
     a.withdrawAt=Math.max(.28,a.T*.65);
     a.T=Math.max(a.T,a.withdrawAt+.1);
-    e.cd.feint=TUNING.feint_cooldown;
+    e.cd.feint=e.feintCooldown;
   }else if(!e.profile&&M.feint&&Math.random()<M.feint)a.feintAt=a.T*(0.45+Math.random()*0.35);
   if(m==='combo'||m==='rake')a.n=2+ri(3)+(e.finalPattern?1:0);
   if(m==='dashchain'){a.n=e.t==='maitre'&&e.hp<=e.hpMax*0.3?3+ri(2):1+ri(4);a.path=[]}
@@ -1729,7 +1730,7 @@ function brain(e,dt){
   if(footwork(e,dt))return;
   e.think-=dt;if(e.think>0)return;e.think=(e.profile?e.profile.reaction/1000:0.12+Math.random()*0.4)*(e.behaviors?.includes('impulsive') ? 0.65 : 1);
   if(e.behaviors?.includes('rally')&&!(e.cd.rally>0)&&nearestReinforcement(e)){
-    e.act={m:'rally',ph:'tell',t:0,T:TUNING.rally_windup,ang:e.face,lead:0};
+    e.act={m:'rally',ph:'tell',t:0,T:TUNING.rally_windup,ang:e.face,lead:0,signal:answerRally};
     e.cd.rally=TUNING.rally_cooldown;
     fx('txt',e.x,e.y-e.r-18,'Appel…','#eac77c',TUNING.rally_windup);
     if(monsterLab)e.attackReason='Appelle un allié en renfort';
@@ -1750,7 +1751,7 @@ function runAct(e,dt){
   if(a.ph!=='rec'&&(DASHY.has(a.m)||ENEMY_BLINKS.has(a.m))&&movementBlockedAt(G.l,e.x,e.y)){e.alpha=1;recover(a);return}
   if(a.ph==='tell'){
     if(a.m==='rally'){
-      if(a.t>=a.T){answerRally(e);recover(a,.3,.45)}
+      if(a.t>=a.T){a.signal(e);recover(a,.3,.45)}
       return;
     }
     if(a.t<a.T*0.6)a.ang=aimAt(e,a.lead);
@@ -1760,7 +1761,7 @@ function runAct(e,dt){
       e.feintedLastAttack=true;
       recover(a,.35,.5);
       fx('txt',e.x,e.y-e.r-14,'Feinte','#cfc6b4',.65);
-      if(monsterLab)e.lastTactic='Feinte · '+(MonsterAI.moves[a.m]||a.m);
+      e.lastTactic='Feinte';
       return;
     }
     if(a.feintAt&&a.t>=a.feintAt){a.feintAt=0;
@@ -1769,6 +1770,7 @@ function runAct(e,dt){
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
       if(G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
+      if(e.feintedLastAttack&&!['guard','hop','howl'].includes(a.m))e.feintedLastAttack=false;
       a.ph='go';a.t=0;exec(e,a)}
   }else if(a.ph==='go')goAct(e,a,dt);
   else if(a.t>=a.T)e.act=null}
@@ -1796,7 +1798,6 @@ function blinkTo(e,x,y){
 }
 function exec(e,a){
   const D=e.d,p=enemyTarget(e),ang=a.ang,reach=D.reach||88;
-  if(e.feintedLastAttack&&!['guard','hop','howl'].includes(a.m))e.feintedLastAttack=false;
   const attack=MonsterAI.attacks[a.m];
   if(attack){
     const rule=e.attackRules?.[a.m];
