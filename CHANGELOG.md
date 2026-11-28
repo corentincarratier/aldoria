@@ -2,6 +2,8 @@
 
 En mode modérateur, le menu Pause du jeu principal ouvre l’atelier des sorts dans un nouvel onglet. La partie reste en pause pendant les essais.
 
+La projection nord–sud de la cour inclinée passe de 95 % à 80 % de la hauteur au sol. Seule la vue de l’essai change.
+
 Dans la [cour inclinée de Brune](https://corentincarratier.github.io/aldoria/essais/godot-brune/?vue=inclinee), l’archer peut viser Tornade, Prison de glace et Séisme près du muret, du chêne et de l’avant-toit. Le premier plan s’estompe lorsqu’il recouvre l’archer ou un adversaire.
 
 - Atelier des sorts, Prison de glace. Le sélecteur GL6 permet de rejouer ensemble les pics d’origine et un essai de crêtes de glace qui fendent le sol jusqu’aux cibles. Dans cette variante, les pics sont désormais 80 % plus hauts et le sillon 80 % plus large.
