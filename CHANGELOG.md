@@ -1,5 +1,7 @@
 # Historique
 
+Les anciens essais indépendants sont retirés. Les trois entrées de la cour de Brune sont numérotées dans le répertoire des tests.
+
 Prison de glace utilise en combat les sept crêtes qui fendent le sol dans la V1 publique et les versions Godot. L’arbre montre le sillage agrandi choisi dans l’atelier.
 
 Dans l’atelier, Prison de glace ouvre sur le sillage agrandi. Chaque démonstration attend le chargement de la planche des personnages de Brune.
