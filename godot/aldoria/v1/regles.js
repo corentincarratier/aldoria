@@ -1422,8 +1422,9 @@ function perceiveCombat(kind,direction,target=G.p){
     MonsterAI.observe(actor,kind,G.t,target);
   }
 }
-const duelBastion=monsterLab&&new URL(document.baseURI).searchParams.get('profil')==='bastion';
-const monsterRoster=monsterLab?[MonsterEditor.create(duelBastion?'bastion':'loup',ET)]:[];
+const duelProfile=monsterLab&&new URL(document.baseURI).searchParams.get('profil');
+const swordDuel=['bastion','lancier'].includes(duelProfile);
+const monsterRoster=monsterLab?[MonsterEditor.create(swordDuel?duelProfile:'loup',ET)]:[];
 const workshop = window.aldoriaSettings.workshop ? {
   arena:MonsterAI.arenas.court,lineup:[],
   classes: {
@@ -1432,7 +1433,7 @@ const workshop = window.aldoriaSettings.workshop ? {
     M: {name:'Magicien', entry:'M1', weapon:'S'}
   },
   config: {
-    enemy:'brute', role:duelBastion?'C':'R', level:10, heroHp:TUNING.hero_hp, enemyHp:ET.brute.hp,
+    enemy:'brute', role:swordDuel?'C':'R', level:10, heroHp:TUNING.hero_hp, enemyHp:ET.brute.hp,
     enemyDamage:ET.brute.dmg, enemyXp:ET.brute.xp, enemyStars:1, spellPower:1
   },
   loadouts: {R:['R2'], C:['C2'], M:['FE2']},
@@ -1618,7 +1619,7 @@ function footwork(e,dt){
         else if(habit==='melee')e.weaponMode='ranged';
         else e.weaponMode=d<100?'melee':'ranged';
       }
-      const choices=MonsterAI.decide(e,{opening:p.stun>0,recentlyHit:G.t-e.impact?.time<1.5,
+      const choices=MonsterAI.decide(e,{opening:p.stun>0,committed:MonsterAI.committedOpening(e,G.t,p),recentlyHit:G.t-e.impact?.time<1.5,
         blocked:e.behaviors.includes('tactical')&&!los(e,p),surprise:e.behaviors.includes('unpredictable')&&Math.random()<.4,distance:d,near:D.pref[0],far:D.pref[1],habit,packIndex:rank,packSize:pack.length});
       e.foot=choices[0].action;
       if(rank>0)e.sd=rank%2?1:-1;
@@ -1672,16 +1673,17 @@ function moveRejection(e,m,p,d,feint){
   if(!M)return 'Capacité absente';
   if((!feint||e.attackRules)&&e.cd[m]>0)return 'En recharge';
   if(d<M.rng[0]||d>M.rng[1]*(rule?.reach??1)+e.r)return 'Hors de portée';
+  if(M.lockAim&&Math.abs(angD(Math.atan2(p.y-e.y,p.x-e.x),e.face))>.8)return 'Cible sur le flanc';
   if(M.cond&&!M.cond(e))return 'Condition de combat';
   if(m==='howl'&&!G.E.some(o=>o!==e&&allies(e,o)&&o.d.pack&&o.state==='hunt'&&o.hp>0&&dist(o,e)<520))return 'Aucun allié de meute';
   if(DASHY.has(m)&&inForest(G.l,e))return 'Broussailles';
   if((DASHY.has(m)||ENEMY_BLINKS.has(m))&&movementBlockedAt(G.l,e.x,e.y))return 'Appuis impossibles';
   const shot=M.shape==='arrow'||['shot','fan','snare','curve','throw'].includes(m);
-  if(shot&&!los(e,p))return 'Ligne de tir bloquée';
-  if(mode==='melee'&&shot||mode==='ranged'&&['slash','combo','bite','rake','heavy','shove'].includes(m))return 'Autre arme équipée';
+  if((shot||M.shape==='line')&&!los(e,p))return 'Ligne de tir bloquée';
+  if(mode==='melee'&&shot||mode==='ranged'&&['slash','combo','bite','rake','heavy','shove','thrust','doubleThrust'].includes(m))return 'Autre arme équipée';
   const equipped=mode||(e.d.ranged?'ranged':'melee');
   if(rule?.when==='wounded'&&e.hp>=e.hpMax*.5)return 'Réservée aux blessures';
-  if(rule?.when==='opening'&&!(p.stun>0))return 'Attend un étourdissement';
+  if(rule?.when==='opening'&&!(p.stun>0)&&!MonsterAI.committedOpening(e,G.t,p))return 'Attend une ouverture';
   if(['ranged','melee'].includes(rule?.when)&&rule.when!==equipped)return 'Arme requise';
   return '';
 }
@@ -1706,6 +1708,9 @@ function startAct(e,m,tell){
 
   const M=MV[m],k=e.rage?0.78:1;
   const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
+  if(M.lockAim){
+    a.lockedAxis=true;a.lead=0;a.origin={x:e.x,y:e.y};
+  }
   a.ang=aimAt(e,a.lead);
   if(!e.bulwark&&e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
     // Le faux départ conserve la pose du coup équipé, puis rend la main à la décision.
@@ -1773,10 +1778,17 @@ function brain(e,dt){
   if(e.behaviors){
     const threat=enemyTarget(e);
     e.biasGuard=e.behaviors.includes('defensive')&&threat.swingT>0;
-    e.biasFast=e.behaviors.includes('opportunist')&&threat.stun>0;
+    e.biasFast=e.behaviors.includes('opportunist')&&(threat.stun>0||MonsterAI.committedOpening(e,G.t,threat));
   }
   if(monsterLab)e.attackReason='Attendre la portée ou la récupération';
-  const m=pickMove(e);if(m){if(monsterLab)e.attackReason=MonsterAI.moves[m]||m;startAct(e,m)}}
+  const m=pickMove(e);
+  if(!m)return;
+  if(monsterLab){
+    const reacts=e.biasFast&&(MV[m].tell[0]<.4||e.attackRules?.[m]?.when==='opening')&&MonsterAI.committedOpening(e,G.t,enemyTarget(e));
+    e.attackReason=(MonsterAI.moves[m]||m)+(reacts?' · coup engagé observé':'');
+  }
+  startAct(e,m);
+}
 function recover(a,lo=0.25,hi=0.7){a.ph='rec';a.t=0;a.T=lo+Math.random()*(hi-lo)}
 function runAct(e,dt){
   const a=e.act;a.t+=dt;
@@ -1786,7 +1798,7 @@ function runAct(e,dt){
       if(a.t>=a.T){a.signal(e);recover(a,.3,.45)}
       return;
     }
-    if(a.t<a.T*0.6)a.ang=aimAt(e,a.lead);
+    if(!a.lockedAxis&&a.t<a.T*0.6)a.ang=aimAt(e,a.lead);
     e.face=a.ang;
     if(a.m==='blink')e.alpha=Math.max(0.05,1-a.t/a.T);
     if(a.withdrawAt&&a.t>=a.withdrawAt){
@@ -1801,7 +1813,7 @@ function runAct(e,dt){
       if(e.attackRules&&(!e.d.mv.hop||e.cd.hop>0)){recover(a);return}
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
-      if(!a.shieldCounter&&G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
+      if(!a.lockedAxis&&!a.shieldCounter&&G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
       if(e.feintedLastAttack&&!['guard','hop','howl'].includes(a.m))e.feintedLastAttack=false;
       a.ph='go';a.t=0;exec(e,a)}
   }else if(a.ph==='go')goAct(e,a,dt);
@@ -1837,6 +1849,14 @@ function exec(e,a){
     const reachFactor=rule?.reach??1;
     if(attack.shape==='arrow'){
       eShot(e,ang,attack.speed,power,{arrow:true,life:attack.rng[1]*reachFactor/attack.speed});
+    }else if(attack.shape==='line'){
+      const origin=a.origin||e,len=attack.reach*reachFactor;
+      if(dist(e,origin)<=e.r){
+        meleeHit(e,{k:'line',x:origin.x,y:origin.y,a:ang,len,w:attack.width},power);
+        spellLine(origin.x,origin.y,origin.x+Math.cos(ang)*len,origin.y+Math.sin(ang)*len,'#e8ded0',.12);
+        if(e.act!==a)return;
+        if(attack.repeatAfter&&!a.second){a.second=true;a.ph='tell';a.t=0;a.T=attack.repeatAfter;return}
+      }
     }else{
       meleeHit(e,{k:'cone',x:e.x,y:e.y,a:ang,r:attack.reach*reachFactor,half:attack.half},power,{push:attack.push});
     }
@@ -4101,11 +4121,13 @@ function drawEnemy(c,e){
   const preview=tell&&MonsterAI.attacks[a.m];
   if(preview){
     const reach=(preview.reach||preview.rng[1])*(e.attackRules?.[a.m]?.reach??1);
-    c.save();c.translate(x,y);c.rotate(a.ang);
+    c.save();c.translate(a.origin?.x??x,a.origin?.y??y);c.rotate(a.ang);
     c.strokeStyle=preview.shape==='arrow'?'#f6d18a':'#e9a47f';
     c.globalAlpha*=.35+.55*k;c.lineWidth=2;c.beginPath();c.moveTo(0,0);
     if(preview.shape==='cone'){
       c.arc(0,0,reach,-preview.half,preview.half);c.closePath();
+    }else if(preview.shape==='line'){
+      c.beginPath();c.roundRect(-preview.width/2,-preview.width/2,reach+preview.width,preview.width,preview.width/2);
     }else c.lineTo(reach,0);
     c.stroke();c.restore();
   }
@@ -4129,7 +4151,7 @@ function drawEnemy(c,e){
   if(tell&&(a.m==='curve'||a.m==='mine'||a.m==='fan')&&d.mag){c.beginPath();c.arc(x+Math.cos(f)*(r+8),y+Math.sin(f)*(r+8),3+6*k,0,7);c.fillStyle=e.t==='sorcier'?'#ffb347':'#c59bff';c.fill()}
   let sw=0;
   if(e.rt>0)sw=-0.55;
-  if(tell){if(a.m==='heavy'||a.m==='slam')sw=-0.75*k;else if(a.m==='slash'||a.m==='combo'||a.m==='rake'||a.m==='bite')sw=-0.45*k;else if(a.m==='thrust'||a.m==='lunge'||a.m==='leap')sw=-0.4*k;else if(a.m==='sweep')sw=-0.6*k}
+  if(tell){if(a.m==='heavy'||a.m==='slam')sw=-0.75*k;else if(a.m==='slash'||a.m==='combo'||a.m==='rake'||a.m==='bite')sw=-0.45*k;else if(a.m==='thrust'||a.m==='doubleThrust'||a.m==='lunge'||a.m==='leap')sw=-0.4*k;else if(a.m==='sweep')sw=-0.6*k}
   else if(a&&a.ph==='go')sw=1;else if(a&&a.ph==='rec'&&a.t<0.15)sw=1-a.t/0.15;
   const skin=e.profile?.skin||e.t;
   const L={...lookOf(skin)};if(e.freeze>0)L.col='#bfefff';

@@ -1,11 +1,12 @@
 // L'atelier édite uniquement des fiches de rencontre. Les acteurs reçoivent une copie au lancement.
 const MonsterEditor = (() => {
   const {profiles,modules,moves,actions}=MonsterAI;
-  const presets={...profiles,bastion:{name:'Bastion',base:'brute'}};
+  const bases={...profiles,lancier:{name:'Lancier éteint',modules:['defensive','opportunist','spacing','counter']}};
+  const presets={...bases,bastion:{name:'Bastion',base:'brute'}};
   const stats={
     hp:['PV',1,100000,1],damage:['Dégâts',0,10000,0.1],xp:['XP',0,10000,1],
     speed:['Vitesse',1,500,1],armor:['Armure (%)',0,95,1],
-    size:['Taille (%)',50,180,1],reach:['Allonge de mêlée',30,180,1],
+    size:['Taille (%)',50,180,1],reach:['Allonge de mêlée',30,210,1],
     detection:['Détection',30,1000,1],reaction:['Réaction (ms)',100,2500,10],
     phaseAt:['Phase II sous ce % de PV (0 désactive)',0,95,1]
   };
@@ -14,14 +15,19 @@ const MonsterEditor = (() => {
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function create(preset,types){
     const base=presets[preset].base||preset,d=types[base];
-    const profile={id:newId(),base,skin:base,routine:'post',size:100,reach:d.reach||88,rules:{},name:profiles[base].name,hp:d.hp,damage:d.dmg,xp:d.xp,speed:d.spd,
+    const profile={id:newId(),base,skin:base,routine:'post',size:100,reach:d.reach||88,rules:{},name:bases[base].name,hp:d.hp,damage:d.dmg,xp:d.xp,speed:d.spd,
       armor:Math.round(100*(d.armor||0)),detection:d.det||280,reaction:320,phaseAt:0,phaseMoves:['heavy'],stages:[],
-      element:d.el||'',fly:!!d.fly,swim:!!d.swim,modules:[...profiles[base].modules],moves:Object.keys(d.mv)};
+      element:d.el||'',fly:!!d.fly,swim:!!d.swim,modules:[...bases[base].modules],moves:Object.keys(d.mv)};
     if(preset==='bastion')Object.assign(profile,{preset,skin:preset,name:presets.bastion.name,size:125,modules:['shieldCounter'],moves:['heavy']});
+    if(preset==='lancier')Object.assign(profile,{
+      armor:5,reaction:220,moves:['thrust','shove','doubleThrust'],
+      rules:{thrust:{weight:2,windup:1,cooldown:1,when:'always'},
+        shove:{weight:1,windup:1,cooldown:1.5,power:.7,when:'always'}}
+    });
     return profile;
   }
   function validate(p){
-    if(!p || !Object.hasOwn(profiles,p.base)||!Object.hasOwn(presets,p.skin)||
+    if(!p || !Object.hasOwn(bases,p.base)||!Object.hasOwn(presets,p.skin)||
       typeof p.name!=='string'||!p.name.trim()||p.name.length>40)throw Error('Nom ou profil invalide.');
     for(const [field,[label,min,max]] of Object.entries(stats)){
       if(!Number.isFinite(p[field])||p[field]<min||p[field]>max)throw Error(label+' hors limites.');
@@ -54,7 +60,7 @@ const MonsterEditor = (() => {
     if(typeof p.fly!=='boolean'||!['','terre','feu','eau','air','foudre','glace','plante'].includes(p.element))throw Error('Capacité ou affinité inconnue.');
     if(typeof p.swim!=='boolean')throw Error('Capacité de nage invalide.');
     if(p.modules.includes('versatile')&&(!p.moves.some(m=>MonsterAI.attacks[m]?.shape==='arrow'||['shot','fan','snare','curve'].includes(m))||
-      !p.moves.some(m=>['slash','combo','bite','heavy','rake'].includes(m))))throw Error('L’alternance exige un tir et une attaque de mêlée.');
+      !p.moves.some(m=>['slash','combo','bite','heavy','rake','thrust','doubleThrust'].includes(m))))throw Error('L’alternance exige un tir et une attaque de mêlée.');
     return p;
   }
   function decode(raw){
@@ -79,9 +85,10 @@ const MonsterEditor = (() => {
     }).join('');
   }
   function mount(root,roster,types,actors){
-    let selected=0,move='bite';
+    let selected=0,move=roster[0].moves[0];
     function draw(){
       const p=roster[selected];
+      if(!p.moves.includes(move))move=p.moves[0]||'bite';
       const options=selectedId=>Object.entries(presets).map(([id,v])=>`<option value="${id}" ${id===selectedId?'selected':''}>${v.name}</option>`).join('');
       const boxes=(field,library)=>Object.entries(library).map(([id,title])=>`<label><input type="checkbox" data-set="${field}" value="${id}" ${p[field].includes(id)?'checked':''}>${title}</label>`).join(' ');
       root.innerHTML=`<fieldset><legend>Rencontre</legend>
@@ -131,7 +138,7 @@ const MonsterEditor = (() => {
         ...(MonsterAI.attacks[move]?[['power','Puissance ×',.5,2,.05],['reach','Portée ×',.5,2,.05],['recovery','Récupération ×',.5,2,.05]]:[]),
         ['weight','Fréquence relative',0.1,10,.1],['windup','Préparation ×',.5,3,.05],['cooldown','Recharge ×',.25,4,.05]
       ].map(([field,title,min,max,step])=>`<label>${title}<input type="number" required data-rule="${field}" min="${min}" max="${max}" step="${step}" value="${rule[field]??1}"></label>`).join('')+
-        `<label>Condition <select data-rule="when">${Object.entries({always:'Toujours',wounded:'Blessé',opening:'Cible étourdie',ranged:'Arme à distance',melee:'Arme de mêlée'}).map(([id,n])=>`<option value="${id}" ${id===rule.when?'selected':''}>${n}</option>`).join('')}</select></label>`;
+        `<label>Condition <select data-rule="when">${Object.entries({always:'Toujours',wounded:'Blessé',opening:'Cible étourdie ou ouverture exploitée',ranged:'Arme à distance',melee:'Arme de mêlée'}).map(([id,n])=>`<option value="${id}" ${id===rule.when?'selected':''}>${n}</option>`).join('')}</select></label>`;
     }
     root.oninput=event=>{
       const el=event.target,p=roster[selected],field=el.dataset.field;

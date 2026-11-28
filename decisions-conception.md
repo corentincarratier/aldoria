@@ -221,6 +221,8 @@ Ancien prototype (campagne) : https://claude.ai/artifact/LRSWNr171GdSHs15FMrKAp
 
 ## Atelier des monstres et profils de référence
 
+**[Validé]** Dans l’atelier, le Lancier éteint reprend son apparence V1. Il combat à la pointe et offre son flanc pendant le Double estoc. Ses deux frappes partagent un axe fixe, avec 0,30 s entre elles et 0,70 s de récupération. La case « Exploiter une ouverture » reconnaît aussi une frappe de mêlée engagée que le monstre vient de voir.
+
 **[Validé]** Le Bastion est un profil expérimental de l’atelier. Il tient l’arrière, garde son bouclier levé et riposte au coup reçu. Le joueur peut le blesser pendant son geste. La garde se referme à l’impact du marteau.
 
 **[Validé]** La feinte et l’appel de renforts sont attribuables séparément à chaque monstre dans l’atelier.

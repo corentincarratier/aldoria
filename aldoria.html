@@ -2546,6 +2546,9 @@ function startAct(e,m,tell){
 
   const M=MV[m],k=e.rage?0.78:1;
   const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
+  if(M.lockAim){
+    a.lockedAxis=true;a.lead=0;a.origin={x:e.x,y:e.y};
+  }
   a.ang=aimAt(e,a.lead);
   if(!e.bulwark&&e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
     // Le faux départ conserve la pose du coup équipé, puis rend la main à la décision.
@@ -2578,7 +2581,7 @@ function runAct(e,dt){
       if(a.t>=a.T){a.signal(e);recover(a,.3,.45)}
       return;
     }
-    if(a.t<a.T*0.6)a.ang=aimAt(e,a.lead);
+    if(!a.lockedAxis&&a.t<a.T*0.6)a.ang=aimAt(e,a.lead);
     e.face=a.ang;
     if(a.m==='blink')e.alpha=Math.max(0.05,1-a.t/a.T);
     if(a.withdrawAt&&a.t>=a.withdrawAt){
@@ -2593,7 +2596,7 @@ function runAct(e,dt){
       if(e.attackRules&&(!e.d.mv.hop||e.cd.hop>0)){recover(a);return}
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
-      if(!a.shieldCounter&&G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
+      if(!a.lockedAxis&&!a.shieldCounter&&G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
       if(e.feintedLastAttack&&!['guard','hop','howl'].includes(a.m))e.feintedLastAttack=false;
       a.ph='go';a.t=0;exec(e,a)}
   }else if(a.ph==='go')goAct(e,a,dt);
