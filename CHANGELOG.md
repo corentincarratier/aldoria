@@ -1,5 +1,7 @@
 # Historique
 
+La [version test 5](essais/godot-brune/?habillage=premier-atelier) permet de lancer Tornade, Séisme et Prison de glace avec le dessin du tout premier atelier. Les trois sorts sont équipés au départ dans la cour de Brune.
+
 Dans le profil de comparaison, l’épée prend l’apparence d’une massue et le projectile S4 change de couleur. La partie conserve l’arme équipée et ses caractéristiques.
 
 Le profil visuel témoin permet de comparer le même combat avec un autre portrait et d’autres cristaux. La secousse de caméra préserve la direction de visée et le bestiaire enregistre les rencontres à toutes les cadences de dessin.

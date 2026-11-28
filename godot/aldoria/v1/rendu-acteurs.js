@@ -264,6 +264,7 @@ function drawEnemy(c,e){
     blitImpact(c,layer,grouped?e.impact.col:null,8,filter);
   }
   if(tell&&a.t<0.12&&!d.ghost){c.beginPath();c.arc(x+Math.cos(f)*r*0.6,y+Math.sin(f)*r*0.6-2,3,0,7);c.fillStyle='#ffffff';c.fill()}
+  if(firstWorkshopSpells)atelierSpellStatus(c,e,x,y);
   if(e.shield>0){c.beginPath();c.arc(x,y,r+7,0,7);c.strokeStyle=GOLD;c.lineWidth=3;c.stroke()}
   if(e.dot.some(q=>q.el==='poison')){c.beginPath();c.arc(x,y,r+3,0,7);c.strokeStyle='#7bd66b88';c.lineWidth=2;c.stroke()}
   c.globalAlpha=1;

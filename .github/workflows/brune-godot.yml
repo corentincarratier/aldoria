@@ -69,6 +69,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-bastion.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/mesurer-bastion.cjs --logiciel
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-equilibrage.cjs
+          ALDORIA_URL=http://127.0.0.1:8090/essais/godot-brune/ NODE_PATH="$RUNNER_TEMP/node_modules" node godot/outils-v1/verifier-premier-atelier.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/brune/outils/verifier-web.cjs "$RUNNER_TEMP"
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/outils-v1/verifier-graphismes.cjs brune
