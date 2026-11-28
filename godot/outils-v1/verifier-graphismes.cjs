@@ -10,7 +10,8 @@ const assert=require('node:assert/strict');
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto('http://127.0.0.1:8090/'+(brune?'essais/godot-brune/':''));
-      const frame=page.frameLocator('#aldoria-interface');
+      const moteur=brune?page:page.frameLocator('#jeu');
+      const frame=moteur.frameLocator('#aldoria-interface');
       if(!brune){
         await frame.locator('#hNew').click({timeout:90000});
         await frame.locator('[data-m=new-facile]').click();
@@ -31,7 +32,7 @@ const assert=require('node:assert/strict');
       await options.locator('[data-graphics=preset]').selectOption(profile);
       if(brune)await frame.locator('#showFrameRate').check();
       else assert.equal(await frame.locator('#showFrameRate').count(),0);
-      assert.deepEqual(await page.locator('#canvas').evaluate(c=>[c.width,c.height]),[96,96]);
+      assert.deepEqual(await moteur.locator('#canvas').evaluate(c=>[c.width,c.height]),[96,96]);
       assert.equal(await cv.evaluate(c=>c.width),Math.round(await cv.evaluate(c=>c.getBoundingClientRect().width*devicePixelRatio)*scale));
       await frame.locator('[data-m=resume]').click();
       const before=await cv.evaluate(c=>{
