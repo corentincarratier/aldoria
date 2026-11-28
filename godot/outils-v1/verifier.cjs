@@ -68,7 +68,7 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
         a.cast(0,{x:820,y:600});
         if(id==='GL6'){
           const prison=g.Z.find(z=>z.prison);
-          if(!prison || !target || !prison.captured.includes(target))throw Error('La prison ne capture pas en dehors de la cour');
+          if(!prison || !target || prison.caught.size || prison.done)throw Error('Le front de glace doit partir du bord');
           for(let t=0;t<24;t++)a.update(.035);
           if(!(target.freeze>0))throw Error('Le gel ne se déclenche pas en dehors de la cour');
         }
