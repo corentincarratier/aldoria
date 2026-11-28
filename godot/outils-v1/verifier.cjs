@@ -29,6 +29,32 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
     };
     let game=await getGame();
     assert.equal(await game.evaluate(()=>__aldoria.S.test), true);
+    const impact=await game.evaluate(()=>{
+      const a=window.__aldoria,g=a.G;
+      const depart={x:g.p.x,y:g.p.y},zone=g.zid;
+      a.enterZone('1,6',{x:795,y:600});
+      g.dlg=null;g.paused=false;
+      const cible=g.E.find(e=>!e.d.boss&&!e.d.parry);
+      g.E=[cible];g.A=[];cible.stun=2;cible.shield=0;cible.guard=0;
+      cible.x=g.p.x+45;cible.y=g.p.y;cible.hp=cible.hpMax=10000;
+      g.atkCd=0;g.mdown=true;
+      a.keys.add('ArrowRight');
+      const pas=1/60;
+      window.aldoriaHost.advance(pas);
+      g.mdown=false;
+      const touche=cible.hp<10000 && g.p.swingT>0;
+      const avance=[];
+      for(let i=0;i<5;i++){
+        const temps=g.t,x=g.p.x;
+        window.aldoriaHost.advance(pas);
+        avance.push(g.t>temps && g.p.x>x);
+      }
+      a.keys.delete('ArrowRight');
+      a.enterZone(zone,depart);
+      return {touche,avance};
+    });
+    assert.ok(impact.touche,'le coup à l’épée doit toucher la cible');
+    assert.ok(impact.avance.every(Boolean),'la marche et le temps doivent avancer à chaque image après le contact');
     const art=await game.evaluate(async()=>{
       const b=window.aldoriaIllustrations;
       await b.ready;

@@ -1831,7 +1831,6 @@ function hitE(e,base,el,o={}){
   if(!o.dot&&!o.extra){
     if(e.exposedUntil>G.t){d*=1.35;fx('txt',e.x,e.y-e.r-28,'point faible',GOLD)}
     if(heavy&&e.act?.ph==='tell'){stagger(e,0.45);combatEvent('Attaque interrompue')}
-    if(crit||heavy)G.hitstop=0.045;
   }
   if(e.dummy){e.dummyTotal=(e.dummyTotal||0)+d;e.firstStrike??=G.t;e.dummyHits=(e.dummyHits||0)+1;
     fx('txt',e.x,e.y-e.r,Math.round(d),combatPalette[el]||GOLD);
@@ -2868,7 +2867,6 @@ function loop(now){
   if(G.dlg){last=now;draw();window.aldoriaHost.clockActive = true;return}
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(G.mapOpen)updateMapWalk(dt);
-  else if(G.hitstop>0)G.hitstop-=dt;
   else if(G.finishSlow>0){G.finishSlow-=dt;update(dt*0.45)}
   else update(dt);
   draw();window.aldoriaHost.clockActive = true}
