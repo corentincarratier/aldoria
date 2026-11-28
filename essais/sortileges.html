@@ -249,10 +249,16 @@ button:not(:disabled):hover{border-color:#c3ae7f}
 #hudSk .ready-flash{box-shadow:0 0 9px #e9ca86}
 @media(max-width:620px){#bossStatus{top:78px;width:60vw}}
 #spellStudio{position:fixed;inset:0;z-index:90;overflow:auto;padding:clamp(14px,4vw,42px);background:radial-gradient(ellipse at 50% 30%,#293c42,#111e26 76%);color:#f1e9d4}#spellStudio[hidden]{display:none}#spellStudio main{width:min(900px,100%);margin:auto}#spellStudio h1{font-size:clamp(25px,4vw,44px);margin:.25em 0}#spellTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}#spellTools select{background:#1c3039;color:#fff1ce;border:1px solid #99885d;padding:9px;border-radius:7px;max-width:100%}.spell-frame{display:block;width:100%;height:auto;aspect-ratio:2.25;border:1px solid #998b685e;border-radius:10px;background:#23373b;pointer-events:none}#spellStudio p{margin:.7em 0}html.spell-stage,html.spell-stage body{margin:0;padding:0;overflow:hidden}html.spell-stage #scr-game{position:fixed;inset:0;height:100%;width:100%}html.spell-stage #scr-game>:not(canvas){display:none!important}#studioReturn{position:absolute;top:75px;right:10px;z-index:8}
-#studioScene.compare-ice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#spellVersions{margin:0 0 12px}#spellVersions[hidden]{display:none}
+#spellVersions fieldset{border:0;border-left:2px solid #99885d;margin:0 0 8px;padding:0 0 0 12px}
+#spellVersions legend,#spellVersions label{font-size:.94rem}
+#spellVersions label.choice{display:block;width:fit-content;padding:3px 0;cursor:pointer}
+#spellVersions input{accent-color:#e3c886}#spellVersions select{max-width:100%}
+.official-version{font:600 .8rem system-ui;color:#a9ddc2;margin-left:.6em}
+#studioScene.compare-versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #studioScene figure{margin:0;min-width:0}
 #studioScene figcaption{margin:0 0 6px;color:#e8d8af}
-@media(max-width:680px){#studioScene.compare-ice{grid-template-columns:1fr;gap:8px}}
+@media(max-width:680px){#studioScene.compare-versions{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
 <body>
@@ -351,7 +357,7 @@ button:not(:disabled):hover{border-color:#c3ae7f}
 </section>
 
 <section class="scr" id="scr-game">
-  <section id="spellStudio" hidden><main><h1 id="studioName"></h1><div id="spellTools"><label for="spellChoice">Compétence ou statut</label><select id="spellChoice"></select><button id="replayScene">Rejouer</button><button id="studioExit">Jouer en modérateur</button></div><div id="studioScene"></div><p id="studioDescription"></p></main></section><canvas id="cv"></canvas><button id="studioReturn">Atelier des sorts</button>
+  <section id="spellStudio" hidden><main><h1 id="studioName"></h1><div id="spellTools"><label for="spellChoice">Compétence ou statut</label><select id="spellChoice"></select><button id="replayScene">Rejouer</button><button id="studioExit">Jouer en modérateur</button></div><div id="spellVersions" hidden></div><div id="studioScene"></div><p id="studioDescription"></p></main></section><canvas id="cv"></canvas><button id="studioReturn">Atelier des sorts</button>
   <div class="topinfo">
     <div class="who"><b id="zName"></b><span class="lvl"><span id="lvTxt"></span><span class="xp"><i id="xpFill"></i></span><span id="ptTxt" class="gold"></span></span><span class="rep" id="repTxt"></span></div>
     <span class="tbtn"><button id="pauseBtn">Pause</button></span>
@@ -839,10 +845,11 @@ const assets={details:new Image()};
 assets.details.src='../assets/source/textile-details.webp';
 </script>
 <script src="source/corps.js"></script>
-<script src="matieres-sortileges.js?v=gestes3"></script>
+<script src="matieres-sortileges.js?v=versions1"></script>
 <script src="../godot/aldoria/v1/presentation.js?v=profils-2"></script>
 <script src="../godot/aldoria/v1/prison.js?v=profils-1"></script>
 <script src="../godot/aldoria/v1/prison-rendu.js?v=profils-1"></script>
+<script src="variantes-sortileges.js"></script>
 <script>
 {
 'use strict';
@@ -954,23 +961,92 @@ const stageId=labQuery.get('scene');
 const actorScenes={duel:'Passe d’armes · garde',pounce:'Bond et morsure · loup',maul:'Frappe lourde · brute'};
 const potionScenes=['AL2','AL3','AL4','AL5','XP1','XP2'];
 const statusScenes={...actorScenes,venin:'Poison',mix:'Gel et poison',choc:'Collision contre un rocher'};
-const iceWakeScene=stageId!=='GL6'||labQuery.get('variante')!=='origine';
-let waitForPair=stageId==='GL6'&&labQuery.has('comparaison')&&window.parent!==window;
+const selectedVersions=new Map();
+function selectVersion(id, requested) {
+  const version=SpellVersions.resolve(id, requested);
+  selectedVersions.set(id, version);
+}
+function versionLabel(version) {
+  return 'Version '+version.number+' — '+version.name;
+}
+let waitForPair=!!stageId&&labQuery.has('comparaison')&&window.parent!==window;
 if(waitForPair)window.addEventListener('message',event=>{
-  if(event.source===window.parent&&event.origin===location.origin&&event.data==='aldoria-jouer-gl6')waitForPair=false;
+  if(event.source===window.parent&&event.origin===location.origin&&event.data==='aldoria-jouer-scene')waitForPair=false;
 });
-function stageFrame(id,variant,paired=false){
+function stageFrame(id,version,paired=false){
   const frame=document.createElement('iframe');
   frame.title='Démonstration · '+(B[id]?.name||XPOT[id]?.name||statusScenes[id]);
   const url=new URL(location.href);url.searchParams.set('scene',id);
-  url.searchParams.delete('comparaison');url.searchParams.delete('variante');
-  if(variant)url.searchParams.set('variante',variant);
+  url.searchParams.delete('comparaison');url.searchParams.set('variante',version.id);
   if(paired)url.searchParams.set('comparaison','1');
   frame.src=url.href;
   frame.className='spell-frame';frame.tabIndex=-1;return frame;
 }
 function showcase(id){
-  $('#det').querySelector('h3').after(stageFrame(id,id==='GL6'?'sillage':undefined));
+  $('#det').querySelector('h3').after(stageFrame(id,selectedVersions.get(id)));
+}
+function officialBadge() {
+  const badge=document.createElement('span');
+  badge.className='official-version';badge.textContent='Officiel';
+  return badge;
+}
+function playVersions(id, comparison) {
+  const stage=$('#studioScene'), selected=selectedVersions.get(id);
+  stage.classList.toggle('compare-versions',!!comparison);
+  if(!comparison){stage.replaceChildren(stageFrame(id,selected));return}
+  const frames=[selected,comparison].map(v=>stageFrame(id,v,true));
+  const ready=frames.map(frame=>new Promise(resolve=>
+    frame.addEventListener('aldoria-scene-prete',resolve,{once:true})));
+  const figures=[selected,comparison].map((version,i)=>{
+    const figure=document.createElement('figure'), caption=document.createElement('figcaption');
+    caption.textContent=versionLabel(version);frames[i].title+=' · '+version.name;
+    if(version.id===SpellVersions.forSpell(id).official)caption.append(officialBadge());
+    figure.append(caption,frames[i]);return figure;
+  });
+  stage.replaceChildren(...figures);
+  Promise.all(ready).then(()=>{
+    for(const frame of frames)if(frame.isConnected)frame.contentWindow.postMessage('aldoria-jouer-scene',location.origin);
+  });
+}
+function versionControls(id) {
+  const box=$('#spellVersions'), {versions,official}=SpellVersions.forSpell(id);
+  const selected=selectedVersions.get(id);
+  box.replaceChildren();box.hidden=versions.length===1&&!official&&selected.number===1;
+  if(versions.length===1){
+    if(!box.hidden)box.append(versionLabel(selected));
+    if(official)box.append(officialBadge());
+    return;
+  }
+  const field=document.createElement('fieldset'), legend=document.createElement('legend');
+  legend.textContent='Versions · '+SpellVersions.status(id);field.append(legend);
+  const compare=document.createElement('select');
+  compare.id='compareVersion';compare.add(new Option('Aucune',''));
+  const compareLabel=document.createElement('label');
+  compareLabel.append('Comparer avec ',compare);
+  for(const version of versions) {
+    const label=document.createElement('label'), radio=document.createElement('input');
+    radio.type='radio';radio.name='spellVersion';radio.value=version.id;
+    radio.checked=version.id===selected.id;
+    label.className='choice';label.append(radio,' '+versionLabel(version));
+    if(version.id===official)label.append(officialBadge());
+    field.append(label);
+    const option=new Option(versionLabel(version),version.id);
+    option.disabled=radio.checked;compare.add(option);
+  }
+  function updateComparison() {
+    const active=selectedVersions.get(id);
+    for(const option of compare.options)option.disabled=option.value===active.id;
+    const other=versions.find(v=>v.id===compare.value);
+    playVersions(id, other);
+  }
+  field.onchange=event=>{
+    const previous=selectedVersions.get(id);
+    selectVersion(id,event.target.value);
+    if(compare.value===event.target.value)compare.value=previous.id;
+    updateComparison();
+  };
+  compare.onchange=updateComparison;
+  box.append(field,compareLabel);
 }
 function openStudio(){
   show('scr-game');G.paused=true;
@@ -988,28 +1064,18 @@ function openStudio(){
     select.append(potions);
     const group=document.createElement('optgroup');group.label='Ennemis, statuts et impacts';
     for(const [id,name] of Object.entries(statusScenes))group.append(new Option(name,id));
-    select.append(group);const focus=labQuery.get('sort');select.value=Object.hasOwn(AB,focus)||potionScenes.includes(focus)?focus:'P4';
+    select.append(group);const focus=labQuery.get('sort');select.value=[...select.options].some(o=>o.value===focus)?focus:'P4';
   }
   const play=()=>{const id=select.value;$('#studioName').textContent=B[id]?.name||XPOT[id]?.name||statusScenes[id];
     $('#studioDescription').textContent=B[id]?.d||XPOT[id]?.d||({duel:'Le garde avance et frappe. Le héros riposte au corps à corps.',pounce:'Le loup rassemble ses appuis avant de bondir sur le héros.',maul:'La brute arme son coup, abat son arme et reprend sa garde.',mix:'Une cible gelée subit un poison actif.',venin:'La fiole empoisonne la cible pendant cinq secondes.',choc:'La vague repousse la cible contre la pierre.'})[id];
-    const stage=$('#studioScene');
-    stage.classList.toggle('compare-ice',id==='GL6');
-    if(id!=='GL6'){stage.replaceChildren(stageFrame(id));return}
-    const frames=[];
-    const ready=[];
-    const figures=[['Glace qui fend le sol','sillage'],['Pics d’origine','origine']].map(([label,variant])=>{
-      const figure=document.createElement('figure'),caption=document.createElement('figcaption');
-      const frame=stageFrame(id,variant,true);
-      frame.title+=' · '+label;caption.textContent=label;
-      ready.push(new Promise(resolve=>frame.addEventListener('load',resolve,{once:true})));
-      frames.push(frame);figure.append(caption,frame);return figure;
-    });
-    stage.replaceChildren(...figures);
-    Promise.all(ready).then(()=>{
-      for(const frame of frames)if(frame.isConnected)frame.contentWindow.postMessage('aldoria-jouer-gl6',location.origin);
-    });
+    versionControls(id);
+    playVersions(id);
   };
-  select.onchange=play;$('#replayScene').onclick=play;
+  select.onchange=play;
+  $('#replayScene').onclick=()=>{
+    const id=select.value, compare=$('#compareVersion');
+    playVersions(id,compare?.value ? SpellVersions.resolve(id,compare.value) : undefined);
+  };
   $('#studioExit').onclick=()=>{panel.hidden=true;$('#studioScene').replaceChildren();G.paused=false;last=performance.now();requestAnimationFrame(loop)};
   play();
 }
@@ -1018,7 +1084,7 @@ function prepareScene(){
   const a=abil(id),p=G.p;
   G.scene={id,age:0,cast:false,strike:false,period:1.7+(a.chan||0)+(a.delay||0)+Math.max(a.dur||0,a.root||0,a.freeze||0,a.stun||0,a.b==='inv'?3:0,stageId==='venin'||stageId==='mix'?5:1.1)};
   if(actorScenes[stageId])G.scene.period=3.6;
-  if(id==='GL6')G.scene.period+=IcePrison.travel;
+  G.scene.period+=selectedVersions.get(id)?.simulation?.travel||0;
   if(potionScenes.includes(stageId))G.scene.period=stageId==='AL4'||stageId==='XP1'?6.3:2.6;
   G.P=[];G.F=[];G.E=[];G.A=[];G.V=[];G.Z=[];G.W=[];G.TG=[];G.tmp=[];G.bub=[];
   G.banner=null;G.dlg=null;G.over=false;G.hitstop=0;G.finishSlow=0;G.fires=[];G.global={slowT:0,slow:0,freeze:0};
@@ -1040,7 +1106,7 @@ function prepareScene(){
   G.scene.aim={x,y:550};mouse.on=false;
 }
 function directScene(dt){
-  const sc=G.scene,a=AB[sc.id],p=G.p,target=G.E[0];
+  const sc=G.scene,a=baseAbility(sc.id),p=G.p,target=G.E[0];
   sc.age+=dt;
   if(sc.age>sc.period){prepareScene();return}
   if(actorScenes[stageId]&&target){
@@ -1064,7 +1130,7 @@ function directScene(dt){
 }
 function moveActor(e,dt){
   if(e.act){runAct(e,dt);return}
-  const sc=G.scene,a=AB[sc.id];
+  const sc=G.scene,a=baseAbility(sc.id);
   const moving=(actorScenes[stageId]&&!sc.strike)||sc.id==='D2'||a.slow||(a.freeze&&sc.id!=='GL6')||a.blind||a.k==='global';
   if(!moving||e.root>0)return;
   if(e.x>G.p.x+38)e.x-=Math.min(e.x-G.p.x-38,dt*(actorScenes[stageId]?100:sc.id==='D2'?105:38)*(e.slow.t>0?1-e.slow.v:1)*(G.global.slowT>0?1-G.global.slow:1));
@@ -1287,10 +1353,17 @@ const AB={
  TM4:{k:'global',freeze:3,cd:60},
  DS2:{k:'global',dmg:12,cd:45,el:'feu',chan:1}
 };
+for(const id of [...Object.keys(AB),...potionScenes,...Object.keys(statusScenes)]) {
+  selectVersion(id,id===(stageId||labQuery.get('sort')) ? labQuery.get('variante') : null);
+}
+function baseAbility(id, version=selectedVersions.get(id)) {
+  const params=version?.parameters;
+  return params ? {...AB[id],...params} : AB[id];
+}
 function IMPL(n){if(isActive(n))return AB[n.id]?' · jouable':'';return ''}
 // modificateurs liés à d'autres nœuds
-function abil(id){
-  const a={...AB[id]};
+function abil(id,version){
+  const a={...baseAbility(id,version)};
   if(id==='C2'&&has('C5'))a.full=true;
   if((id==='C2'||id==='C6')&&has('C7'))a.cd-=2;
   if(id==='W2'&&has('W7'))a.cd-=2;
@@ -2803,40 +2876,43 @@ function drawSkillAim(c){
   else circle(p.x,p.y,a.r||p.r);
   c.restore();
 }
-function cast(i,fromChan){
+function cast(i,fromChan,version=selectedVersions.get(G?.slots[i])){
   if(!G||G.over||G.paused)return;const id=G.slots[i];if(!id||G.cds[i]>0||G.p.stun>0)return;if(G.p.rush||(G.p.chan&&!fromChan))return;
-  const a=abil(id);if(!AB[id])return;const p=G.p,ap=fromChan||aimPoint(),ang=Math.atan2(ap.y-p.y,ap.x-p.x);p.face=ang;
+  const a=abil(id,version);if(!AB[id])return;const p=G.p,ap=fromChan||aimPoint(),ang=Math.atan2(ap.y-p.y,ap.x-p.x);p.face=ang;
   const range=(a.range||450)*1.45,dd=Math.min(range,Math.hypot(ap.x-p.x,ap.y-p.y)),tx=p.x+Math.cos(ang)*dd,ty=p.y+Math.sin(ang)*dd;
-  if(a.chan&&!fromChan){p.chan={i,id,t:a.chan,dur:a.chan,ap:{x:ap.x,y:ap.y},col:elCol(a.el)};return}
+  if(a.chan&&!fromChan){p.chan={i,id,version,t:a.chan,dur:a.chan,ap:{x:ap.x,y:ap.y},col:elCol(a.el)};return}
   if(['dash','charge','behind','recoil'].includes(a.k)&&(inForest(G.l,p)||inMarsh(G.l,p))){say(inMarsh(G.l,p)?'Trop de boue pour foncer ici.':'Trop de broussailles pour foncer ici.',1.4);return}
   const opt={slow:a.slow,stun:a.stun,freeze:a.freeze,root:a.root,push:a.push,px:p.x,py:p.y};
   const startX=p.x,startY=p.y;
   switch(a.k){
     case 'arc':for(const e of G.E){const d=dist(e,p);if(d>a.r+e.r)continue;let da=Math.abs(((Math.atan2(e.y-p.y,e.x-p.x)-ang+Math.PI*3)%(Math.PI*2))-Math.PI);if(a.full||da<1.1)hitE(e,a.dmg,a.el,opt)}
-      if(id==='EA3')G.Z.push({spell:id,x:p.x,y:p.y,r:a.r,angle:ang,t:0,dur:.46,delay:0,visualOnly:true});
+      if(id==='EA3')G.Z.push({spell:id,version,x:p.x,y:p.y,r:a.r,angle:ang,t:0,dur:.46,delay:0,visualOnly:true});
       break;
     case 'nova':
       for(const e of G.E)if(dist(e,p)<a.r+e.r)hitE(e,a.dmg,a.el,opt);
-      if(id==='TE8'){G.Z.push({spell:id,x:p.x,y:p.y,r:a.r,t:0,dur:1.85,visualOnly:true,delay:0});G.shake=Math.max(G.shake||0,5)}
-      else G.Z.push({spell:id,x:p.x,y:p.y,r:a.r,t:0,dur:.48,delay:0,visualOnly:true});
+      if(id==='TE8'){G.Z.push({spell:id,version,x:p.x,y:p.y,r:a.r,t:0,dur:1.85,visualOnly:true,delay:0});G.shake=Math.max(G.shake||0,5)}
+      else G.Z.push({spell:id,version,x:p.x,y:p.y,r:a.r,t:0,dur:.48,delay:0,visualOnly:true});
       break;
     case 'spin':p.buffs.spin={t:a.dur,angle:ang-.45,a,lastHit:new Map()};break;
     case 'buff':
-      if(a.b==='rage')p.buffs.rage=a.dur;if(a.b==='heavy'){p.buffs.heavy=a.dur;p.braceAt=G.t;}if(a.b==='inv')p.buffs.inv=a.dur;if(a.b==='hot')p.buffs.hot=a.dur;if(a.b==='flower')p.buffs.flower=a.dur;
+      if(a.b==='rage')p.buffs.rage=a.dur;if(a.b==='heavy'){p.buffs.heavy=a.dur;p.braceAt=G.t;p.braceVersion=version;}if(a.b==='inv')p.buffs.inv=a.dur;if(a.b==='hot')p.buffs.hot=a.dur;if(a.b==='flower')p.buffs.flower=a.dur;
       if(a.b==='shadow'){p.buffs.shadow=a.dur;p.buffs.shadowHit=has('V5')?2:0}
       break;
-    case 'proj':G.P.push({spell:1,spellId:id,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:a.wide?14:a.big?9:6,dmg:a.dmg,el:a.el,pierce:a.pierce,boom:a.boom,slow:a.slow,from:'p',life:(a.arrow?1.3*(1+G.st.range/100):2.1),hit:new Set(),col:AldoriaVisual.profile.skillColors[id]||'#fff',arrow:a.arrow,fire:a.el==='feu'});break;
+    case 'proj':G.P.push({spell:1,spellId:id,version,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:a.wide?14:a.big?9:6,dmg:a.dmg,el:a.el,pierce:a.pierce,boom:a.boom,slow:a.slow,from:'p',life:(a.arrow?1.3*(1+G.st.range/100):2.1),hit:new Set(),col:AldoriaVisual.profile.skillColors[id]||'#fff',arrow:a.arrow,fire:a.el==='feu'});break;
     case 'lava':
-      G.Z.push({spell:id,x:p.x,y:p.y,r:a.r,cone:{a:ang,half:a.half},t:0,dur:a.dur,delay:0,inst:a.dmg,dps:a.dps,burn:.12,el:'feu',from:'p',done:false,tick:.5});break;
+      G.Z.push({spell:id,version,x:p.x,y:p.y,r:a.r,cone:{a:ang,half:a.half},t:0,dur:a.dur,delay:0,inst:a.dmg,dps:a.dps,burn:.12,el:'feu',from:'p',done:false,tick:.5});break;
     case 'zone':{
-      if(id==='GL6'){G.Z.push(IcePrison.create(tx,ty,a));break}
+      if(version.simulation){
+        const zone=version.simulation.create(tx,ty,a);
+        zone.version=version;G.Z.push(zone);break;
+      }
       const visualDuration={TE3:.93,D2:a.root,MA4:.72};
-      G.Z.push({spell:id,softGround:a.softGround,rain:a.rain,rainCol:AldoriaVisual.profile.rainColors[id],x:tx,y:ty,r:a.r,t:0,dur:a.dur||visualDuration[id]||.3,delay:a.delay||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});
+      G.Z.push({spell:id,version,softGround:a.softGround,rain:a.rain,rainCol:AldoriaVisual.profile.rainColors[id],x:tx,y:ty,r:a.r,t:0,dur:a.dur||visualDuration[id]||.3,delay:a.delay||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});
       break;
     }
-    case 'tornado':G.Z.push({spell:id,delay:0,x:p.x,y:p.y,r:a.r,t:0,dur:a.dur,dps:a.dmg,slow:a.slow,el:a.el,from:'p',vx:Math.cos(ang)*110,vy:Math.sin(ang)*110,tick:0});break;
+    case 'tornado':G.Z.push({spell:id,version,delay:0,x:p.x,y:p.y,r:a.r,t:0,dur:a.dur,dps:a.dmg,slow:a.slow,el:a.el,from:'p',vx:Math.cos(ang)*110,vy:Math.sin(ang)*110,tick:0});break;
     case 'chain':{let cur=nearestE(tx,ty,350)||nearestE(p.x,p.y,450);const hit=new Set();let from={x:p.x,y:p.y};for(let k=0;k<a.n&&cur;k++){hit.add(cur);hitE(cur,a.dmg,a.el,opt);fx('bolt',from.x,from.y,0,'#ffe066');G.F.at(-1).chain=true;G.F.at(-1).x2=cur.x;G.F.at(-1).y2=cur.y;from=cur;let nx=null,nd=260;for(const e of G.E){if(hit.has(e)||e.hp<=0)continue;const d=dist(e,cur);if(d<nd){nd=d;nx=e}}cur=nx}break}
-    case 'recoil':{G.P.push({spell:1,spellId:id,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:12,dmg:a.dmg,el:'rng',from:'p',life:1.3*(1+G.st.range/100),hit:new Set(),col:'#ec8f3a',arrow:true,heavyKb:1});p.roll={a:ang+Math.PI,t:0.18,arrowRecoil:true};p.inv=Math.max(p.inv,0.2);G.shake=Math.max(G.shake||0,5);break}
+    case 'recoil':{G.P.push({spell:1,spellId:id,version,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:12,dmg:a.dmg,el:'rng',from:'p',life:1.3*(1+G.st.range/100),hit:new Set(),col:'#ec8f3a',arrow:true,heavyKb:1});p.roll={a:ang+Math.PI,t:0.18,arrowRecoil:true};p.inv=Math.max(p.inv,0.2);G.shake=Math.max(G.shake||0,5);break}
     case 'dash':
     case 'charge':{
       const charge=a.k==='charge',target=charge?(nearestE(tx,ty,350)||nearestE(p.x,p.y,a.dist)):null;
@@ -2852,9 +2928,9 @@ function cast(i,fromChan){
         fx('combustion',e.x,e.y,Math.max(35,e.r*2.7),elCol(a.el),.65);hitE(e,a.dmg,a.el);
       }break;
   }
-  p.castPose={id,at:G.t,face:ang,full:a.full};
+  p.castPose={id,version,at:G.t,face:ang,full:a.full};
   if(['buff','global','behind','blink'].includes(a.k)){
-    G.F.push({type:'skillMotion',id,x:startX,y:startY,endX:p.x,endY:p.y,angle:ang,t:0,
+    G.F.push({type:'skillMotion',id,version,x:startX,y:startY,endX:p.x,endY:p.y,angle:ang,t:0,
       dur:a.dur||(id==='DS2'?.78:.54)});
   }
   playCue('spell');G.cds[i]=a.cd*(1-G.st.cdr/100);
@@ -3021,7 +3097,8 @@ function stormBolt(c,f,k){
 }
 function drawShot(c,b){
   if(!b.boomer&&(b.arrow||b.spell||b.basic||b.mag||b.from==='a')){
-    SpellArt.projectile(c,b,G.t);return;
+    const paint=b.version?.art?.projectile||SpellArt.projectile;
+    paint(c,b,G.t);return;
   }
   const foe=b.from==='e',t=G.t;
   c.save();
@@ -3067,7 +3144,7 @@ function drawHero(c,p){ART.t=G.t;
   if(p.impact && t-p.impact.time<0.13){g.col=p.impact.col;c.shadowColor=p.impact.col;c.shadowBlur=9}
   let sw=p.swingT>0?1-p.swingT/0.18:0;
   const per=1/(1.3*(1+G.st.atk/100));let pull=g.main==='bow'?Math.max(0,Math.min(1,1-p.atkT/per)):0;
-  const pose=p.castPose,age=pose?t-pose.at:10,a=pose&&AB[pose.id];let facing=f,offset=0;
+  const pose=p.castPose,age=pose?t-pose.at:10,a=pose&&baseAbility(pose.id,pose.version);let facing=f,offset=0;
   if(!p.roll&&p.swingT>0&&age>=.32){
     const progress=1-p.swingT/.18,side=p.swing%2?1:-1;
     facing+=side*(-.62+1.17*Math.sin(progress*Math.PI*.58));g.twist+=side*.28*Math.sin(progress*Math.PI);
@@ -3130,9 +3207,15 @@ function drawHero(c,p){ART.t=G.t;
   }else ART.humanoid(c,x+Math.cos(f)*offset,y+Math.sin(f)*offset,19,facing,{...g,swing:sw,pull,walk:gait?.phase||0,flut:Math.sin(t*5)*1.3+foot*5-(g.reach||0)*6,glow:p.chan?1:0.5+0.3*Math.sin(t*5),edge:p.inv>0||p.buffs.inv?GOLD:'#2b2433',lw:2.4});
   c.globalAlpha=1;c.restore();
 
-  if(a&&age<.22)spellGesture(c,p,a,age);
+  if(a&&age<.22){
+    const gesture=pose.version?.art?.gesture||spellGesture;
+    gesture(c,p,a,age);
+  }
   if(G.scene)hpBar(c,x,y-34,48,p.hp/G.st.hpMax,'#83d2a2',0);
-  if(p.chan)SpellArt.channel(c,p.chan.id,p,1-p.chan.t/p.chan.dur);
+  if(p.chan){
+    const channel=p.chan.version?.art?.channel||SpellArt.channel;
+    channel(c,p.chan.id,p,1-p.chan.t/p.chan.dur);
+  }
 
 }
 function drawAlly(c,a){const r=a.c.r,x=a.x,y=a.y,f=a.face||0;shadow(c,x,y,r);
@@ -3637,7 +3720,7 @@ function update(dt){
   G.global.slowT-=dt;G.global.freeze=Math.max(0,G.global.freeze-dt);
   p.histT+=dt;if(p.histT>0.5){p.histT=0;p.hist.push({x:p.x,y:p.y,hp:p.hp});if(p.hist.length>10)p.hist.shift()}
   const motion=walkingInput(p,s),{mx,my,ml}=motion;
-  if(p.chan){p.chan.t-=dt;p.face=Math.atan2(p.chan.ap.y-p.y,p.chan.ap.x-p.x);if(p.stun>0){p.chan=null;say('Canalisation interrompue !',1)}else if(p.chan.t<=0){const ch=p.chan;p.chan=null;cast(ch.i,ch.ap)}}
+  if(p.chan){p.chan.t-=dt;p.face=Math.atan2(p.chan.ap.y-p.y,p.chan.ap.x-p.x);if(p.stun>0){p.chan=null;say('Canalisation interrompue !',1)}else if(p.chan.t<=0){const ch=p.chan;p.chan=null;cast(ch.i,ch.ap,ch.version)}}
   advanceRecoil(p,dt);
   if(p.rush)advanceRush(p,dt);
   else if(p.roll)advanceRoll(p,dt);
@@ -3739,7 +3822,7 @@ function update(dt){
         const health=e.hp;hitE(e,b.dmg,b.el==='mag'?'feu':b.el,{slow:b.slow,from:b,exec:b.exec});
         const mark=b.arrow&&b.heavyShot?'F4':b.spellId;
         if(e.hp<health&&['R2','F2','F4','G3','S4','GL4','AI9'].includes(mark)){
-          G.F.push({type:'shotContact',id:mark,host:e,x:e.x,y:e.y,angle:Math.atan2(b.vy,b.vx),t:0,dur:b.arrow?.58:.37});
+          G.F.push({type:'shotContact',id:mark,version:b.version,host:e,x:e.x,y:e.y,angle:Math.atan2(b.vy,b.vx),t:0,dur:b.arrow?.58:.37});
         }if(b.mag2&&e.hp>0)hitE(e,b.dmg*0.45,b.mag2,{extra:true})}
       if(b.bounce){b.bounce=0;const n=nearestE(b.x,b.y,250,e);if(n){const an=Math.atan2(n.y-b.y,n.x-b.x),v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(an)*v;b.vy=Math.sin(an)*v;b.life=0.5;continue}}
       if(!b.pierce){b.life=0;break}}}
@@ -3752,7 +3835,8 @@ function update(dt){
   updFires(dt);
   for(const z of G.Z){z.t+=dt;if(z.vx){z.x+=z.vx*dt;z.y+=z.vy*dt}
     if(z.visualOnly||z.t<z.delay)continue;
-    if(z.spell==='GL6'){IcePrison.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
+    const simulation=z.version?.simulation;
+    if(simulation){simulation.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
     if(z.from==='p'){
       if(!z.done){if(z.el==='feu'&&z.from==='p'){if(z.cone){for(const q of [0.35,0.7])igniteAt(z.x+Math.cos(z.cone.a)*z.r*q,z.y+Math.sin(z.cone.a)*z.r*q,z.r*0.2)}else igniteAt(z.x,z.y,z.r)}z.done=true;if(z.inst||z.freeze||z.root)for(const e of G.E)if(inZ(z,e))hitE(e,z.inst||0.01,z.el,{freeze:z.freeze,root:z.root});if(!z.cone&&!SpellArt.has(z.spell))fx('ring',z.x,z.y,z.r,elCol(z.el))}
       z.tick-=dt;if(z.tick<=0){z.tick=0.5;for(const e of G.E)if(inZ(z,e)){if(z.dps)hitE(e,z.dps,z.el,{dot:true});if(z.burn){const cur=e.dot.find(x=>x.burn);const bd=BASE*mult('feu')*z.burn;if(cur){cur.t=Math.max(cur.t,2);cur.dps=Math.max(cur.dps,bd)}else e.dot.push({dps:bd,t:2,el:'feu',burn:1})}if(z.slow)e.slow={v:z.slow,t:0.6};if(z.blind)e.blind=0.6}}}
@@ -3826,7 +3910,7 @@ function fireShot(k,hv){
   const me=magEl(),el=k==='mag'?staffEl():k==='rng'?'rng':'feu',col=k==='mag'?(mageElement().k?G.prof.pcol:'#7bd66b'):me?elCol(me):k==='rng'?'#ec8f3a':'#7bd66b';
   const power=(0.85+0.5*ci.fo)*(1+0.8*ci.o)*(hv?2:1)*(k==='mag'?1.3:1),full=ci.o>=1,spd=820+ci.o*380,range=shotRange(k,ci.o);
   const n=has('G2')&&k==='rng'?2:1;
-  for(let q=0;q<n;q++){const a2=an+(q?0.12:0);G.P.push({x:p.x,y:p.y,vx:Math.cos(a2)*spd,vy:Math.sin(a2)*spd,r:full?10:ci.o>0.3?8:6,dmg:power,el,from:'p',life:range/spd,hit:new Set(),col,fire:el==='feu'||me==='feu',mag2:k!=='mag'?me:null,arrow:k==='rng',boom:k==='fiole'?45:0,bounce:has('G4')&&k==='rng'?1:0,basic:1,heavyShot:!!p.buffs.heavy,pierce:full,spell:ci.o>0.3,exec:full})}
+  for(let q=0;q<n;q++){const a2=an+(q?0.12:0);G.P.push({x:p.x,y:p.y,vx:Math.cos(a2)*spd,vy:Math.sin(a2)*spd,r:full?10:ci.o>0.3?8:6,dmg:power,el,from:'p',life:range/spd,hit:new Set(),col,fire:el==='feu'||me==='feu',mag2:k!=='mag'?me:null,arrow:k==='rng',boom:k==='fiole'?45:0,bounce:has('G4')&&k==='rng'?1:0,basic:1,heavyShot:!!p.buffs.heavy,version:p.buffs.heavy?p.braceVersion:undefined,pierce:full,spell:ci.o>0.3,exec:full})}
   if(full){G.shake=Math.max(G.shake||0,4);fx('ring',p.x,p.y,34,'#fff3c0')}}
 function drawCharge(c){
   const ci=chargeInfo();if(!ci)return;const p=G.p,ap=aimPoint(),a=Math.atan2(ap.y-p.y,ap.x-p.x);
@@ -3937,12 +4021,13 @@ function draw(){
   c.fillStyle=l.theme[0];c.fillRect(0,0,WW,WH);
   if(G.scene)drawStage(c);else {decor(c,l,1,0,0);drawMarsh(c);if(l.k==='swamp')drawTrails(c,l);drawTerrain(c,l);drawFires(c);drawWorldExtras(c);drawSkillAim(c)}
   for(const z of G.Z){
-    if(z.spell==='GL6'&&iceWakeScene){IceWake.draw(c,z,false);continue}
+    const paint=z.version?.art?.zone;
+    if(paint){paint(c,z,false,G.E);continue}
     if(SpellArt.draw(c,z,G.E))continue;
     const pend=z.t<z.delay;c.beginPath();c.arc(z.x,z.y,z.r,0,7);c.fillStyle=(z.col||elCol(z.el))+(pend?'22':'44');c.fill();c.lineWidth=2;c.strokeStyle=(z.col||elCol(z.el))+(pend?'cc':'88');c.setLineDash(pend?[8,6]:[]);c.stroke();c.setLineDash([])}
   drawTmp(c);for(const v of G.V)drawVillager(c,v);
   drawTele(c);
-  for(const f of G.F)if(f.type==='skillMotion'&&f.id==='P4')SpellArt.motion(c,f,p,G.t,true);
+  for(const f of G.F)if(f.type==='skillMotion'&&f.id==='P4')(f.version?.art?.motion||SpellArt.motion)(c,f,p,G.t,true);
   for(const w of G.W){c.beginPath();c.arc(w.x,w.y,w.r,0,7);c.strokeStyle=w.col;c.globalAlpha=Math.max(0,1-w.r/w.max)*0.8+0.2;c.lineWidth=w.w*0.6;c.stroke();c.globalAlpha=1}
   if(has('FE5')){const radius=has('FE7')?95:75;
     for(let j=0;j<14;j++){const a=j*2.4+G.t*.38;SpellArt.flame(c,p.x+Math.cos(a)*radius*.89,p.y+Math.sin(a)*radius*.89,4+3*Math.sin(G.t*4+j),G.t+j);}}
@@ -3958,7 +4043,8 @@ function draw(){
   drawCharge(c);drawHero(c,p);
   if(p.inForest||p.sneak||p.buffs.shadow||p.buffs.invis)eyeOff(c,p.x,p.y-44);
   for(const z of G.Z){
-    if(z.spell==='GL6'&&iceWakeScene)IceWake.draw(c,z,true);
+    const paint=z.version?.art?.zone;
+    if(paint)paint(c,z,true,G.E);
     else if(z.spell==='BR4'||z.spell==='AI8')SpellArt.draw(c,z,G.E,true);
   }
   for(const b of G.P)drawShot(c,b);
@@ -3971,7 +4057,7 @@ function draw(){
       for(let j=0;j<7;j++){const a=(j-3)*.47,len=(28+(j*17)%27)*Math.min(1,k*4);c.save();c.rotate(a);c.lineWidth=2.3*(1-k)+.5;c.strokeStyle='#ae977c';c.beginPath();c.moveTo(0,0);c.lineTo(len*.42,(j%2?1:-1)*4);c.lineTo(len,0);c.stroke();
         c.fillStyle='#b9a180';c.translate(len+3,-21*Math.sin(k*Math.PI));c.rotate(k*3+j);c.fillRect(-2,-2,5,4);c.restore()}c.restore();
     }else if(f.type==='chip'){c.fillStyle=f.col;c.beginPath();c.moveTo(f.x-3,f.y);c.lineTo(f.x+2,f.y-4);c.lineTo(f.x+2,f.y+3);c.fill()}
-    else if(f.type==='skillMotion')SpellArt.motion(c,f,p,G.t);
+    else if(f.type==='skillMotion')(f.version?.art?.motion||SpellArt.motion)(c,f,p,G.t);
     else if(f.type==='skidDust'){
       c.save();c.translate(f.x,f.y);c.rotate(f.ang);
       for(let j=0;j<5;j++){const x=-k*(9+j*4),y=(j-2)*(2+k*4)-8*Math.sin(k*Math.PI);
@@ -3979,7 +4065,7 @@ function draw(){
       c.restore();
     }
     else if(f.type==='flashStep')SpellArt.flashStep(c,f,k);
-    else if(f.type==='shotContact')SpellArt.contact(c,f,k);
+    else if(f.type==='shotContact')(f.version?.art?.contact||SpellArt.contact)(c,f,k);
     else if(f.type==='combustion'){c.save();c.translate(f.x,f.y);SpellArt.burst(c,f.a,f.t,k);c.restore();}
     else if(f.type==='potion')SpellArt.potion(c,f,k,p);
     else if(f.type==='impact'&&combatPalette[f.element])SpellArt.impact(c,f,k);
@@ -4220,6 +4306,7 @@ if(stageId){
   document.documentElement.classList.add('spell-stage');
   assets.details.decode().then(()=>{
     Object.assign(S,fresh('facile'));S.test=true;startWorld();prepareScene();
+    if(waitForPair)window.frameElement?.dispatchEvent(new Event('aldoria-scene-prete'));
   }).catch(()=>{
     const message=document.createElement('p');
     message.textContent='Chargement de la scène impossible. Recharge la page pour réessayer.';

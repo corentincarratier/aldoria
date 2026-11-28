@@ -19,7 +19,7 @@ Après validation du joueur, ajouter ici une entrée indiquant l’élément con
 - Combat V1 — [essai validé des animations](essais/animations.html). Conserver la silhouette des projectiles, les ramifications de la foudre et le sens du balayage de mêlée.
 - Chemins enneigés — [variante 2, « Terre fragmentée »](references/terre-fragmentee.svg). Préserver les bords irréguliers et espacer les plaques de terre à mesure qu’elles diminuent.
 - Monde V1 — [essai des décors validé](essais/decors.html). Les routes rejoignent les ponts dans leur axe. Au Hameau, le pavage entoure la source et laisse place à la terre dans les ruelles. La cabane du marais a un plancher sur pilotis et un escalier.
-- Sortilèges — garder les sept crêtes du [sillage agrandi de Prison de glace](essais/sortileges.html?scene=GL6&variante=sillage), les plaques disjointes de [Séisme](essais/sortileges.html?sort=TE8) et le sable qui s’affaisse dans [Sables mouvants](essais/sortileges.html?sort=TE10) comme références. À vitesse de combat, la silhouette et le mouvement de la matière doivent faire comprendre le trajet et l’effet sur la cible.
+- Sortilèges — garder les sept crêtes de la [version 2 officielle de Prison de glace, « Glace qui fend le sol »](essais/sortileges.html?scene=GL6&variante=sillage), les plaques disjointes de [Séisme](essais/sortileges.html?sort=TE8) et le sable qui s’affaisse dans [Sables mouvants](essais/sortileges.html?sort=TE10) comme références. À vitesse de combat, la silhouette et le mouvement de la matière doivent faire comprendre le trajet et l’effet sur la cible.
 
 - Hameau de Brune — [place jouable](essais/place-brune.html). Cet essai explore les décors illustrés du village.
 

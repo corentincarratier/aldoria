@@ -127,11 +127,11 @@ const SpellArt = (() => {
     face(c,ice?'#e8ffff':'#d1bea1',tip,[lean*.74-w*.16,-h*.73],[lean*.73-w*.24,-h*.69]);
     c.restore();
   }
-  function rubble(c,x,y,n,t,ice=false) {
+  function rubble(c,x,y,n,t) {
     for(let i=0;i<n;i++){const a=i*2.4,d=(9+(i*7)%22)*unit(t*4);
       const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.6;
       const lift=Math.sin(Math.PI*unit(t*2.5))*(8+(i*15)%19);
-      face(c,ice?'#95cbd7':'#998770',[px-2.8,py-lift+1],[px-1,py-lift-3],[px+3.1,py-lift],[px+1,py-lift+2]);}
+      face(c,'#998770',[px-2.8,py-lift+1],[px-1,py-lift-3],[px+3.1,py-lift],[px+1,py-lift+2]);}
   }
   function rocks(c,z) {
     const rand=random(929),points=[];
@@ -295,21 +295,6 @@ const SpellArt = (() => {
     }
   }
   const prisonTravel=.76;
-  function iceWall(c,z) {
-    for(let row=0;row<3;row++){
-      const age=z.t-row*prisonTravel/3;
-      if(age<=0)continue;
-      const grow=unit(age/.13),fade=clampFade(age,row===2?z.dur-2*prisonTravel/3:.53,.24);
-      if(!fade)continue;
-      const radius=z.r*[.92,.62,.27][row],n=[15,11,7][row];
-      c.save();c.globalAlpha*=fade;
-      for(let j=0;j<n;j++){const a=j*tau/n+row*.31,cs=Math.cos(a),sn=Math.sin(a);
-        const x=cs*radius,y=sn*radius;
-        shard(c,x,y,6+3*(.5+.5*Math.sin(4*j)),(19+9*(1-sn))*grow,-cs*15*grow,true);
-        if(age<.4)rubble(c,x,y,2,age,true);}
-      c.restore();
-    }
-  }
   function leaf(c,x,y,len,width,angle,top,bottom) {
     c.save();c.translate(x,y);c.rotate(angle);
     c.fillStyle=top;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(len*.38,-width,len,0);c.quadraticCurveTo(len*.48,width*.25,0,0);c.fill();
@@ -926,7 +911,7 @@ const SpellArt = (() => {
     c.restore();return true;
   }
 
-  const floorPaint={TE8:fracture,TE3:rocks,TE10:sand,D2:rootPatch,GL6:iceWall,MA4:meteor,
+  const floorPaint={TE8:fracture,TE3:rocks,TE10:sand,D2:rootPatch,MA4:meteor,
     MA7:lava,BR4:smoke,EA3:wave,EA10:rain,AI3:squall,AI8:funnel,frost:hazard,embers:hazard,mist:hazard};
   function draw(c,z,actors,front=false) {
     const paint=floorPaint[z.spell];
