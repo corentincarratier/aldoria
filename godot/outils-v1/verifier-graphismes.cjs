@@ -10,7 +10,8 @@ const assert=require('node:assert/strict');
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto('http://127.0.0.1:8090/'+(brune?'essais/godot-brune/':''));
-      const frame=page.frameLocator('#aldoria-interface');
+      const moteur=brune?page:page.frameLocator('#jeu');
+      const frame=moteur.frameLocator('#aldoria-interface');
       if(!brune){
         await frame.locator('#hNew').click({timeout:90000});
         await frame.locator('[data-m=new-facile]').click();
