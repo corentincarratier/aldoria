@@ -257,3 +257,4 @@ html,body,#scr-game{background:transparent}
 .graphics { display:grid; gap:.45rem; margin:.6rem auto; max-width:27rem }
 .graphics label { display:flex; justify-content:space-between; align-items:center; gap:.75rem; text-align:left }
 .graphics select { font:inherit; color:#efe7d8; background:#211e29; border:1px solid var(--line); border-radius:.3rem; padding:.2rem }
+#mbox:has(.graphics) { max-height:90svh; overflow:auto }
