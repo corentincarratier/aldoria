@@ -21,6 +21,13 @@ const graphics = {...profiles.Élevé};
 for(const [key,[,options]] of Object.entries(graphicsFields)){
   if(options.some(([value])=>value===storedGraphics?.[key])) graphics[key]=storedGraphics[key];
 }
+let showFrameRate=storedGraphics?.showFrameRate===true;
+const frameMeter=$('#frameMeter');
+let meterStart=0,meterFrames=0;
+function resetFrameMeter(){
+  meterStart=0;meterFrames=0;
+  frameMeter.textContent='';
+}
 function refreshGraphics(){
   const preset=Object.keys(profiles).find(name=>Object.keys(graphics).every(key=>profiles[name][key]===graphics[key]));
   for(const panel of document.querySelectorAll('.graphics')){
@@ -46,15 +53,20 @@ function refreshGraphics(){
 }
 document.addEventListener('change',event=>{
   const key=event.target.dataset.graphics;
-  if(!key)return;
+  if(event.target.id==='showFrameRate'){
+    showFrameRate=event.target.checked;
+    resetFrameMeter();
+    frameMeter.hidden=!showFrameRate;
+  }else if(!key)return;
   if(key==='preset')Object.assign(graphics,profiles[event.target.value]);
-  else graphics[key]=Number(event.target.value);
+  else if(key)graphics[key]=Number(event.target.value);
   refreshGraphics();
-  if(G)resize();
+  if(G&&key)resize();
+  const preferences={...graphics,showFrameRate};
   if(window.aldoriaSettings.webSlot){
-    try {localStorage.setItem(graphicsKey,JSON.stringify(graphics))} catch {}
+    try {localStorage.setItem(graphicsKey,JSON.stringify(preferences))} catch {}
   }
-  const payload=JSON.stringify({type:'graphics',value:graphics});
+  const payload=JSON.stringify({type:'graphics',value:preferences});
   if(window.ipc)window.ipc.postMessage(payload);
   else window.parent.AldoriaGodot.save(payload);
 });
@@ -2604,6 +2616,7 @@ const say=(t,s)=>{if(!G)return;G.msg=t;G.msgT=s||2.4};
 function queueSay(list){G.msgQ=(G.msgQ||[]).concat(list)}
 
 function startWorld(){
+  resetFrameMeter();frameMeter.hidden=!(S.test&&showFrameRate);
   $('#scr-game').classList.remove('map-open');
   $('#scr-game .hud').style.opacity=S.hudOpacity||1;
   const st=heroStats(),prof=heroProfile();
@@ -3018,7 +3031,7 @@ function finishWorkshopDuel(result,xp){
 }
 
 function togglePause(){if(!G||G.over)return;G.paused=!G.paused;G.pauseMenu=G.paused;
-  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div></details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?'<button data-m="workshop">Atelier d’équilibrage</button>':''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
+  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div>${S.test?'<label><input id="showFrameRate" type="checkbox" '+(showFrameRate?'checked':'')+'> Afficher les FPS</label>':''}</details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?'<button data-m="workshop">Atelier d’équilibrage</button>':''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
   else{closeModal();last=performance.now();window.aldoriaHost.clockActive = true}}
 function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;refreshGraphics()}
 function closeModal(){$('#modal').hidden=true}
@@ -3091,6 +3104,16 @@ function present(now){
     nextPaint=now+period-Math.max(0,now-nextPaint)%period;
   }else nextPaint=0;
   draw();
+  if(!frameMeter.hidden){
+    const end=performance.now();
+    if(!meterStart){meterStart=end;return}
+    meterFrames++;
+    if(end-meterStart>=1000){
+      const ms=(end-meterStart)/meterFrames;
+      frameMeter.textContent=(1000/ms).toFixed(1)+' FPS · '+ms.toFixed(1)+' ms';
+      meterStart=end;meterFrames=0;
+    }
+  }
 }
 function loop(now){
   if(!G||G.paused||G.over)return;
@@ -3792,11 +3815,12 @@ goHome();
 // Godot cadence la simulation. La carte et les menus conservent leurs commandes V1.
 window.aldoriaHost.advance = function(dt) {
   if(G && !G.paused && !G.over && window.aldoriaHost.clockActive) loop(last + 1000 * dt);
+  else if(meterStart)resetFrameMeter();
   const active = !!G && $('#scr-game').classList.contains('on');
   if(!active) return {active:false};
   const p=G.p, look=heroLook(G.prof), bow=look.main==='bow';
   return {active:true, zone:G.zid, x:G.ox, y:G.oy, zoom:G.sc, w:G.vw, h:G.vh,
-    px:p.x, py:p.y, face:p.face, bow, swing:p.swingT>0?1-p.swingT/.18:0, heavy:look.main==='greatsword'||look.main==='hammer', aiming:!!G.chg, pull:G.chg?(chargeInfo()?.fo||0):0,
+    px:p.x, py:p.y, face:p.face, bow, lowPresentation:graphics.fps===30, swing:p.swingT>0?1-p.swingT/.18:0, heavy:look.main==='greatsword'||look.main==='hammer', aiming:!!G.chg, pull:G.chg?(chargeInfo()?.fo||0):0,
     roll:p.roll?Math.min(1,p.roll.t/0.22):0, paused:G.paused||G.over||!!G.dlg};
 };
 window.addEventListener('blur',()=>{keys.clear();if(G){G.mdown=false;G.skillAim=null}});

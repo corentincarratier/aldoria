@@ -203,7 +203,11 @@ func update_archer(state: Dictionary, dt: float) -> void:
 	viewport_transform.origin = Vector2(48,48) - viewport_transform * pos
 	$PortraitArcher.canvas_transform = viewport_transform
 	outfit_time += dt
-	if outfit_time >= 1.0 / 24.0 and not capture_pending:
+	# Au repos seul le souffle varie. La simulation des appuis continue à chaque tick.
+	var cadence := 24.0
+	if state.get("lowPresentation", false) and distance.is_zero_approx() and not acteur.charging and not acteur.slashing and acteur.roll_left <= 0 and acteur.release_left <= 0:
+		cadence = 12.0
+	if outfit_time >= 1.0 / cadence and not capture_pending:
 		outfit_time = 0.0
 		capture_pending = true
 		$PortraitArcher.render_target_update_mode = SubViewport.UPDATE_ONCE

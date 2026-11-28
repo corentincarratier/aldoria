@@ -1,5 +1,7 @@
 # Mémoire technique
 
+L’export Web hybride garde un tampon Godot de 96 × 96 derrière la surface HTML plein écran. La caméra, la visée et les éléments d’interface utilisent la taille CSS du jeu. Le sous-viewport du héros conserve ses 96 × 96 pixels. L’atelier natif de Brune (?atelier=1) conserve le redimensionnement du moteur. Avec le plafond de dessin à 30 FPS, le transfert du portrait au repos est limité à 12 Hz, les poses en mouvement ou en combat conservent leur cadence. Le compteur concepteur mesure les dessins du monde sur une seconde avec performance.now().
+
 La V1 conserve Godot 4 et vise des versions téléchargeables Windows, macOS et Linux. Le même menu pilote le canevas 2D dans JavaScriptBridge et Godot WRY. Les préférences sont dans user://graphismes.cfg, avec une copie Web immédiate par origine. Le plafond FPS concerne le dessin du monde. Le moteur, les menus HTML et le portrait Godot gardent leur cadence. Brune est déjà plafonné à 30 Hz. Les ombres peintes dans les textures restent visibles. Les binaires de distribution, dépendances WebView et signatures restent à valider par plateforme.
 
 Les valeurs de référence des ennemis (PV, dégâts, XP, armure, parade), la puissance directe des sorts et les paramètres communs de progression sont dans `godot/aldoria/equilibrage/v1.tres`. Godot transmet ces données aux règles V1 communes au jeu officiel et à Brune. Les identifiants des ennemis, les ratios de PV des sauvegardes et la conversion des anciennes progressions gardent leur format.

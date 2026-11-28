@@ -47,6 +47,7 @@ jobs:
           godot --headless --editor --path godot/aldoria --import
           mkdir -p essais/godot-v1
           godot --headless --path godot/aldoria --export-release Web ../../essais/godot-v1/index.html
+          python3 "$GITHUB_WORKSPACE/godot/outils-v1/surface-export.py" "$GITHUB_WORKSPACE/essais/godot-v1/index.html"
           python3 godot/outils-v1/editeur.py "$RUNNER_TEMP/editor.zip" "$RUNNER_TEMP/wry.zip"
       - name: Jouer sur la copie et lancer la partie depuis l’éditeur
         run: |

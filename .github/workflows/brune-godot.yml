@@ -6,6 +6,7 @@ on:
       - 'godot/brune/**'
       - 'godot/aldoria/**'
       - 'godot/partie-brune/**'
+      - 'godot/outils-v1/surface-export.py'
       - 'godot/outils-v1/sols.cjs'
       - 'godot/outils-v1/v1-extraction.gd'
       - '.github/workflows/brune-godot.yml'
@@ -53,6 +54,7 @@ jobs:
           python3 ../partie-brune/preparer.py "$RUNNER_TEMP/brune-v1" "$monde"
           "$engine" --headless --editor --path "$RUNNER_TEMP/brune-v1" --import
           "$engine" --headless --path "$RUNNER_TEMP/brune-v1" --export-release Web "$GITHUB_WORKSPACE/essais/godot-brune/index.html"
+          python3 "$GITHUB_WORKSPACE/godot/outils-v1/surface-export.py" "$GITHUB_WORKSPACE/essais/godot-brune/index.html"
       - name: Tester la version navigateur
         run: |
           cd "$GITHUB_WORKSPACE"
