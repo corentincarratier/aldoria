@@ -2,6 +2,8 @@
 
 Aldoria ouvre désormais la V1 Godot depuis le lien officiel. Le menu joueur reprend la sauvegarde HTML du navigateur à la première ouverture. L’accès direct aux essais conserve la partie modérateur.
 
+La [cour de Brune en perspective](essais/godot-brune/cour-inclinee.html) ouvre près du puits. Les pavés du premier plan apparaissent plus grands, la face sud du puits est visible et les bottes de l’archer restent au sol quand il tourne.
+
 Prison de glace utilise en combat les sept crêtes qui fendent le sol dans la V1 publique et les versions Godot. L’arbre montre le sillage agrandi choisi dans l’atelier.
 
 Dans l’atelier, Prison de glace ouvre sur le sillage agrandi. Chaque démonstration attend le chargement de la planche des personnages de Brune.

@@ -1,6 +1,8 @@
 # Mémoire technique
 
-L’essai de Brune se lance avec `?vue=inclinee` ou `--inclinee`. Sa partie modérateur utilise `aldoria_brune_inclinee.json`. La projection de la cour raccourcit les distances nord–sud de 20 % au dessin. La visée applique la transformation inverse. Les collisions, les portées et les impacts conservent leurs coordonnées V1. Les obstacles occultants ont un point de tri aux pieds, un masque issu de leur dessin et une opacité propre. Un personnage caché suffit à maintenir le fondu. Les trois sorts utilisent leurs règles partagées.
+L’entrée `essais/godot-brune/cour-inclinee.html` charge le paquet Godot versionné et ouvre la cour près du puits. Le plan de jeu est projeté en perspective. Son axe se décale vers le bord que le personnage approche. La visée ramène le pointeur sur ce plan avant de calculer la portée. Le HUD et la carte utilisent une surface indépendante. La margelle, le toit et le muret reprennent les textures du jeu. Le buste et les mains de l’archer sont projetés au-dessus de ses appuis.
+
+L’essai de Brune se lance aussi avec `?vue=inclinee` ou `--inclinee`. Sa partie modérateur utilise `aldoria_brune_inclinee.json`. La projection de la cour raccourcit les distances nord–sud de 20 % au dessin. La visée applique la transformation inverse. Les collisions, les portées et les impacts conservent leurs coordonnées V1. Les obstacles occultants ont un point de tri aux pieds, un masque issu de leur dessin et une opacité propre. Un personnage caché suffit à maintenir le fondu. Les trois sorts utilisent leurs règles partagées.
 
 Prison de glace utilise le sillage agrandi validé dans l’atelier. Le jeu HTML, la copie Godot, Brune et l’atelier chargent le même modèle et la même simulation dans `godot/aldoria/v1/prison.js`. Le rayon du front commande le rabattement. Le gel intervient après 0,76 s de traversée et dure 2 s. Les anciens pics restent visibles dans le comparatif.
 

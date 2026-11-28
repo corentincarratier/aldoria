@@ -11,6 +11,7 @@ const BRASS := Color("#d1a159")
 const LINEN := Color("#d7c9a3")
 
 var equipped_bow := true
+var hauteur_projetee := 0.0
 var phase := 0.0
 var step_strength := 0.0
 var breath := 0.0
@@ -133,6 +134,8 @@ func leg(index: int, tucked: float, roll_progress: float) -> void:
 	var sign_y := -1.0 if index == 0 else 1.0
 	var pelvis: float = lerp_angle(actor.gait.heading-global_rotation,0.0,tucked)
 	var hip := Vector2(-3.2,sign_y*5.1).rotated(pelvis)
+	var verticale := Vector2.UP.rotated(-global_rotation) * hauteur_projetee
+	hip += verticale * (1.0 - tucked) * 0.60
 	var toe: Vector2 = to_local(actor.gait.feet[index])
 	var angle: float = actor.gait.soles[index] - global_rotation
 	var lift: float = actor.gait.lifts[index]
@@ -225,6 +228,8 @@ func _draw() -> void:
 	leg(1,0.0,0.0)
 	var direction := velocity.rotated(-global_rotation).normalized()
 	var origin := direction*(gait.y*0.65 + (3.6*step_strength if actor.gait.running else 0.0))
+	var haut := Vector2.UP.rotated(-global_rotation) * hauteur_projetee
+	origin += haut
 	origin.y += gait.z * (1.45 if actor.gait.running else 0.8)
 	var twist: float = gait.x*(0.07 if bowing else 0.16) + strike.z
 	if not equipped_bow:
@@ -249,14 +254,14 @@ func _draw() -> void:
 	var string := Vector2.ZERO
 	if bowing:
 		var bp := Gestes.bow_pose(actor.draw_weight,actor.release_left)
-		hand_l = Gestes.bow_grip(bp)
+		hand_l = haut + Gestes.bow_grip(bp)
 		string = hand_l + Gestes.string_offset(bp)
 		bow_angle = bp.z
-		hand_r = string if actor.charging else Vector2(-5+12*(1-actor.release_left/0.20),6.5)
+		hand_r = string if actor.charging else haut + Vector2(-5+12*(1-actor.release_left/0.20),6.5)
 		elbow_l = left.lerp(hand_l,0.50) + Vector2(0,-2)
-		elbow_r = Vector2(-3-bp.y*8,13.5)
+		elbow_r = haut + Vector2(-3-bp.y*8,13.5)
 	else:
-		hand_r = Gestes.sword_hand(strike)
+		hand_r = haut + Gestes.sword_hand(strike)
 		elbow_r = right.lerp(hand_r,0.48)+Vector2(-1.5,5.0)
 		hand_l = hand_r - Vector2.from_angle(strike.x)*4.8 if actor.heavy else origin+Vector2(4,-12).rotated(twist)
 		elbow_l = left.lerp(hand_l,0.45)+Vector2(-2,-3)
