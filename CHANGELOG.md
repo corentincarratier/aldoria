@@ -1,5 +1,7 @@
 # Historique
 
+Dans Safari, la poussière de la Tornade officielle conserve son aspect sombre jusqu’en haut de l’entonnoir.
+
 Dans l’atelier, [Tornade](essais/sortileges.html?sort=AI8) porte la mention « Officiel ». Son entonnoir historique de poussière sombre reste le seul dessin proposé.
 
 Dans le profil de comparaison, l’épée prend l’apparence d’une massue et le projectile S4 change de couleur. La partie conserve l’arme équipée et ses caractéristiques.

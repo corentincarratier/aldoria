@@ -382,17 +382,28 @@ const SpellArt = (() => {
       }
     }
   }
+  // Fixer les couleurs intermédiaires du fondu vers le noir transparent.
+  // Safari prémultiplie les couleurs des arrêts, contrairement au rendu historique de référence.
+  function dustCloud(c,x,y,r,color) {
+    const gradient=c.createRadialGradient(x,y,0,x,y,r);
+    const [red,green,blue,alpha]=color.slice(1).match(/../g).map(hex=>parseInt(hex,16));
+    for(let i=0;i<=16;i++){
+      const k=1-i/16;
+      gradient.addColorStop(i/16,`rgba(${Math.round(red*k)},${Math.round(green*k)},${Math.round(blue*k)},${alpha*k/255})`);
+    }
+    disc(c,x,y,r,r,gradient);
+  }
   function funnel(c,z,front) {
     const fade=unit(z.t/.24)*clampFade(z.t,z.dur,.4),r=z.r;
     c.globalAlpha*=fade;
-    if(!front){disc(c,0,5,r*.81,r*.32,'#28312c69');cloudlet(c,0,0,r*.37,'#c8b493a9');}
+    if(!front){disc(c,0,5,r*.81,r*.32,'#28312c69');dustCloud(c,0,0,r*.37,'#c8b493a9');}
     const dust=painted('vortexDust',96,ctx=>{
       const rand=random(513);
       for(let j=0;j<35;j++){
         const a=rand()*tau,d=rand()*24;
-        cloudlet(ctx,Math.cos(a)*d,Math.sin(a)*d,10+rand()*16,j%3?'#9d9e8fbf':'#576b6bba');
+        dustCloud(ctx,Math.cos(a)*d,Math.sin(a)*d,10+rand()*16,j%3?'#9d9e8fbf':'#576b6bba');
       }
-      for(let j=0;j<6;j++)cloudlet(ctx,rand()*25-19,rand()*20-21,10+rand()*10,'#e3d4b580');
+      for(let j=0;j<6;j++)dustCloud(ctx,rand()*25-19,rand()*20-21,10+rand()*10,'#e3d4b580');
     });
     // Les volutes passent derrière et devant les acteurs qui traversent l'entonnoir.
     for(let j=0;j<32;j++){
