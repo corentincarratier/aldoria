@@ -1,16 +1,23 @@
 const assert = require('node:assert/strict');
 
 module.exports = async function verifierInclinaison(page,url) {
-  const entree = new URL(url);
-  entree.searchParams.set('vue','inclinee');
+  const entree = new URL('cour-inclinee.html',url);
+  // Cadrage témoin avec les mêmes coordonnées dans le rendu vertical.
+  const ordinaire=await (await page.locator('#aldoria-interface').elementHandle()).contentFrame();
+  await ordinaire.evaluate(()=>{
+    __aldoria.enterZone('cour-brune',{x:550,y:435});
+    __aldoria.G.god=true;
+  });
+  await ordinaire.waitForFunction(()=>__aldoria.G.zoneT>4 && aldoriaHost.archerReady);
+  await page.screenshot({path:process.env.RUNNER_TEMP+'/brune-verticale-entree.png'});
   // Observer l'alpha réellement utilisé par le canevas de jeu, après le tri des plans.
   await page.addInitScript(() => {
     const draw = CanvasRenderingContext2D.prototype.drawImage;
     const alpha = window.alphaPremierPlan = {};
     CanvasRenderingContext2D.prototype.drawImage = function(image,x,y,w,h,...rest) {
-      if(this.canvas.id==='cv' && rest.length===0 && image instanceof HTMLCanvasElement){
-        if(w===184 && h===126) alpha.mur=this.globalAlpha;
-        if(w===170 && h===177) alpha.arbre=this.globalAlpha;
+      if(this.canvas.id==='cour-projetee' && rest.length===0 && image instanceof HTMLCanvasElement){
+        if(w===184 && h===170) alpha.mur=this.globalAlpha;
+        if(w===170 && h===212) alpha.arbre=this.globalAlpha;
         if(x>1100 && w>400 && h>350) alpha.toit=this.globalAlpha;
       }
       return draw.apply(this,arguments);
@@ -25,6 +32,15 @@ module.exports = async function verifierInclinaison(page,url) {
   assert.deepEqual(await jeu.evaluate(()=>[__aldoria.S.test,__aldoria.S.weapon,__aldoria.G.slots,__aldoria.G.zid]),
     [true,'R',['AI8','GL6','TE8'],'cour-brune']);
   await jeu.waitForFunction(()=>window.alphaPremierPlan.mur>0);
+  await jeu.waitForFunction(()=>__aldoria.G.zoneT>4 && aldoriaHost.archerReady);
+  const perspective = await jeu.evaluate(()=>{
+    const g=__aldoria.G, matrice=new DOMMatrix(getComputedStyle(document.querySelector('#cour-projetee')).transform);
+    const echelle=y=>matrice.m11/(1+y*matrice.m24);
+    return {rapport:echelle(g.vh/3)/echelle(-g.vh/3),pos:[g.p.x,g.p.y]};
+  });
+  assert.ok(perspective.rapport>1.35,'Un objet de même largeur doit grandir du fond au premier plan');
+  assert.deepEqual(perspective.pos,[550,435]);
+  await page.screenshot({path:process.env.RUNNER_TEMP+'/brune-inclinee-entree.png'});
   await jeu.locator('#cv').focus();
   await jeu.evaluate(()=>{
     const g=__aldoria.G;g.god=true;
@@ -64,7 +80,12 @@ module.exports = async function verifierInclinaison(page,url) {
   await jeu.waitForFunction(()=>window.alphaPremierPlan.toit>.97);
   assert.equal(await jeu.evaluate(()=>Number((__aldoria.G.sy/__aldoria.G.sc).toFixed(2))),.80);
   const vise = async () => {
-    const pt=await jeu.evaluate(()=>{const g=__aldoria.G,e=g.E[0];return {x:g.ox+e.x*g.sc,y:g.oy+e.y*g.sy}});
+    const pt=await jeu.evaluate(()=>{
+      const g=__aldoria.G,e=g.E[0];
+      const m=new DOMMatrix(getComputedStyle(document.querySelector('#cour-projetee')).transform);
+      const v=m.transformPoint({x:g.ox+e.x*g.sc-g.vw/2,y:g.oy+e.y*g.sy-g.vh/2});
+      return {x:g.vw/2+v.x/v.w,y:g.vh/2+v.y/v.w};
+    });
     const r=await jeu.locator('#cv').boundingBox();
     await page.mouse.move(r.x+pt.x,r.y+pt.y);
   };
@@ -92,8 +113,8 @@ module.exports = async function verifierInclinaison(page,url) {
   await lancer('3','TE8');
   await jeu.waitForFunction(()=>__aldoria.G.F.some(f=>f.type==='seisme')&&__aldoria.G.E.some(e=>e.stun>0&&e.hp<e.hpMax));
   await page.screenshot({path:process.env.RUNNER_TEMP+'/brune-inclinee-combat.png'});
-  await page.keyboard.press('m');await jeu.waitForFunction(()=>__aldoria.G.mapOpen);
-  await page.keyboard.press('m');await jeu.waitForFunction(()=>!__aldoria.G.mapOpen);
+  await page.keyboard.press('m');await jeu.waitForFunction(()=>__aldoria.G.mapOpen && document.querySelector('#cour-projetee').hidden);
+  await page.keyboard.press('m');await jeu.waitForFunction(()=>!__aldoria.G.mapOpen && !document.querySelector('#cour-projetee').hidden);
   await page.keyboard.press('Escape');await jeu.waitForFunction(()=>__aldoria.G.pauseMenu);
   await page.reload();jeu=await partie();
   assert.deepEqual(await jeu.evaluate(()=>__aldoria.G.slots),['AI8','GL6','TE8']);

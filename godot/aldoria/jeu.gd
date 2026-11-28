@@ -167,6 +167,7 @@ func update_archer(state: Dictionary, dt: float) -> void:
 		acteur.reset_pose()
 	last_pos = pos
 	bow_active = true
+	acteur.body.hauteur_projetee = 13.0 if inclinee and region_id == "cour-brune" else 0.0
 	acteur.body.equipped_bow = state.bow
 	acteur.slashing = not state.bow and state.get("swing", 0.0) > 0.0
 	acteur.heavy = state.get("heavy", false)

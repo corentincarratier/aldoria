@@ -28,7 +28,7 @@
 
   window.aldoriaEssai = {
     monde(zones) {
-      if(this.plansCour) zones[COUR].n='Cour de Brune · Vue inclinée';
+      if(this.plansCour) zones[COUR].n='Cour de Brune · Perspective 20 %';
       const portals = zones['2,6'].portals ||= [];
       portals.push({x:606,y:677,to:COUR,at:{x:450,y:725},label:"Entrer dans la cour de Brune",stairs:1});
     },
@@ -42,7 +42,7 @@
       s.zone=COUR; s.pos={x:500,y:670}; s.spawn={z:COUR,x:175,y:355};
       s.slots=this.sortsImposes?.slice() || ['R2','GL6','TE8','AI8'];
       if(this.sortsImposes) {
-        s.pos={x:780,y:710};
+        s.pos={x:550,y:435};
         s.owned.add('R1');
       }
       for(const id of s.slots) for(const parent of route(id).nodes) s.owned.add(parent);
@@ -86,9 +86,9 @@
       if(e.freeze>0)c.filter='saturate(0.4) brightness(1.25)';
       c.drawImage(images.pas,Math.floor(step.phase*8)*128,row*128,128,128,-39,-39,78,78);
       c.filter='none';
-      if(e.freeze>0 && ready(images.cristaux)){
+      if(e.freeze>0 && ready(window.aldoriaPrison.cristaux)){
         c.globalAlpha*=clamp(e.freeze/.22);
-        for(let i=0;i<3;i++)c.drawImage(images.cristaux,i*100,0,100,112,-14+i*8,-4+(i%2)*5,10,14);
+        for(let i=0;i<3;i++)c.drawImage(window.aldoriaPrison.cristaux,i*100,0,100,112,-14+i*8,-4+(i%2)*5,10,14);
       }
       c.restore();return true;
     },
