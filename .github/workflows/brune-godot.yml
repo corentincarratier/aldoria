@@ -53,6 +53,9 @@ jobs:
           cd godot/brune
           python3 ../partie-brune/preparer.py "$RUNNER_TEMP/brune-v1" "$monde"
           "$engine" --headless --editor --path "$RUNNER_TEMP/brune-v1" --import
+          for mode in --atelier --monstres; do
+            "$engine" --headless --path "$RUNNER_TEMP/brune-v1" --script "$GITHUB_WORKSPACE/godot/partie-brune/verifier-cadence.gd" -- "$mode"
+          done
           "$engine" --headless --path "$RUNNER_TEMP/brune-v1" --export-release Web "$GITHUB_WORKSPACE/essais/godot-brune/index.html"
           python3 "$GITHUB_WORKSPACE/godot/outils-v1/surface-export.py" "$GITHUB_WORKSPACE/essais/godot-brune/index.html"
       - name: Tester la version navigateur
@@ -63,6 +66,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-monstres.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-feinte-renforts.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-bastion.cjs
+          NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/mesurer-bastion.cjs --logiciel
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-equilibrage.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/brune/outils/verifier-web.cjs "$RUNNER_TEMP"
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier.cjs

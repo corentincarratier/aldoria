@@ -156,18 +156,30 @@ ART.humanoid=(c,x,y,r,f,g)=>{
   if(g.main==='claws')put('claws',r*.75,-r*.5,-.25,{});
   c.restore()};
 
-// Les deux pièces suivent le même temps de préparation que le coup lourd.
+// Les pièces rigides gardent leur détail en haute résolution. Seuls leurs pivots bougent.
+function gearSprite(left,top,width,height,paint){
+  const image=document.createElement('canvas'),density=8;
+  image.width=width*density;image.height=height*density;
+  const ink=image.getContext('2d');
+  ink.scale(density,density);ink.translate(-left,-top);paint(ink);
+  return (c,s)=>c.drawImage(image,left*s,top*s,width*s,height*s);
+}
+let hammerSprite,shieldSprite;
 ART.bulwarkGear=(c,x,y,r,face,progress,open,recovery)=>{
+  if(!hammerSprite){
+    hammerSprite=gearSprite(-15,-14,55,28,c=>W.hammer(c,.94));
+    shieldSprite=gearSprite(-3,-17,17,34,c=>W.shield(c,1.62,{col:'#345767'}));
+  }
   const spread=open ? .30+.70*Math.min(1,progress*5):0;
   const swing=progress<.72?1.35+progress/.72:2.35-(progress-.72)/.28*2.58;
   const angle=recovery!=null?-.23+1.58*Math.min(1,recovery/.14):open?swing:1.35;
   const s=r/13;
   c.save();c.translate(x,y);c.rotate(face);
-  c.save();c.translate(r*.24,r*.64);c.rotate(angle);W.hammer(c,s*.94);c.restore();
+  c.save();c.translate(r*.24,r*.64);c.rotate(angle);hammerSprite(c,s);c.restore();
   hand(c,r*.24,r*.64,r,'#8d8174',angle);
   const sx=r*(.72-.60*spread),sy=-r*(.05+.9*spread);
   c.save();c.translate(sx,sy);c.rotate(-spread*1.40);c.scale(1.50,1);
-  W.shield(c,s*1.62,{col:'#345767'});c.restore();
+  shieldSprite(c,s);c.restore();
   hand(c,sx,sy,r,'#8d8174',-spread);
   c.restore();
 };

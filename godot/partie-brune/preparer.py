@@ -18,7 +18,7 @@ for name in ('lancement.gd','lancement.tscn','partie.gd','partie.tscn','cour-reg
     shutil.copy2(here / name, dest / name)
 project = (dest / 'project.godot').read_text()
 project = project.replace('res://jeu.tscn','res://lancement.tscn').replace('aldoria-v1-godot','aldoria-brune-partie').replace('config/name="Aldoria"','config/name="Aldoria · Cour de Brune"')
-(dest / 'project.godot').write_text(project.replace('run/main_scene=', 'run/max_fps=30\nrun/main_scene='))
+(dest / 'project.godot').write_text(project)
 regions = dest / 'regions/index.json'
 index = json.loads(regions.read_text())
 index['cour-brune'] = 'res://cour-region.tscn'
