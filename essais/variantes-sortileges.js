@@ -1,7 +1,7 @@
 // Catalogue de conception de l’atelier. Les numéros attribués restent réservés.
 const workshopSpellCatalogue = {
   AI8: {
-    lastNumber: 2, official: null,
+    lastNumber: 2, official: 'originale',
     versions: [{id: 'originale', number: 1, name: 'Entonnoir de poussière sombre'}]
   },
   GL6: {
