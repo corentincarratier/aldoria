@@ -1,3 +1,9 @@
 extends "res://jeu.gd"
 
-# La cour utilise le même personnage équipé et la même cadence que le monde entier.
+func _ready() -> void:
+	atelier_equilibrage = OS.get_cmdline_user_args().has("--equilibrage")
+	if OS.has_feature("web"):
+		atelier_equilibrage = JavaScriptBridge.eval("new URLSearchParams(location.search).get('equilibrage') === '1'")
+	if atelier_equilibrage:
+		save_file = "user://aldoria_brune_equilibrage.json"
+	super._ready()

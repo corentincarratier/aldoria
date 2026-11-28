@@ -3,7 +3,9 @@
 const $=s=>document.querySelector(s);
 const B=Object.fromEntries(N.map(n=>[n.id,n]));
 const COST={r:0,e:1,p:1,m:1,o:1,a:2,k:3,l:5};const cost=n=>COST[n.t]+(RETIRED.has(n.id)||n.t==='r'?0:Math.floor(n.depth/400));
-const GOLD='#f2c14e';const BASE=14;
+const BALANCE=window.aldoriaSettings.balance;
+const TUNING=BALANCE.central;
+const GOLD='#f2c14e';const BASE=TUNING.damage_base;
 const R={r:32,e:26,a:21,m:14,p:15,k:24,l:26,o:17};
 const isActive=n=>n.t==='a'||(n.t==='l'&&/Recharge/.test(n.d));
 
@@ -12,7 +14,8 @@ let SKEY='aldoria-v2';
 // L'expérience des ennemis conserve sa pondération régionale d'origine.
 const regionTiers=[1,3,6,10,15,20,25,30,35,40,45,50,52,55];
 const encounterTier=z=>Math.max(1,regionTiers.indexOf(z.lvl)+1);
-const needXp=level=>30+4*level;
+const starsPerLevel=()=>Math.max(0,Math.round(TUNING.stars_per_level));
+const needXp=level=>Math.max(1,Math.round(TUNING.xp_base+TUNING.xp_per_level*level));
 function upgradeProgress(save){
   if(save.progressVersion===2)return;
   const oldLevel=S.lvl;
@@ -29,7 +32,7 @@ let SAVED=false;
 function loadSave(key){SKEY=key;for(const k of Object.keys(S))delete S[k];Object.assign(S,fresh());SAVED=false;
   try{const s=JSON.parse(window.aldoriaHost.storage.getItem(key)||'null');if(s&&s.zone){Object.assign(S,fresh(s.mode),s);if(s.world!==3){const f=fresh(s.mode);for(const k of ['zone','pos','spawn','visited','cleared','opened','burnt','seen','zs','seals','done','raid','talked','npcDead','witch'])S[k]=f[k];S.world=3}upgradeProgress(s);S.owned=new Set(['root',...(s.owned||[]).filter(i=>B[i]&&!RETIRED.has(i))]);S.legacySkillCosts=(s.legacySkillCosts??(s.owned||[])).filter(i=>S.owned.has(i));S.slots=(s.slots||[]).concat([null,null,null,null]).slice(0,4).map(i=>i&&B[i]&&S.owned.has(i)?i:null);SAVED=true}}catch(e){}}
 loadSave('aldoria-v2');
-const persist=()=>{try{window.aldoriaHost.storage.setItem(SKEY,JSON.stringify({...S,owned:[...S.owned]}));SAVED=true}catch(e){}};
+const persist=()=>{if(window.aldoriaSettings.workshop)return;try{window.aldoriaHost.storage.setItem(SKEY,JSON.stringify({...S,owned:[...S.owned]}));SAVED=true}catch(e){}};
 const starCount=()=>S.pts;
 const budget=()=>S.test?99999:S.pts+S.bonus;
 const spent=()=>[...S.owned].reduce((s,i)=>s+(S.legacySkillCosts?.includes(i)?COST[B[i].t]:cost(B[i])),0);
@@ -272,7 +275,7 @@ function heroStats(){
   }
   if(has('XF1'))s.pdodge+=20;
   s.range+=0;
-  s.hpMax=Math.round((150+s.hpFlat)*(1+s.hpPct/100));s.arm=Math.round(20+s.def*2.5);s.marm=Math.round(20+s.mdef*2.5);
+  s.hpMax=Math.round(((workshop?.config.heroHp??TUNING.hero_hp)+s.hpFlat)*(1+s.hpPct/100));s.arm=Math.round(20+s.def*2.5);s.marm=Math.round(20+s.mdef*2.5);
   s.cdr=Math.min(s.cdr,60);s.dodge=Math.min(s.dodge,60);s.parry=Math.min(s.parry,60);
   return s;
 }
@@ -280,57 +283,58 @@ function heroStats(){
 /* ---------- capacités ---------- */
 // k : type d'effet. dmg en multiple de l'attaque de base (10). el : mel, rng ou un élément (magique).
 const AB={
- C2:{k:'arc',dmg:2,r:120,cd:6,el:'mel'},
+ C2:{k:'arc',r:120,cd:6,el:'mel'},
  C6:{k:'buff',b:'rage',dur:5,cd:20},
  P2:{k:'buff',b:'hot',v:0.05,dur:4,cd:20},
  P4:{k:'buff',b:'inv',dur:3,cd:25},
- W2:{k:'charge',dmg:1.5,stun:1,dist:320,cd:10,el:'mel'},
- W4:{k:'spin',dmg:0.6,r:115,dur:3,cd:15,el:'mel'},
- D2:{k:'zone',r:110,dmg:0.5,root:2,cd:12,el:'terre',range:420},
+ W2:{k:'charge',stun:1,dist:320,cd:10,el:'mel'},
+ W4:{k:'spin',r:115,dur:3,cd:15,el:'mel'},
+ D2:{k:'zone',r:110,root:2,cd:12,el:'terre',range:420},
  D8:{k:'buff',b:'flower',dur:5,cd:18},
- TE3:{k:'zone',r:90,dmg:2.2,cd:7,el:'terre',range:420},
- TE8:{k:'nova',r:210,dmg:1.9,stun:1.5,cd:18,el:'terre',chan:0.5},
+ TE3:{k:'zone',r:90,cd:7,el:'terre',range:420},
+ TE8:{k:'nova',r:210,stun:1.5,cd:18,el:'terre',chan:0.5},
  TE10:{k:'zone',r:150,dur:5,softGround:true,cd:14,el:'terre',range:420},
- FE2:{k:'proj',dmg:2.2,boom:80,spd:620,cd:5,el:'feu',col:'#ff7a3a',big:true},
- EA3:{k:'arc',dmg:1.5,r:190,push:170,cd:9,el:'eau'},
- MA4:{k:'zone',r:150,dmg:7,delay:0.4,cd:20,el:'feu',range:480,chan:0.6},
- MA7:{k:'lava',r:270,half:0.5,dmg:2.5,dps:0.35,dur:4,cd:14,el:'feu'},
+ FE2:{k:'proj',boom:80,spd:620,cd:5,el:'feu',col:'#ff7a3a',big:true},
+ EA3:{k:'arc',r:190,push:170,cd:9,el:'eau'},
+ MA4:{k:'zone',r:150,delay:0.4,cd:20,el:'feu',range:480,chan:0.6},
+ MA7:{k:'lava',r:270,half:0.5,dur:4,cd:14,el:'feu'},
  BR4:{k:'zone',r:170,dur:5,blind:0.5,cd:16,el:'eau',range:420},
- GL4:{k:'proj',dmg:2,pierce:true,slow:0.4,spd:760,cd:7,el:'glace',col:'#9fe8ff'},
- GL6:{k:'zone',r:140,dmg:1.2,freeze:2,cd:16,el:'glace',range:420,chan:0.4},
- AI3:{k:'nova',r:170,dmg:2.1,cd:8,el:'air'},
- AI8:{k:'tornado',r:80,dmg:0.5,slow:0.6,dur:5,cd:14,el:'air'},
- AI9:{k:'proj',dmg:5,spd:1000,cd:7,el:'air',col:'#d6f5ff',big:true},
- FO5:{k:'chain',dmg:1.6,n:4,stun:0.5,cd:9,el:'foudre'},
- FO7:{k:'dash',dist:320,dmg:1.5,cd:6,el:'foudre',trail:true},
- R2:{k:'proj',dmg:3.5,pierce:true,spd:950,cd:9,el:'rng',col:'#ec8f3a',big:true,arrow:true},
- F2:{k:'proj',dmg:3,spd:900,cd:8,el:'rng',col:'#ec8f3a',big:true,arrow:true},
+ GL4:{k:'proj',pierce:true,slow:0.4,spd:760,cd:7,el:'glace',col:'#9fe8ff'},
+ GL6:{k:'zone',r:140,freeze:2,cd:16,el:'glace',range:420,chan:0.4},
+ AI3:{k:'nova',r:170,cd:8,el:'air'},
+ AI8:{k:'tornado',r:80,slow:0.6,dur:5,cd:14,el:'air'},
+ AI9:{k:'proj',spd:1000,cd:7,el:'air',col:'#d6f5ff',big:true},
+ FO5:{k:'chain',n:4,stun:0.5,cd:9,el:'foudre'},
+ FO7:{k:'dash',dist:320,cd:6,el:'foudre',trail:true},
+ R2:{k:'proj',pierce:true,spd:950,cd:9,el:'rng',col:'#ec8f3a',big:true,arrow:true},
+ F2:{k:'proj',spd:900,cd:8,el:'rng',col:'#ec8f3a',big:true,arrow:true},
  F4:{k:'buff',b:'heavy',dur:8,cd:16},
- G3:{k:'recoil',dmg:5,spd:1050,cd:7,el:'rng',back:170},
- V2:{k:'behind',dmg:2.5,cd:8,el:'mel'},
+ G3:{k:'recoil',spd:1050,cd:7,el:'rng',back:170},
+ V2:{k:'behind',cd:8,el:'mel'},
  S3:{k:'buff',b:'shadow',dur:3,cd:12},
- S4:{k:'proj',dmg:4,spd:950,cd:10,el:'mel',col:'#a371f7',big:true},
+ S4:{k:'proj',spd:950,cd:10,el:'mel',col:'#a371f7',big:true},
  SP:{k:'blink',r:130,stun:1,cd:4},
- EA10:{k:'zone',r:155,dur:3,dmg:2.5,cd:12,el:'eau',range:500,rain:1,rainCol:'#8fd0ff',chan:0.7},
+ EA10:{k:'zone',r:155,dur:3,cd:12,el:'eau',range:500,rain:1,rainCol:'#8fd0ff',chan:0.7},
  TM2:{k:'global',slow:0.7,dur:4,cd:30},
  TM4:{k:'global',freeze:3,cd:60},
- DS2:{k:'global',dmg:12,cd:45,el:'feu',chan:1},
+ DS2:{k:'global',cd:45,el:'feu',chan:1},
  C15:{k:'buff',b:'counter',dur:0.8,cd:10,el:'mel'},
- D15:{k:'rootSweep',dmg:2.2,r:240,half:0.95,stun:1.3,cd:11,el:'plante'},
- D16:{k:'target',effect:'forest',range:500,dmg:10,cd:24,el:'plante'},
- D17:{k:'target',effect:'suplex',range:360,dmg:8,stun:2,cd:22,el:'plante'},
+ D15:{k:'rootSweep',r:240,half:0.95,stun:1.3,cd:11,el:'plante'},
+ D16:{k:'target',effect:'forest',range:500,cd:24,el:'plante'},
+ D17:{k:'target',effect:'suplex',range:360,stun:2,cd:22,el:'plante'},
  TD1:{k:'buff',b:'harden',dur:3,cd:18,el:'terre'},
- FD1:{k:'arc',dmg:4.8,r:275,half:0.58,cd:12,el:'feu'},
- EW1:{k:'arc',dmg:2,r:240,half:0.65,push:260,launch:true,cd:11,el:'eau'},
- EW2:{k:'target',effect:'beam',range:470,dmg:0.92,dur:2,cd:14,el:'eau'},
- AW1:{k:'target',effect:'wind',range:445,dmg:1.8,slow:0.2,cd:5,el:'air'},
+ FD1:{k:'arc',r:275,half:0.58,cd:12,el:'feu'},
+ EW1:{k:'arc',r:240,half:0.65,push:260,launch:true,cd:11,el:'eau'},
+ EW2:{k:'target',effect:'beam',range:470,dur:2,cd:14,el:'eau'},
+ AW1:{k:'target',effect:'wind',range:445,slow:0.2,cd:5,el:'air'},
  BR7:{k:'illusion',dur:6,cd:19,el:'eau'},
  BR8:{k:'fog',dur:5,cd:32,el:'eau'},
- FO10:{k:'target',effect:'storm',range:470,dmg:2.5,chan:0.45,cd:32,el:'foudre'},
+ FO10:{k:'target',effect:'storm',range:470,chan:0.45,cd:32,el:'foudre'},
  ES2:{k:'portal',dur:2,cd:16,el:'arcane'},
- SA2:{k:'target',effect:'drain',range:365,dmg:0.95,dur:2,cd:12,el:'sang'},
+ SA2:{k:'target',effect:'drain',range:365,dur:2,cd:12,el:'sang'},
  SA3:{k:'target',effect:'pact',range:365,dur:7,cd:20,el:'sang'}
 };
+for(const [id,stats] of Object.entries(BALANCE.spells))Object.assign(AB[id],stats);
 function IMPL(n){if(isActive(n))return AB[n.id]?' · jouable':'';return ''}
 // modificateurs liés à d'autres nœuds
 function abil(id){
@@ -345,6 +349,10 @@ function abil(id){
   if(id==='EW1'&&has('EA5'))a.dmg*=1.3;
   if(id==='SA2'&&has('SA5'))a.dmg*=1.35;
   if((a.el==='air'||a.el==='foudre')&&has('AI6'))a.cd*=0.9;
+  if(workshop){
+    if(a.dmg!==undefined)a.dmg*=workshop.config.spellPower;
+    if(a.dps!==undefined)a.dps*=workshop.config.spellPower;
+  }
   return a;
 }
 
@@ -1142,6 +1150,7 @@ function los(a,b){for(const k of allRocks(G.l)){if(k.kind==='water')continue;if(
 
 /* emplacements des ennemis d'une zone (toujours les mêmes) */
 function zoneFoes(z){
+  if(workshop&&z.id==='cour-brune')return [{t:'brute',x:830,y:670,face:Math.PI,idx:0}];
   if(z._foes)return z._foes;
   const rencontre=essai?.rencontre(z);if(rencontre)return z._foes=rencontre;
   const T=terrain(z),rnd=seeded(hashS(z.id)*13+5),out=[];
@@ -1176,25 +1185,25 @@ function zoneFoes(z){
    - au plus deux ennemis ordinaires attaquent en même temps.
    ===================================================================== */
 const ET={
- eteint:{n:'Éteint',hp:240,dmg:13,spd:98,r:14,xp:30,col:'#5a5666',pref:[36,64],reach:88,vis:300,mv:{slash:3,combo:2,heavy:1.4,guard:1},desc:'Épée. Frappe vite ou fort, feinte, se met en garde.'},
- lancier:{n:'Lancier éteint',hp:210,dmg:14,spd:92,r:14,xp:32,col:'#5f5a52',pref:[110,170],reach:210,vis:320,mv:{thrust:3,lunge:2,sweep:1.6,hop:1},desc:'Lance. Garde ses distances, transperce, bondit.'},
- archere:{n:'Archère des brumes',hp:170,dmg:12,spd:104,r:13,xp:34,col:'#4a5a5a',pref:[260,420],ranged:1,vis:380,mv:{shot:3,fan:1.4,snare:1,hop:1.4},desc:'Arc. Retient sa flèche plus ou moins longtemps avant de tirer.'},
- loup:{n:'Loup cendré',hp:150,dmg:11,spd:175,r:13,xp:24,col:'#5a5560',pref:[30,70],pack:1,vis:200,heroOnly:1,mv:{bite:3,leap:1.6,howl:1},desc:'Chasse en meute : les autres te contournent.'},
- sorcier:{el:'feu',n:'Sorcier de cendre',hp:180,dmg:15,spd:86,r:14,xp:38,col:'#7a2a1a',pref:[240,380],ranged:1,mag:1,vis:320,mv:{curve:2.4,mine:1.6,fan:1,blinkAway:2},desc:'Orbes qui tournent, mines qui attendent.'},
- brute:{el:'terre',n:'Brute',hp:700,dmg:24,spd:68,r:24,xp:80,col:'#6f7a66',pref:[40,90],armor:0.15,vis:260,mv:{heavy:2,slam:1.6,throw:1.4,charge:1.2},desc:'Énorme. Charge, lance des rochers, fait trembler le sol.'},
- ombre:{n:'Ombre',hp:180,dmg:11,spd:150,r:13,xp:40,col:'#2a1f3a',pref:[40,160],ghost:1,vis:300,mv:{blink:3,combo:2,smoke:1},desc:'Presque invisible. Réapparaît sur ton flanc.'},
- chauve:{n:'Chauve-souris',hp:70,dmg:8,spd:190,r:11,xp:14,col:'#3a2a4a',fly:1,erratic:1,pref:[20,140],vis:220,fov:3.1,mv:{dive:3,bite:1},desc:'Vol erratique, plonge sur toi.'},
- golem:{el:'terre',n:'Golem de cristal',hp:820,dmg:22,spd:58,r:22,xp:90,col:'#6fb8c8',armor:0.25,pref:[60,260],vis:280,mv:{spikes:2.4,slam:1.4,heavy:1.2},desc:'Fait jaillir des pics de cristal qui te suivent.'},
- griffon:{el:'air',n:'Griffon des cimes',hp:900,dmg:20,spd:150,r:20,xp:150,col:'#d8b26a',fly:1,elite:1,pref:[60,220],vis:420,mv:{dive:2.4,gust:1.4,rake:1.6},desc:'Élite. Plonge, griffe, souffle des rafales.'},
- pillard:{n:'Pillard',hp:170,dmg:11,spd:100,r:14,xp:30,col:'#6a4a2a',pref:[34,64],reach:84,vis:300,mv:{slash:3,combo:1.5,heavy:1},desc:'Hache et dague. Vise d\'abord les villageois.'},
- pillard_arc:{n:'Pillarde à l\'arc',hp:130,dmg:10,spd:100,r:13,xp:30,col:'#5a4a30',pref:[240,380],ranged:1,vis:360,mv:{shot:3,fan:1,hop:1.2},desc:'Tire sur les villageois de loin.'},
- brak:{n:'Brak, chef des pillards',hp:520,dmg:18,spd:96,r:18,xp:120,col:'#7a3a1a',elite:1,pref:[40,80],reach:98,vis:340,mv:{heavy:2,combo:2,charge:1.2,slam:1},desc:'Grande épée. Charge et frappe le sol.'},
- vesna:{el:'glace',n:'Vesna, la Reine de Givre',hp:3000,dmg:20,spd:84,r:16,xp:450,col:'#7fd0ff',boss:1,mag:1,ranged:1,pref:[180,340],vis:440,mv:{icewall:2.2,frost:1.6,icicle:2,curve:1.2,blinkAway:1},desc:'Murs de glace, sol gelé qui ralentit.'},
- morwen:{el:'eau',n:'Morwen, la Veuve des Brumes',hp:2200,dmg:18,spd:90,r:16,xp:400,col:'#3a4a48',boss:1,mag:1,ranged:1,pref:[200,360],vis:420,mv:{curve:2,mine:1.5,blinkAway:1.2,clones:1.2,mist:1,fog:1.2},desc:'Ses doubles n\'ont pas d\'ombre.'},
- clone:{el:'eau',n:'Double de brume',hp:60,dmg:11,spd:90,r:16,xp:0,col:'#3a4a48',mag:1,ranged:1,pref:[200,360],vis:420,noShadow:1,mv:{curve:1},desc:''},
- varek:{n:'Varek, la Lame Écarlate',hp:2600,dmg:20,spd:122,r:16,xp:450,col:'#8a1a22',boss:1,pref:[50,200],reach:92,vis:420,mv:{dashchain:2.4,guard:1.2,throwBlade:1.4,combo:1.6,arena:1.4},desc:'Duelliste : enchaîne les ruées, pare et riposte.'},
- ignar:{el:'feu',n:'Ignar, le Forgeron de Cendre',hp:3400,dmg:28,spd:72,r:20,xp:500,col:'#4a3020',boss:1,armor:0.1,pref:[50,170],reach:110,vis:420,mv:{heavy:2,slam:1.6,throw:1.4,fissure:1.8},desc:'Marteau, failles de lave, enclumes.'},
- orvain:{n:'Orvain, le Roi-Cendre',hp:4800,dmg:26,spd:94,r:18,xp:800,col:'#3a2a30',boss:1,pref:[60,260],reach:100,vis:480,mv:{starfall:2,beam:1.4,combo:1.6,lunge:1.2,summon:0.8},desc:'Fait tomber les étoiles volées.'}
+ eteint:{n:'Éteint',spd:98,r:14,col:'#5a5666',pref:[36,64],reach:88,vis:300,mv:{slash:3,combo:2,heavy:1.4,guard:1},desc:'Épée. Frappe vite ou fort, feinte, se met en garde.'},
+ lancier:{n:'Lancier éteint',spd:92,r:14,col:'#5f5a52',pref:[110,170],reach:210,vis:320,mv:{thrust:3,lunge:2,sweep:1.6,hop:1},desc:'Lance. Garde ses distances, transperce, bondit.'},
+ archere:{n:'Archère des brumes',spd:104,r:13,col:'#4a5a5a',pref:[260,420],ranged:1,vis:380,mv:{shot:3,fan:1.4,snare:1,hop:1.4},desc:'Arc. Retient sa flèche plus ou moins longtemps avant de tirer.'},
+ loup:{n:'Loup cendré',spd:175,r:13,col:'#5a5560',pref:[30,70],pack:1,vis:200,heroOnly:1,mv:{bite:3,leap:1.6,howl:1},desc:'Chasse en meute : les autres te contournent.'},
+ sorcier:{el:'feu',n:'Sorcier de cendre',spd:86,r:14,col:'#7a2a1a',pref:[240,380],ranged:1,mag:1,vis:320,mv:{curve:2.4,mine:1.6,fan:1,blinkAway:2},desc:'Orbes qui tournent, mines qui attendent.'},
+ brute:{el:'terre',n:'Brute',spd:68,r:24,col:'#6f7a66',pref:[40,90],vis:260,mv:{heavy:2,slam:1.6,throw:1.4,charge:1.2},desc:'Énorme. Charge, lance des rochers, fait trembler le sol.'},
+ ombre:{n:'Ombre',spd:150,r:13,col:'#2a1f3a',pref:[40,160],ghost:1,vis:300,mv:{blink:3,combo:2,smoke:1},desc:'Presque invisible. Réapparaît sur ton flanc.'},
+ chauve:{n:'Chauve-souris',spd:190,r:11,col:'#3a2a4a',fly:1,erratic:1,pref:[20,140],vis:220,fov:3.1,mv:{dive:3,bite:1},desc:'Vol erratique, plonge sur toi.'},
+ golem:{el:'terre',n:'Golem de cristal',spd:58,r:22,col:'#6fb8c8',pref:[60,260],vis:280,mv:{spikes:2.4,slam:1.4,heavy:1.2},desc:'Fait jaillir des pics de cristal qui te suivent.'},
+ griffon:{el:'air',n:'Griffon des cimes',spd:150,r:20,col:'#d8b26a',fly:1,elite:1,pref:[60,220],vis:420,mv:{dive:2.4,gust:1.4,rake:1.6},desc:'Élite. Plonge, griffe, souffle des rafales.'},
+ pillard:{n:'Pillard',spd:100,r:14,col:'#6a4a2a',pref:[34,64],reach:84,vis:300,mv:{slash:3,combo:1.5,heavy:1},desc:'Hache et dague. Vise d\'abord les villageois.'},
+ pillard_arc:{n:'Pillarde à l\'arc',spd:100,r:13,col:'#5a4a30',pref:[240,380],ranged:1,vis:360,mv:{shot:3,fan:1,hop:1.2},desc:'Tire sur les villageois de loin.'},
+ brak:{n:'Brak, chef des pillards',spd:96,r:18,col:'#7a3a1a',elite:1,pref:[40,80],reach:98,vis:340,mv:{heavy:2,combo:2,charge:1.2,slam:1},desc:'Grande épée. Charge et frappe le sol.'},
+ vesna:{el:'glace',n:'Vesna, la Reine de Givre',spd:84,r:16,col:'#7fd0ff',boss:1,mag:1,ranged:1,pref:[180,340],vis:440,mv:{icewall:2.2,frost:1.6,icicle:2,curve:1.2,blinkAway:1},desc:'Murs de glace, sol gelé qui ralentit.'},
+ morwen:{el:'eau',n:'Morwen, la Veuve des Brumes',spd:90,r:16,col:'#3a4a48',boss:1,mag:1,ranged:1,pref:[200,360],vis:420,mv:{curve:2,mine:1.5,blinkAway:1.2,clones:1.2,mist:1,fog:1.2},desc:'Ses doubles n\'ont pas d\'ombre.'},
+ clone:{el:'eau',n:'Double de brume',spd:90,r:16,col:'#3a4a48',mag:1,ranged:1,pref:[200,360],vis:420,noShadow:1,mv:{curve:1},desc:''},
+ varek:{n:'Varek, la Lame Écarlate',spd:122,r:16,col:'#8a1a22',boss:1,pref:[50,200],reach:92,vis:420,mv:{dashchain:2.4,guard:1.2,throwBlade:1.4,combo:1.6,arena:1.4},desc:'Duelliste : enchaîne les ruées, pare et riposte.'},
+ ignar:{el:'feu',n:'Ignar, le Forgeron de Cendre',spd:72,r:20,col:'#4a3020',boss:1,pref:[50,170],reach:110,vis:420,mv:{heavy:2,slam:1.6,throw:1.4,fissure:1.8},desc:'Marteau, failles de lave, enclumes.'},
+ orvain:{n:'Orvain, le Roi-Cendre',spd:94,r:18,col:'#3a2a30',boss:1,pref:[60,260],reach:100,vis:480,mv:{starfall:2,beam:1.4,combo:1.6,lunge:1.2,summon:0.8},desc:'Fait tomber les étoiles volées.'}
 };
 const MV={
  slash:{rng:[0,105],cd:[0.6,1.6],tell:[0.22,0.52],feint:0.2},
@@ -1240,12 +1249,19 @@ const MV={
 const rr=([a,b])=>a+Math.random()*(b-a);
 const ri=n=>Math.floor(Math.random()*n);
 // ennemis ordinaires : plus faibles au départ, puis +12 % de PV et +7 % de dégâts par niveau de zone ; boss allégés
-const tierK=z=>{const L=encounterTier(z)-1;return{hp:0.6*(1+0.12*L),dmg:0.7*(1+0.07*L)}};
-const BOSSK={hp:0.7,dmg:0.75};
+const tierK=z=>{
+  const L=encounterTier(z)-1;
+  return {hp:TUNING.enemy_hp_base*(1+TUNING.enemy_hp_per_tier*L),dmg:TUNING.enemy_damage_base*(1+TUNING.enemy_damage_per_tier*L)};
+};
+const BOSSK={hp:TUNING.boss_hp,dmg:TUNING.boss_damage};
 
 function spawnE(t,x,y,o={}){
   const base=ET[t],k=t==='clone'?{hp:1,dmg:1}:base.boss?BOSSK:tierK(G.l);
   const d={...base,hp:base.hp*k.hp*G.hk,dmg:base.dmg*k.dmg};
+  if(workshop&&G.zid==='cour-brune'&&t==='brute'&&o.idx===0){
+    const {enemyHp,enemyDamage,enemyXp}=workshop.config;
+    Object.assign(d,{hp:enemyHp,dmg:enemyDamage,xp:enemyXp});
+  }
   const e={t,d,x,y,hx:x,hy:y,hp:d.hp,hpMax:d.hp,r:d.r,cd:{},slow:{v:0,t:0},stun:0,freeze:0,root:0,blind:0,dot:[],shield:0,
     face:o.face||0,homeFace:o.face||0,lookTo:o.face||0,lookT:Math.random()*2,idle:o.idle||'post',px:o.px||x,py:o.py||y,leg:0,
     state:'idle',sus:0,act:null,foot:'hold',footT:0,sd:Math.random()<0.5?1:-1,think:Math.random()*0.5,idx:o.idx};
@@ -1266,37 +1282,52 @@ const DET={eteint:[260,105,45],lancier:[280,110,45],archere:[340,130,50],loup:[3
 for(const t in DET){const [a,b,c]=DET[t];Object.assign(ET[t],{det:Math.round(a*0.72),sneak:Math.round(b*0.8),tru:Math.round(c*0.85)})}
 // nouveaux ennemis de la carte 5 x 7 : déclinés des types existants, à retravailler
 for(const [name,base,ov] of [
- ['orc_arc','archere',{n:'Archer orc',hp:220,col:'#627e48'}],
- ['orc_lame','lancier',{n:'Combattant orc',hp:290,col:'#597947'}],
- ['orc_garde','brute',{n:'Garde orc',hp:580,r:26,col:'#46653c'}],
- ['orc_chaman','sorcier',{n:'Chaman du clan des Pins',hp:1080,r:21,col:'#4c794f'}],
- ['chien','loup',{n:'Chien errant',hp:130,dmg:10,spd:165,col:'#8a5a36',desc:'Chasse en meute depuis le bois.'}],
- ['crapaud','loup',{heroOnly:0,n:'Crapaud géant',hp:210,dmg:12,spd:125,r:15,col:'#5a7a3a',pack:0,pref:[30,110],mv:{lunge:3,bite:2,hop:1.4},desc:'Bondit sur toi et s\'accroche.'}],
- ['ver','brute',{n:'Ver de terre géant',hp:900,dmg:22,spd:105,r:22,col:'#8a6a58',ghost:1,elite:1,pref:[40,200],mv:{blink:3,slam:1.6,heavy:1.4,charge:1},desc:'Te suit sous terre et ressort pour mordre.'}],
- ['noye','eteint',{n:'Noyé',hp:260,dmg:12,spd:78,col:'#4a6a62',desc:'Jaillit de la vase et s\'agrippe.'}],
- ['libellule','chauve',{n:'Libellule faucheuse',hp:90,dmg:9,spd:205,col:'#3a8a8a',desc:'Pique en rase-mottes au-dessus de l\'eau.'}],
- ['anguille','archere',{n:'Anguille à lanterne',hp:150,dmg:13,col:'#4a6a8a',desc:'Décharge près du pont.'}],
- ['sanglier','brute',{n:'Sanglier cuirassé',hp:420,dmg:18,spd:92,r:18,col:'#6a4a3a',armor:0.1,pref:[40,200],mv:{charge:3,heavy:1.4,slash:1},desc:'Charge en ligne droite.'}],
- ['scorpion','lancier',{n:'Scorpion géant',hp:230,dmg:15,col:'#7a4a22',desc:'Pince et dard.'}],
- ['momie','brute',{n:'Momie',hp:560,dmg:19,spd:60,r:17,col:'#c8b88a',armor:0.12,mv:{heavy:2,slash:2,slam:1},desc:'Bandelettes, lenteur, coups lourds.'}],
- ['guerrier','eteint',{n:'Guerrier du désert',hp:250,dmg:14,spd:110,col:'#a8793a',desc:'Cimeterre, vif.'}],
- ['esprit','ombre',{n:'Esprit du désert',hp:200,dmg:12,col:'#c9a86a',desc:'Se dissipe puis revient dans ton dos.'}],
- ['pirate','pillard',{n:'Pirate',hp:200,dmg:12,col:'#3a5a7a',desc:'Sabre et crochet.'}],
- ['pirate_arc','pillard_arc',{n:'Pirate à l\'arbalète',hp:150,dmg:11,col:'#3a4a6a',desc:'Tire depuis les caisses.'}],
- ['capitaine','brak',{n:'Capitaine pirate',hp:640,dmg:19,col:'#2a3a5a',desc:'Grand sabre, mauvais caractère.'}],
- ['loup_neige','loup',{n:'Loup des neiges',hp:190,dmg:13,spd:180,col:'#dfe8ee',desc:'Meute blanche, presque invisible.'}],
- ['ours','brute',{n:'Ours',hp:560,dmg:20,spd:105,r:19,col:'#6b4a30',swim:1,pref:[40,90],mv:{slash:2,heavy:1.6,charge:1.4},desc:'Rôde près de l\'eau, nage, griffe et charge.'}],
- ['yeti','brute',{n:'Yéti',hp:820,dmg:24,col:'#e8eef2',desc:'Énorme, cogne fort.'}],
- ['garde','eteint',{n:'Garde du roi',hp:300,dmg:15,col:'#7a2a3a',desc:'Armure rouge, discipliné.'}],
- ['garde_lance','lancier',{n:'Hallebardier du roi',hp:270,dmg:16,col:'#7a2a3a',desc:'Hallebarde du roi.'}],
- ['garde_arc','archere',{n:'Archer du roi',hp:200,dmg:14,col:'#6a2a3a',desc:'Tire depuis les remparts.'}],
- ['sorciere','morwen',{n:'La sorcière du marais',hp:2600,dmg:20,spd:1,r:18,col:'#3a5a3a',pref:[300,520],mv:{curve:2.4,mine:1.2,fan:1.6,throw:1.4},desc:'Immobile, mais ses projectiles et ses bouteilles ne ratent pas.'}],
- ['titan','golem',{n:'Gardien du Mont Solitaire',hp:3600,dmg:26,boss:1,col:'#7a7a86',mv:{spikes:2,slam:1.8,heavy:1.6,throw:1.2},desc:'Seul depuis des siècles.'}],
- ['maitre','varek',{n:'Gorvan, maître d\'armes du roi',hp:8500,dmg:44,col:'#6a1a28',desc:'Le plus redoutable duelliste du roi.'}],
- ['roi','orvain',{n:'Le roi',hp:1100,dmg:0,spd:135,r:16,boss:0,col:'#6a2a3a',pref:[380,540],ranged:1,mag:0,mv:{},desc:'Terrifiant en paroles, lâche dans les faits : il fuit.'}],
- ['katniss','archere',{n:'Katniss',hp:2200,dmg:24,spd:125,col:'#6a5a4a',elite:1,xp:400,mv:{shot:3,fan:2,snare:1.2,hop:1.4},pref:[260,430],desc:'Archère extrêmement puissante.'}],
- ['abime','orvain',{n:'Le Dévoreur',hp:11200,dmg:48,col:'#2a1030',mv:{starfall:2,beam:1.6,combo:1.6,lunge:1.2,slam:1.6,fissure:1.4,summon:0.8},desc:'Le boss le plus dur du jeu.'}]
+ ['orc_arc','archere',{n:'Archer orc',col:'#627e48'}],
+ ['orc_lame','lancier',{n:'Combattant orc',col:'#597947'}],
+ ['orc_garde','brute',{n:'Garde orc',r:26,col:'#46653c'}],
+ ['orc_chaman','sorcier',{n:'Chaman du clan des Pins',r:21,col:'#4c794f'}],
+ ['chien','loup',{n:'Chien errant',spd:165,col:'#8a5a36',desc:'Chasse en meute depuis le bois.'}],
+ ['crapaud','loup',{heroOnly:0,n:'Crapaud géant',spd:125,r:15,col:'#5a7a3a',pack:0,pref:[30,110],mv:{lunge:3,bite:2,hop:1.4},desc:'Bondit sur toi et s\'accroche.'}],
+ ['ver','brute',{n:'Ver de terre géant',spd:105,r:22,col:'#8a6a58',ghost:1,elite:1,pref:[40,200],mv:{blink:3,slam:1.6,heavy:1.4,charge:1},desc:'Te suit sous terre et ressort pour mordre.'}],
+ ['noye','eteint',{n:'Noyé',spd:78,col:'#4a6a62',desc:'Jaillit de la vase et s\'agrippe.'}],
+ ['libellule','chauve',{n:'Libellule faucheuse',spd:205,col:'#3a8a8a',desc:'Pique en rase-mottes au-dessus de l\'eau.'}],
+ ['anguille','archere',{n:'Anguille à lanterne',col:'#4a6a8a',desc:'Décharge près du pont.'}],
+ ['sanglier','brute',{n:'Sanglier cuirassé',spd:92,r:18,col:'#6a4a3a',pref:[40,200],mv:{charge:3,heavy:1.4,slash:1},desc:'Charge en ligne droite.'}],
+ ['scorpion','lancier',{n:'Scorpion géant',col:'#7a4a22',desc:'Pince et dard.'}],
+ ['momie','brute',{n:'Momie',spd:60,r:17,col:'#c8b88a',mv:{heavy:2,slash:2,slam:1},desc:'Bandelettes, lenteur, coups lourds.'}],
+ ['guerrier','eteint',{n:'Guerrier du désert',spd:110,col:'#a8793a',desc:'Cimeterre, vif.'}],
+ ['esprit','ombre',{n:'Esprit du désert',col:'#c9a86a',desc:'Se dissipe puis revient dans ton dos.'}],
+ ['pirate','pillard',{n:'Pirate',col:'#3a5a7a',desc:'Sabre et crochet.'}],
+ ['pirate_arc','pillard_arc',{n:'Pirate à l\'arbalète',col:'#3a4a6a',desc:'Tire depuis les caisses.'}],
+ ['capitaine','brak',{n:'Capitaine pirate',col:'#2a3a5a',desc:'Grand sabre, mauvais caractère.'}],
+ ['loup_neige','loup',{n:'Loup des neiges',spd:180,col:'#dfe8ee',desc:'Meute blanche, presque invisible.'}],
+ ['ours','brute',{n:'Ours',spd:105,r:19,col:'#6b4a30',swim:1,pref:[40,90],mv:{slash:2,heavy:1.6,charge:1.4},desc:'Rôde près de l\'eau, nage, griffe et charge.'}],
+ ['yeti','brute',{n:'Yéti',col:'#e8eef2',desc:'Énorme, cogne fort.'}],
+ ['garde','eteint',{n:'Garde du roi',col:'#7a2a3a',desc:'Armure rouge, discipliné.'}],
+ ['garde_lance','lancier',{n:'Hallebardier du roi',col:'#7a2a3a',desc:'Hallebarde du roi.'}],
+ ['garde_arc','archere',{n:'Archer du roi',col:'#6a2a3a',desc:'Tire depuis les remparts.'}],
+ ['sorciere','morwen',{n:'La sorcière du marais',spd:1,r:18,col:'#3a5a3a',pref:[300,520],mv:{curve:2.4,mine:1.2,fan:1.6,throw:1.4},desc:'Immobile, mais ses projectiles et ses bouteilles ne ratent pas.'}],
+ ['titan','golem',{n:'Gardien du Mont Solitaire',boss:1,col:'#7a7a86',mv:{spikes:2,slam:1.8,heavy:1.6,throw:1.2},desc:'Seul depuis des siècles.'}],
+ ['maitre','varek',{n:'Gorvan, maître d\'armes du roi',col:'#6a1a28',desc:'Le plus redoutable duelliste du roi.'}],
+ ['roi','orvain',{n:'Le roi',spd:135,r:16,boss:0,col:'#6a2a3a',pref:[380,540],ranged:1,mag:0,mv:{},desc:'Terrifiant en paroles, lâche dans les faits : il fuit.'}],
+ ['katniss','archere',{n:'Katniss',spd:125,col:'#6a5a4a',elite:1,mv:{shot:3,fan:2,snare:1.2,hop:1.4},pref:[260,430],desc:'Archère extrêmement puissante.'}],
+ ['abime','orvain',{n:'Le Dévoreur',col:'#2a1030',mv:{starfall:2,beam:1.6,combo:1.6,lunge:1.2,slam:1.6,fissure:1.4,summon:0.8},desc:'Le boss le plus dur du jeu.'}]
 ])ET[name]={...ET[base],...ov};
+for(const [id,stats] of Object.entries(BALANCE.enemies))Object.assign(ET[id],stats);
+const workshop = window.aldoriaSettings.workshop ? {
+  classes: {
+    R: {name:'Archer', entry:'R1', weapon:'R'},
+    C: {name:'Combattant', entry:'C1', weapon:'C'},
+    M: {name:'Magicien', entry:'M1', weapon:'S'}
+  },
+  config: {
+    role:'R', level:10, heroHp:TUNING.hero_hp, enemyHp:ET.brute.hp,
+    enemyDamage:ET.brute.dmg, enemyXp:ET.brute.xp, enemyStars:1, spellPower:1
+  },
+  loadouts: {R:['R2'], C:['C2'], M:['FE2']},
+  results: []
+} : null;
+
 function detK(e){return(e.alert?1.4:1)*(e.state==='search'?1.2:1)*(has('V1')?0.85:1)}
 function fieldNotes(type){
   S.fieldGuide??={};
@@ -1878,7 +1909,12 @@ function killE(e){if(e.dummy){e.hp=e.hpMax;return}G.kills++;e.hp=0;if(!e.summone
   if(!e.summoned&&e.idx!==undefined){const st=S.zs[G.zid]||(S.zs[G.zid]={dead:[],hp:{}});if(!st.dead.includes(e.idx))st.dead.push(e.idx);delete st.hp[e.idx]}
   if(e.t==='morwen')for(const o of G.E)if(o.t==='clone')o.hp=0;
   if(!e.summoned&&!G.E.some(o=>o!==e&&o.hp>0&&o.state==='hunt'))G.finishSlow=0.26;
-  gainXp(Math.round((e.d.xp||0)*(e.d.boss?1:1+0.15*(encounterTier(G.l)-1))));setTimeout(()=>G&&checkCleared(),0);
+  const xp=Math.round((e.d.xp||0)*(e.d.boss?1:1+TUNING.enemy_xp_per_tier*(encounterTier(G.l)-1)));
+  gainXp(xp);
+  if(G.duel?.target===e&&G.zid==='cour-brune'){
+    S.pts+=workshop.config.enemyStars;
+    finishWorkshopDuel('Victoire',xp);
+  }else setTimeout(()=>G&&checkCleared(),0);
   if(e.state!=='hunt')for(const o of G.E)if(o!==e&&o.hp>0&&o.state!=='hunt'&&o.state!=='raid'&&dist(o,e)<480){o.alert=1;o.sus=Math.max(o.sus,0.25);o.lookTo=Math.atan2(e.y-o.y,e.x-o.x);if(o.state==='idle')o.state='sus';fx('txt',o.x,o.y-o.r-16,'?','#ffe9a0',0.8)}fx('die',e.x,e.y,e.r,e.d.col);for(let i=0;i<6;i++){const a=Math.random()*6.28,v=60+Math.random()*120;G.F.push({type:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:e.d.col,t:0,dur:0.5})}
   if(has('FE10')&&e.dot.some(d=>d.el==='feu'&&d.t>0))for(const o of G.E)if(o!==e&&dist(o,e)<90)hitE(o,1.2,'feu',{dot:true});
   if(has('AL8')){const i=G.bagUsed.findIndex(u=>u);if(i>=0&&Math.random()<0.05){G.bagUsed[i]=false;say('Transmutation : une potion se remplit')}}
@@ -1900,7 +1936,7 @@ function hurtP(amount,kind,src){
   if(Math.random()*100<s.dodge+(p.inForest&&has('V11')?20:0)){fx('txt',p.x,p.y-24,'esquivé','#9fe8ff');return}
   if(kind==='mel'&&Math.random()*100<s.parry){fx('txt',p.x,p.y-24,'paré','#f2c14e');if(has('C13')&&src&&src.hp>0)hitE(src,1.5,'mel');return}
   let d=amount*G.dk*(p.buffs.harden?0.3:1);if(kind==='mag'&&has('WX'))d*=0.4;if(has('C14')&&nearRock(G.l,p,40))d*=0.8;
-  const lost=absorb(d,kind);if(d>0)markImpact(p,lost>0?'#ff665d':'#8ddfff');G.log=G.log||{};const lk=(src&&src.t)||kind;G.log[lk]=(G.log[lk]||0)+d;fx('txt',p.x,p.y-24,'-'+Math.round(d),lost>0?'#ff8a80':kind==='mag'?'#c9a7ff':'#b9c6d6');
+  const lost=absorb(d,kind);if(d>0&&G.duel&&!G.duel.result)G.duel.hits++;if(d>0)markImpact(p,lost>0?'#ff665d':'#8ddfff');G.log=G.log||{};const lk=(src&&src.t)||kind;G.log[lk]=(G.log[lk]||0)+d;fx('txt',p.x,p.y-24,'-'+Math.round(d),lost>0?'#ff8a80':kind==='mag'?'#c9a7ff':'#b9c6d6');
   if(has('PL'))heal(s.hpMax*0.02);
   if(src&&src.hp>0&&kind==='mel'){if(has('D9'))hitE(src,0.5,'terre',{dot:true});if(has('GL3'))src.slow={v:0.3,t:2};if(has('MA3'))src.dot.push({dps:4,t:3,el:'feu'})}
   checkDeath();
@@ -1911,7 +1947,9 @@ function checkDeath(){
     if(S.items.phoenix){S.items.phoenix=0;p.hp=s.hpMax;p.arm=s.arm;p.marm=s.marm;p.inv=2.5;p.dot=[];say('Le collier du phénix se consume : tu te relèves avec tous tes PV !',3.5);fx('ring',p.x,p.y,90,'#ff9a3a');fx('ring',p.x,p.y,140,GOLD);persist();return}
     if(has('P5')&&!p.usedRempart){p.usedRempart=true;p.hp=1;p.inv=2;say('Dernier rempart !');return}
     if(has('TM3')&&!p.usedRewind&&p.hist.length){p.usedRewind=true;const h=p.hist[0];p.x=h.x;p.y=h.y;p.hp=Math.max(h.hp,s.hpMax*0.2);p.inv=1;say('Retour en arrière !');return}
-    p.hp=0;G.over=true;S.hero=null;S.pos={x:S.spawn.x,y:S.spawn.y+40};S.zone=S.spawn.z;zoneState();persist();hud();setTimeout(()=>modal(`<h2>Tu es tombé</h2><p class="help">Tu gardes ton niveau, tes étoiles et tes objets. Les ennemis encore debout dans cette zone ont récupéré leurs forces.</p><div class="row"><button class="primary" data-m="respawn">Se relever à la source</button><button data-m="home">Accueil</button></div>`),500);
+    p.hp=0;G.over=true;
+    if(G.duel&&!G.duel.result){finishWorkshopDuel('Défaite',0);hud();return}
+    S.hero=null;S.pos={x:S.spawn.x,y:S.spawn.y+40};S.zone=S.spawn.z;zoneState();persist();hud();setTimeout(()=>modal(`<h2>Tu es tombé</h2><p class="help">Tu gardes ton niveau, tes étoiles et tes objets. Les ennemis encore debout dans cette zone ont récupéré leurs forces.</p><div class="row"><button class="primary" data-m="respawn">Se relever à la source</button><button data-m="home">Accueil</button></div>`),500);
   }
 }
 function absorb(d,kind){const p=G.p,bar=kind==='mag'?'marm':'arm',a=Math.min(p[bar],d);p[bar]-=a;d-=a;if(d>0){p.hp-=d;G.hpLost=true}return d}
@@ -2511,7 +2549,7 @@ function startWorld(){
   $('#scr-game').classList.remove('map-open');
   $('#scr-game .hud').style.opacity=S.hudOpacity||1;
   const st=heroStats(),prof=heroProfile();
-  G={t:0,st,prof,dk:S.mode==='facile'?0.75:0.9,hk:S.mode==='facile'?0.85:0.95,over:false,paused:false,kills:0,
+  G={t:0,st,prof,dk:S.mode==='facile'?TUNING.easy_damage:TUNING.hard_damage,hk:S.mode==='facile'?TUNING.easy_hp:TUNING.hard_hp,over:false,paused:false,kills:0,
     p:{hero:1,x:S.pos.x,y:S.pos.y,r:16,hp:st.hpMax,arm:st.arm,marm:st.marm,atkT:0,face:-Math.PI/2,buffs:{},inv:0,stun:0,root:0,slow:{v:0,t:0},hist:[],histT:0,usedRempart:false,usedRewind:false,still:0,dot:[],rollT:-9,rollCd:0},
     cds:[0,0,0,0],slots:S.slots.slice(),atkCd:0,chg:null,mdown:false,bag:S.bag.slice(),bagUsed:S.bag.map((_,i)=>!!(S.bagUsed||[])[i]),
     E:[],A:[],P:[],Z:[],F:[],TG:[],W:[],global:{slow:0,slowT:0,freeze:0},msgT:0,msg:'',msgQ:[],hudT:0,cam:{x:S.pos.x,y:S.pos.y},fires:[],fireCd:new Map(),fireSaid:0,lastHit:-99,saveT:0,mapOpen:false};
@@ -2526,7 +2564,7 @@ function zoneState(){
   for(const e of G.E)if(!e.summoned&&e.idx!==undefined&&e.hp>0&&e.hp<e.hpMax)st.hp[e.idx]=Math.round(e.hp/e.hpMax*1000)/1000;
   S.zs[G.zid]=st}
 function enterZone(zid,pos,first){
-  if(!first){zoneState();for(const F of G.fires||[])if(F.kind==='forest')charForest(G.l,F.ref)}
+  if(!first){G.duel=null;zoneState();for(const F of G.fires||[])if(F.kind==='forest')charForest(G.l,F.ref)}
   const z=ZD[zid];G.zid=zid;G.l=z;S.zone=zid;G.msgT=0;
   const newZone=!S.visited[zid];S.visited[zid]=1;
   G.E=[];G.P=[];G.Z=[];G.TG=[];G.W=[];G.fires=[];G.fireCd=new Map();G.burnt=new Set();G.tmp=[];G.fogT=0;G.totalFog=0;G.illusion=null;G.portal=null;G.castEffects=[];G.bub=[];
@@ -2568,11 +2606,11 @@ function saveNow(){if(!G)return;S.pos={x:Math.round(G.p.x),y:Math.round(G.p.y)};
 
 /* XP, niveaux, étoiles */
 function gainXp(v){if(!v)return;S.xp+=v;fx('txt',G.p.x,G.p.y-46,`+${v} XP`,'#9fd0ff',1.1);
-  while(S.xp>=needXp(S.lvl)){S.xp-=needXp(S.lvl);S.lvl++;S.pts++;queueSay([[`Niveau ${S.lvl} ! +1 étoile pour l'Arbre aux Étoiles`,3]]);fx('ring',G.p.x,G.p.y,70,GOLD);fx('ring',G.p.x,G.p.y,110,GOLD)}}
+  while(S.xp>=needXp(S.lvl)){S.xp-=needXp(S.lvl);S.lvl++;const stars=starsPerLevel();S.pts+=stars;queueSay([[`Niveau ${S.lvl} ! +${stars} étoile${stars>1?'s':''} pour l'Arbre aux Étoiles`,3]]);fx('ring',G.p.x,G.p.y,70,GOLD);fx('ring',G.p.x,G.p.y,110,GOLD)}}
 function checkCleared(){
   const z=G.l;if(!z.foes||!z.foes.length||S.cleared[z.id])return;
   const st=S.zs[z.id]||{dead:[],hp:{}};if(zoneFoes(z).some(o=>!st.dead.includes(o.idx)))return;
-  S.cleared[z.id]=1;const gain=z.boss?3:1;S.pts+=gain;
+  S.cleared[z.id]=1;const gain=z.boss?TUNING.stars_per_boss:TUNING.stars_per_region;S.pts+=gain;
   queueSay([[`${z.n} est libérée ! +${gain} étoile${gain>1?'s':''}`,3.2]]);
   if(LIEUTENANTS.includes(z.boss)){S.seals=LIEUTENANTS.filter(b=>Object.values(ZD).some(q=>q.boss===b&&S.cleared[q.id])).length;
     queueSay([[S.seals>=3?'Les trois Sceaux sont brisés : la porte de la Citadelle s\'ouvre, au nord de la Plaine des Statues.':`Sceau brisé (${S.seals}/3).`,4]]);
@@ -2615,6 +2653,7 @@ function setWorldMap(open){
   joy=null;G.skillAim=null;G.chg=null;G.mdown=false;
 }
 addEventListener('keydown',e=>{
+  if(workshop&&e.target.closest?.('#balance-form'))return;
   if(G&&G.invOpen){if(G.journal&&isMapKey(e)&&!e.repeat){closeInv();setWorldMap(true);return}if((e.code==='KeyE'||e.code==='Escape'||(G.armOpen&&e.code==='KeyF'))&&!e.repeat)closeInv();return}
   if(!G||!$('#scr-game').classList.contains('on')){if(e.code==='Escape'&&$('#scr-tree').classList.contains('on')&&G)closeTree();return}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
@@ -2816,12 +2855,116 @@ function closeTree(){
   G.A=[];makeAllies();buildHud();show('scr-game');resize();G.paused=false;last=performance.now();window.aldoriaHost.clockActive = true}
 $('#backGame').onclick=()=>G?.journal?closeInv():closeTree();
 
+function openWorkshop(){
+  if(G){
+    G.paused=true;G.pauseMenu=false;G.skillAim=null;G.chg=null;G.mdown=false;
+  }
+  keys.clear();
+  const cfg=workshop.config;
+  const number=(name,label,min,max,step=1)=>`<label>${label}<input name="${name}" type="number" min="${min}" max="${max}" step="${step}" value="${cfg[name]}" required></label>`;
+  const results=workshop.results.map(r=>`<tr title="Troll : ${r.config.enemyHp} PV, ${r.config.enemyDamage} dégâts · Héros : ${r.config.heroHp} PV de base · Sorts ×${r.config.spellPower}"><td>${r.role}</td><td>${r.level}</td><td>${r.result}</td><td>${r.time.toFixed(1)} s</td><td>${r.hits}</td><td>${r.hp}/${r.maxHp}</td><td>${r.xp} XP · ${r.stars} ★</td></tr>`).join('');
+  modal(`<h2>Atelier d’équilibrage</h2>
+    <p class="help">Cour de Brune · Duel contre un troll. La classe de départ est offerte. Le niveau fixe le budget d’étoiles des autres compétences.</p>
+    <form id="balance-form">
+      <div class="balance-grid">
+        <label>Classe<select name="role">${Object.entries(workshop.classes).map(([id,c])=>`<option value="${id}" ${id===cfg.role?'selected':''}>${c.name}</option>`).join('')}</select></label>
+        ${number('level','Niveau de départ',1,99)}
+        ${number('heroHp','PV de base du héros',1,100000)}
+        ${number('enemyHp','PV du troll',1,100000)}
+        ${number('enemyDamage','Dégâts de base du troll',0,10000,.1)}
+        ${number('enemyXp','XP du troll',0,10000)}
+        ${number('enemyStars','Étoiles du troll',0,1000)}
+        ${number('spellPower','Puissance des sorts (×)',0,10,.05)}
+      </div>
+      <div class="balance-grid" id="balance-loadout"></div>
+      <p data-balance-error role="alert" class="help"></p>
+      <div class="row"><button type="submit" class="primary">${G?'Relancer le combat':'Lancer le combat'}</button>
+        ${G&&!G.over&&!G.duel?.result?'<button type="button" data-m="resume">Reprendre</button>':''}</div>
+    </form>
+    ${results?`<div class="balance-results"><table><caption>Derniers duels</caption><thead><tr><th>Classe</th><th>Niv.</th><th>Issue</th><th>Temps</th><th>Coups reçus</th><th>PV</th><th>Gains</th></tr></thead><tbody>${results}</tbody></table></div>`:''}`);
+  const form=$('#balance-form');
+  const draft={...workshop.loadouts};
+  const renderLoadout=()=>{
+    const role=form.elements.role.value;
+    const active=N.filter(n=>n.c===role&&AB[n.id]&&!RETIRED.has(n.id)&&n.t!=='l'&&!n.br.includes('secret'));
+    $('#balance-loadout').innerHTML=Array.from({length:4},(_,i)=>`<label>Sort ${i+1}<select name="spell${i}"><option value="">Vide</option>${active.map(n=>`<option value="${n.id}" ${draft[role][i]===n.id?'selected':''}>${n.name}</option>`).join('')}</select></label>`).join('');
+  };
+  form.addEventListener('change',event=>{
+    if(event.target===form.elements.role)renderLoadout();
+    else if(event.target.name.startsWith('spell')){
+      draft[form.elements.role.value]=Array.from({length:4},(_,i)=>form.elements['spell'+i].value);
+    }
+  });
+  renderLoadout();
+  form.addEventListener('submit',startWorkshopDuel);
+  form.elements.role.focus();
+}
+
+function startWorkshopDuel(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const values=new FormData(form);
+  const role=values.get('role'),preset=workshop.classes[role];
+  const cfg={...workshop.config,role};
+  for(const field of form.querySelectorAll('input[type=number]'))cfg[field.name]=field.valueAsNumber;
+  const slots=Array.from({length:4},(_,i)=>values.get('spell'+i)||null);
+  const builds=new Set(['root',preset.entry]);
+  for(const id of new Set(slots.filter(Boolean))){
+    const route=selectedRoute(id);
+    if(route)for(const node of route.nodes)builds.add(node);
+  }
+  const error=$('[data-balance-error]');
+  if(slots.filter(Boolean).some(id=>!builds.has(id))||
+      [...builds].some(id=>!reqOk(B[id],builds)||B[id].excl.some(cls=>[...builds].some(other=>B[other].c===cls))||builds.has(SKILL_CHOICES[id]))){
+    error.textContent='Ces sorts ne peuvent pas être équipés ensemble.';
+    return;
+  }
+  if(slots.filter(Boolean).length!==new Set(slots.filter(Boolean)).size){
+    error.textContent='Choisis un sort différent pour chaque emplacement.';
+    return;
+  }
+  const required=[...builds].reduce((sum,id)=>sum+cost(B[id]),0);
+  const stars=(cfg.level-1)*starsPerLevel()+cost(B[preset.entry]);
+  if(required>stars){
+    error.textContent=`Ces compétences coûtent ${required} étoiles. Au niveau ${cfg.level}, tu en as ${stars}.`;
+    return;
+  }
+  workshop.config=cfg;
+  workshop.loadouts[role]=slots;
+  const state=fresh('facile');
+  Object.assign(state,{test:true,lvl:cfg.level,pts:stars,zone:'cour-brune',
+    pos:{x:680,y:670},spawn:{z:'cour-brune',x:175,y:355},owned:builds,slots,weapon:preset.weapon});
+  for(const key of Object.keys(S))delete S[key];
+  Object.assign(S,state);
+  keys.clear();joy=null;mouse.on=false;
+  startWorld();
+  const target=G.E[0];
+  G.duel={target,hits:0,startStars:stars};
+  aggro(target,true);
+  closeModal();
+  cv.focus();
+}
+
+function finishWorkshopDuel(result,xp){
+  const duel=G.duel;
+  if(duel.result)return;
+  duel.result=result;
+  workshop.results.unshift({
+    role:workshop.classes[workshop.config.role].name,level:workshop.config.level,
+    result,time:G.t,hits:duel.hits,config:{...workshop.config},hp:Math.max(0,Math.ceil(G.p.hp)),maxHp:G.st.hpMax,
+    xp,stars:S.pts-duel.startStars
+  });
+  workshop.results.length=Math.min(9,workshop.results.length);
+  openWorkshop();
+}
+
 function togglePause(){if(!G||G.over)return;G.paused=!G.paused;G.pauseMenu=G.paused;
-  if(G.paused){saveNow();modal(`<h2>Pause</h2>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row"><button class="primary" data-m="resume">Reprendre</button><button data-m="home">Sauvegarder et quitter</button></div>`)}
+  if(G.paused){saveNow();modal(`<h2>Pause</h2>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?'<button data-m="workshop">Atelier d’équilibrage</button>':''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
   else{closeModal();last=performance.now();window.aldoriaHost.clockActive = true}}
 function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='workshop'&&workshop){openWorkshop();return}
   if(m==='close'){closeModal();return}
   if(m.startsWith('wch-')){witchTalk(m.slice(4));return}
   if(m==='fullscreen'){toggleGameFullscreen();return}
@@ -2858,12 +3001,13 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
    ACCUEIL
    ===================================================================== */
 function goHome(){
+  if(workshop){show('scr-home');return}
   if(S.test)loadSave('aldoria-v2');
   show('scr-home');const ok=SAVED;$('#hContinue').disabled=!ok;
   $('#hSave').textContent=ok?`${ZD[S.zone]?ZD[S.zone].n:''} · niveau ${S.lvl} · ${S.pts} étoile${S.pts>1?'s':''} · ${S.mode}`:'Aucune partie en cours';
   $(ok?'#hContinue':'#hNew').focus()}
 $('#hContinue').onclick=()=>{if(SAVED)startWorld()};
-$('#hTest').onclick=()=>{loadSave('aldoria-test');if(!SAVED){const f=fresh('facile');for(const k of Object.keys(S))delete S[k];Object.assign(S,f);S.test=true;essai?.nouvellePartie(S,selectedRoute);for(const k in ZD)S.visited[k]=1;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}persist()}S.test=true;startWorld();G.god=false;say('Mode test : ta vraie partie n\'est pas touchée.',3)};
+$('#hTest').onclick=()=>{if(workshop){openWorkshop();return}loadSave('aldoria-test');if(!SAVED){const f=fresh('facile');for(const k of Object.keys(S))delete S[k];Object.assign(S,f);S.test=true;essai?.nouvellePartie(S,selectedRoute);for(const k in ZD)S.visited[k]=1;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}persist()}S.test=true;startWorld();G.god=false;say('Mode test : ta vraie partie n\'est pas touchée.',3)};
 $('#allOn').onclick=()=>{if(!S.test)return;const was=reveal;reveal=true;let ch=true;while(ch){ch=false;for(const n of N)if(canBuy(n)){S.owned.add(n.id);ch=true}}reveal=was;renderTree()};
 $('#hNew').onclick=()=>modal(SAVED?`<h2>Nouvelle partie</h2><p>Êtes-vous sûr ? Les données de votre partie précédente seront perdues.</p><p class="help">Choisis la difficulté. Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Oui, en facile</button><button class="primary" data-m="new-difficile">Oui, en difficile</button><button data-m="close">Annuler</button></div>`:`<h2>Nouvelle partie</h2><p class="help">Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Facile</button><button class="primary" data-m="new-difficile">Difficile</button><button data-m="close">Annuler</button></div>`);
 function newGame(mode){
@@ -3589,5 +3733,6 @@ window.aldoriaHost.advance = function(dt) {
 window.addEventListener('blur',()=>{keys.clear();if(G){G.mdown=false;G.skillAim=null}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)saveNow()});
 window.addEventListener('pagehide',()=>{if(G)saveNow()});
-if(window.aldoriaHost.moderator) $('#hTest').click();
+if(workshop)openWorkshop();
+else if(window.aldoriaHost.moderator) $('#hTest').click();
 }
