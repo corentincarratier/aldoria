@@ -17,7 +17,7 @@ shutil.copytree(court / 'art', dest / 'art')
 for name in ('lancement.gd','lancement.tscn','partie.gd','partie.tscn','cour-region.tscn'):
     shutil.copy2(here / name, dest / name)
 project = (dest / 'project.godot').read_text()
-project = project.replace('res://jeu.tscn','res://lancement.tscn').replace('aldoria-v1-godot','aldoria-brune-partie').replace('Aldoria V1 · Copie Godot','Aldoria · Cour de Brune')
+project = project.replace('res://jeu.tscn','res://lancement.tscn').replace('aldoria-v1-godot','aldoria-brune-partie').replace('config/name="Aldoria"','config/name="Aldoria · Cour de Brune"')
 (dest / 'project.godot').write_text(project.replace('run/main_scene=', 'run/max_fps=30\nrun/main_scene='))
 regions = dest / 'regions/index.json'
 index = json.loads(regions.read_text())

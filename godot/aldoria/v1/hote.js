@@ -16,6 +16,13 @@ if(hostSettings.webSlot){
     for(const key of savedKeys){
       const copy=browserSlots.getItem(storagePrefix+key);
       if(copy!==null)slots[key]=copy;
+      else if(hostSettings.officielle && key!=='aldoria-test' && slots[key]==null){
+        const ancienneValeur=browserSlots.getItem(key);
+        if(ancienneValeur!==null){
+          slots[key]=ancienneValeur;
+          browserSlots.setItem(storagePrefix+key,ancienneValeur);
+        }
+      }
     }
   }catch{browserSlots=null}
 }
