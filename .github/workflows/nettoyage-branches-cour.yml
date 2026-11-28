@@ -1,4 +1,4 @@
-name: Nettoyer les branches fusionnées de la cour
+name: Vérifier les accès publics de Brune après publication
 on:
   push:
     branches: ['codex/retirer-vue-inclinee']
@@ -7,28 +7,34 @@ permissions:
   contents: write
   pull-requests: read
 jobs:
-  branches:
+  publication:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Vérifier chaque fusion et son dernier commit avant retrait
+      - name: Vérifier le répertoire publié et l’ancienne adresse
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
         run: |
           set -euo pipefail
-          refs=()
-          while read -r ref pr sha; do
-            fusion=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq '[.merged, .head.ref, .head.sha] | @tsv')
-            [[ "$fusion" == "$(printf 'true\t%s\t%s' "$ref" "$sha")" ]]
-            tip=$(git ls-remote --refs origin "refs/heads/$ref" | cut -f1)
-            if [[ -z "$tip" ]]; then continue; fi
-            [[ "$tip" == "$sha" ]]
-            refs+=(":refs/heads/$ref")
-          done <<'BRANCHES'
-          codex/brune-cour-inclinaison-20 97 962a90d00f1cac926776eeca45c2728261df13f6
-          codex/brune-perspective-relief 101 68a47ddb941af329137e7934459bf597c9808680
-          codex/brune-textures-trois-quarts 104 83c22034d2cf604a3bc35a701ba50c59ad5ab975
-          codex/essai-brune-inclinee 89 dd2f23c85d4989c4827b53f97887ca09ef672c7d
-          BRANCHES
-          if (( ${#refs[@]} )); then git push --atomic origin "${refs[@]}"; fi
+          for attempt in {1..60}; do
+            merge=$(gh api "repos/$GITHUB_REPOSITORY/pulls/106" --jq 'select(.merged == true) | .merge_commit_sha')
+            if [[ -n "$merge" ]]; then
+              site='https://corentincarratier.github.io/aldoria/essais/'
+              if curl -fsSL --max-time 12 "${site}?v=$merge" -o "$RUNNER_TEMP/menu" &&
+                  grep -Fq 'Version test 1' "$RUNNER_TEMP/menu" && grep -Fq 'Version test 2' "$RUNNER_TEMP/menu" &&
+                  ! grep -Fq 'cour-inclinee' "$RUNNER_TEMP/menu" &&
+                  [[ $(curl -sL --max-time 12 -o /dev/null -w '%{http_code}' "${site}godot-brune/cour-inclinee.html?v=$merge") == 404 ]] &&
+                  curl -fsSL --max-time 12 "${site}godot-brune/?vue=inclinee&v=$merge" -o "$RUNNER_TEMP/cour" &&
+                  grep -q GODOT_CONFIG "$RUNNER_TEMP/cour"; then
+                echo 'MENU_1_2_OK ANCIENNE_PAGE_404 COUR_OK'
+                break
+              fi
+            fi
+            if [[ "$attempt" == 60 ]]; then exit 1; fi
+            sleep 10
+          done
+          read -r prref prtip < <(gh api "repos/$GITHUB_REPOSITORY/pulls/106" --jq '[.head.ref,.head.sha]|@tsv')
+          [[ "$prref" == "$GITHUB_REF_NAME" ]]
+          tip=$(git ls-remote --refs origin "refs/heads/$prref" | cut -f1)
+          if [[ "$tip" == "$prtip" ]]; then git push origin ":refs/heads/$prref"; fi
