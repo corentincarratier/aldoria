@@ -28,7 +28,7 @@
 
   window.aldoriaEssai = {
     monde(zones) {
-      if(this.plansCour) zones[COUR].n='Cour de Brune · Perspective 20 %';
+      if(this.plansCour) zones[COUR].n='Cour de Brune · Vue trois-quarts';
       const portals = zones['2,6'].portals ||= [];
       portals.push({x:606,y:677,to:COUR,at:{x:450,y:725},label:"Entrer dans la cour de Brune",stairs:1});
     },

@@ -2,6 +2,8 @@
 
 L’Arbre aux Étoiles intègre Villageois et les voies Dresseur, Alchimiste et Lancier. Les quatre écoles primaires commencent chacune par deux sorts, avec les améliorations en dérivation. De nouveaux sorts jouables prolongent les voies combattant, druide, brume et foudre, ainsi que les magies secrètes. La recherche après perte de vue, les collisions de projection et l’effet du temps sur les projectiles s’appliquent en combat. Les niveaux demandent moins d’expérience et les nœuds profonds davantage d’étoiles.
 
+Dans la [version test 3](essais/godot-brune/cour-inclinee.html), les pavés, le puits, la maison et les chênes de la cour sont peints en trois-quarts. L’archer, les gardes et le loup montrent leur face, leur profil ou leur dos suivant leur orientation. Les murs et les feuillages laissent voir les combattants derrière eux.
+
 Aldoria ouvre désormais la V1 Godot depuis le lien officiel. Le menu joueur reprend la sauvegarde HTML du navigateur à la première ouverture. L’accès direct aux essais conserve la partie modérateur.
 
 Les anciens essais indépendants sont retirés. Les trois entrées de la cour de Brune sont numérotées dans le répertoire des tests.
