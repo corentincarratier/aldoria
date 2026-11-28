@@ -37,6 +37,11 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
       const cible=g.E.find(e=>!e.d.boss&&!e.d.parry);
       g.E=[cible];g.A=[];cible.stun=2;cible.shield=0;cible.guard=0;
       cible.x=g.p.x+45;cible.y=g.p.y;cible.hp=cible.hpMax=10000;
+      cible.guard=1;cible.face=Math.PI;
+      g.atkCd=0;g.mdown=true;
+      window.aldoriaHost.advance(1/60);
+      const parade=cible.hp===10000 && !(cible.exposedUntil>g.t) && g.p.swingT>0;
+      cible.guard=0;
       g.atkCd=0;g.mdown=true;
       a.keys.add('ArrowRight');
       const pas=1/60;
@@ -51,8 +56,9 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
       }
       a.keys.delete('ArrowRight');
       a.enterZone(zone,depart);
-      return {touche,avance};
+      return {parade,touche,avance};
     });
+    assert.ok(impact.parade,'une parade frontale doit bloquer le coup sans exposer le monstre');
     assert.ok(impact.touche,'le coup à l’épée doit toucher la cible');
     assert.ok(impact.avance.every(Boolean),'la marche et le temps doivent avancer à chaque image après le contact');
     const terrainCombat=await game.evaluate(()=>{

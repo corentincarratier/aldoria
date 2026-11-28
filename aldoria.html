@@ -2877,7 +2877,9 @@ function hitE(e,base,el,o={}){
   if(!o.unblockable&&e.d.parry&&Math.random()<e.d.parry&&!o.dot){fx('txt',e.x,e.y-e.r,'paré','#f2c14e');return}
   const pp=G.p,hidden=pp.buffs.shadow||pp.buffs.invis;
   const heavy=!o.dot&&!o.extra&&(o.exec||o.push||o.from?.heavyKb||base>=2);
-  if(e.guard&&heavy){stagger(e,0.55);combatEvent('Garde brisée')}
+  const exposedBeforeHit=e.exposedUntil>G.t;
+  const breaksGuard=heavy&&!o.basicMelee&&(!o.from?.basic||o.exec||o.from.heavyKb);
+  if(e.guard&&breaksGuard){stagger(e,0.55);combatEvent('Garde brisée')}
   else if(!o.unblockable&&e.guard&&!o.dot&&Math.abs(angD(Math.atan2(pp.y-e.y,pp.x-e.x),e.face))<1.15){fx('txt',e.x,e.y-e.r,'paré','#e8f2ff');if(el==='mel'&&e.act&&e.act.m==='guard'){e.guard=0;startAct(e,'slash',0.08+Math.random()*0.12)}return}
   const surprise=e.state!=='hunt'&&!o.dot&&!o.extra;
   let d=base*BASE*mult(el)*(1-(e.d.armor||0));let crit=o.crit||Math.random()*100<G.st.crit;if(crit&&!o.dot)d*=1+G.st.critDmg/100;
@@ -2889,12 +2891,12 @@ function hitE(e,base,el,o={}){
   if(e.dummy)d=Math.min(d,e.hpMax);
   if(surprise&&!e.dummy){if(o.exec&&!e.d.boss&&!e.d.elite){d=Math.max(d,e.hp+1);fx('txt',e.x,e.y-e.r-18,'mise à mort','#ffe066',1.1)}else{d*=o.exec?2.5:2;fx('txt',e.x,e.y-e.r-18,'surprise ×'+(o.exec?'2,5':'2'),'#ffe066',1)}}
   if(!o.dot&&!o.extra){
-    if(e.exposedUntil>G.t){d*=1.35;fx('txt',e.x,e.y-e.r-28,'point faible',GOLD)}
+    if(exposedBeforeHit){d*=1.35;fx('txt',e.x,e.y-e.r-28,'point faible',GOLD)}
     if(heavy&&e.act?.ph==='tell'){stagger(e,0.45);combatEvent('Attaque interrompue')}
   }
   if(e.dummy){e.dummyTotal=(e.dummyTotal||0)+d;e.firstStrike??=G.t;e.dummyHits=(e.dummyHits||0)+1;
     fx('txt',e.x,e.y-e.r,Math.round(d),combatPalette[el]||GOLD);
-    markImpact(e,'#ff7266',crit,el);e.hp=Math.max(1,e.hp-d);return}
+    markImpact(e,'#ff7266',crit,el);e.hp=Math.max(1,e.hp-d);return true}
   if(d>0&&!o.dot&&!o.extra&&!e.dummy){
     emitNoise(e.x,e.y,210);e.rangedHits=o.from?(e.rangedHits||0)+1:0;
     const notes=fieldNotes(e.t);if(elMult(el,e)>1&&!notes.weaknesses.includes(el))notes.weaknesses.push(el);
@@ -2913,6 +2915,7 @@ function hitE(e,base,el,o={}){
   if(has('S2')&&!e.d.boss&&e.hp>0&&e.hp<e.hpMax*0.15)e.hp=0;
   if(has('V8')&&el==='mel'&&!o.dot&&Math.random()<0.5)e.dot.push({dps:3,t:4,el:'poison'});
   if(e.hp<=0)killE(e);
+  return true;
 }
 function killE(e){if(e.dummy){e.hp=e.hpMax;return}G.kills++;e.hp=0;if(!e.summoned)fieldNotes(e.t).kills++;
   if(!e.summoned&&e.idx!==undefined){const st=S.zs[G.zid]||(S.zs[G.zid]={dead:[],hp:{}});if(!st.dead.includes(e.idx))st.dead.push(e.idx);delete st.hp[e.idx]}
@@ -4075,7 +4078,7 @@ function update(dt){
       for(const a of G.A)if(a.dead<=0&&dist(a,b)<a.c.r+b.r){b.life=0;a.hp-=b.dmg}
       if(b.vill)for(const v of G.V)if(v.hp>0&&!v.smith&&dist(v,b)<v.r+b.r){b.life=0;hurtV(v,b.dmg)}}
     else for(const e of G.E){if(e.hp<=0||b.hit.has(e)||b.reflected&&e!==b.owner||b.windTarget&&e!==b.windTarget)continue;if(segDist(e,bx,by,b.x,b.y)<e.r+b.r){b.hit.add(e);
-      if(b.boom){for(const o of G.E)if(dist(o,b)<b.boom+o.r)hitE(o,b.dmg,b.el==='mag'?'feu':b.el);fx('boom',b.x,b.y,b.boom,b.col,0.35);for(let q=0;q<10;q++){const aa=Math.random()*6.28,v=80+Math.random()*160;G.F.push({type:'pt',x:b.x,y:b.y,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,col:b.col,t:0,dur:0.4})}}else {hitE(e,b.dmg,b.el==='mag'?'feu':b.el,{slow:b.slow,from:b,exec:b.exec});if(b.mag2&&e.hp>0)hitE(e,b.dmg*0.45,b.mag2,{extra:true})}
+      if(b.boom){for(const o of G.E)if(dist(o,b)<b.boom+o.r)hitE(o,b.dmg,b.el==='mag'?'feu':b.el);fx('boom',b.x,b.y,b.boom,b.col,0.35);for(let q=0;q<10;q++){const aa=Math.random()*6.28,v=80+Math.random()*160;G.F.push({type:'pt',x:b.x,y:b.y,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,col:b.col,t:0,dur:0.4})}}else {const landed=hitE(e,b.dmg,b.el==='mag'?'feu':b.el,{slow:b.slow,from:b,exec:b.exec});if(landed&&b.mag2&&e.hp>0)hitE(e,b.dmg*0.45,b.mag2,{extra:true})}
       if(b.bounce){b.bounce=0;const n=nearestE(b.x,b.y,250,e);if(n){const an=Math.atan2(n.y-b.y,n.x-b.x),v=Math.hypot(b.vx,b.vy);b.vx=Math.cos(an)*v;b.vy=Math.sin(an)*v;b.life=0.5;continue}}
       if(!b.pierce){b.life=0;break}}}
     if(b.from==='p'&&!b.reflected&&!b.windTarget&&b.life>0)for(const v of G.V||[])if(v.hp>0&&!b.hit.has(v)&&dist(v,b)<v.r+b.r){b.hit.add(v);hurtV(v,BASE*b.dmg*0.8,true);if(!b.pierce){b.life=0;break}}
@@ -4141,7 +4144,7 @@ function basicAttack(dt){
   if(G.mdown&&G.atkCd<=0&&!busy){
     const W=WPN[meleeMain()]||WPN.sword,ap=aimPoint(),an=Math.atan2(ap.y-p.y,ap.x-p.x),me=magEl();p.face=an;
     playCue('swing');G.atkCd=basicAttackInterval(k,W);p.swingT=0.18;p.swing=(p.swing||0)+1;
-    for(const e of G.E.slice())if(e.hp>0&&dist(e,p)<W.r+e.r&&Math.abs(angD(Math.atan2(e.y-p.y,e.x-p.x),an))<W.half+0.15){hitE(e,W.dmg*(hv?2:1),'mel',{exec:p.sneak,push:W.kb,px:p.x,py:p.y});if(me&&e.hp>0)hitE(e,W.dmg*0.45,me,{extra:true})}
+    for(const e of G.E.slice())if(e.hp>0&&dist(e,p)<W.r+e.r&&Math.abs(angD(Math.atan2(e.y-p.y,e.x-p.x),an))<W.half+0.15){const landed=hitE(e,W.dmg*(hv?2:1),'mel',{basicMelee:!hv,exec:p.sneak,push:W.kb,px:p.x,py:p.y});if(landed&&me&&e.hp>0)hitE(e,W.dmg*0.45,me,{extra:true})}
     hitVillagersArc(p.x,p.y,W.r,an,W.half+0.15,BASE*W.dmg*0.8);
     if(has('W3')&&p.swing%3===0)for(const e of G.E)if(dist(e,p)<120)hitE(e,0.6,'mel');
     fx('slash',p.x,p.y,W.r,me?elCol(me):'#efe7d8',0.25);G.F.at(-1).ang=an}}

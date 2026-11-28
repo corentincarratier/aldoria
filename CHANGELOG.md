@@ -1,5 +1,7 @@
 # Historique
 
+Un monstre qui pare une attaque ordinaire de face bloque le coup et son effet élémentaire. Une véritable brise-garde ouvre une vulnérabilité pour les coups suivants.
+
 L’eau, la boue, les marécages et les sables mouvants bloquent les ruées et les téléportations de combat. Les ponts restent praticables.
 
 Les impacts à l’épée et les coups critiques laissent la simulation et le déplacement avancer à chaque image. Le recul, le son et les effets de touche signalent toujours le contact.
