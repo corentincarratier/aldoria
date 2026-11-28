@@ -1563,6 +1563,7 @@ function footwork(e,dt){
     if(e.behaviors && !e.lostSight){
       const pack=e.behaviors.includes('pack')?G.E.filter(o=>o.hp>0&&o.state==='hunt'&&o.behaviors?.includes('pack')&&allies(o,e)&&dist(o,e)<360):[];
       const rank=pack.indexOf(e),habit=MonsterAI.habit(e,G.t,p);
+      MonsterAI.takeCover(e,G.t,habit);
       if(e.behaviors.includes('versatile')){
         if(habit==='shot')e.weaponMode='melee';
         else if(habit==='melee')e.weaponMode='ranged';
@@ -1593,7 +1594,7 @@ function footwork(e,dt){
   else if(friend){priorityReason='Protéger un allié';vx=(friend.x+p.x)/2-e.x;vy=(friend.y+p.y)/2-e.y;k=1}
   else if(!D.boss&&wounded&&e.personality==='prudent'){priorityReason='Repli de prudence';vx=-ux;vy=-uy;k=0.8}
   else if(formation){priorityReason='Tenir la formation';vx=formation.x-e.x;vy=formation.y-e.y;k=Math.hypot(vx,vy)>12?0.95:0}
-  else if((e.rangedHits||0)>=2&&(e.behaviors?e.behaviors.includes('cover'):e.cunning>0.95)){
+  else if(e.behaviors?G.t<e.coverUntil:(e.rangedHits||0)>=2&&e.cunning>0.95){
     const cover=terrain(G.l).rocks.find(r=>r.kind!=='water'&&dist(r,e)<190);
     if(cover){priorityReason='Prendre couvert';const away=Math.atan2(cover.y-p.y,cover.x-p.x);
       vx=cover.x+Math.cos(away)*(cover.r+e.r+5)-e.x;vy=cover.y+Math.sin(away)*(cover.r+e.r+5)-e.y;k=1}
@@ -1671,7 +1672,7 @@ function brain(e,dt){
   }
   const stage=e.stages?.[(e.phase||1)-1];
   if(stage&&MonsterAI.phase(e,{
-    time:G.t,alliesLost:e.alliesLost||0,
+    time:e.combatTime||0,alliesLost:e.alliesLost||0,
     nearFire:stage.trigger==='fire'&&G.fires.some(f=>dist(e,f)<f.r+100)
   })){
     stagger(e,0.65);playCue('critical');fx('txt',e.x,e.y-e.r-20,'Phase '+e.phase+' · ouverture',GOLD,0.9);
@@ -3379,6 +3380,7 @@ function update(dt){
     if(gf)continue;
     const edt=worldDt;
     if(e.state==='hunt'){
+      if(e.stages?.length)e.combatTime=(e.combatTime||0)+edt;
       const target=enemyTarget(e);
       const visible=sees(e,target);
       if(visible){e.lostSight=0;e.lastSeen={x:target.x,y:target.y}}

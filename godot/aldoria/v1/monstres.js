@@ -86,6 +86,12 @@ const MonsterAI = (() => {
     sand:{name:'Sable de la Plage des Naufrages',zone:'4,6',x:760,y:500},
     fog:{name:'Brume dans la cour',zone:'cour-brune',x:680,y:670}
   };
+  function takeCover(actor,time,pattern){
+    if(!actor.behaviors.includes('cover')||time<(actor.nextCoverAt||0))return;
+    if(pattern!=='shot'&&!(actor.rangedHits>=2&&time-(actor.impact?.time??-Infinity)<1.5))return;
+    actor.coverUntil=time+1.2;
+    actor.nextCoverAt=time+6;
+  }
   function phaseReady(actor,trigger,value,context){
     switch(trigger){
       case 'health':return actor.hp<=actor.hpMax*value/100;
@@ -107,5 +113,5 @@ const MonsterAI = (() => {
     }
     return true;
   }
-  return {modules,profiles,moves,attacks,actions,arenas,observe,habit,decide,phaseReady,phase};
+  return {modules,profiles,moves,attacks,actions,arenas,observe,habit,decide,takeCover,phaseReady,phase};
 })();
