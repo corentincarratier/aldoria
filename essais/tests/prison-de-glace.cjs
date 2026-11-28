@@ -31,6 +31,9 @@ const fs = require('node:fs');
     await page.clock.pauseAt(new Date('2026-01-05T12:00:02Z'));
     await page.goto(query.href);
     const pair = await frames();
+    // Le contrôle reconnaît le modèle par son URL, quel que soit l’ordre de présentation.
+    pair.sort((a,b)=>Number(new URL(a.url()).searchParams.get('variante')==='sillage')-
+                     Number(new URL(b.url()).searchParams.get('variante')==='sillage'));
     for (const frame of pair) await frame.evaluate(() => {
       window.iceDraws = [0, 0, 0];
       const wake = IceWake.draw, original = SpellArt.draw;

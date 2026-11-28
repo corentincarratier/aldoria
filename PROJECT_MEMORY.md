@@ -2,7 +2,7 @@
 
 L’essai de Brune se lance avec `?vue=inclinee` ou `--inclinee`. Sa partie modérateur utilise `aldoria_brune_inclinee.json`. La projection de la cour raccourcit les distances nord–sud de 5 % au dessin. La visée applique la transformation inverse. Les collisions, les portées et les impacts conservent leurs coordonnées V1. Les obstacles occultants ont un point de tri aux pieds, un masque issu de leur dessin et une opacité propre. Un personnage caché suffit à maintenir le fondu. Les trois sorts utilisent leurs règles partagées.
 
-Prison de glace utilise le sillage agrandi validé dans l’atelier. Le jeu HTML, la copie Godot, Brune et l’atelier chargent le même modèle et la même simulation dans `godot/aldoria/v1/prison.js`. Le rayon du front commande le rabattement. Le gel intervient après 0,76 s de traversée et dure 2 s. Les anciens pics restent visibles à gauche du comparatif.
+Prison de glace utilise le sillage agrandi validé dans l’atelier. Le jeu HTML, la copie Godot, Brune et l’atelier chargent le même modèle et la même simulation dans `godot/aldoria/v1/prison.js`. Le rayon du front commande le rabattement. Le gel intervient après 0,76 s de traversée et dure 2 s. Les anciens pics restent visibles dans le comparatif.
 
 Pour prolonger la DA de Brune, ancrer les détails de métier aux bâtiments réels et les traces de terrain aux données de région. Les échantillons des sols sont raccordés dans leur orientation d’origine. La maçonnerie utilise des rangs de pierres de taille irrégulière. Les supports, les seuils et les petits accessoires sont dessinés à la taille du jeu et n’ajoutent aucune collision.
 
