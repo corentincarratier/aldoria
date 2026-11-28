@@ -1,7 +1,6 @@
 extends Node2D
 
 @export var save_file := "user://aldoria_v1_godot.json"
-var inclinee := false
 const SOURCE := "res://v1/"
 var region_paths: Dictionary
 var slots: Dictionary = {}
@@ -44,7 +43,7 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "inclinee":inclinee, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"
@@ -131,7 +130,7 @@ func apply_frame(state: Dictionary, dt: float) -> void:
 		last_pos = Vector2.INF
 	var ratio := get_viewport_rect().size / Vector2(state.w,state.h)
 	$Monde.position = Vector2(state.x,state.y) * ratio
-	$Monde.scale = Vector2(state.zoom,state.get("zoomY",state.zoom)) * ratio
+	$Monde.scale = Vector2(state.zoom,state.zoom) * ratio
 	update_archer(state, dt)
 
 func transmettre_sol() -> void:
@@ -174,7 +173,6 @@ func update_archer(state: Dictionary, dt: float) -> void:
 		acteur.reset_pose()
 	last_pos = pos
 	bow_active = true
-	acteur.body.hauteur_projetee = 13.0 if inclinee and region_id == "cour-brune" else 0.0
 	acteur.body.equipped_bow = state.bow
 	acteur.slashing = not state.bow and state.get("swing", 0.0) > 0.0
 	acteur.heavy = state.get("heavy", false)
