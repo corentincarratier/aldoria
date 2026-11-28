@@ -1,0 +1,52 @@
+// Usage : node verifier.cjs http://localhost:8000/essais/heros-carmin/
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+async function verify() {
+  const url = process.argv[2];
+  if (!url) throw new Error('Fournir l’URL du studio servi depuis le dépôt.');
+  const browser = await chromium.launch({executablePath:process.env.CHROME_BIN || undefined});
+  try {
+    const page = await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(url); await page.waitForSelector('[data-ready="true"]');
+    const seek=u=>page.locator('#scrub').evaluate((e,u)=>{
+      e.value=u; e.dispatchEvent(new Event('input',{bubbles:true}));
+    },u);
+    const capture=()=>page.locator('#stage canvas').first().evaluate(c=>c.toDataURL());
+    assert.equal(await page.textContent('#colorCode'),'#FFFFFF');
+    assert.equal(await page.locator('#weapon').inputValue(),'none');
+    assert(await page.locator('#cape').isChecked() && await page.locator('#shadow').isChecked());
+    const clips=await page.locator('#action option').evaluateAll(options=>options.map(o=>o.value));
+    for(const clip of clips) {
+      await page.selectOption('#action',clip);
+      const samples=new Set();
+      for(const t of [50,280,540,770,940]) {await seek(t);samples.add(await capture());}
+      assert(samples.size>=3,'Pose immobile : '+clip);
+    }
+    await page.click('#compare');await seek(310);
+    assert(await page.locator('#stage canvas').evaluateAll(cs=>
+      cs.length===9 && new Set(cs.map(c=>c.toDataURL())).size===1));
+    await page.click('#single');await page.selectOption('#action','walk');
+    for(const control of ['face','travel']) {
+      const samples=new Set();
+      for(let i=0;i<8;i++) {
+        await page.locator('#'+control).evaluate((el,x)=>{
+          el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}));
+        },i*45+(control==='travel'?-180:0));
+        await seek(300); samples.add(await capture());
+      }
+      assert.equal(samples.size,8,control);
+    }
+    await page.selectOption('#action','idle');
+    const before=await capture();await page.selectOption('#weapon','none');await seek(300);
+    assert.notEqual(before,await capture());
+    await page.click('summary');
+    assert(await page.locator('#old').evaluate(c=>c.width>0&&c.height>0));
+    await page.setViewportSize({width:390,height:844});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(errors,[]);
+    console.log(clips.length+' séquences, 8 visées, 8 directions de pas et 9 fonds synchronisés.');
+  } finally {await browser.close();}
+}
+verify().catch(err=>{console.error(err.message);process.exitCode=1;});
