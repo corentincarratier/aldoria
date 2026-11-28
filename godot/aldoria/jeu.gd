@@ -2,6 +2,8 @@ extends Node2D
 
 @export var save_file := "user://aldoria_v1_godot.json"
 var inclinee := false
+var atelier_equilibrage := false
+const EQUILIBRAGE = preload("res://equilibrage/v1.tres")
 const SOURCE := "res://v1/"
 var region_paths: Dictionary
 var slots: Dictionary = {}
@@ -44,7 +46,7 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "inclinee":inclinee, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"balance":EQUILIBRAGE.snapshot(), "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "inclinee":inclinee, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"
