@@ -28,7 +28,7 @@
 
   window.aldoriaEssai = {
     monde(zones) {
-      if(this.plansCour) zones[COUR].n='Cour de Brune · Vue inclinée';
+      if(this.plansCour) zones[COUR].n='Cour de Brune · Perspective 20 %';
       const portals = zones['2,6'].portals ||= [];
       portals.push({x:606,y:677,to:COUR,at:{x:450,y:725},label:"Entrer dans la cour de Brune",stairs:1});
     },
@@ -42,7 +42,7 @@
       s.zone=COUR; s.pos={x:500,y:670}; s.spawn={z:COUR,x:175,y:355};
       s.slots=this.sortsImposes?.slice() || ['R2','GL6','TE8','AI8'];
       if(this.sortsImposes) {
-        s.pos={x:780,y:710};
+        s.pos={x:550,y:435};
         s.owned.add('R1');
       }
       for(const id of s.slots) for(const parent of route(id).nodes) s.owned.add(parent);
