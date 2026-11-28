@@ -23,6 +23,6 @@ Après validation du joueur, ajouter ici une entrée indiquant l’élément con
 
 - Hameau de Brune — [place jouable](essais/place-brune.html). Cet essai explore les décors illustrés du village.
 
-- Caméra de la refonte — [cour de la source](essais/source-brune.html). La vue entièrement verticale a été retenue. Le puits se lit comme un cercle et le geste de l’archer se lit dans ses épaules et ses mains.
+- Caméra de la refonte — [cour de la source](essais/godot-brune/?atelier=1). La vue entièrement verticale a été retenue. Le puits se lit comme un cercle et le geste de l’archer se lit dans ses épaules et ses mains.
 
-- Personnages de la cour — [variante C, Textile](essais/source-brune.html). Le héros porte une cape carmin doublée de prune, à ourlet brodé. Courte et attachée aux épaules, elle retombe au repos et accuse un retard en virage. Les gardes partagent ses proportions et son traitement du tissu. [Voir la marche, le virage et la prison en mouvement.](references/brune-appuis.webp)
+- Personnages de la cour — [variante C, Textile](essais/godot-brune/?atelier=1). Le héros porte une cape carmin doublée de prune, à ourlet brodé. Courte et attachée aux épaules, elle retombe au repos et accuse un retard en virage. Les gardes partagent ses proportions et son traitement du tissu. [Voir la marche, le virage et la prison en mouvement.](references/brune-appuis.webp)
