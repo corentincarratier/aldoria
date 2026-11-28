@@ -28,6 +28,13 @@ func _ready() -> void:
 	acteur.collision_layer = 0
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
+	var partie_officielle := false
+	if OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
+		var adresse = JavaScriptBridge.get_interface("location")
+		if adresse != null:
+			partie_officielle = "partie=officielle" in str(adresse.search).trim_prefix("?").split("&")
+	if partie_officielle:
+		save_file = "user://aldoria_officielle.json"
 	if FileAccess.file_exists(save_file):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_file))
 		if saved is Dictionary:
@@ -37,7 +44,7 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"regions":definitions, "saves":slots, "moderator":true, "inclinee":inclinee, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "inclinee":inclinee, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"

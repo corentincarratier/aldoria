@@ -43,10 +43,11 @@ const updBar=()=>{};
 let reveal=false,sel='C1',confirmId=null;
 const reqOk=(n,set)=>!n.req.length||(n.all?n.req.every(i=>set.has(i)):n.req.some(i=>set.has(i)));
 const blocked=n=>(n.excl.length&&[...S.owned].some(i=>n.excl.includes(B[i].c)))||[...S.owned].some(i=>B[i].excl.includes(n.c));
-const canBuy=n=>!S.owned.has(n.id)&&reqOk(n,S.owned)&&!blocked(n)&&spent()+cost(n)<=budget();
+const canBuy=n=>!isHidden(n)&&!S.owned.has(n.id)&&reqOk(n,S.owned)&&!blocked(n)&&spent()+cost(n)<=budget();
 const reach=set=>{const r=new Set(['root']);let ch=true;while(ch){ch=false;for(const id of set){if(!r.has(id)&&reqOk(B[id],r)){r.add(id);ch=true}}}return r};
 const canRefund=id=>{if(id==='root'||!S.owned.has(id))return false;const t=new Set(S.owned);t.delete(id);return reach(t).size===t.size};
-const isHidden=n=>!reveal&&(n.t==='l'||n.br.includes('secret'))&&!S.owned.has(n.id)&&!reqOk(n,S.owned);
+const isHidden=n=>n.id==='M2'||(!(S.test&&reveal)&&(n.t==='l'||n.br.includes('secret'))&&!S.owned.has(n.id)&&!reqOk(n,S.owned));
+const visibleSkills=()=>N.filter(n=>!isHidden(n));
 const potOk=i=>S.owned.has(i)||(S.plans.includes(i)&&has('AL1'));
 const cleanLoadout=()=>{S.slots=essai?.sortsImposes?.slice() || S.slots.map(s=>s&&S.owned.has(s)?s:null);S.bag=S.bag.filter(potOk).slice(0,bagCap())};
 
@@ -54,8 +55,12 @@ const cleanLoadout=()=>{S.slots=essai?.sortsImposes?.slice() || S.slots.map(s=>s
 const sv=$('#sv');const vb={x:0,y:0,w:1000,h:900};
 const setVB=()=>{sv.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const sc=Math.min(sv.clientWidth/vb.w,sv.clientHeight/vb.h);sv.classList.toggle('far',sc<0.5)};
 const view=(cx,cy,w)=>{const ar=(sv.clientHeight||600)/(sv.clientWidth||800);vb.w=w;vb.h=w*ar;vb.x=cx-w/2;vb.y=cy-vb.h/2;setVB()};
-const xs=N.map(n=>n.x),ys=N.map(n=>n.y);const bx0=Math.min(...xs)-90,bx1=Math.max(...xs)+90,by0=Math.min(...ys)-60,by1=Math.max(...ys)+90;
-const viewAll=()=>{const ar=(sv.clientHeight||600)/(sv.clientWidth||800);view((bx0+bx1)/2,(by0+by1)/2,Math.max(bx1-bx0,(by1-by0)/ar))};
+const viewAll=()=>{
+  const nodes=visibleSkills(),xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
+  const left=Math.min(...xs)-100,right=Math.max(...xs)+100,top=Math.min(...ys)-60,bottom=Math.max(...ys)+90;
+  const ar=(sv.clientHeight||600)/(sv.clientWidth||800);
+  view((left+right)/2,(top+bottom)/2,Math.max(right-left,(bottom-top)/ar));
+};
 function shape(n,fill,stroke,sw){
   const r=R[n.t],x=n.x,y=n.y;
   if(n.t==='a')return `<polygon points="${x},${y-r*1.25} ${x+r*1.25},${y} ${x},${y+r*1.25} ${x-r*1.25},${y}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
@@ -87,17 +92,19 @@ function selectedRoute(id){
 }
 function drawSkillTree(){
   let ed='',nd='',lb='';
-  for(const n of N)for(const q of n.req){if(n.far.includes(q))continue;const p=B[q];const on=has(n.id)&&has(q);const col=isHidden(n)?'#3a3444':on?COL[n.c]:(n.all?'#2cc6b27a':'#4a4456');ed+=`<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="${col}" stroke-width="${on?5:3}" ${n.all?'stroke-dasharray="10 8"':''} stroke-linecap="round"/>`}
-  for(const n of N){
-    const o=has(n.id),av=canBuy(n),hid=isHidden(n),lg=n.t==='l',col=lg?GOLD:COL[n.c];
-    const fill=o?col:(av?'#1e1b26':'#211e29'),stroke=hid?'#5c4d2a':o?'#f6efe2':(av?col:(lg?'#7a6532':'#4a4456')),sw=o?2.5:(av?4:2.5);
+  const nodes=visibleSkills();
+  for(const n of nodes)for(const q of n.req){const p=B[q];if(n.far.includes(q)||isHidden(p))continue;const on=has(n.id)&&has(q);const col=on?COL[n.c]:(n.t==='m'?'#af9160':n.all?'#2cc6b27a':'#4a4456');ed+=`<line x1="${p.x}" y1="${p.y}" x2="${n.x}" y2="${n.y}" stroke="${col}" stroke-width="${on?5:3}" ${n.all||n.t==='m'?'stroke-dasharray="10 8"':''} stroke-linecap="round"/>`}
+  for(const n of nodes){
+    const o=has(n.id),av=canBuy(n),lg=n.t==='l',col=lg?GOLD:COL[n.c];
+    const fill=o?col:(av?'#1e1b26':'#211e29'),stroke=o?'#f6efe2':(av?col:(lg?'#7a6532':'#4a4456')),sw=o?2.5:(av?4:2.5);
     const r=R[n.t]*(n.t==='a'||n.t==='l'?1.25:1)+(n.t==='k'?8:0);
     nd+=`<g class="nd${av?' av':''}" data-id="${n.id}">${n.id===sel?`<circle cx="${n.x}" cy="${n.y}" r="${r+9}" fill="none" stroke="#f6efe2" stroke-width="2.5" stroke-dasharray="4 5"/>`:''}${shape(n,fill,stroke,sw)}<circle cx="${n.x}" cy="${n.y}" r="${r+10}" fill="transparent"/></g>`;
-    lb+=`<text class="lbl${n.t==='e'||n.t==='r'?' e':''}" x="${n.x}" y="${n.y+r+21}" fill="${hid?'#7a6532':o?'#f6efe2':(av?col:(lg?'#b89a4e':'#8d8597'))}">${hid?'???':n.name}</text>`;
+    lb+=`<text class="lbl${n.t==='e'||n.t==='r'?' e':''}" x="${n.x}" y="${n.y+r+21}" fill="${o?'#f6efe2':(av?col:(lg?'#b89a4e':'#8d8597'))}">${n.name}</text>`;
   }
   const route=selectedRoute(sel);
   const links=[...(route?.edges||[])].map(edge=>{
     const [p,q]=edge.split('>').map(k=>B[k]);
+    if(isHidden(p)||isHidden(q))return '';
     return '<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="#ffe39a" stroke-width="7" stroke-linecap="round"/>';
   }).join('');
   sv.innerHTML=`<g>${ed}</g><g pointer-events="none">${links}</g><g>${nd}</g><g>${lb}</g>`;
@@ -165,11 +172,10 @@ function learnRoute(n){
 }
 function drawTreePanel(){
   const n=B[sel],o=has(n.id);
-  if(isHidden(n))$('#det').innerHTML=`<span class="tag" style="background:${GOLD}">Secret</span><h3>???</h3><p>Une compétence secrète se cache ici. Elle se révèle quand tu remplis ses conditions.</p><button class="act" disabled>Encore cachée</button>`;
-  else{
+  {
     const purchase=routePurchase(n);
-    const prerequisites=n.req.map(id=>B[id].name).join(n.all?' et ':' ou ');
-    const rq=n.req.length?'<p class="req">Nécessite : '+prerequisites+' ('+purchase.total+' ★)</p>':'';
+    const prerequisites=n.req.filter(id=>!isHidden(B[id])).map(id=>B[id].name).join(n.all?' et ':' ou ');
+    const rq=prerequisites?'<p class="req">Nécessite : '+prerequisites+' ('+purchase.total+' ★)</p>':'';
     let btn;
     if(G?.journal==='Arbre')btn=o?'<p>Acquise</p>':`<button data-pin="${n.id}">${S.pinned===n.id?'Retirer le repère':'Repérer cette compétence'}</button>`;
     else if(n.id==='root')btn=`<button class="act" disabled>Toujours acquis</button>`;
@@ -183,8 +189,10 @@ function drawTreePanel(){
   $('#reset').hidden=S.mode!=='facile'&&!S.test;$('#rev').hidden=$('#bonus').hidden=$('#allOn').hidden=!S.test;$('#modeNote').textContent=S.mode==='facile'?'Mode facile : tu peux réinitialiser tout l\'arbre quand tu veux. On ne retire pas une compétence seule.':'Mode difficile : tes choix sont définitifs, l\'arbre ne se réinitialise pas.';
   const b=budget(),s=spent();
   $('#ptsTxt').innerHTML=`${s} <small>/ ${b} points</small>`;
-  const totc=N.reduce((a,x)=>a+cost(x),0);
-  $('#count').textContent=`${S.owned.size-1} compétences débloquées sur ${N.length-1}. Tout l'arbre coûte ${totc} points. Étoiles gagnées : ${starCount()} (niveaux, zones libérées, coffres)${S.bonus?` + ${S.bonus} de test`:''}.`;
+  const nodes=visibleSkills();
+  const totc=nodes.reduce((a,x)=>a+cost(x),0);
+  const learned=nodes.filter(n=>has(n.id)).length-1;
+  $('#count').textContent=`${learned} compétences débloquées sur ${nodes.length-1}. L’arbre visible coûte ${totc} points. Étoiles gagnées : ${starCount()} (niveaux, zones libérées, coffres)${S.bonus?` + ${S.bonus} de test`:''}.`;
   $('#warn').hidden=s<=b;$('#warn').textContent=`Tu as dépensé ${s-b} point(s) de trop : retire des nœuds.`;
 }
 function renderLoadout(slotsSel,listSel,bagSel,potSel){
@@ -207,7 +215,7 @@ function loadoutClicks(e,after){
   else return;
   persist();after();
 }
-const renderTree=()=>{drawSkillTree();drawTreePanel();updBar();persist()};
+const renderTree=()=>{if(isHidden(B[sel])){sel='root';confirmId=null}drawSkillTree();drawTreePanel();updBar();persist()};
 $('#det').addEventListener('click',e=>{if(G?.journal)return;const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='ask'){confirmId=sel;renderTree();return}confirmId=null;if(a.dataset.act==='buy')learnRoute(B[sel]);if(a.dataset.act==='refund'&&canRefund(sel))S.owned.delete(sel);renderTree()});
 for(const s of ['#alist','#bag','#plist'])$(s).addEventListener('click',e=>loadoutClicks(e,renderTree));
 $('#reset').onclick=()=>{if(S.mode!=='facile')return;modal(`<h2>Réinitialiser l'arbre ?</h2><p>Toutes tes compétences sont retirées et tu récupères tous tes points.</p><div class="row"><button class="primary" data-m="doreset">Réinitialiser</button><button data-m="close">Annuler</button></div>`)};
@@ -2834,7 +2842,7 @@ const SPREAD=0.55;
    L'épée, l'arc et les dagues sont les armes principales ; la magie s'y ajoute en dégâts magiques. */
 const WLIST=['C','R','S','V'],WNAME={C:'Épée',R:'Arc',S:'Bâton',V:'Dagues',N:'Épée'},WMAIN={C:'sword',R:'bow',S:'staff',V:'dagger',N:'sword'};
 function classCounts(){const cnt={C:0,M:0,R:0,V:0,D:0};for(const id of S.owned){const n=B[id];if(n&&cnt[n.c]!==undefined)cnt[n.c]++}return cnt}
-function weaponsAvail(){const c=classCounts(),out=[];if(c.C)out.push('C');if(c.R)out.push('R');if((c.M&&has('M2'))||c.D)out.push('S');if(c.V)out.push('V');if(!out.length)out.push('N');return out}
+function weaponsAvail(){const c=classCounts(),out=[];if(c.C)out.push('C');if(c.R)out.push('R');if(has('M1')||(c.M&&has('M2'))||c.D)out.push('S');if(c.V)out.push('V');if(!out.length)out.push('N');return out}
 function weaponClass(){const av=weaponsAvail();if(S.weapon&&av.includes(S.weapon))return S.weapon;const c=classCounts(),prim=av.filter(k=>k==='C'||k==='R'||k==='V').sort((a,b)=>c[b]-c[a]);return prim[0]||av[0]}
 function rangedKind(){const w=weaponClass();return w==='R'?'rng':w==='S'?'mag':null}
 function meleeMain(){return WMAIN[weaponClass()]}
