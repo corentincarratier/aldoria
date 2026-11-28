@@ -1,5 +1,7 @@
 # Historique
 
+Pendant la charge d’un tir, l’archer conserve 70 % de sa vitesse de marche et le porteur du bâton 25 %.
+
 Au Hameau de Brune, Gaspard indique où mènent les trois routes pavées qui partent de la source.
 
 La première touche déclenche le flash et le passage du panneau de vie en combat avec moins de retard, sur le jeu officiel et dans Brune.

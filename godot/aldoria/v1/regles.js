@@ -3468,7 +3468,7 @@ function walkingInput(p,s){
   const ml=Math.hypot(mx,my);
   const current=riverCurrent(G.l,p);p.inWater=!!current;
   const inF=inForest(G.l,p);p.inForest=inF;p.inMarsh=inMarsh(G.l,p);p.inSand=!p.inMarsh&&inSand(G.l,p);p.sneak=keys.has('ShiftLeft')||keys.has('ShiftRight');
-  let spd=200*(!p.inMarsh&&G.l.rk!=='dirt'&&followsPath(p,G.l.roads,G.l.rw||96)?1.15:1)*(1+s.mv/100)*(p.buffs.shadow?1.5:1)*(G.l.cold?0.8:1)*(p.slow.t>0?1-p.slow.v:1)*(inF&&!has('D14')?(has('D1')?0.95:0.8):1)*(inF&&has('V11')?1.15:1)*(p.inMarsh?0.45:1)*(p.inSand?0.72:1)*(p.inWater?0.75:1)*(p.sneak?0.55:1)*(G.chg?0.5:1);
+  let spd=200*(!p.inMarsh&&G.l.rk!=='dirt'&&followsPath(p,G.l.roads,G.l.rw||96)?1.15:1)*(1+s.mv/100)*(p.buffs.shadow?1.5:1)*(G.l.cold?0.8:1)*(p.slow.t>0?1-p.slow.v:1)*(inF&&!has('D14')?(has('D1')?0.95:0.8):1)*(inF&&has('V11')?1.15:1)*(p.inMarsh?0.45:1)*(p.inSand?0.72:1)*(p.inWater?0.75:1)*(p.sneak?0.55:1)*(G.chg?.moveSpeedFactor ?? 1);
   return {mx,my,ml,spd,current};
 }
 function walkHero(p,{mx,my,ml,spd,current},dt){
@@ -3683,7 +3683,7 @@ function basicAttack(dt){
   G.atkCd=Math.max(0,G.atkCd-dt);
   const k=rangedKind();
   if(k){
-    if(G.mdown&&!G.chg&&G.atkCd<=0&&!busy)G.chg={t:0};
+    if(G.mdown&&!G.chg&&G.atkCd<=0&&!busy)G.chg={t:0,moveSpeedFactor:k==='rng'?0.70:0.25};
     if(G.chg){if(busy){G.chg=null;return}G.chg.t+=dt;if(!G.chg.fullCue&&chargeInfo().o>=1){G.chg.fullCue=true;playCue('fullCharge')}if(!G.mdown){fireShot(k,hv);G.atkCd=basicAttackInterval(k)}}
     return}
   if(G.mdown&&G.atkCd<=0&&!busy){
