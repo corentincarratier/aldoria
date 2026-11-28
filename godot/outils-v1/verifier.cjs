@@ -8,7 +8,7 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
     const page=await browser.newPage({viewport:{width:1000,height:700}});
     const errors=[];
     page.on('pageerror', e=>{errors.push(e.message);console.error(e.message)});
-    page.on('console', m=>{if(/SCRIPT ERROR|Parse Error|Invalid call|Invalid get index|ERROR:/.test(m.text())){console.error(m.text());errors.push(m.text())}});
+    page.on('console', m=>{if(m.type()==='error')console.error('Chrome',m.text());if(/SCRIPT ERROR|Parse Error|Invalid call|Invalid get index|ERROR:/.test(m.text())){console.error(m.text());errors.push(m.text())}});
     page.on('requestfailed', req=>console.error('Requête interrompue',req.url(),req.failure()));
     page.on('response', res=>{if(res.status()>=400)console.error(res.status(),res.url())});
     await page.goto(new URL('../../',url).href);
