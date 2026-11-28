@@ -55,6 +55,35 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
     });
     assert.ok(impact.touche,'le coup à l’épée doit toucher la cible');
     assert.ok(impact.avance.every(Boolean),'la marche et le temps doivent avancer à chaque image après le contact');
+    const terrainCombat=await game.evaluate(()=>{
+      const a=window.__aldoria,g=a.G,p=g.p;
+      const depart={x:p.x,y:p.y},zone=g.zid;
+      a.enterZone('1,6',{x:795,y:600});g.dlg=null;g.paused=false;
+      const t=a.terrain(g.l),sol=g.l._ter;
+      g.l._ter={...t,rivers:[],bridges:[],marsh:[],rocks:[],standingWater:[]};
+      const terrain=g.l._ter,point={x:795,y:600};
+      const slot=g.slots[0],cd=g.cds[0],resultats=[];
+      const refuse=id=>{
+        p.x=point.x;p.y=point.y;g.slots[0]=id;g.cds[0]=0;
+        a.cast(0,{x:p.x+120,y:p.y});
+        return p.x===point.x&&p.y===point.y&&g.cds[0]===0;
+      };
+      terrain.rivers=[{w:80,pts:[{...point,a:0}]}];
+      resultats.push(refuse('FO7'),refuse('V2'),refuse('SP'));
+      terrain.bridges=[{...point,w:800,len:120,ang:0}];
+      resultats.push(!refuse('FO7')&&p.x>point.x+300);
+      terrain.bridges=[];point.x-=80;
+      resultats.push(refuse('SP'));
+      terrain.rivers=[];
+      g.Z.push({softGround:true,...point,r:90,t:1,delay:0,dur:5});
+      resultats.push(refuse('FO7'),refuse('SP'),refuse('V2'));
+      g.Z.pop();terrain.marsh=[{x:800,y:600,r:2000}];
+      for(let x=300;x<1400;x+=60){point.x=x;if(a.inMarsh(g.l,point))break}
+      resultats.push(a.inMarsh(g.l,point)&&refuse('FO7')&&refuse('SP'));
+      g.l._ter=sol;g.slots[0]=slot;g.cds[0]=cd;a.enterZone(zone,depart);
+      return resultats;
+    });
+    assert.ok(terrainCombat.every(Boolean),'mobilité dans l’eau, sur le pont, en marais et dans les sables mouvants : '+terrainCombat);
     const art=await game.evaluate(async()=>{
       const b=window.aldoriaIllustrations;
       await b.ready;
