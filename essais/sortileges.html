@@ -952,7 +952,7 @@ const stageId=labQuery.get('scene');
 const actorScenes={duel:'Passe d’armes · garde',pounce:'Bond et morsure · loup',maul:'Frappe lourde · brute'};
 const potionScenes=['AL2','AL3','AL4','AL5','XP1','XP2'];
 const statusScenes={...actorScenes,venin:'Poison',mix:'Gel et poison',choc:'Collision contre un rocher'};
-const iceWakeScene=stageId==='GL6'&&labQuery.get('variante')==='sillage';
+const iceWakeScene=stageId==='GL6'&&labQuery.get('variante')!=='origine';
 let waitForPair=stageId==='GL6'&&labQuery.has('comparaison')&&window.parent!==window;
 if(waitForPair)window.addEventListener('message',event=>{
   if(event.source===window.parent&&event.origin===location.origin&&event.data==='aldoria-jouer-gl6')waitForPair=false;
@@ -995,7 +995,7 @@ function openStudio(){
     if(id!=='GL6'){stage.replaceChildren(stageFrame(id));return}
     const frames=[];
     const ready=[];
-    const figures=[['Pics d’origine',null],['Glace qui fend le sol','sillage']].map(([label,variant])=>{
+    const figures=[['Glace qui fend le sol','sillage'],['Pics d’origine','origine']].map(([label,variant])=>{
       const figure=document.createElement('figure'),caption=document.createElement('figcaption');
       const frame=stageFrame(id,variant,true);
       frame.title+=' · '+label;caption.textContent=label;
@@ -4233,7 +4233,14 @@ function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelR
 const gro=new ResizeObserver(()=>G&&resize());gro.observe(cv);
 goHome();
 if(stageId){
-  document.documentElement.classList.add('spell-stage');Object.assign(S,fresh('facile'));S.test=true;startWorld();prepareScene();
+  document.documentElement.classList.add('spell-stage');
+  assets.details.decode().then(()=>{
+    Object.assign(S,fresh('facile'));S.test=true;startWorld();prepareScene();
+  }).catch(()=>{
+    const message=document.createElement('p');
+    message.textContent='Chargement de la scène impossible. Recharge la page pour réessayer.';
+    document.body.replaceChildren(message);
+  });
 }else{
   $('#hTest').onclick();G.god=true;$('#studioReturn').onclick=openStudio;openStudio();
 }
