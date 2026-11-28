@@ -10,6 +10,12 @@ Dans l’export de Brune, le combattant a placé une deuxième frappe 0,90 s apr
 
 Thomas Vasseur décrit comment il ajuste les poses clés d’une arme dans *Dead Cells* pour rendre le geste lisible à la vitesse du jeu. Sur le Bastion, on lit le début de l’ouverture au déplacement latéral du bouclier et sa fin au passage du marteau devant lui. Les deux pièces suivent la même horloge que la résolution des coups. [Thomas Vasseur, animation de Dead Cells](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
 
+### Mesurer la fluidité du duel
+
+Avec le profil Élevé, le banc `node godot/partie-brune/mesurer-bastion.cjs` lance un vrai duel de Brune, laisse le combattant au repos, puis maintient l’attaque à portée du bouclier pendant 7,2 secondes. Il rapporte la cadence du monde, le 95ᵉ percentile et l’intervalle maximal entre deux dessins. Les intervalles où le Bastion et le joueur reçoivent un coup sont aussi mesurés séparément. L’option `--logiciel` reproduit le parcours sur SwiftShader.
+
+Sur un premier passage dans Chrome à 1000 × 720, l’export initial du Bastion donnait 30 FPS au repos et 27 en combat, avec une image de 361 ms. Sur le même parcours corrigé, on a relevé 60 FPS au repos et en combat, avec un maximum de 28 ms. Les chiffres varient avec la machine, le navigateur et son moteur de rendu. Dans *Factorio*, Kovarex décrit les à-coups que peut masquer un temps de calcul moyen satisfaisant. À Brune, la mesure conserve donc aussi le pire intervalle au moment précis où le bouclier s’ouvre. [Kovarex, The smooth FPS](https://www.factorio.com/blog/post/fff-70)
+
 ## Essayer la feinte et les renforts
 
 - **Feinte.** Dans *Comportements → Combat*, coche **Feinte** sur un archer et équipe un tir. Observe l’armement, le retrait marqué « Feinte », puis la préparation du tir suivant. Le faux départ ne produit aucun projectile ni dégât. Le joueur peut garder sa parade ou son esquive pour la véritable attaque.

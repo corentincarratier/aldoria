@@ -5,6 +5,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		atelier = JavaScriptBridge.eval("new URLSearchParams(location.search).get('atelier') === '1'")
 	if atelier:
+		Engine.max_fps = 30
 		get_window().content_scale_size = Vector2i(896,560)
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
