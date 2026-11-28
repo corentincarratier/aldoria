@@ -94,8 +94,8 @@ func exercise_moves(game, hero, straw) -> void:
 	check(game.hits == 1 and guard.recoil.x > 100.0,"Le garde doit accuser la frappe lourde.")
 	guard.set_physics_process(true)
 	var old_straw: Vector2 = straw.position
-	straw.position = Vector2(149,99)
-	hero.position = Vector2(184,99)
+	straw.position = Vector2(117,99)
+	hero.position = Vector2(152,99)
 	hero.gait.reset(hero.position,PI,hero.body.scale.x)
 	hero.swing(false,straw.position)
 	await frames(35)
@@ -151,11 +151,11 @@ func verify() -> void:
 	check(straw.hits == 1 and game.hits == 1, "La cible doit enregistrer l’impact.")
 	var rest: Vector2 = Vector2.LEFT.rotated(hero.facing) * 13.0
 	check(hero.hem.distance_to(rest) < 0.5, "La cape doit retomber après l’arrêt.")
-	hero.position = Vector2(98,208)
+	hero.position = Vector2(98,176)
 	key(KEY_Z, true)
 	await frames(40)
 	key(KEY_Z, false)
-	check(hero.position.y >= 182.0 and hero.position.y <= 185.0, "La margelle doit arrêter l’archer.")
+	check(hero.position.y >= 150.0 and hero.position.y <= 153.0, "La margelle doit arrêter l’archer.")
 	for point in [Vector2(190,99),Vector2(98,12),Vector2(12,99),Vector2(98,189)]:
 		check(game.valid_position(point), "Un passage autour du puits est bloqué.")
 	hero.begin_aim(straw.position)

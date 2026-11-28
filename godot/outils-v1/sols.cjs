@@ -31,6 +31,10 @@ const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
       const result=canvas.toDataURL('image/webp',0.77);
       delete zone._ground;return result;
     };window.__aldoria={`);
+    if(key==='GAME'&&process.argv[4]){
+      const render=require('../partie-brune/peindre-cour.cjs');
+      value=value.replace('window.__aldoria={',()=> 'window.peindreCour='+render.toString()+';window.__aldoria={');
+    }
     html=html.replace('/*ALDORIA_'+key+'*/',()=>value);
   }
   html=html.replace('/*ALDORIA_SETTINGS*/',()=> 'window.aldoriaSettings='+JSON.stringify({regions,balance,saves:{},moderator:false,paintGround:false})+';');
@@ -57,6 +61,12 @@ const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
       if(current&&fs.existsSync(file))continue;
       const data=await page.evaluate(k=>window.exportSol(k),id);
       fs.writeFileSync(file,Buffer.from(data.split(',')[1],'base64'));
+    }
+    if(process.argv[4]){
+      const images=await page.evaluate(()=>window.peindreCour());
+      for(const [name,data] of Object.entries(images)){
+        fs.writeFileSync(path.join(process.argv[4],name+'.webp'),Buffer.from(data.split(',')[1],'base64'));
+      }
     }
     fs.writeFileSync(stamp,digest);
   }finally{await browser.close()}

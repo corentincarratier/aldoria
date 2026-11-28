@@ -33,7 +33,7 @@ func _ready() -> void:
 	print("Cour de Brune prête.")
 
 func valid_position(p: Vector2) -> bool:
-	return p.is_finite() and Rect2(10,10,876,540).has_point(p) and p.distance_to(Vector2(98,99)) > 84.1 and not (p.x > 664 and p.y > 534 - (p.x-674) * 0.73)
+	return p.is_finite() and Rect2(10,10,876,540).has_point(p) and p.distance_to(Vector2(98,99)) > 52.1 and p.distance_to(Vector2(833,506)) > 58.1 and p.distance_to(Vector2(807,79)) > 58.1
 
 func save_position() -> void:
 	if archer.position.is_equal_approx(last_saved) or not valid_position(archer.position):

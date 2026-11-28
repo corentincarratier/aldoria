@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://cour.gd" id="1"]
 [ext_resource type="PackedScene" path="res://archer.tscn" id="2"]
@@ -13,7 +13,10 @@
 radius = 10.0
 
 [sub_resource type="CircleShape2D" id="well"]
-radius = 74.0
+radius = 42.0
+
+[sub_resource type="CircleShape2D" id="house"]
+radius = 48.0
 
 [sub_resource type="CircleShape2D" id="target"]
 radius = 14.0
@@ -40,8 +43,13 @@ vframes = 10
 position = Vector2(98,99)
 shape = SubResource("well")
 
-[node name="Maison" type="CollisionPolygon2D" parent="Pierre"]
-polygon = PackedVector2Array(674,544, 896,382, 896,560, 674,560)
+[node name="Maison" type="CollisionShape2D" parent="Pierre"]
+position = Vector2(833,506)
+shape = SubResource("house")
+
+[node name="Chaumiere" type="CollisionShape2D" parent="Pierre"]
+position = Vector2(807,79)
+shape = SubResource("house")
 
 [node name="Limites" type="CollisionPolygon2D" parent="Pierre"]
 build_mode = 1
