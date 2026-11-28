@@ -11,7 +11,10 @@ assert html.count(anchor) == 1, "Initialisation de l’export Godot introuvable"
 setup = """if (new URLSearchParams(location.search).get('atelier') !== '1') {
     const surface = document.getElementById('canvas');
     GODOT_CONFIG.canvasResizePolicy = 0;
+    surface.dataset.portrait = 'true';
     surface.width = surface.height = 96;
+    surface.style.opacity = '0';
+    document.body.style.backgroundColor = '#0b0a0f';
     surface.style.width = '100vw';
     surface.style.height = '100%';
     surface.style.position = 'fixed';

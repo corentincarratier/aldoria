@@ -2724,7 +2724,7 @@ function setWorldMap(open){
   joy=null;G.skillAim=null;G.chg=null;G.mdown=false;
 }
 addEventListener('keydown',e=>{
-  if(e.target.closest?.('.graphics')&&e.code!=='Escape')return;
+  if(e.target.closest?.('.graphics, #showFrameRate')&&e.code!=='Escape')return;
   if(workshop&&e.target.closest?.('#balance-form'))return;
   if(G&&G.invOpen){if(G.journal&&isMapKey(e)&&!e.repeat){closeInv();setWorldMap(true);return}if((e.code==='KeyE'||e.code==='Escape'||(G.armOpen&&e.code==='KeyF'))&&!e.repeat)closeInv();return}
   if(!G||!$('#scr-game').classList.contains('on')){if(e.code==='Escape'&&$('#scr-tree').classList.contains('on')&&G)closeTree();return}
@@ -3100,8 +3100,11 @@ function present(now){
   camera();
   if(graphics.fps){
     const period=1000/graphics.fps;
-    if(now+0.01<nextPaint && nextPaint-now<=period)return;
-    nextPaint=now+period-Math.max(0,now-nextPaint)%period;
+    // Une échéance manquée de 1 ms à 30 Hz ne doit pas coûter une image entière.
+    const early=nextPaint-now;
+    if(early>2 && early<=period)return;
+    if(!nextPaint || early>period || early<=-period)nextPaint=now;
+    nextPaint+=period;
   }else nextPaint=0;
   draw();
   if(!frameMeter.hidden){
@@ -3824,7 +3827,7 @@ window.aldoriaHost.advance = function(dt) {
     roll:p.roll?Math.min(1,p.roll.t/0.22):0, paused:G.paused||G.over||!!G.dlg};
 };
 window.addEventListener('blur',()=>{keys.clear();if(G){G.mdown=false;G.skillAim=null}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)saveNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){resetFrameMeter();if(G)saveNow()}});
 window.addEventListener('pagehide',()=>{if(G)saveNow()});
 if(workshop)openWorkshop();
 else if(window.aldoriaHost.moderator) $('#hTest').click();

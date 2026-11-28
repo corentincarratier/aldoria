@@ -11,6 +11,7 @@ config/features=PackedStringArray("4.4", "GL Compatibility")
 window/size/viewport_width=1150
 window/size/viewport_height=760
 window/stretch/mode="disabled"
+window/per_pixel_transparency/allowed.web=true
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

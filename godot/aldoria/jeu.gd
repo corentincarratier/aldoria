@@ -17,6 +17,7 @@ var awaiting_frame := false
 var elapsed := 0.0
 var bow_active := false
 var capture_pending := false
+var surface_portrait: Sprite2D
 var acteur
 var etait_en_visee := false
 var last_pos := Vector2.INF
@@ -63,6 +64,12 @@ func _ready() -> void:
 		web = JavaScriptBridge.get_interface("AldoriaGodot")
 		web_save = JavaScriptBridge.create_callback(_on_web_save)
 		web.mount(html, web_save)
+		if web.canCopyPortrait():
+			get_viewport().transparent_bg = true
+			surface_portrait = Sprite2D.new()
+			surface_portrait.centered = false
+			surface_portrait.texture = portrait.get_texture()
+			add_child(surface_portrait)
 	elif ClassDB.class_exists("WebView"):
 		desktop = ClassDB.instantiate("WebView")
 		desktop.full_window_size = true
@@ -217,6 +224,13 @@ func send_archer() -> void:
 	capture_pending = false
 	if not bow_active:
 		return
+	if surface_portrait != null:
+		if web.copyPortrait():
+			return
+		# Le navigateur ne fournit pas une image avec transparence.
+		surface_portrait.queue_free()
+		surface_portrait = null
+		get_viewport().transparent_bg = false
 	var pixels: Image = $PortraitArcher.get_texture().get_image()
 	if pixels == null:
 		return

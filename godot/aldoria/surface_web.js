@@ -32,6 +32,12 @@
       return JSON.stringify(host.tick(delta));
     },
     terrain(id,source,placement){frame?.contentWindow?.aldoriaHost?.terrain(id,source,JSON.parse(placement));},
+    canCopyPortrait(){
+      return canvas.dataset.portrait==='true' && canvas.getContext('webgl2')?.getContextAttributes()?.alpha===true;
+    },
+    copyPortrait(){
+      return frame?.contentWindow?.aldoriaHost?.copyPortrait(canvas) ?? false;
+    },
     outfit(data){frame?.contentWindow?.aldoriaHost?.outfit(data);},
     close(){observer?.disconnect();resizeObserver?.disconnect();frame?.remove();this.save=null;}
   };
