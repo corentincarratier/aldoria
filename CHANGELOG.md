@@ -1,6 +1,6 @@
 # Historique
 
-La version test 4 de Brune permet de relancer un duel contre un loup, un troll ou un archer, avec les statistiques V1 du profil choisi. Les trois profils peuvent adapter leur déplacement aux frappes de mêlée répétées.
+La [version test 4 de Brune](essais/godot-brune/?monstres=1) permet de créer, dupliquer et sauvegarder une rencontre de un à six monstres. Choisis une apparence, des comportements, des attaques et une éventuelle seconde phase. Rejoue la rencontre près du pont, dans le marais ou au milieu d’un incendie, puis examine en pause les observations et les décisions de chaque adversaire.
 
 Un monstre qui pare une attaque ordinaire de face bloque le coup et son effet élémentaire. Une véritable brise-garde ouvre une vulnérabilité pour les coups suivants.
 

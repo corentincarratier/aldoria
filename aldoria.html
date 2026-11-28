@@ -2509,12 +2509,19 @@ function footwork(e,dt){
   turnTo(e,Math.atan2(uy,ux),6,dt);return formation?.placing}
 function pickMove(e,feint){
   const p=enemyTarget(e),d=dist(e,p),D=e.d;let tot=0;const c=[];
-  for(const m in D.mv){const M=MV[m];if(!M)continue;if(!feint&&e.cd[m]>0)continue;if(d<M.rng[0]||d>M.rng[1]+e.r)continue;if(M.cond&&!M.cond(e))continue;
+  for(const m in D.mv){const M=MV[m];if(!M)continue;if((!feint||e.attackRules)&&e.cd[m]>0)continue;if(d<M.rng[0]||d>M.rng[1]+e.r)continue;if(M.cond&&!M.cond(e))continue;
     if(m==='howl'&&G.E.filter(o=>o.d.pack&&o.state==='hunt'&&o.hp>0).length<2)continue;
     if(DASHY.has(m)&&inForest(G.l,e))continue;
     if((DASHY.has(m)||ENEMY_BLINKS.has(m))&&movementBlockedAt(G.l,e.x,e.y))continue;
     if((m==='shot'||m==='fan'||m==='curve'||m==='throw')&&!los(e,p))continue;
-    let w=D.mv[m];if(m===e.lastM)w*=0.3;else if(m===e.lastM2)w*=0.7;
+    const rule=e.attackRules?.[m];
+    const mode=e.weaponMode;
+    if(mode==='melee'&&['shot','fan','curve'].includes(m) || mode==='ranged'&&['slash','combo','bite','rake','heavy'].includes(m))continue;
+    const equipped=mode||(D.ranged?'ranged':'melee');
+    if(rule&&(rule.when==='wounded'&&e.hp>=e.hpMax*.5 || rule.when==='opening'&&!(p.stun>0) ||
+        rule.when==='ranged'&&equipped!=='ranged' || rule.when==='melee'&&equipped!=='melee'))continue;
+    let w=D.mv[m]*(rule?.weight||1);
+    if(e.biasGuard&&m==='guard'||e.biasFast&&M.tell[0]<.4)w*=3;if(m===e.lastM)w*=0.3;else if(m===e.lastM2)w*=0.7;
     if(p.rollT>-0.8&&(m==='shot'||m==='heavy'||m==='mine'||m==='throw'))w*=1.6;
     if(m==='guard'&&p.swingT>0&&d<120)w*=2.5;
     if(m==='hop'&&d<70)w*=2;
@@ -2526,12 +2533,12 @@ function startAct(e,m,tell){
   if(observedEnemy(e)){const notes=fieldNotes(e.t);if(!notes.moves.includes(m))notes.moves.push(m)}
 
   const M=MV[m],k=e.rage?0.78:1;
-  const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k,lead:[0,0,0.15,0.3,0.45][ri(5)]};
+  const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
   a.ang=aimAt(e,a.lead);
   if(M.feint&&Math.random()<M.feint)a.feintAt=a.T*(0.45+Math.random()*0.35);
   if(m==='combo'||m==='rake')a.n=2+ri(3)+(e.finalPattern?1:0);
   if(m==='dashchain'){a.n=e.t==='maitre'&&e.hp<=e.hpMax*0.3?3+ri(2):1+ri(4);a.path=[]}
-  e.act=a;e.cd[m]=rr(M.cd)*(e.finalPattern?0.72:1);e.lastM2=e.lastM;e.lastM=m;
+  e.act=a;e.cd[m]=rr(M.cd)*(e.finalPattern?0.72:1)*(e.attackRules?.[m]?.cooldown||1);e.lastM2=e.lastM;e.lastM=m;
   if(m==='blink')a.fade=1;
 }
 function brain(e,dt){
@@ -2555,6 +2562,7 @@ function runAct(e,dt){
     if(a.m==='blink')e.alpha=Math.max(0.05,1-a.t/a.T);
     if(a.feintAt&&a.t>=a.feintAt){a.feintAt=0;
       if(Math.random()<0.6){const alt=pickMove(e,true);if(alt&&alt!==a.m&&MV[alt].rng[1]>=dist(e,G.p)-e.r){startAct(e,alt);e.act.T*=0.5;e.cd[a.m]=0.5;fx('txt',e.x,e.y-e.r-14,'feinte','#cfc6b4',0.7);return}}
+      if(e.attackRules&&(!e.d.mv.hop||e.cd.hop>0)){recover(a);return}
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
       if(G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
@@ -2880,7 +2888,7 @@ function hitE(e,base,el,o={}){
   const exposedBeforeHit=e.exposedUntil>G.t;
   const breaksGuard=heavy&&!o.basicMelee&&(!o.from?.basic||o.exec||o.from.heavyKb);
   if(e.guard&&breaksGuard){stagger(e,0.55);combatEvent('Garde brisée')}
-  else if(!o.unblockable&&e.guard&&!o.dot&&Math.abs(angD(Math.atan2(pp.y-e.y,pp.x-e.x),e.face))<1.15){fx('txt',e.x,e.y-e.r,'paré','#e8f2ff');if(el==='mel'&&e.act&&e.act.m==='guard'){e.guard=0;startAct(e,'slash',0.08+Math.random()*0.12)}return}
+  else if(!o.unblockable&&e.guard&&!o.dot&&Math.abs(angD(Math.atan2(pp.y-e.y,pp.x-e.x),e.face))<1.15){fx('txt',e.x,e.y-e.r,'paré','#e8f2ff');if(el==='mel'&&e.act&&e.act.m==='guard'&&(!e.attackRules||e.d.mv.slash&&e.cd.slash<=0)&&attackers()<2){e.guard=0;startAct(e,'slash',0.08+Math.random()*0.12)}return}
   const surprise=e.state!=='hunt'&&!o.dot&&!o.extra;
   let d=base*BASE*mult(el)*(1-(e.d.armor||0));let crit=o.crit||Math.random()*100<G.st.crit;if(crit&&!o.dot)d*=1+G.st.critDmg/100;
   if(has('AI10')&&e.slow.t>0&&(el==='air'))d*=1.25;

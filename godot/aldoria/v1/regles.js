@@ -1150,7 +1150,11 @@ function los(a,b){for(const k of allRocks(G.l)){if(k.kind==='water')continue;if(
 
 /* emplacements des ennemis d'une zone (toujours les mêmes) */
 function zoneFoes(z){
-  if(workshop&&z.id==='cour-brune')return [{t:workshop.config.enemy,x:830,y:670,face:Math.PI,idx:0}];
+  if(monsterLab && workshop.arena.zone===z.id){
+    const {x,y}=workshop.arena;
+    return workshop.lineup.map((p,idx)=>({t:p.base,profile:p,idx,x:x+150+Math.floor(idx/3)*75,y:y+[0,-65,65][idx%3],face:Math.PI}));
+  }
+  if(workshop&&!monsterLab&&z.id==='cour-brune')return [{t:workshop.config.enemy,x:830,y:670,face:Math.PI,idx:0}];
   if(z._foes)return z._foes;
   const rencontre=essai?.rencontre(z);if(rencontre)return z._foes=rencontre;
   const T=terrain(z),rnd=seeded(hashS(z.id)*13+5),out=[];
@@ -1258,19 +1262,29 @@ const BOSSK={hp:TUNING.boss_hp,dmg:TUNING.boss_damage};
 function spawnE(t,x,y,o={}){
   const base=ET[t],k=t==='clone'?{hp:1,dmg:1}:base.boss?BOSSK:tierK(G.l);
   const d={...base,hp:base.hp*k.hp*G.hk,dmg:base.dmg*k.dmg};
-  if(workshop&&G.zid==='cour-brune'&&t===workshop.config.enemy&&o.idx===0){
+  if(workshop&&!monsterLab&&G.zid==='cour-brune'&&t===workshop.config.enemy&&o.idx===0){
     const {enemyHp,enemyDamage,enemyXp}=workshop.config;
     Object.assign(d,{hp:enemyHp,dmg:enemyDamage,xp:enemyXp});
   }
+  const profile=o.profile?structuredClone(o.profile):null;
+  if(profile)Object.assign(d,{r:base.r*profile.size/100,reach:profile.reach,hp:profile.hp,dmg:profile.damage,xp:profile.xp,spd:profile.speed,
+    el:profile.element,fly:profile.fly,armor:profile.armor/100,det:profile.detection,swim:profile.swim,pack:profile.modules.includes('pack'),mv:Object.fromEntries(profile.moves.map(m=>[m,base.mv[m]||1]))});
   const e={t,d,x,y,hx:x,hy:y,hp:d.hp,hpMax:d.hp,r:d.r,cd:{},slow:{v:0,t:0},stun:0,freeze:0,root:0,blind:0,dot:[],shield:0,
     face:o.face||0,homeFace:o.face||0,lookTo:o.face||0,lookT:Math.random()*2,idle:o.idle||'post',px:o.px||x,py:o.py||y,leg:0,
     state:'idle',sus:0,act:null,foot:'hold',footT:0,sd:Math.random()<0.5?1:-1,think:Math.random()*0.5,idx:o.idx};
+  e.behaviors=profile?.modules||referenceProfiles[t]?.modules;
+  if(profile){
+    e.labProfile=profile;e.attackRules=profile.rules;e.team='atelier';e.stages=profile.stages.slice();
+    if(profile.phaseAt)e.stages.unshift({trigger:'health',value:profile.phaseAt,moves:profile.phaseMoves});
+  }
   const roll=seeded(hashS(G.l.id+':'+t+':'+(o.idx??Math.round(x)))) ;
   e.personality=['prudent','audacieux','protecteur'][Math.floor(roll()*3)];
-  e.cunning=0.65+roll()*0.7;e.leader=!!o.leader;
+  if(profile)e.personality=e.behaviors.includes('protector')?'protecteur':e.behaviors.includes('caution')?'prudent':'neutre';
+  e.cunning=0.65+roll()*0.7;e.leader=!profile&&!!o.leader;
   e.sleeping=!d.boss&&!e.leader&&roll()<0.18;
-  e.ambush=!e.sleeping&&!d.boss&&inForest(G.l,e)&&roll()<0.65;
+  e.ambush=(!profile||e.behaviors.includes('ambush'))&&!e.sleeping&&!d.boss&&inForest(G.l,e)&&roll()<0.65;
   if(e.leader){e.hp=e.hpMax=d.hp=Math.round(d.hp*1.2);d.dmg*=1.12}
+  if(profile&&e.behaviors.includes('ambush')&&inForest(G.l,e)){e.sleeping=false;e.ambush=true}
   for(const m in d.mv)e.cd[m]=0.6+Math.random()*2.4;
   G.E.push(e);return e}
 
@@ -1315,30 +1329,20 @@ for(const [name,base,ov] of [
 ])ET[name]={...ET[base],...ov};
 for(const [id,stats] of Object.entries(BALANCE.enemies))Object.assign(ET[id],stats);
 const monsterLab = window.aldoriaSettings.monsterWorkshop;
-const referenceProfiles = {
-  loup:{name:'Loup',response:'flank'},
-  brute:{name:'Troll',response:'in'},
-  archere:{name:'Archer',response:'out'}
-};
-// Transient observations belong to the actor and disappear when the encounter ends.
-const combatMemory = new WeakMap();
-function observeCombat(e,target,visible){
-  if(!visible || target!==G.p || !referenceProfiles[e.t])return;
-  let memory=combatMemory.get(e);
-  if(!memory){memory={swings:[],swinging:false};combatMemory.set(e,memory)}
-  const swinging=target.swingT>0;
-  if(swinging&&!memory.swinging){
-    memory.swings=memory.swings.filter(time=>G.t-time<5).slice(-2);
-    memory.swings.push(G.t);
+const referenceProfiles=MonsterAI.profiles;
+function perceiveCombat(kind, direction){
+  const target=G.p;
+  if(target.buffs.invis || target.buffs.shadow)return;
+  for(const actor of G.E){
+    if(!actor.behaviors || actor.hp<=0 || actor.state!=='hunt' || actor.blind>0 || actor.sleeping)continue;
+    if(!sees(actor,target)||!los(actor,target))continue;
+    if(kind==='retreat' && Math.cos(direction-Math.atan2(target.y-actor.y,target.x-actor.x))<0.65)continue;
+    MonsterAI.observe(actor,kind,G.t);
   }
-  memory.swinging=swinging;
 }
-function tacticalResponse(e){
-  const memory=combatMemory.get(e);
-  if(!memory || memory.swings.length<2 || G.t-memory.swings.at(-2)>5 || e.lostSight>0)return null;
-  return referenceProfiles[e.t].response;
-}
+const monsterRoster=monsterLab?[MonsterEditor.create('loup',ET)]:[];
 const workshop = window.aldoriaSettings.workshop ? {
+  arena:MonsterAI.arenas.court,lineup:[],
   classes: {
     R: {name:'Archer', entry:'R1', weapon:'R'},
     C: {name:'Combattant', entry:'C1', weapon:'C'},
@@ -1361,7 +1365,7 @@ const factions={
   loup:'meute',loup_neige:'meute du givre',garde:'couronne',garde_lance:'couronne',garde_arc:'couronne',maitre:'couronne',roi:'couronne',
   pirate:'équipage',pirate_arc:'équipage',capitaine:'équipage',pillard:'pillards',pillard_arc:'pillards',brak:'pillards'
 };
-function allies(a,b){return (factions[a.t]||a.t)===(factions[b.t]||b.t)}
+function allies(a,b){if(a.team||b.team)return !!a.team&&a.team===b.team;return (factions[a.t]||a.t)===(factions[b.t]||b.t)}
 function emitNoise(x,y,radius){
   G.noise={x,y,radius,until:G.t+0.7,zone:G.zid};
 }
@@ -1400,12 +1404,12 @@ function aggro(e,silent){
   if(!silent)fx('txt',e.x,e.y-e.r-16,'!','#ff8a3a',0.9);
   for(const o of G.E){if(o===e||o.hp<=0||o.state==='hunt')continue;const dd=dist(o,e);
     if(o.state==='raid')continue;
-    if(allies(e,o)&&dd<(e.d.pack?520:e.leader?490:280))investigate(o,e);
+    if(!e.behaviors?.includes('solitary')&&!o.behaviors?.includes('solitary')&&allies(e,o)&&dd<(e.d.pack?520:e.leader?490:280))investigate(o,e);
   }
 }
 function lose(e){
   e.state='search';e.act=null;e.guard=0;e.sus=0;e.lostSight=0;
-  e.last=e.lastSeen||{x:e.x,y:e.y};e.searchT=5+Math.min(6,dist(e,e.last)/Math.max(1,e.d.spd*0.6));
+  e.last=e.lastSeen||{x:e.x,y:e.y};e.searchT=(e.behaviors?.includes('tenacious')?8:5)+Math.min(6,dist(e,e.last)/Math.max(1,e.d.spd*0.6));
   e.searchLook=0;
 }
 function enemyTarget(e){return G.illusion&&sees(e,G.illusion)?G.illusion:G.p}
@@ -1448,6 +1452,14 @@ function pickFoot(e,d){
   e.footT=0.45+Math.random()*1.2;if(Math.random()<0.4)e.sd=-e.sd;
   if(e.foot==='erratic'){const a=Math.random()*6.283;e.ev={x:Math.cos(a),y:Math.sin(a)}}}
 function formationTarget(e,p){
+  if(e.behaviors?.includes('follow')||e.behaviors?.includes('support')){
+    const lead=G.E.find(o=>o.hp>0&&o.state==='hunt'&&allies(e,o)&&!o.behaviors?.includes('support'));
+    if(lead&&lead!==e&&dist(e,lead)<380){
+      const angle=Math.atan2(lead.y-p.y,lead.x-p.x);
+      const offset=e.behaviors.includes('support')?145:55;
+      return {x:lead.x+Math.cos(angle)*offset,y:lead.y+Math.sin(angle)*offset+e.sd*35};
+    }
+  }
   if(['garde','garde_lance','garde_arc'].includes(e.t)){
     if(!e.post){
       const entry=passages(G.l).filter(pa=>pa.open).map(pa=>entryOf(G.l,pa)).sort((a,b)=>dist(e,a)-dist(e,b))[0];
@@ -1484,9 +1496,21 @@ function formationTarget(e,p){
 function footwork(e,dt){
   const p=enemyTarget(e),D=e.d,d=dist(e,p)||1;e.footT-=dt;if(e.footT<=0){
     pickFoot(e,d);
-    const response=tacticalResponse(e);
-    if(response)e.foot=response;
-    e.tacticalReason=response?'Frappes de mêlée répétées observées':'Distance et formation';
+    if(e.behaviors && !e.lostSight){
+      const pack=e.behaviors.includes('pack')?G.E.filter(o=>o.hp>0&&o.state==='hunt'&&o.behaviors?.includes('pack')&&allies(o,e)&&dist(o,e)<360):[];
+      const rank=pack.indexOf(e),habit=p===G.p?MonsterAI.habit(e,G.t):'';
+      if(e.behaviors.includes('versatile')){
+        if(habit==='shot')e.weaponMode='melee';
+        else if(habit==='melee')e.weaponMode='ranged';
+        else e.weaponMode=d<100?'melee':'ranged';
+      }
+      const choices=MonsterAI.decide(e,{opening:p.stun>0,recentlyHit:G.t-e.impact?.time<1.5,
+        blocked:e.behaviors.includes('tactical')&&!los(e,p),surprise:e.behaviors.includes('unpredictable')&&Math.random()<.4,distance:d,near:D.pref[0],far:D.pref[1],habit,packIndex:rank,packSize:pack.length});
+      e.foot=choices[0].action;
+      if(rank>0)e.sd=rank%2?1:-1;
+      if(monsterLab)e.role=rank>0?'Flanc':pack.length>1?'Front':D.ranged?'Soutien':'Libre';
+      if(monsterLab){e.choices=choices;e.habit=habit}
+    }
   }
   const ux=(p.x-e.x)/d,uy=(p.y-e.y)/d,want=(D.pref[0]+D.pref[1])/2;let vx=0,vy=0,k=1;
   switch(e.foot){
@@ -1500,22 +1524,28 @@ function footwork(e,dt){
   const threat=G.fires.find(f=>dist(f,e)<f.r+100);
   const wounded=e.hp<e.hpMax*0.35;
   const friend=e.personality==='protecteur'&&G.E.find(o=>o!==e&&allies(o,e)&&o.hp>0&&o.hp<o.hpMax*0.4&&dist(o,e)<240);
-  if(!D.boss&&threat&&D.el!=='feu'){vx=e.x-threat.x;vy=e.y-threat.y;k=1.25}
-  else if(friend){vx=(friend.x+p.x)/2-e.x;vy=(friend.y+p.y)/2-e.y;k=1}
-  else if(!D.boss&&wounded&&e.personality==='prudent'){vx=-ux;vy=-uy;k=0.8}
-  else if(formation){vx=formation.x-e.x;vy=formation.y-e.y;k=Math.hypot(vx,vy)>12?0.95:0}
-  else if((e.rangedHits||0)>=2&&e.cunning>0.95){
+  let priorityReason='';
+  if(!D.boss&&threat&&D.el!=='feu'){priorityReason='Éviter le feu';vx=e.x-threat.x;vy=e.y-threat.y;k=1.25}
+  else if(friend){priorityReason='Protéger un allié';vx=(friend.x+p.x)/2-e.x;vy=(friend.y+p.y)/2-e.y;k=1}
+  else if(!D.boss&&wounded&&e.personality==='prudent'){priorityReason='Repli de prudence';vx=-ux;vy=-uy;k=0.8}
+  else if(formation){priorityReason='Tenir la formation';vx=formation.x-e.x;vy=formation.y-e.y;k=Math.hypot(vx,vy)>12?0.95:0}
+  else if((e.rangedHits||0)>=2&&(e.behaviors?e.behaviors.includes('cover'):e.cunning>0.95)){
     const cover=terrain(G.l).rocks.find(r=>r.kind!=='water'&&dist(r,e)<190);
-    if(cover){const away=Math.atan2(cover.y-p.y,cover.x-p.x);
+    if(cover){priorityReason='Prendre couvert';const away=Math.atan2(cover.y-p.y,cover.x-p.x);
       vx=cover.x+Math.cos(away)*(cover.r+e.r+5)-e.x;vy=cover.y+Math.sin(away)*(cover.r+e.r+5)-e.y;k=1}
     else{vx=-uy*e.sd+ux*0.5;vy=ux*e.sd+uy*0.5;k=1}
   }
   const bridge=cantSwim(e)&&riverBetween(e,p)&&bridgeNear(e,320);
-  if(bridge){vx=bridge.x-e.x;vy=bridge.y-e.y;k=1}
+  if(bridge){priorityReason='Traverser au pont';vx=bridge.x-e.x;vy=bridge.y-e.y;k=1}
+  if(!bridge&&e.behaviors?.includes('avoidMud')&&inMarsh(G.l,e)){
+    const ground=terrain(G.l).marsh.find(m=>dist(e,m)<m.r);
+    if(ground){priorityReason='Rejoindre le bord du marais';vx=e.x-ground.x;vy=e.y-ground.y;k=1}
+  }
   const L=Math.hypot(vx,vy);
   const sp=(wounded?0.82:1)*(e.personality==='audacieux'?1.12:1)*e.d.spd*(e.slow.t>0?1-e.slow.v:1)*(G.global.slowT>0?1-G.global.slow:1)*(G.l.cold?0.8:1)*(inForest(G.l,e)?0.8:1)*(inMarsh(G.l,e)?0.4:inSand(G.l,e)?0.75:1);
   if(e.root<=0){
-    const pursuing=!bridge&&d>D.pref[1]&&!e.d.fly&&!los(e,p);
+    const pursuing=!priorityReason&&d>D.pref[1]&&!e.d.fly&&!los(e,p);
+    if(monsterLab)e.tacticalReason=priorityReason||(pursuing?'Chercher un passage':e.choices?.[0]?.reason);
     if(pursuing||(e.foot==='in'&&vx===ux&&vy===uy))enemyWalk(G.l,e,p,sp*dt);
     else if(L>0.01&&k>0){
       const reach=L>2?L:Math.min(d,110);
@@ -1525,42 +1555,77 @@ function footwork(e,dt){
   turnTo(e,Math.atan2(uy,ux),6,dt);return formation?.placing}
 function pickMove(e,feint){
   const p=enemyTarget(e),d=dist(e,p),D=e.d;let tot=0;const c=[];
-  for(const m in D.mv){const M=MV[m];if(!M)continue;if(!feint&&e.cd[m]>0)continue;if(d<M.rng[0]||d>M.rng[1]+e.r)continue;if(M.cond&&!M.cond(e))continue;
+  for(const m in D.mv){const M=MV[m];if(!M)continue;if((!feint||e.attackRules)&&e.cd[m]>0)continue;if(d<M.rng[0]||d>M.rng[1]+e.r)continue;if(M.cond&&!M.cond(e))continue;
     if(m==='howl'&&G.E.filter(o=>o.d.pack&&o.state==='hunt'&&o.hp>0).length<2)continue;
     if(DASHY.has(m)&&inForest(G.l,e))continue;
     if((DASHY.has(m)||ENEMY_BLINKS.has(m))&&movementBlockedAt(G.l,e.x,e.y))continue;
     if((m==='shot'||m==='fan'||m==='curve'||m==='throw')&&!los(e,p))continue;
-    let w=D.mv[m];if(m===e.lastM)w*=0.3;else if(m===e.lastM2)w*=0.7;
+    const rule=e.attackRules?.[m];
+    const mode=e.weaponMode;
+    if(mode==='melee'&&['shot','fan','curve'].includes(m) || mode==='ranged'&&['slash','combo','bite','rake','heavy'].includes(m))continue;
+    const equipped=mode||(D.ranged?'ranged':'melee');
+    if(rule&&(rule.when==='wounded'&&e.hp>=e.hpMax*.5 || rule.when==='opening'&&!(p.stun>0) ||
+        rule.when==='ranged'&&equipped!=='ranged' || rule.when==='melee'&&equipped!=='melee'))continue;
+    let w=D.mv[m]*(rule?.weight||1);
+    if(e.biasGuard&&m==='guard'||e.biasFast&&M.tell[0]<.4)w*=3;if(m===e.lastM)w*=0.3;else if(m===e.lastM2)w*=0.7;
     if(p.rollT>-0.8&&(m==='shot'||m==='heavy'||m==='mine'||m==='throw'))w*=1.6;
     if(m==='guard'&&p.swingT>0&&d<120)w*=2.5;
     if(m==='hop'&&d<70)w*=2;
     c.push([m,w]);tot+=w}
   if(!feint){const pass=D.boss?0.6:1.2;c.push([null,pass]);tot+=pass}
   let x=Math.random()*tot;for(const [m,w] of c){x-=w;if(x<=0)return m}return null}
-function aimAt(e,lead){const p=enemyTarget(e);if(p!==G.p)lead=0;return Math.atan2(p.y+(G.pvy||0)*lead-e.y,p.x+(G.pvx||0)*lead-e.x)}
+function aimAt(e,lead){const p=e.behaviors&&e.lostSight>0&&e.lastSeen?e.lastSeen:enemyTarget(e);if(p!==G.p)lead=0;return Math.atan2(p.y+(G.pvy||0)*lead-e.y,p.x+(G.pvx||0)*lead-e.x)}
 function startAct(e,m,tell){
   if(observedEnemy(e)){const notes=fieldNotes(e.t);if(!notes.moves.includes(m))notes.moves.push(m)}
 
   const M=MV[m],k=e.rage?0.78:1;
-  const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k,lead:[0,0,0.15,0.3,0.45][ri(5)]};
+  const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
   a.ang=aimAt(e,a.lead);
   if(M.feint&&Math.random()<M.feint)a.feintAt=a.T*(0.45+Math.random()*0.35);
   if(m==='combo'||m==='rake')a.n=2+ri(3)+(e.finalPattern?1:0);
   if(m==='dashchain'){a.n=e.t==='maitre'&&e.hp<=e.hpMax*0.3?3+ri(2):1+ri(4);a.path=[]}
-  e.act=a;e.cd[m]=rr(M.cd)*(e.finalPattern?0.72:1);e.lastM2=e.lastM;e.lastM=m;
+  e.act=a;e.cd[m]=rr(M.cd)*(e.finalPattern?0.72:1)*(e.attackRules?.[m]?.cooldown||1);e.lastM2=e.lastM;e.lastM=m;
   if(m==='blink')a.fade=1;
 }
 function brain(e,dt){
   const p=G.p,D=e.d;
-  if(D.boss&&e.hp<e.hpMax*0.3&&!e.finalPattern){
+  if(D.boss&&!e.finalPattern&&MonsterAI.phaseReady(e,'health',30,{})){
     e.finalPattern=true;combatEvent(D.n+' · Dernier assaut');
     for(const move of Object.keys(D.mv))e.cd[move]=Math.min(e.cd[move],0.45);
   }
-  if(e.act){runAct(e,dt);return}
+  const stage=e.stages?.[(e.phase||1)-1];
+  if(stage&&MonsterAI.phase(e,{
+    time:G.t,alliesLost:stage.trigger==='allies'?G.duel?.actors.filter(a=>a!==e&&a.hp<=0).length:0,
+    nearFire:stage.trigger==='fire'&&G.fires.some(f=>dist(e,f)<f.r+100)
+  })){
+    stagger(e,0.65);playCue('critical');fx('txt',e.x,e.y-e.r-20,'Phase '+e.phase+' · ouverture',GOLD,0.9);
+    return;
+  }
+  if(e.act){
+    const charging=e.act.m==='charge'&&e.act.ph==='go';
+    const prevX=e.x,prevY=e.y;
+    runAct(e,dt);
+    if(charging&&e.behaviors&&e.act?.ph==='rec'&&Math.hypot(e.x-prevX,e.y-prevY)<D.spd*dt&&
+      nearRock(G.l,e,8)){
+      stagger(e,.65);playCue('hit');fx('txt',e.x,e.y-e.r-16,'Charge arrêtée',GOLD,.8);
+    }
+    return;
+  }
+  if(e.behaviors&&e.lostSight>0){
+    if(e.lastSeen&&e.root<=0)enemyWalk(G.l,e,e.lastSeen,D.spd*dt);
+    return;
+  }
   if(footwork(e,dt))return;
-  e.think-=dt;if(e.think>0)return;e.think=0.12+Math.random()*0.4;
-  if(!D.boss&&attackers()>=2)return;
-  const m=pickMove(e);if(m)startAct(e,m)}
+  e.think-=dt;if(e.think>0)return;e.think=(e.labProfile?e.labProfile.reaction/1000:0.12+Math.random()*0.4)*(e.behaviors?.includes('impulsive') ? 0.65 : 1);
+  if(!D.boss&&attackers()>=2){if(monsterLab)e.attackReason='Deux alliés attaquent déjà';return}
+  if(e.behaviors?.includes('patient')&&!MonsterAI.habit(e,G.t)&&!(enemyTarget(e).stun>0)&&D.pref[0]>dist(e,enemyTarget(e))){if(monsterLab)e.attackReason='Temporiser';return}
+  if(e.behaviors){
+    const threat=enemyTarget(e);
+    e.biasGuard=e.behaviors.includes('defensive')&&threat.swingT>0;
+    e.biasFast=e.behaviors.includes('opportunist')&&threat.stun>0;
+  }
+  if(monsterLab)e.attackReason='Attendre la portée ou la récupération';
+  const m=pickMove(e);if(m){if(monsterLab)e.attackReason=MonsterAI.moves[m]||m;startAct(e,m)}}
 function recover(a,lo=0.25,hi=0.7){a.ph='rec';a.t=0;a.T=lo+Math.random()*(hi-lo)}
 function runAct(e,dt){
   const a=e.act;a.t+=dt;
@@ -1571,6 +1636,7 @@ function runAct(e,dt){
     if(a.m==='blink')e.alpha=Math.max(0.05,1-a.t/a.T);
     if(a.feintAt&&a.t>=a.feintAt){a.feintAt=0;
       if(Math.random()<0.6){const alt=pickMove(e,true);if(alt&&alt!==a.m&&MV[alt].rng[1]>=dist(e,G.p)-e.r){startAct(e,alt);e.act.T*=0.5;e.cd[a.m]=0.5;fx('txt',e.x,e.y-e.r-14,'feinte','#cfc6b4',0.7);return}}
+      if(e.attackRules&&(!e.d.mv.hop||e.cd.hop>0)){recover(a);return}
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
       if(G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
@@ -1616,7 +1682,20 @@ function exec(e,a){
     case 'shot':eShot(e,ang,540,1,{arrow:1});recover(a,0.15,0.5);break;
     case 'snare':eShot(e,ang,600,0.7,{arrow:1,slow:0.6});recover(a,0.2,0.5);break;
     case 'fan':{const n=3+ri(3),sp=0.15+Math.random()*0.15,skip=Math.random()<0.45?ri(n):-1;for(let i=0;i<n;i++){if(i===skip)continue;eShot(e,ang+(i-(n-1)/2)*sp,D.mag?360:480,0.8,{arrow:!D.mag})}recover(a);break}
-    case 'howl':{fx('ring',e.x,e.y,90,'#cfc6b4');const T=0.25+Math.random()*0.35;for(const o of G.E)if(o.d.pack&&o.hp>0&&o.state==='hunt'&&dist(o,e)<520&&!o.act&&!inForest(G.l,o)&&!movementBlockedAt(G.l,o.x,o.y)){startAct(o,'leap',T+0.2);o.cd.leap=2.5+Math.random()*2}recover(a,0.2,0.4);break}
+    case 'howl':{
+      fx('ring',e.x,e.y,90,'#cfc6b4');
+      const delay=0.45+Math.random()*0.35;
+      for(const ally of G.E){
+        if(attackers()>=2)break;
+        if(ally===e||!allies(e,ally)||!ally.d.pack||!ally.d.mv.leap||ally.hp<=0||ally.act||
+          ally.state!=='hunt'||ally.stun>0||ally.freeze>0||ally.root>0||ally.cd.leap>0)continue;
+        const target=enemyTarget(ally),range=dist(ally,target);
+        if(dist(ally,e)>520||!sees(ally,target)||range<MV.leap.rng[0]||range>MV.leap.rng[1]+ally.r||
+          inForest(G.l,ally)||movementBlockedAt(G.l,ally.x,ally.y))continue;
+        if(ally.attackRules?.leap?.when&&ally.attackRules.leap.when!=='always')continue;
+        startAct(ally,'leap',delay);
+      }
+      recover(a,0.2,0.4);break}
     case 'curve':{const n=e.rage||Math.random()<0.35?2:1;for(let i=0;i<n;i++){const w=(i?-1:1)*(Math.random()<0.5?-1:1)*(0.9+Math.random()*1.1);eShot(e,ang-w*0.45,300,1,{curve:w,curveT:0.9+Math.random()*0.3,r:9})}recover(a,0.2,0.6);break}
     case 'mine':{const n=2+ri(2)+(e.rage?1:0);for(let i=0;i<n;i++){const an=Math.random()*6.283,r=110+Math.random()*90,x=p.x+Math.cos(an)*r,y=p.y+Math.sin(an)*r,w=0.6+Math.random()*1.5;
         G.P.push({x,y,vx:0,vy:0,r:9,dmg:D.dmg,from:'e',life:w+2,mag:1,col:'#c59bff',src:e.t,owner:e,wait:w,spd:520,mine:1});fx('ring',x,y,22,'#c59bff')}recover(a,0.3,0.7);break}
@@ -1897,7 +1976,7 @@ function hitE(e,base,el,o={}){
   const exposedBeforeHit=e.exposedUntil>G.t;
   const breaksGuard=heavy&&!o.basicMelee&&(!o.from?.basic||o.exec||o.from.heavyKb);
   if(e.guard&&breaksGuard){stagger(e,0.55);combatEvent('Garde brisée')}
-  else if(!o.unblockable&&e.guard&&!o.dot&&Math.abs(angD(Math.atan2(pp.y-e.y,pp.x-e.x),e.face))<1.15){fx('txt',e.x,e.y-e.r,'paré','#e8f2ff');if(el==='mel'&&e.act&&e.act.m==='guard'){e.guard=0;startAct(e,'slash',0.08+Math.random()*0.12)}return}
+  else if(!o.unblockable&&e.guard&&!o.dot&&Math.abs(angD(Math.atan2(pp.y-e.y,pp.x-e.x),e.face))<1.15){fx('txt',e.x,e.y-e.r,'paré','#e8f2ff');if(el==='mel'&&e.act&&e.act.m==='guard'&&(!e.attackRules||e.d.mv.slash&&e.cd.slash<=0)&&attackers()<2){e.guard=0;startAct(e,'slash',0.08+Math.random()*0.12)}return}
   const surprise=e.state!=='hunt'&&!o.dot&&!o.extra;
   let d=base*BASE*mult(el)*(1-(e.d.armor||0));let crit=o.crit||Math.random()*100<G.st.crit;if(crit&&!o.dot)d*=1+G.st.critDmg/100;
   if(has('AI10')&&e.slow.t>0&&(el==='air'))d*=1.25;
@@ -1940,9 +2019,12 @@ function killE(e){if(e.dummy){e.hp=e.hpMax;return}G.kills++;e.hp=0;if(!e.summone
   if(!e.summoned&&!G.E.some(o=>o!==e&&o.hp>0&&o.state==='hunt'))G.finishSlow=0.26;
   const xp=Math.round((e.d.xp||0)*(e.d.boss?1:1+TUNING.enemy_xp_per_tier*(encounterTier(G.l)-1)));
   gainXp(xp);
-  if(G.duel?.target===e&&G.zid==='cour-brune'){
-    S.pts+=workshop.config.enemyStars;
-    finishWorkshopDuel('Victoire',xp);
+  if(G.duel?.actors.includes(e)&&!G.duel.result){
+    G.duel.xp+=xp;
+    if(G.duel.actors.every(actor=>actor.hp<=0)){
+      S.pts+=workshop.config.enemyStars;
+      finishWorkshopDuel('Victoire',G.duel.xp);
+    }
   }else setTimeout(()=>G&&checkCleared(),0);
   if(e.state!=='hunt')for(const o of G.E)if(o!==e&&o.hp>0&&o.state!=='hunt'&&o.state!=='raid'&&dist(o,e)<480){o.alert=1;o.sus=Math.max(o.sus,0.25);o.lookTo=Math.atan2(e.y-o.y,e.x-o.x);if(o.state==='idle')o.state='sus';fx('txt',o.x,o.y-o.r-16,'?','#ffe9a0',0.8)}fx('die',e.x,e.y,e.r,e.d.col);for(let i=0;i<6;i++){const a=Math.random()*6.28,v=60+Math.random()*120;G.F.push({type:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:e.d.col,t:0,dur:0.5})}
   if(has('FE10')&&e.dot.some(d=>d.el==='feu'&&d.t>0))for(const o of G.E)if(o!==e&&dist(o,e)<90)hitE(o,1.2,'feu',{dot:true});
@@ -2229,12 +2311,14 @@ function cast(i,fromChan,lockedTarget){
   }
   const atTarget=a.k==='zone';
   if(id!=='GL6'&&a.k!=='target')G.F.push({type:'skillMotion',id,x:atTarget?tx:startX,y:atTarget?ty:startY,endX:p.x,endY:p.y,angle:ang,t:0,dur:a.k==='buff'||a.k==='spin'?a.dur:a.k==='global'?.85:.42});
+  perceiveCombat('spell/'+id);
   playCue('spell');G.cds[i]=a.cd*(1-G.st.cdr/100);
 }
 function usePotion(i){
   if(!G||G.over||G.paused)return;const id=G.bag[i];if(!id||G.bagUsed[i])return;
   if(has('AL9')&&!G.usedFreePot){G.usedFreePot=true}else G.bagUsed[i]=true;
   const k=has('AL7')?1.5:1,p=G.p,ap=aimPoint(),ang=Math.atan2(ap.y-p.y,ap.x-p.x),dd=Math.min(400,Math.hypot(ap.x-p.x,ap.y-p.y)),tx=p.x+Math.cos(ang)*dd,ty=p.y+Math.sin(ang)*dd;
+  if(id==='AL3'||id==='XP2')perceiveCombat('heal');
   if(id==='AL3'){heal(G.st.hpMax*0.4*k);fx('ring',p.x,p.y,40,'#57b36a')}
   if(id==='XP1'){p.buffs.invis=4*k;fx('ring',p.x,p.y,50,'#a371f7');say('Élixir d\'ombre : tu es invisible',2)}
   if(id==='XP2'){G.cds=[0,0,0];heal(G.st.hpMax*0.25*k);fx('ring',p.x,p.y,60,'#f2c14e');say('Tonique des étoiles : capacités rechargées',2)}
@@ -2262,7 +2346,7 @@ function enemyWalk(l,e,goal,step){
        (nav.path.length&&!clear(e,nav.path[0]))){
       const cell=28,queue=[{x:e.x,y:e.y,parent:null}],seen=new Set(['0,0']);
       let best=queue[0];
-      for(let i=0;i<queue.length;i++){
+      for(let i=0;i<queue.length && i<384;i++){
         const cur=queue[i];
         if(dist(cur,goal)<dist(best,goal))best=cur;
         if(clear(cur,goal)){best=cur;break}
@@ -2283,7 +2367,10 @@ function enemyWalk(l,e,goal,step){
   }else e.detour=null;
   const dx=target.x-e.x,dy=target.y-e.y,d=Math.hypot(dx,dy);
   if(d){const k=Math.min(step/d,1);e.x+=dx*k;e.y+=dy*k}
-  if(e.detour&&d<=step)e.detour.path.shift();
+  if(e.detour&&d<=step){
+    e.detour.path.shift();
+    if(!e.detour.path.length)e.detour=null;
+  }
 }
 
 function steer(l,o,dx,dy,step){const r=o.r||(o.c&&o.c.r)||12;let nx=o.x+dx*step,ny=o.y+dy*step;
@@ -2750,6 +2837,7 @@ function updateDodgeMeter(remaining){
 function roll(){const p=G.p;if(p.rollCd>0||p.stun>0||p.chan||p.root>0)return;if(movementBlockedAt(G.l,p.x,p.y)){say('Impossible d’esquiver sur ce terrain.',1.2);return}
   let mx=0,my=0;if(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp'))my--;if(keys.has('KeyS')||keys.has('ArrowDown'))my++;if(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft'))mx--;if(keys.has('KeyD')||keys.has('ArrowRight'))mx++;
   if(joy){mx=joy.dx;my=joy.dy}let a=Math.hypot(mx,my)>0.1?Math.atan2(my,mx):p.face;
+  perceiveCombat('retreat',a);
   p.perfectRoll=false;p.roll={a,t:0.22};p.rollT=0.3;p.inv=Math.max(p.inv,0.3);p.rollCd=DODGE_RECHARGE;updateDodgeMeter(p.rollCd);for(let q=0;q<6;q++)G.F.push({type:'smk',x:p.x,y:p.y+10,vx:(Math.random()-0.5)*60,vy:(Math.random()-0.5)*30,col:'#b9b0a0',s:5,t:0,dur:0.45})}
 
 /* inventaire (touche A) : torche et potions */
@@ -2891,29 +2979,39 @@ function openWorkshop(){
   keys.clear();
   const cfg=workshop.config;
   const number=(name,label,min,max,step=1)=>`<label>${label}<input name="${name}" type="number" min="${min}" max="${max}" step="${step}" value="${cfg[name]}" required></label>`;
-  const results=workshop.results.map(r=>`<tr title="${referenceProfiles[r.config.enemy].name} : ${r.config.enemyHp} PV, ${r.config.enemyDamage} dégâts · Héros : ${r.config.heroHp} PV de base · Sorts ×${r.config.spellPower}"><td>${r.role}</td><td>${r.level}</td><td>${r.result}</td><td>${r.time.toFixed(1)} s</td><td>${r.hits}</td><td>${r.hp}/${r.maxHp}</td><td>${r.xp} XP · ${r.stars} ★</td></tr>`).join('');
+  const results=workshop.results.map(r=>`<tr title="${r.lineup} · Héros : ${r.config.heroHp} PV de base · Sorts ×${r.config.spellPower}"><td>${r.role}</td><td>${r.level}</td><td>${r.result}</td><td>${r.time.toFixed(1)} s</td><td>${r.hits}</td><td>${r.hp}/${r.maxHp}</td><td>${r.xp} XP · ${r.stars} ★</td></tr>`).join('');
   modal(`<h2>${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</h2>
     <p class="help">Cour de Brune · ${monsterLab?'Essai de comportement.':'Duel contre un troll.'} La classe de départ est offerte. Le niveau fixe le budget d’étoiles des autres compétences.</p>
-    ${monsterLab&&G?.duel?.target?`<p>Dernière décision de déplacement · ${G.duel.target.foot} · ${G.duel.target.tacticalReason||'En observation'}</p>`:''}
     <form id="balance-form">
+      ${monsterLab?'<section id="monster-editor"></section>':''}
+      ${monsterLab?`<label>Terrain <select name="arena">${Object.entries(MonsterAI.arenas).map(([id,a])=>`<option value="${id}" ${(cfg.arena||'court')===id?'selected':''}>${a.name}</option>`).join('')}</select></label>
+      <label><input type="checkbox" name="debug" ${cfg.debug?'checked':''}>Afficher les décisions et les détours</label>
+      <label><input type="checkbox" name="slow" ${cfg.slow?'checked':''}>Ralenti × 0,25</label>`:''}
       <div class="balance-grid">
-        ${monsterLab?`<label>Monstre<select name="enemy">${Object.entries(referenceProfiles).map(([id,p])=>`<option value="${id}" ${cfg.enemy===id?'selected':''}>${p.name}</option>`).join('')}</select></label>`:''}
         <label>Classe<select name="role">${Object.entries(workshop.classes).map(([id,c])=>`<option value="${id}" ${id===cfg.role?'selected':''}>${c.name}</option>`).join('')}</select></label>
         ${number('level','Niveau de départ',1,99)}
         ${number('heroHp','PV de base du héros',1,100000)}
-        ${number('enemyHp','PV du monstre',1,100000)}
-        ${number('enemyDamage','Dégâts de base du monstre',0,10000,.1)}
-        ${number('enemyXp','XP du monstre',0,10000)}
+        ${monsterLab?'':number('enemyHp','PV du monstre',1,100000)}
+        ${monsterLab?'':number('enemyDamage','Dégâts de base du monstre',0,10000,.1)}
+        ${monsterLab?'':number('enemyXp','XP du monstre',0,10000)}
         ${number('enemyStars','Étoiles du monstre',0,1000)}
         ${number('spellPower','Puissance des sorts (×)',0,10,.05)}
       </div>
       <div class="balance-grid" id="balance-loadout"></div>
       <p data-balance-error role="alert" class="help"></p>
       <div class="row"><button type="submit" class="primary">${G?'Relancer le combat':'Lancer le combat'}</button>
+        ${monsterLab&&G?.duel&&!G.duel.result?'<button type="button" data-step>Avancer d’une image</button>':''}
         ${G&&!G.over&&!G.duel?.result?'<button type="button" data-m="resume">Reprendre</button>':''}</div>
     </form>
     ${results?`<div class="balance-results"><table><caption>Derniers duels</caption><thead><tr><th>Classe</th><th>Niv.</th><th>Issue</th><th>Temps</th><th>Coups reçus</th><th>PV</th><th>Gains</th></tr></thead><tbody>${results}</tbody></table></div>`:''}`);
   const form=$('#balance-form');
+  if(monsterLab)form.querySelector('[data-step]')?.addEventListener('click',()=>{
+    if(!G?.duel||G.duel.result)return;
+    G.paused=false;
+    update(1/30);
+    if(!G.duel?.result){G.paused=true;draw();openWorkshop();document.querySelector('[data-step]')?.focus()}
+  });
+  if(monsterLab)MonsterEditor.mount(form.querySelector('#monster-editor'),monsterRoster,ET,G?.duel?.actors||[]);
   const draft={...workshop.loadouts};
   const renderLoadout=()=>{
     const role=form.elements.role.value;
@@ -2921,12 +3019,6 @@ function openWorkshop(){
     $('#balance-loadout').innerHTML=Array.from({length:4},(_,i)=>`<label>Sort ${i+1}<select name="spell${i}"><option value="">Vide</option>${active.map(n=>`<option value="${n.id}" ${draft[role][i]===n.id?'selected':''}>${n.name}</option>`).join('')}</select></label>`).join('');
   };
   form.addEventListener('change',event=>{
-    if(monsterLab&&event.target.name==='enemy'){
-      const profile=ET[event.target.value];
-      form.elements.enemyHp.value=profile.hp;
-      form.elements.enemyDamage.value=profile.dmg;
-      form.elements.enemyXp.value=profile.xp;
-    }
     if(event.target===form.elements.role)renderLoadout();
     else if(event.target.name.startsWith('spell')){
       draft[form.elements.role.value]=Array.from({length:4},(_,i)=>form.elements['spell'+i].value);
@@ -2942,8 +3034,8 @@ function startWorkshopDuel(event){
   const form=event.currentTarget;
   const values=new FormData(form);
   const role=values.get('role'),preset=workshop.classes[role];
-  const cfg={...workshop.config,role,enemy:monsterLab?values.get('enemy'):'brute'};
-  for(const field of form.querySelectorAll('input[type=number]'))cfg[field.name]=field.valueAsNumber;
+  const cfg={...workshop.config,role};
+  for(const field of form.querySelectorAll('.balance-grid > label > input[type=number]'))cfg[field.name]=field.valueAsNumber;
   const slots=Array.from({length:4},(_,i)=>values.get('spell'+i)||null);
   const builds=new Set(['root',preset.entry]);
   for(const id of new Set(slots.filter(Boolean))){
@@ -2951,6 +3043,7 @@ function startWorkshopDuel(event){
     if(route)for(const node of route.nodes)builds.add(node);
   }
   const error=$('[data-balance-error]');
+  if(monsterLab){try{monsterRoster.forEach(MonsterEditor.validate)}catch(err){error.textContent=err.message;return}}
   if(slots.filter(Boolean).some(id=>!builds.has(id))||
       [...builds].some(id=>!reqOk(B[id],builds)||B[id].excl.some(cls=>[...builds].some(other=>B[other].c===cls))||builds.has(SKILL_CHOICES[id]))){
     error.textContent='Ces sorts ne peuvent pas être équipés ensemble.';
@@ -2966,18 +3059,35 @@ function startWorkshopDuel(event){
     error.textContent=`Ces compétences coûtent ${required} étoiles. Au niveau ${cfg.level}, tu en as ${stars}.`;
     return;
   }
+  if(monsterLab){
+    if(new Set(monsterRoster.map(p=>p.id)).size!==monsterRoster.length){error.textContent='Chaque monstre doit avoir un identifiant distinct.';return}
+    cfg.arena=values.get('arena');
+    workshop.arena=MonsterAI.arenas[cfg.arena];
+    workshop.lineup=structuredClone(monsterRoster);
+    cfg.slow=values.get('slow')==='on';
+    cfg.debug=values.get('debug')==='on';
+  }
   workshop.config=cfg;
   workshop.loadouts[role]=slots;
   const state=fresh('facile');
-  Object.assign(state,{test:true,lvl:cfg.level,pts:stars,zone:'cour-brune',
-    pos:{x:680,y:670},spawn:{z:'cour-brune',x:175,y:355},owned:builds,slots,weapon:preset.weapon});
+  Object.assign(state,{test:true,lvl:cfg.level,pts:stars,zone:workshop.arena.zone,
+    pos:{x:workshop.arena.x,y:workshop.arena.y},spawn:{z:'cour-brune',x:175,y:355},owned:builds,slots,weapon:preset.weapon});
   for(const key of Object.keys(S))delete S[key];
   Object.assign(S,state);
   keys.clear();joy=null;mouse.on=false;
   startWorld();
+  if(monsterLab){
+    pushOut(G.l,G.p);
+    for(const actor of G.E)pushOut(G.l,actor);
+    if(cfg.arena==='fire'){
+      const grove=terrain(G.l).forests[0];
+      if(grove)igniteForest(grove,grove.x,grove.y);
+    }
+    if(cfg.arena==='fog')G.totalFog=4;
+  }
   const target=G.E[0];
-  G.duel={target,hits:0,startStars:stars};
-  aggro(target,true);
+  G.duel={target,actors:G.E.slice(),hits:0,xp:0,startStars:stars};
+  for(const actor of G.duel.actors)if(!actor.behaviors?.includes('passive')&&!actor.ambush)aggro(actor,true);
   closeModal();
   cv.focus();
 }
@@ -2987,6 +3097,7 @@ function finishWorkshopDuel(result,xp){
   if(duel.result)return;
   duel.result=result;
   workshop.results.unshift({
+    lineup:monsterLab?duel.actors.map(e=>referenceProfiles[e.t].name).join(' + '):'Troll',
     role:workshop.classes[workshop.config.role].name,level:workshop.config.level,
     result,time:G.t,hits:duel.hits,config:{...workshop.config},hp:Math.max(0,Math.ceil(G.p.hp)),maxHp:G.st.hpMax,
     xp,stars:S.pts-duel.startStars
@@ -2996,7 +3107,7 @@ function finishWorkshopDuel(result,xp){
 }
 
 function togglePause(){if(!G||G.over)return;G.paused=!G.paused;G.pauseMenu=G.paused;
-  if(G.paused){saveNow();modal(`<h2>Pause</h2>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?'<button data-m="workshop">Atelier d’équilibrage</button>':''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
+  if(G.paused){saveNow();modal(`<h2>Pause</h2>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
   else{closeModal();last=performance.now();window.aldoriaHost.clockActive = true}}
 function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false}
 function closeModal(){$('#modal').hidden=true}
@@ -3154,7 +3265,6 @@ function update(dt){
     if(e.state==='hunt'){
       const target=enemyTarget(e);
       const visible=sees(e,target);
-      observeCombat(e,target,visible);
       if(visible){e.lostSight=0;e.lastSeen={x:target.x,y:target.y}}
       else if((e.lostSight=(e.lostSight||0)+edt)>0.35)lose(e);
     }
@@ -3166,7 +3276,7 @@ function update(dt){
     if(e.stun>0||e.freeze>0){if(e.act&&e.act.ph!=='rec'){e.act=null;e.guard=0;e.alpha=1}continue}
     if(e.d.boss&&!e.rage&&e.hp<e.hpMax*(e.t==='maitre'?0.65:0.5)&&e.state==='hunt'){e.rage=1;e.shield=1;say(`${e.d.n.split(',')[0]} entre en furie !`,2.4);fx('ring',e.x,e.y,90,'#ff3a3a');if(BOSSTALK[e.t])bubble(e,BOSSTALK[e.t].rage)}
     if(recoiling||e.iceWallUntil>G.t)continue;
-    if(e.t==='sanglier'){
+    if(e.t==='sanglier'||e.behaviors?.includes('territory')){
       const home={x:e.hx,y:e.hy};
       if(e.state==='hunt'&&dist(p,home)>330){e.state='return';e.act=null;e.sus=0}
       if(e.state==='return'){
@@ -3180,7 +3290,7 @@ function update(dt){
     if(e.state==='raid'){raidAI(e,edt);clampW(e);pushOut(G.l,e);continue}
     if(e.state!=='hunt'){
       if(!G.totalFog)hearNearby(e);
-      const sight=enemyTarget(e),v=sees(e,sight);if(v){e.sus+=edt*v*(e.state==='search'?2.2:1);e.lookTo=Math.atan2(sight.y-e.y,sight.x-e.x);if(e.state==='idle')e.state='sus';if(e.sus>=0.55)aggro(e)}
+      const sight=enemyTarget(e),v=sees(e,sight);if(v){e.sus+=edt*v*(e.state==='search'?2.2:1);e.lookTo=Math.atan2(sight.y-e.y,sight.x-e.x);if(e.state==='idle')e.state='sus';if(e.sus>=(e.behaviors?.includes('assault') ? 0.38 : 0.55)&&!e.behaviors?.includes('passive'))aggro(e)}
       else{e.sus=Math.max(0,e.sus-edt*0.35);if(e.state==='sus'&&e.sus<=0)e.state='idle'}
       if(e.state!=='hunt'){idleMove(e,edt);clampW(e);continue}}
     if(cantSwim(e)&&riverBetween(e,p)&&!bridgeNear(e,320)){lose(e);idleMove(e,edt);clampW(e);continue}
@@ -3296,14 +3406,14 @@ function basicAttack(dt){
     return}
   if(G.mdown&&G.atkCd<=0&&!busy){
     const W=WPN[meleeMain()]||WPN.sword,ap=aimPoint(),an=Math.atan2(ap.y-p.y,ap.x-p.x),me=magEl();p.face=an;
-    playCue('swing');G.atkCd=basicAttackInterval(k,W);p.swingT=0.18;p.swing=(p.swing||0)+1;
+    perceiveCombat('melee');playCue('swing');G.atkCd=basicAttackInterval(k,W);p.swingT=0.18;p.swing=(p.swing||0)+1;
     for(const e of G.E.slice())if(e.hp>0&&dist(e,p)<W.r+e.r&&Math.abs(angD(Math.atan2(e.y-p.y,e.x-p.x),an))<W.half+0.15){const landed=hitE(e,W.dmg*(hv?2:1),'mel',{basicMelee:!hv,exec:p.sneak,push:W.kb,px:p.x,py:p.y});if(landed&&me&&e.hp>0)hitE(e,W.dmg*0.45,me,{extra:true})}
     hitVillagersArc(p.x,p.y,W.r,an,W.half+0.15,BASE*W.dmg*0.8);
     if(has('W3')&&p.swing%3===0)for(const e of G.E)if(dist(e,p)<120)hitE(e,0.6,'mel');
     fx('slash',p.x,p.y,W.r,me?elCol(me):'#efe7d8',0.25);G.F.at(-1).ang=an}}
 function fireShot(k,hv){
   emitNoise(G.p.x,G.p.y,310);
-  const p=G.p,s=G.st,ci=chargeInfo();G.chg=null;if(!ci)return;playCue(k==='mag'?'spell':'bow');
+  const p=G.p,s=G.st,ci=chargeInfo();G.chg=null;if(!ci)return;perceiveCombat('shot');playCue(k==='mag'?'spell':'bow');
   const ap=aimPoint(),base=Math.atan2(ap.y-p.y,ap.x-p.x),an=base+(Math.random()*2-1)*ci.h;p.face=base;
   const me=magEl(),el=k==='mag'?staffEl():k==='rng'?'rng':'feu',col=k==='mag'?(mageElement().k?G.prof.pcol:'#7bd66b'):me?elCol(me):k==='rng'?'#ec8f3a':'#7bd66b';
   const power=(0.85+0.5*ci.fo)*(1+0.8*ci.o)*(hv?2:1)*(k==='mag'?1.3:1),full=ci.o>=1,spd=820+ci.o*380,range=shotRange(k,ci.o);
@@ -3668,6 +3778,17 @@ function drawEnemy(c,e){
   const d=e.d,r=e.r,a=e.act;let x=e.x,y=e.y,f=e.face||0;
   let alpha=e.alpha??1;if(d.ghost&&!(a&&(a.ph==='go'||a.m==='slash'||a.m==='combo')))alpha=Math.min(alpha,e.state==='hunt'?0.45:0.3);
   c.save();c.globalAlpha=alpha;
+  if(monsterLab&&workshop.config.debug&&e.labProfile){
+    c.save();c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='#171521';c.lineWidth=3;
+    const label=e.labProfile.name+' · '+(e.tacticalReason||e.state);
+    c.strokeText(label,x,y-r-38);c.fillText(label,x,y-r-38);
+    if(e.detour?.path.length){
+      c.beginPath();c.moveTo(x,y);
+      for(const point of e.detour.path)c.lineTo(point.x,point.y);
+      c.strokeStyle='#8bd8cf';c.lineWidth=1.5;c.stroke();
+    }
+    c.restore();
+  }
   if(e.leader){
     c.save();c.translate(x,y-r-39);c.lineWidth=1.6;c.strokeStyle='#f5d894';c.fillStyle=factions[e.t]==='équipage'?'#924a38':factions[e.t]==='couronne'?'#354d88':'#386b54';
     c.beginPath();c.moveTo(-8,-4);c.lineTo(8,-4);c.lineTo(8,7);c.lineTo(0,12);c.lineTo(-8,7);c.closePath();c.fill();c.stroke();
@@ -3697,16 +3818,19 @@ function drawEnemy(c,e){
   if(e.rt>0)sw=-0.55;
   if(tell){if(a.m==='heavy'||a.m==='slam')sw=-0.75*k;else if(a.m==='slash'||a.m==='combo'||a.m==='rake'||a.m==='bite')sw=-0.45*k;else if(a.m==='thrust'||a.m==='lunge'||a.m==='leap')sw=-0.4*k;else if(a.m==='sweep')sw=-0.6*k}
   else if(a&&a.ph==='go')sw=1;else if(a&&a.ph==='rec'&&a.t<0.15)sw=1-a.t/0.15;
-  const L={...lookOf(e.t)};if(e.freeze>0)L.col='#bfefff';
+  const skin=e.labProfile?.skin||e.t;
+  const L={...lookOf(skin)};if(e.freeze>0)L.col='#bfefff';
   if(e.impact && G.t-e.impact.time<0.13){L.col='#ff373a';c.shadowColor=e.impact.col;c.shadowBlur=8}
+  if(e.weaponMode==='melee'&&!L.beast)L.main='dagger';
+  else if(e.weaponMode==='ranged'&&!L.beast)L.main='bow';
   const pull=L.main==='bow'&&tell?k:0;
   const glow=tell?1:0.35+0.2*Math.sin(G.t*4+x),walk=(e.x+e.y)*0.09;
   c.save();
   if(e.freeze>0)c.filter='saturate(.4) brightness(1.3)';
   else if(e.impact&&G.t-e.impact.time<.10)c.filter='brightness(1.4) saturate(1.3)';
-  const illustrated=BRUNE.animal(e.t)&&BRUNE.beast(c,e.t,x,y,r,f,sw,e,G.t);
+  const illustrated=BRUNE.animal(skin)&&BRUNE.beast(c,skin,x,y,r,f,sw,e,G.t);
   if(!illustrated&&L.beast)ART.beast(c,L.beast,x,y,L.beast==='bird'||L.beast==='griffon'?r*0.85:r,f,{walk,col:L.col,swing:sw,open:tell||a&&a.ph==='go'});
-  else if(!illustrated&&!essai?.dessinerGarde(c,e,x,y,f,sw,G.t))ART.humanoid(c,x,y,r,f,{...L,paintBody:paintedCostume(e.t,sw,e,G.t),swing:sw,pull,glow,walk,flut:Math.sin(G.t*7+x)*2,lw:d.boss?2.6:1.4,edge:d.boss?'#000':'#0b0a0dcc'});
+  else if(!illustrated&&!essai?.dessinerGarde(c,e,x,y,f,sw,G.t))ART.humanoid(c,x,y,r,f,{...L,paintBody:paintedCostume(skin,sw,e,G.t),swing:sw,pull,glow,walk,flut:Math.sin(G.t*7+x)*2,lw:d.boss?2.6:1.4,edge:d.boss?'#000':'#0b0a0dcc'});
   c.restore();c.shadowBlur=0;
   if(tell&&a.t<0.12&&!d.ghost){c.beginPath();c.arc(x+Math.cos(f)*r*0.6,y+Math.sin(f)*r*0.6-2,3,0,7);c.fillStyle='#ffffff';c.fill()}
   if(e.shield>0){c.beginPath();c.arc(x,y,r+7,0,7);c.strokeStyle=GOLD;c.lineWidth=3;c.stroke()}
@@ -3761,7 +3885,7 @@ const gro=new ResizeObserver(()=>G&&resize());gro.observe(cv);
 goHome();
 // Godot cadence la simulation. La carte et les menus conservent leurs commandes V1.
 window.aldoriaHost.advance = function(dt) {
-  if(G && !G.paused && !G.over && window.aldoriaHost.clockActive) loop(last + 1000 * dt);
+  if(G && !G.paused && !G.over && window.aldoriaHost.clockActive) loop(last + 1000 * dt * (monsterLab&&workshop.config.slow?0.25:1));
   const active = !!G && $('#scr-game').classList.contains('on');
   if(!active) return {active:false};
   const p=G.p, look=heroLook(G.prof), bow=look.main==='bow';

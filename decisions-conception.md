@@ -208,3 +208,9 @@ Ancien prototype (campagne) : https://claude.ai/artifact/LRSWNr171GdSHs15FMrKAp
 - Roblox est une piste privilégiée pour expérimenter, Godot et un moteur web restent des options. Aucun moteur définitif, budget, publication publique ou calendrier n'est arrêté. Favoriser ressources gratuites/licences vérifiées, outils IA déjà disponibles et GitHub comme référence commune. L'utilisateur autorise l'usage de son ordinateur pour Roblox Studio, pas pour modifier la V1.
 - [Proposition] La sélection du 28 novembre (réactions élémentaires eau/feu/glace/foudre, combat technique et IA, HUD, arbre et builds, exploration, météo, villages et réputation, quêtes, profil/carte/bestiaire, équipement, compagnons, art/audio, rejouabilité, coopération, paramètres et outils concepteur) constitue un catalogue de pistes à préciser individuellement, pas un ordre de réalisation ni une validation de leurs paramètres.
 - [Validé] Une petite expérience de test 3D indépendante est autorisée : Hameau de Brune simplifié, forêt, rivière, première personne, combat, sort de feu et interactions élémentaires, premiers ennemis et HUD. Aucun effet sur le code, la publication ou la progression de la V1. La V2 complète reste reportée.
+
+## Atelier des monstres et profils de référence
+
+**[Validé]** Le loup, le troll et l’archer servent de profils de travail. L’apparence, les comportements, les capacités et le répertoire d’attaques se règlent séparément. Les fiches créées en modérateur restent des essais jusqu’à leur intégration explicite dans le monde.
+
+**[Proposition]** À Brune, comparer deux loups puis trois : celui de front occupe la cible, les autres cherchent ses flancs et les survivants redistribuent les rôles. Comparer ensuite un troll et un archer près du pont du Gué. Les choix observés et leurs causes se consultent en pause. Le plafond V1 reste de deux attaques ordinaires simultanées. Les seuils, répertoires et pondérations des profils restent expérimentaux.

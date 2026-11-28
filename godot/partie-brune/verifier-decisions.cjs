@@ -1,0 +1,32 @@
+// Décisions reproductibles ; le parcours Web vérifie leur raccord à la cour et aux contrôles.
+const {readFileSync}=require('node:fs');
+const {runInNewContext}=require('node:vm');
+const assert=require('node:assert/strict');
+const fsPath=require('node:path');
+const src=readFileSync(fsPath.join(__dirname,'../aldoria/v1/monstres.js'),'utf8');
+const ai=runInNewContext(src+'\nMonsterAI');
+const actor={foot:'hold',behaviors:['counter','versatile'],hp:100,hpMax:100};
+const scene={distance:160,near:60,far:100,packIndex:0,packSize:1};
+function choice(habit){return ai.decide(actor,{...scene,habit})[0].action}
+for(const [time,kind] of [[1,'shot'],[2,'shot'],[3,'melee'],[4,'melee']])ai.observe(actor,kind,time);
+assert.equal(ai.habit(actor,4),'melee');
+assert.equal(choice(ai.habit(actor,4)),'out');
+assert.equal(choice('shot'),'in');
+assert.equal(choice('spell/GL6'),'strafe');
+assert.equal(choice('retreat'),'in');
+assert.equal(choice('heal'),'in');
+assert.equal(ai.habit(actor,10),'');
+for(let i=0;i<200;i++)ai.observe(actor,'shot',15+i*.01);
+assert.ok(actor.observations.length<=12);
+const pack={...actor,behaviors:['pack']};
+assert.equal(ai.decide(pack,{...scene,packIndex:2,packSize:3})[0].action,'flank');
+assert.equal(ai.decide(pack,{...scene,packIndex:0,packSize:1})[0].action,'hold');
+const boss={hp:40,hpMax:100,stages:[{trigger:'health',value:50,moves:['slam']},{trigger:'fire',value:1,moves:['throw']}],cd:{},d:{mv:{bite:2}},act:{ph:'tell'}};
+assert.equal(ai.phase(boss,{}),false);
+boss.act=null;
+assert.equal(ai.phase(boss,{}),true);
+assert.deepEqual(Object.keys(boss.d.mv),['bite','slam']);
+assert.equal(ai.phase(boss,{}),false);
+assert.equal(ai.phase(boss,{nearFire:true}),true);
+assert.equal(boss.phase,3);
+console.log('DECISIONS_HABITUDES_REPLI_GROUPE_PHASE_OK');

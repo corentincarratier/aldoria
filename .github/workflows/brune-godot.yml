@@ -57,6 +57,8 @@ jobs:
         run: |
           cd "$GITHUB_WORKSPACE"
           python3 -m http.server 8090 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          node godot/partie-brune/verifier-decisions.cjs
+          NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-monstres.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-equilibrage.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/brune/outils/verifier-web.cjs "$RUNNER_TEMP"
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier.cjs
