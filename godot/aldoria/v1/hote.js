@@ -60,13 +60,10 @@ window.aldoriaHost = {
   copyPortrait(surface){
     // Remplacer aussi les pixels transparents de la pose précédente.
     ink.globalCompositeOperation='copy';
-    ink.drawImage(surface,0,0);
-    ink.globalCompositeOperation='source-over';
-    if(!this.archerReady){
-      const pixels=ink.getImageData(0,0,96,96).data;
-      if(pixels[3]!==0 || !pixels.some((v,i)=>i%4===3 && v>192))return false;
-      this.archerReady=true;
-    }
+    try { ink.drawImage(surface,0,0); }
+    catch { return false; }
+    finally { ink.globalCompositeOperation='source-over'; }
+    this.archerReady=true;
     return true;
   },
   outfit(base64){

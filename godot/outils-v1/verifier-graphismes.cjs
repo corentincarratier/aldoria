@@ -25,6 +25,14 @@ const assert=require('node:assert/strict');
         a.enterZone('1,6',{x:795,y:600});
         a.G.dlg=null;a.G.paused=false;a.G.god=true;
       });
+      // Lecture réservée au banc Chromium. Safari peut demander une autorisation
+      // native quand une page relit les pixels d’un canevas.
+      await cv.evaluate(async()=>{
+        const host=window.aldoriaHost;
+        for(let i=0;i<200 && !host.archerReady;i++)await new Promise(r=>setTimeout(r,50));
+        const pixels=host.archer.getContext('2d').getImageData(0,0,96,96).data;
+        if(pixels[3]!==0 || !pixels.some((v,i)=>i%4===3 && v>192))throw Error('Portrait transparent ou opaque');
+      });
       await cv.focus();
       await page.keyboard.press('Escape');
       await frame.locator('#mbox summary').filter({hasText:'Graphismes'}).click();
