@@ -18,6 +18,18 @@ assert.equal(choice('heal'),'in');
 assert.equal(ai.habit(actor,10),'');
 for(let i=0;i<200;i++)ai.observe(actor,'shot',15+i*.01);
 assert.ok(actor.observations.length<=12);
+const target={buffs:{}},lancer={behaviors:['opportunist','spacing'],foot:'hold'};
+ai.observe(lancer,'melee',2,target);
+assert.equal(ai.committedOpening(lancer,2.1,target),true);
+assert.equal(ai.committedOpening(lancer,2.31,target),false);
+assert.equal(ai.committedOpening(lancer,2.1,{buffs:{}}),false);
+for(const defense of [{roll:{}},{parryUntil:3},{buffs:{invis:1}}]){
+  assert.equal(ai.committedOpening(lancer,2.1,Object.assign(target,defense)),false);
+  delete target.roll;delete target.parryUntil;target.buffs={};
+}
+assert.equal(ai.committedOpening({...lancer,blind:1},2.1,target),false);
+assert.equal(ai.committedOpening({...lancer,behaviors:[]},2.1,target),false);
+assert.equal(ai.decide(lancer,{...scene,near:110,far:170,committed:true})[0].action,'hold');
 const pack={...actor,behaviors:['pack']};
 assert.equal(ai.decide(pack,{...scene,packIndex:2,packSize:3})[0].action,'flank');
 assert.equal(ai.decide(pack,{...scene,packIndex:0,packSize:1})[0].action,'hold');

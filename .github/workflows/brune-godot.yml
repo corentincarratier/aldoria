@@ -65,6 +65,7 @@ jobs:
           node godot/partie-brune/verifier-decisions.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-monstres.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-feinte-renforts.cjs
+          NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-lancier.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-bastion.cjs
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/mesurer-bastion.cjs --logiciel
           NODE_PATH="$RUNNER_TEMP/node_modules" node godot/partie-brune/verifier-equilibrage.cjs

@@ -19,6 +19,8 @@ const MonsterAI = (() => {
     archere:{name:'Archer',extraMoves:{quickShot:1,aimedShot:1.2},modules:['spacing','cover','counter']}
   };
   const attacks={
+    doubleThrust:{name:'Double estoc',shape:'line',rng:[65,205],reach:205,width:28,power:.8,tell:[.48,.60],
+      cd:[5,5],recover:[.7,.7],repeatAfter:.3,lockAim:true},
     shove:{name:'Coup repoussant',shape:'cone',rng:[0,95],reach:95,half:.8,push:95,power:.7,tell:[.46,.62],cd:[3,5],recover:[.45,.65]},
     quickShot:{name:'Tir rapide',shape:'arrow',rng:[80,320],speed:480,power:.55,tell:[.25,.42],cd:[1.1,1.8],recover:[.25,.4]},
     aimedShot:{name:'Tir chargé',shape:'arrow',rng:[175,540],speed:670,power:1.5,tell:[.85,1.15],cd:[4,7],recover:[.6,.85]}
@@ -32,6 +34,11 @@ const MonsterAI = (() => {
     const memory=actor.observations??=[];
     memory.push({kind,time,source});
     while(memory.length>12 || time-memory[0].time>8)memory.shift();
+  }
+  function committedOpening(actor,time,target){
+    if(!actor.behaviors?.includes('opportunist')||!target||actor.blind>0||actor.lostSight>0||
+      target.roll||target.parryUntil>time||target.inv>0||target.buffs?.inv||target.buffs?.counter||target.buffs?.shadow||target.buffs?.invis)return false;
+    return !!actor.observations?.some(event=>event.source===target&&event.kind==='melee'&&time-event.time<=.30);
   }
   function habit(actor,time,source){
     const events=actor.observations||[];
@@ -70,7 +77,11 @@ const MonsterAI = (() => {
     if(active.includes('pack')&&packSize>1&&packIndex>0)propose('flank',6,'Un allié occupe le front');
     if(active.includes('flank')&&distance>near&&distance<far*2.5)propose('flank',3,'Atteindre le flanc');
     if(active.includes('patient')&&distance<=far&&!context.opening)propose('hold',4,'Attendre un engagement adverse');
-    if(active.includes('opportunist')&&context.opening)propose('in',8,'Cible déséquilibrée');
+    if(active.includes('opportunist')&&(context.opening||context.committed)){
+      let move='in';
+      if(active.includes('spacing')&&distance<=far)move=distance<near?'out':'hold';
+      propose(move,8,context.committed?'Coup de mêlée engagé observé':'Cible déséquilibrée');
+    }
     if(active.includes('spacing')&&distance<near)propose('out',5,'Cible trop proche pour tirer');
     if(active.includes('assault')&&distance>far)propose('in',4,'Entrer à portée de frappe');
     propose(actor.foot,1,'Distance et mobilité');
@@ -114,5 +125,5 @@ const MonsterAI = (() => {
     }
     return true;
   }
-  return {modules,profiles,moves,attacks,actions,arenas,observe,habit,decide,takeCover,phaseReady,phase};
+  return {modules,profiles,moves,attacks,actions,arenas,observe,committedOpening,habit,decide,takeCover,phaseReady,phase};
 })();
