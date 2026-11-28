@@ -1,5 +1,7 @@
 # Historique
 
+L’adresse publique du jeu devient `godot-v1/`. Les anciens favoris officiels y conduisent automatiquement.
+
 Graphismes accessibles depuis l’accueil et la pause. Faible, Normal et Élevé ajustent la résolution du monde, le plafond de dessin, la poussière de roulade et les ombres de contact. Chaque option peut être modifiée séparément.
 
 Un monstre qui pare une attaque ordinaire de face bloque le coup et son effet élémentaire. Une véritable brise-garde ouvre une vulnérabilité pour les coups suivants.
