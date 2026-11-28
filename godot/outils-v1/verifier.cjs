@@ -9,6 +9,17 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
     const errors=[];
     page.on('pageerror', e=>{errors.push(e.message);console.error(e.message)});
     page.on('console', m=>{if(/SCRIPT ERROR|Parse Error|Invalid call|Invalid get index|ERROR:/.test(m.text())){console.error(m.text());errors.push(m.text())}});
+    page.on('requestfailed', req=>console.error('Requête interrompue',req.url(),req.failure()));
+    page.on('response', res=>{if(res.status()>=400)console.error(res.status(),res.url())});
+    await page.goto(new URL('../../',url).href);
+    await page.waitForURL('**/godot-v1/?partie=officielle');
+    const official=page.frameLocator('#aldoria-interface');
+    await official.locator('#hNew').waitFor({timeout:90000}).catch(async error=>{
+      console.error('État du lancement',await page.locator('body').innerText(),page.frames().map(f=>f.url()));
+      throw error;
+    });
+    assert.equal(await official.locator('#hNew').evaluate(el=>el.ownerDocument.defaultView.aldoriaHost.moderator),false);
+    console.log('Menu joueur officiel ouvert depuis la racine');
     await page.goto(url);
     const getGame=async()=>{
       await page.waitForFunction(()=>document.getElementById('aldoria-interface')?.contentWindow?.__aldoria?.G?.t>0,{},{timeout:90000});
