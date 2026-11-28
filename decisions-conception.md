@@ -108,6 +108,8 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Atelier des sortilèges
 
+**Tornade (AI8) — Non validé.** Le seul dessin retenu pour les essais est l’entonnoir historique de poussière sombre et dense jusqu’au sommet (dessin `funnel` de `f7c35c4`). Il se lance par défaut. Les autres propositions sont rejetées.
+
 **[Validé]** L’atelier sert de référence pour le geste, le projectile, l’impact, les effets au sol, les zones et le comportement de chaque sort. Une nouvelle proposition significative s’ajoute sous le sort et conserve les versions déjà essayables. Le concepteur peut en garder plusieurs en comparaison. Lui seul décide de leur validation, de leur remplacement ou de leur retrait. La référence officielle reste proposée par défaut pendant les essais ultérieurs. L’équilibrage et l’intégration dans Godot restent des décisions distinctes.
 
 **[Validé le 28 novembre 2026]** Pour Prison de glace (`GL6`), la version 2 « Glace qui fend le sol » (`sillage`) est officielle. Les sept crêtes, le rabattement et le gel actuels sont la référence. Le concepteur a rejeté la version 1 « Pic d’origine » et l’a retirée de l’atelier.
