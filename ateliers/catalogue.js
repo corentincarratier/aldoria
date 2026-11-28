@@ -1,0 +1,8 @@
+// Les identifiants restent stables pour les favoris et les liens de comparaison.
+const catalogueAteliers = [
+  {id:'concepteur', label:'Mode concepteur', url:'../essais/preproduction/'},
+  {id:'sorts', label:'Atelier des sorts', url:'../essais/sortileges.html'},
+  {id:'monstres', label:'Atelier des monstres', url:'../essais/godot-brune/?monstres=1'},
+  {id:'equilibrage', label:'Atelier d’équilibrage', url:'../essais/godot-brune/?equilibrage=1'},
+  {id:'graphique', label:'Atelier graphique', url:'../essais/heros-carmin/'}
+];

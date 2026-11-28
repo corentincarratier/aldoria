@@ -1,25 +1,11 @@
 const $=s=>document.querySelector(s);
-const profiles = {
-  Faible: {scale: 0.65, fps: 30, dust: 1, shadows: 0},
-  Normal: {scale: 0.85, fps: 60, dust: 2, shadows: 1},
-  Élevé: {scale: 1, fps: 0, dust: 3, shadows: 1}
-};
-const graphicsFields = {
-  scale: ['Résolution du jeu', [[0.65,'65 %'],[0.85,'85 %'],[1,'100 %']]],
-  fps: ['Plafond du dessin', [[30,'30 FPS'],[60,'60 FPS'],[0,'Cadence du moteur']]],
-  dust: ['Poussière de roulade', [[1,'Légère'],[2,'Moyenne'],[3,'Dense']]],
-  shadows: ['Ombres de contact des personnages', [[0,'Masquées'],[1,'Visibles']]]
-};
-const graphicsKey = 'aldoria-graphismes-v1';
-let storedGraphics = window.aldoriaSettings.graphics;
-if(window.aldoriaSettings.webSlot){
-  try { storedGraphics = JSON.parse(localStorage.getItem(graphicsKey)) ?? storedGraphics; } catch {}
-}
-const graphics = {...profiles.Élevé};
-for(const [key,[,options]] of Object.entries(graphicsFields)){
-  if(options.some(([value])=>value===storedGraphics?.[key])) graphics[key]=storedGraphics[key];
-}
-let showFrameRate=storedGraphics?.showFrameRate===true;
+const prefs = AldoriaPreferences;
+const settings = window.aldoriaSettings;
+const accueil = $('#scr-home');
+monterAccueil(accueil, {moderator: settings.moderator});
+const storedGraphics = settings.webSlot ? prefs.read(prefs.graphicsKey, settings.graphics) : settings.graphics;
+const graphics = prefs.normalize(storedGraphics);
+let showFrameRate = storedGraphics?.showFrameRate === true;
 const frameMeter=$('#frameMeter');
 let meterStart=0,meterFrames=0;
 function resetFrameMeter(){
@@ -27,48 +13,34 @@ function resetFrameMeter(){
   frameMeter.textContent='';
 }
 function refreshGraphics(){
-  const preset=Object.keys(profiles).find(name=>Object.keys(graphics).every(key=>profiles[name][key]===graphics[key]));
-  for(const panel of document.querySelectorAll('.graphics')){
-    if(!panel.childElementCount){
-      const fields={preset:['Qualité',[...Object.keys(profiles).map(name=>[name,name]),['custom','Personnalisée']]],...graphicsFields};
-      for(const [key,[title,options]] of Object.entries(fields)){
-        const label=document.createElement('label'), select=document.createElement('select');
-        label.textContent=title;
-        select.dataset.graphics=key;
-        for(const [value,name] of options){
-          const option=new Option(name,value);
-          option.disabled=value==='custom';
-          select.add(option);
-        }
-        label.append(select);panel.append(label);
-      }
-    }
-    for(const select of panel.querySelectorAll('select')){
-      const key=select.dataset.graphics;
-      select.value=key==='preset'?(preset||'custom'):graphics[key];
-    }
-  }
+  for(const panel of document.querySelectorAll('.graphics')) prefs.render(panel,graphics);
+  const fps=accueil.querySelector('#accueil-fps');
+  if(fps)fps.checked=showFrameRate;
 }
-document.addEventListener('change',event=>{
-  const key=event.target.dataset.graphics;
-  if(event.target.id==='showFrameRate'){
-    showFrameRate=event.target.checked;
-    resetFrameMeter();
-    frameMeter.hidden=!showFrameRate;
-  }else if(!key)return;
-  if(key==='preset')Object.assign(graphics,profiles[event.target.value]);
-  else if(key)graphics[key]=Number(event.target.value);
-  refreshGraphics();
-  if(G&&key)resize();
-  const preferences={...graphics,showFrameRate};
-  if(window.aldoriaSettings.webSlot){
-    try {localStorage.setItem(graphicsKey,JSON.stringify(preferences))} catch {}
-  }
-  const payload=JSON.stringify({type:'graphics',value:preferences});
+function syncGraphics(){
+  const value={...graphics,showFrameRate};
+  if(settings.webSlot)prefs.write(prefs.graphicsKey,value);
+  const payload=JSON.stringify({type:'graphics',value});
   if(window.ipc)window.ipc.postMessage(payload);
   else window.parent.AldoriaGodot.save(payload);
+}
+document.addEventListener('change',event=>{
+  const control=event.target;
+  if(control.id==='showFrameRate'||control.id==='accueil-fps'){
+    showFrameRate=control.checked;
+    resetFrameMeter();
+    frameMeter.hidden=!showFrameRate;
+  }else if(control.dataset.graphics){
+    prefs.change(graphics,control);
+    if(G)resize();
+  }else return;
+  refreshGraphics();
+  syncGraphics();
 });
 refreshGraphics();
+// Un choix effectué au portail léger rejoint le ConfigFile à l'ouverture du jeu.
+if(settings.webSlot && storedGraphics !== settings.graphics &&
+    Object.entries({...graphics,showFrameRate}).some(([k,v])=>settings.graphics[k]!==v))syncGraphics();
 const B=Object.fromEntries(N.map(n=>[n.id,n]));
 const COST={r:0,e:1,p:1,m:1,o:1,a:2,k:3,l:5};const cost=n=>COST[n.t]+(RETIRED.has(n.id)||n.t==='r'?0:Math.floor(n.depth/400));
 const BALANCE=window.aldoriaSettings.balance;
@@ -2021,6 +1993,15 @@ const cues={
 };
 let audioCtx=null,muted=false;
 try{muted=window.aldoriaHost.storage.getItem('aldoria-audio-muted')==='true'}catch{}
+if(settings.webSlot)muted=prefs.read(prefs.soundKey,muted)===true;
+function setMuted(value){
+  muted=value;
+  if(settings.webSlot)prefs.write(prefs.soundKey,muted);
+  window.aldoriaHost.storage.setItem('aldoria-audio-muted',String(muted));
+  if(!muted){unlockAudio();playCue('menu')}
+}
+accueil.addEventListener('reglages',()=>{$('#accueil-son').checked=!muted});
+$('#accueil-son').onchange=e=>setMuted(!e.target.checked);
 function unlockAudio(){
   if(muted)return;
   const Audio=window.AudioContext||window.webkitAudioContext;
@@ -2538,13 +2519,16 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
   if(m==='fullscreen'){toggleGameFullscreen();return}
   if(m==='hud-opacity'){S.hudOpacity=S.hudOpacity===0.75?1:0.75;$('#scr-game .hud').style.opacity=S.hudOpacity;b.textContent='HUD · '+Math.round(S.hudOpacity*100)+' %';persist();return}
   if(m==='sound'){
-    muted=!muted;
-    try{window.aldoriaHost.storage.setItem('aldoria-audio-muted',String(muted))}catch{}
+    setMuted(!muted);
     b.textContent='Son : '+(muted?'coupé':'activé');b.setAttribute('aria-pressed',String(!muted));
-    if(!muted){unlockAudio();playCue('menu')}return;
+    return;
   }
   if(m==='resume'){closeModal();if(G){G.paused=false;G.pauseMenu=false;last=performance.now();window.aldoriaHost.clockActive = true}}
-  if(m==='home'){closeModal();if(G)saveNow();G=null;goHome()}
+  if(m==='home'){
+    closeModal();if(G)saveNow();G=null;
+    if(settings.preproduction){window.top.location.href=new URL('../../ateliers/',window.parent.location.href).href;return}
+    goHome()
+  }
   if(m==='respawn')respawn();
   if(m==='t-god'){G.god=!G.god;closeModal();G.paused=false;togglePause();return}
   if(m==='t-lvl'){for(let i=0;i<5;i++)gainXp(needXp(S.lvl)-S.xp);closeModal();G.paused=false;togglePause();return}
@@ -2572,10 +2556,12 @@ function goHome(){
   if(workshop){show('scr-home');return}
   if(S.test)loadSave('aldoria-v2');
   show('scr-home');const ok=SAVED;$('#hContinue').disabled=!ok;
-  $('#hSave').textContent=ok?`${ZD[S.zone]?ZD[S.zone].n:''} · niveau ${S.lvl} · ${S.pts} étoile${S.pts>1?'s':''} · ${S.mode}`:'Aucune partie en cours';
+  const saved=ok?JSON.parse(window.aldoriaHost.storage.getItem('aldoria-v2')):null;
+  $('#hSave').textContent=ok?[saved.zone && ZD[S.zone]?.n, Number.isFinite(saved.lvl) && 'niveau '+S.lvl,
+    Number.isFinite(saved.pts) && S.pts+' étoile'+(S.pts>1?'s':''), saved.mode].filter(v=>typeof v==='string'&&v).join(' · '):'Aucune partie en cours';
   $(ok?'#hContinue':'#hNew').focus()}
 $('#hContinue').onclick=()=>{if(SAVED)startWorld()};
-$('#hTest').onclick=()=>{if(workshop){openWorkshop();return}loadSave('aldoria-test');if(!SAVED){const f=fresh('facile');for(const k of Object.keys(S))delete S[k];Object.assign(S,f);S.test=true;essai?.nouvellePartie(S,selectedRoute);for(const k in ZD)S.visited[k]=1;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}persist()}S.test=true;startWorld();G.god=false;say('Mode test : ta vraie partie n\'est pas touchée.',3)};
+function commencerTest(){if(workshop){openWorkshop();return}loadSave('aldoria-test');if(!SAVED){const f=fresh('facile');for(const k of Object.keys(S))delete S[k];Object.assign(S,f);S.test=true;essai?.nouvellePartie(S,selectedRoute);for(const k in ZD)S.visited[k]=1;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}persist()}S.test=true;startWorld();G.god=false;say('Mode test : ta vraie partie n\'est pas touchée.',3)}
 $('#allOn').onclick=()=>{if(!S.test)return;const was=reveal;reveal=true;let ch=true;while(ch){ch=false;for(const n of N)if(canBuy(n)){S.owned.add(n.id);ch=true}}reveal=was;renderTree()};
 $('#hNew').onclick=()=>modal(SAVED?`<h2>Nouvelle partie</h2><p>Êtes-vous sûr ? Les données de votre partie précédente seront perdues.</p><p class="help">Choisis la difficulté. Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Oui, en facile</button><button class="primary" data-m="new-difficile">Oui, en difficile</button><button data-m="close">Annuler</button></div>`:`<h2>Nouvelle partie</h2><p class="help">Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Facile</button><button class="primary" data-m="new-difficile">Difficile</button><button data-m="close">Annuler</button></div>`);
 function newGame(mode){
@@ -2961,4 +2947,4 @@ window.addEventListener('blur',()=>{keys.clear();if(G){G.mdown=false;G.skillAim=
 document.addEventListener('visibilitychange',()=>{if(document.hidden){resetFrameMeter();if(G)saveNow()}});
 window.addEventListener('pagehide',()=>{if(G)saveNow()});
 if(workshop)openWorkshop();
-else if(window.aldoriaHost.moderator) $('#hTest').click();
+else if(window.aldoriaHost.moderator) commencerTest();
