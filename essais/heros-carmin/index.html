@@ -7,10 +7,11 @@
   <link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<header class="masthead"><div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#8d3748" d="M14 1 27 25l-9-3-4 9-4-9-9 3z"/><path fill="#e3b5a3" d="m14 7 1 11-5 3z"/></svg><b>ALDORIA</b></div><span class="division"></span><span>Atelier artistique</span><a class="notes" href="https://github.com/corentincarratier/aldoria/blob/codex/atelier-heros-carmin/essais/heros-carmin/README.md">Dossier artistique <span aria-hidden="true">↗</span></a></header>
+<header class="masthead"><div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#8d3748" d="M14 1 27 25l-9-3-4 9-4-9-9 3z"/><path fill="#e3b5a3" d="m14 7 1 11-5 3z"/></svg><b>ALDORIA</b></div><span class="division"></span><span>Atelier artistique</span><a class="notes" href="https://github.com/corentincarratier/aldoria/blob/main/essais/heros-carmin/README.md">Dossier artistique <span aria-hidden="true">↗</span></a></header>
 <main>
   <div class="intro"><div><p class="type">Étude de personnage</p><h1>L’aventurier carmin</h1></div><p class="view-note"><i></i> Vue zénithale</p></div>
-  <div class="workspace">
+  <nav class="study-nav" aria-label="Études du héros"><a href="#ports">Six ports d’armes au repos</a><a href="#mouvements">Mouvements et roulades</a></nav>
+  <div class="workspace" id="lecteur">
     <section class="viewer" aria-label="Présentation du personnage">
       <div class="viewbar"><div class="segmented" aria-label="Mode de présentation"><button id="single" aria-pressed="true">Vue seule</button><button id="compare" aria-pressed="false">Comparer les fonds</button></div>
         <label class="zoom-label">Zoom <select id="zoom" aria-label="Zoom du studio"><option value="1">×1 · Jeu</option><option value="2">×2</option><option value="4" selected>×4</option><option value="8">×8</option></select></label></div>
@@ -32,14 +33,27 @@
       <div class="shadow-row"><label class="check"><input type="checkbox" id="cape" checked> Cape carmin</label><label class="check"><input type="checkbox" id="shadow" checked> Ombre portée</label><label id="ground-control" class="check" hidden><input type="checkbox" id="ground" checked> Repères d’appui au sol</label></div>
     </aside>
   </div>
+  <section id="ports" class="study-prints pose-study" aria-labelledby="ports-title">
+    <div class="study-heading"><div><h2 id="ports-title">Ports d’armes au repos</h2><p>Chaque rangée présente les trois propositions sous le même angle. Ouvre un nom pour examiner la pose dans le lecteur.</p></div>
+      <label class="pose-angle" for="angle-ports">Orientation <output id="valeur-angle-ports">30°</output><input type="range" id="angle-ports" min="0" max="360" value="30"></label></div>
+    <div id="planches-ports"></div>
+  </section>
+  <section id="mouvements" class="study-prints" aria-labelledby="mouvements-titre">
+    <h2 id="mouvements-titre">Mouvements à caméra fixe</h2>
+    <div class="film-grid">
+      <figure><figcaption>Course, roulade, frappe et tir <span>Taille de jeu, puis ralenti agrandi</span></figcaption><video controls playsinline preload="none" poster="apercus/mouvements-revises.webp" aria-label="Course, roulade, frappe et tir"><source src="apercus/mouvements-revises.mp4" type="video/mp4"></video><a href="apercus/mouvements-revises.mp4">Ouvrir le film des gestes</a></figure>
+      <figure><figcaption>Roulade avant et après <span>Même départ, même distance et même horloge</span></figcaption><video controls playsinline preload="none" poster="apercus/roulades-comparees.webp" aria-label="Comparaison des deux roulades"><source src="apercus/roulades-comparees.mp4" type="video/mp4"></video><a href="apercus/roulades-comparees.mp4">Ouvrir le comparatif</a></figure>
+    </div>
+    <div class="proof-links"><a href="?animation=take&amp;t=3.38#lecteur">Cape à l’accélération</a><a href="?animation=take&amp;t=4.75#lecteur">Cape dans le virage</a><a href="?animation=take&amp;t=6.24#lecteur">Cape après le freinage</a></div>
+  </section>
   <section class="study-prints" aria-labelledby="arms-title">
     <h2 id="arms-title">Épée et arc en marche</h2>
-    <div class="proof-links"><a href="?animation=sword-walk">Jouer la frappe</a><a href="?animation=strafe">Jouer le tir</a><a href="apercus/armes-en-marche.mp4">Film comparatif au ralenti</a></div>
+    <div class="proof-links"><a href="?animation=sword-walk">Jouer la frappe</a><a href="?animation=strafe">Jouer le tir</a><a href="apercus/armes-en-marche.mp4">Film de la première étude</a></div>
   </section>
   <section class="study-prints" aria-labelledby="proof-title">
-    <h2 id="proof-title">Prise à mains nues</h2>
+    <h2 id="proof-title">Première étude à mains nues</h2>
     <div class="proof-links"><a href="apercus/prise-mains-nues.mp4">Film · taille de jeu puis ralenti ×3</a><a href="apercus/marche-mains-nues.png">Bande de marche</a><a href="apercus/roulade-mains-nues.png">Bande de roulade</a></div>
-    <div class="bookmarks" aria-label="Arrêts sur image"><span>Arrêts sur image</span><button data-clip="walk" data-time=".24">Main au passage</button><button data-clip="take" data-time="4.5567">Premier pas du pivot</button><button data-clip="take" data-time="6.28">Retombée du tissu</button><button data-clip="roll" data-time=".60">Bottes en bascule</button></div>
+    <div class="bookmarks" aria-label="Arrêts sur image"><span>Arrêts sur image</span><button data-clip="walk" data-time=".24">Main au passage</button><button data-clip="take" data-time="4.5567">Premier pas du pivot</button><button data-clip="take" data-time="6.28">Retombée du tissu</button><button data-clip="roll" data-time=".353">Bottes en bascule</button></div>
   </section>
   <details id="reference"><summary>Comparer avec le héros officiel <span>Arc au repos</span></summary>
     <div class="portraits"><figure><figcaption>Héros officiel · V1</figcaption><canvas id="old" aria-label="Héros V1 à l’arc"></canvas></figure><figure><figcaption>Aventurier carmin</figcaption><canvas id="new" aria-label="Étude carmin à l’arc"></canvas></figure></div>

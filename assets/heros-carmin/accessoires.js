@@ -3,7 +3,9 @@ const steel = ['#d6ddd7','#788b90','#53656d','#a5b2b2'];
 const brass = ['#dcbe86','#af9264','#736247','#aa8b63'];
 const wood = ['#c09969','#906849','#61493e','#9b7650'];
 const wrap = ['#927159','#775440','#4c3b34','#896447'];
-const string = ['#a59882','#827864','#605650','#897b69'];
+// Distance entre la poignée et la corde droite quand l'arc est détendu.
+export const bowBraceHeight = 7.45;
+const string = ['#86785f','#6e604f','#554b40','#756855'];
 const shaft = ['#b2936a','#947552','#675341','#876e51'];
 
 function cross(a,b) {
@@ -78,7 +80,7 @@ function cordSegment(face,a,b,preferredNormal) {
   const hint=Math.abs(dot(dir,preferredNormal))<.94?preferredNormal:
     Math.abs(dir[0])<.8?[1,0,0]:[0,1,0];
   const p=at(a,dir,unit(cross(dir,hint)));
-  join(face,'corde',axialRing(p,0,.33,.31),axialRing(p,length,.33,.31),string);
+  join(face,'corde',axialRing(p,0,.43,.36),axialRing(p,length,.43,.36),string);
 }
 
 function bow(prop,p,face) {
@@ -93,7 +95,8 @@ function bow(prop,p,face) {
       [16.06,-5.67,.23,.22,1]];
     const shape=profile.map(([u,s,w,h,flex])=>{
       const across=side*(u-flex*.98*tension);
-      const along=s-2.15*flex*tension;
+      const relaxed=s<0 ? s*bowBraceHeight/5.67 : s;
+      const along=relaxed-2.15*flex*tension;
       return lateralRing(p,along,across,w,h);
     });
     for(let i=1;i<shape.length;i++) {

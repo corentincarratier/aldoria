@@ -14,13 +14,13 @@ const walks = [
   'Contact droit', 'Prise de poids', 'Passage du pied gauche', 'Poussée droite',
 ].map((label, index) => ({label, time: index * .12}));
 const rolls = [
-  [.12, 'Préparation'], [.24, 'Impulsion'], [.37, 'Enroulement'], [.48, 'Appui sur l’épaule'],
-  [.60, 'Bascule'], [.78, 'Sortie sur la hanche'], [.94, 'Réception'], [1.12, 'Redressement'],
+  [.085, 'Préparation'], [.155, 'Impulsion'], [.215, 'Enroulement'], [.278, 'Appui sur l’épaule'],
+  [.353, 'Bascule'], [.455, 'Sortie sur la hanche'], [.55, 'Réception'], [.70, 'Redressement'],
 ].map(([time, label]) => ({time, label}));
 const cues = [
   [0, 'Repos'], [.82, 'Transfert du poids'], [1.13, 'Marche'], [3.05, 'Accélération'],
   [3.48, 'Course'], [4.30, 'Prise d’appui'], [4.54, 'Demi-tour'], [4.96, 'Reprise de course'],
-  [5.78, 'Freinage'], [6.16, 'Retombée de la cape'], [6.55, 'Roulade'], [7.67, 'Retour au repos'],
+  [5.78, 'Freinage'], [6.16, 'Retombée de la cape'], [6.55, 'Roulade'], [7.25, 'Retour au repos'],
 ];
 
 function prepareCanvas({duration, face, walks, rolls, cues}) {

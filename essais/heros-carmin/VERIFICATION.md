@@ -1,12 +1,22 @@
 # Vérification de l’atelier
 
+## Six ports, roulade et course
+
+Le lecteur parcourt les six propositions et les dix-sept séquences précédentes. Le contrôle de la galerie lit douze portraits, tourne les six poses de 180°, vérifie que les douze images changent puis ouvre la pose choisie à partir de son nom sur un écran de 390 px. Le lecteur de roulade annonce 0,70 s.
+
+Le contrôle du corps vérifie la longueur des segments et les surfaces porteuses aux nouvelles clés. Pendant une foulée à mains nues, à l’épée et à l’arc, il mesure le déplacement de chaque épaule, coude et poignet relativement au corps. Les six ports gardent leur main sur la poignée. Pendant la frappe, le tir, la roulade et le demi-tour, le contrôle à 120 Hz vérifie la position du drapé et de ses ornements par rapport au plan de contact de l’épaulière. [Test des volumes](verifier-volume.mjs) · [Test du studio](verifier.cjs)
+
+À l’échelle du jeu, deux appuis opposés ont été relus pour trois orientations d’affichage (0°, 90° et 180°), à mains nues puis avec chaque arme. La cape masque parfois les bottes à pleine course. Le coude libre et le déplacement latéral du buste permettent encore de suivre l’alternance. Les poses du tir et de la frappe ont été revues sous deux angles opposés. Un contrôle d’intersection des triangles de la coque avec les brassards, mains, armes et corde a parcouru les gestes équipés à 120 Hz.
+
+Les attaches du manteau restent fixes dans le repère de confection. Dans le virage, les sommets libres entre les attaches, au milieu du dos et à l’ourlet s’écartent de leur position au repos d’environ 3, 16 et 30 unités respectivement à 4,75 s. Après le freinage, on peut avancer image par image à partir de 6,24 s pour suivre la retombée. [Arrêt dans le virage](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=4.75) · [Après le freinage](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=6.24)
+
 ## Prises et appuis en mouvement
 
 Le contrôle à 120 Hz porte sur 6 544 poses équipées, réparties entre cinq séquences et huit directions du pas. La paume coïncide avec la poignée de l’arme. Les deux bras gardent leurs longueurs. Pendant la prise de corde du tir en marche, les doigts, la corde et l’encoche coïncident. Après le lâcher à 1,20 s, le contrôle retrouve la flèche sur sa trajectoire indépendante du marcheur. L’écart maximal d’un contact de semelle entre deux images d’appui atteint moins de 0,000001 unité. Les chevilles suivent exactement la piste à mains nues à la même distance parcourue.
 
 Le [film comparatif](apercus/armes-en-marche.mp4) montre la frappe en avant et le tir latéral, à vitesse normale puis à mi-vitesse. La caméra et les marques au sol restent fixes dans chaque prise.
 
-## Coût des deux animations
+## Mesures de la première étude équipée
 
 À l’échelle de jeu dans Chrome 158 sur M1 Pro, 242 images du héros, cape et ombre comprises, ont été comparées pixel par pixel à la lecture des deux mêmes séquences depuis une planche précalculée. Les 242 comparaisons RGBA sont identiques pour l’orientation testée. Le tableau donne le 95e percentile du temps CPU de dessin du héros. Le coût de la commande de dessin d’une image exclut la présentation finale par le GPU.
 

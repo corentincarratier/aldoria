@@ -126,9 +126,24 @@ function headMesh() {
 }
 function sleeve(side) {
   const m=mesh(side<0?'epauleG':'epauleD');
+  if(side<0) {
+    // L'emmanchure est cousue sous la coque. Il n'y a pas de deuxième calotte
+    // de lin au-dessus de la protection lorsque le bras remonte.
+    loft(m,[[-10.25,2.72,2.42],[-9.82,3.08,2.79],[-9.12,3.31,3.04],[-7.34,3.13,2.92],
+      [-4.65,2.62,2.42],[-1.97,2.24,2.08],[0,2.23,2.10]],
+      [linenDark,'#e2d5b9',linenDark,linen,'#d8cbb2',linen]);
+    return m;
+  }
   loft(m,[[-10.25,2.72,2.42],[-9.82,3.08,2.79],[-9.12,3.31,3.04],[-7.91,3.57,3.32],
     [-4.95,4.15,3.87],[-1.42,4.38,4.06],[.57,3.83,3.62],[1.42,2.08,2.49]],
     [linenDark,'#e2d5b9',linenDark,linen,'#d8cbb2','#dfd4b8','#e7dac1']);
+  return m;
+}
+function armholeMesh() {
+  const m=mesh('epauleG');
+  loft(m,[[-6.7,2.70,2.66,-10.25],[-5.15,3.53,3.40,-10.25],
+    [-3.06,3.66,3.49,-10.25],[-1.78,2.99,3.11,-10.25]],
+    [linen,'#d8cbb2',linenDark],10);
   return m;
 }
 function pauldronMesh() {
@@ -228,7 +243,7 @@ function boot(side) {
   return m;
 }
 
-const chest=bodyMesh(), pelvis=pelvisMesh(), head=headMesh(), armor=pauldronMesh();
+const chest=bodyMesh(), pelvis=pelvisMesh(), head=headMesh(), armor=pauldronMesh(), armhole=armholeMesh();
 const limbs=[-1,1].map(s=>({sleeve:sleeve(s),bracer:bracer(s),hand:hand(s),wrap:grippingHand(s,false),pinch:grippingHand(s,true),
   thigh:thigh(s),shin:shin(s),boot:boot(s)}));
 
@@ -262,12 +277,35 @@ function visitCostume(body, visit) {
     visit(art.thigh,bonePoint(leg.base,leg.joint,right,front));
     visit(art.shin,bonePoint(leg.joint,leg.ankle,right,front));
     visit(art.boot,leg.bootPoint);
-    visit(art.sleeve,bonePoint(arm.base,arm.joint,right,front));
+    if(i===0) {
+      const socket=body.point(-10.25,0,-6.15);
+      const toward=sub(arm.joint,socket);
+      const outward=[dot(toward,right),-dot(toward,front)];
+      const span=Math.max(2.6,Math.hypot(...outward));
+      const mount=body.point(-10.25+1.72*outward[0]/span,1.72*outward[1]/span,-6.15);
+      const fit=Math.hypot(...sub(arm.joint,mount))/10.2;
+      const fabric=bonePoint(mount,arm.joint,right,front);
+      visit(art.sleeve,(x,y,z)=>fabric(x,y,z*fit));
+    } else visit(art.sleeve,bonePoint(arm.base,arm.joint,right,front));
     visit(art.bracer,bonePoint(arm.joint,arm.wrist,right,front));
     if(arm.hold)visit(art[arm.hold.style],arm.hold.point);
     else visit(art.hand,bonePoint(arm.wrist,arm.tip,right,front));
   }
+  visit(armhole,body.point);
   visit(armor,body.point);
+}
+
+// Plan tangent au revers intérieur de l'épaulette. Le support est calculé sur
+// l'ensemble des sommets de la coque et de la fibule, dans le repère de confection.
+const collarNormal=unit([.43,.89,-.19]);
+const collarSupport=Math.max(...armor.points.map(p=>dot(p,collarNormal)));
+export function pauldronBackPlane(body) {
+  const origin=body.point(0,0,0);
+  const normal=sub(body.point(...collarNormal),origin);
+  return {normal,offset:dot(origin,normal)+collarSupport+.30};
+}
+export function pauldronFaces(body,face) {
+  drawPiece(armor,body.point,face);
 }
 
 export function costumeFaces(body,face) {
