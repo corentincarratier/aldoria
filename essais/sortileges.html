@@ -840,7 +840,9 @@ assets.details.src='../assets/source/textile-details.webp';
 </script>
 <script src="source/corps.js"></script>
 <script src="matieres-sortileges.js?v=gestes3"></script>
-<script src="../godot/aldoria/v1/prison.js?v=sillage-1"></script>
+<script src="../godot/aldoria/v1/presentation.js?v=profils-1"></script>
+<script src="../godot/aldoria/v1/prison.js?v=profils-1"></script>
+<script src="../godot/aldoria/v1/prison-rendu.js?v=profils-1"></script>
 <script>
 {
 'use strict';
@@ -1016,7 +1018,7 @@ function prepareScene(){
   const a=abil(id),p=G.p;
   G.scene={id,age:0,cast:false,strike:false,period:1.7+(a.chan||0)+(a.delay||0)+Math.max(a.dur||0,a.root||0,a.freeze||0,a.stun||0,a.b==='inv'?3:0,stageId==='venin'||stageId==='mix'?5:1.1)};
   if(actorScenes[stageId])G.scene.period=3.6;
-  if(id==='GL6')G.scene.period+=IceWake.travel;
+  if(id==='GL6')G.scene.period+=IcePrison.travel;
   if(potionScenes.includes(stageId))G.scene.period=stageId==='AL4'||stageId==='XP1'?6.3:2.6;
   G.P=[];G.F=[];G.E=[];G.A=[];G.V=[];G.Z=[];G.W=[];G.TG=[];G.tmp=[];G.bub=[];
   G.banner=null;G.dlg=null;G.over=false;G.hitstop=0;G.finishSlow=0;G.fires=[];G.global={slowT:0,slow:0,freeze:0};
@@ -2827,7 +2829,7 @@ function cast(i,fromChan){
     case 'lava':
       G.Z.push({spell:id,x:p.x,y:p.y,r:a.r,cone:{a:ang,half:a.half},t:0,dur:a.dur,delay:0,inst:a.dmg,dps:a.dps,burn:.12,el:'feu',from:'p',done:false,tick:.5});break;
     case 'zone':{
-      if(id==='GL6'){G.Z.push(IceWake.create(tx,ty,a));break}
+      if(id==='GL6'){G.Z.push(IcePrison.create(tx,ty,a));break}
       const visualDuration={TE3:.93,D2:a.root,MA4:.72};
       G.Z.push({spell:id,softGround:a.softGround,rain:a.rain,rainCol:a.rainCol,x:tx,y:ty,r:a.r,t:0,dur:a.dur||visualDuration[id]||.3,delay:a.delay||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});
       break;
@@ -3750,7 +3752,7 @@ function update(dt){
   updFires(dt);
   for(const z of G.Z){z.t+=dt;if(z.vx){z.x+=z.vx*dt;z.y+=z.vy*dt}
     if(z.visualOnly||z.t<z.delay)continue;
-    if(z.spell==='GL6'){IceWake.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
+    if(z.spell==='GL6'){IcePrison.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
     if(z.from==='p'){
       if(!z.done){if(z.el==='feu'&&z.from==='p'){if(z.cone){for(const q of [0.35,0.7])igniteAt(z.x+Math.cos(z.cone.a)*z.r*q,z.y+Math.sin(z.cone.a)*z.r*q,z.r*0.2)}else igniteAt(z.x,z.y,z.r)}z.done=true;if(z.inst||z.freeze||z.root)for(const e of G.E)if(inZ(z,e))hitE(e,z.inst||0.01,z.el,{freeze:z.freeze,root:z.root});if(!z.cone&&!SpellArt.has(z.spell))fx('ring',z.x,z.y,z.r,elCol(z.el))}
       z.tick-=dt;if(z.tick<=0){z.tick=0.5;for(const e of G.E)if(inZ(z,e)){if(z.dps)hitE(e,z.dps,z.el,{dot:true});if(z.burn){const cur=e.dot.find(x=>x.burn);const bd=BASE*mult('feu')*z.burn;if(cur){cur.t=Math.max(cur.t,2);cur.dps=Math.max(cur.dps,bd)}else e.dot.push({dps:bd,t:2,el:'feu',burn:1})}if(z.slow)e.slow={v:z.slow,t:0.6};if(z.blind)e.blind=0.6}}}

@@ -25,6 +25,16 @@ const MonsterAI = (() => {
     quickShot:{name:'Tir rapide',shape:'arrow',rng:[80,320],speed:480,power:.55,tell:[.25,.42],cd:[1.1,1.8],recover:[.25,.4]},
     aimedShot:{name:'Tir chargé',shape:'arrow',rng:[175,540],speed:670,power:1.5,tell:[.85,1.15],cd:[4,7],recover:[.6,.85]}
   };
+  // Les quatre attaques configurables partagent la même géométrie au télégraphe et au contact.
+  function attackGeometry(actor, action) {
+    const attack = attacks[action.m];
+    if (!attack) return null;
+    const origin = attack.shape === 'line' && action.origin || actor;
+    const range = (attack.reach ?? attack.rng[1]) * (actor.attackRules?.[action.m]?.reach ?? 1);
+    const base = {k:attack.shape, x:origin.x, y:origin.y, a:action.ang};
+    if (attack.shape === 'cone') return {...base, r:range, half:attack.half};
+    return {...base, len:range, w:attack.width};
+  }
   const moves = {thrust:'Estoc',lunge:'Fente',sweep:'Balayage',curve:'Tir courbe',mine:'Mine',bite:'Morsure',leap:'Bond',howl:'Hurlement',rake:'Griffades',heavy:'Coup lourd',
     slam:'Onde de choc',throw:'Rocher',charge:'Charge',shot:'Tir simple',fan:'Tir en éventail',
     snare:'Flèche ralentissante',hop:'Esquive',slash:'Entaille',guard:'Parade',combo:'Enchaînement'};
@@ -125,5 +135,5 @@ const MonsterAI = (() => {
     }
     return true;
   }
-  return {modules,profiles,moves,attacks,actions,arenas,observe,committedOpening,habit,decide,takeCover,phaseReady,phase};
+  return {modules,profiles,moves,attacks,attackGeometry,actions,arenas,observe,committedOpening,habit,decide,takeCover,phaseReady,phase};
 })();

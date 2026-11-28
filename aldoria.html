@@ -363,7 +363,10 @@ button:not(:disabled):hover{border-color:#c3ae7f}
 
 <div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
 
-<script src="godot/aldoria/v1/prison.js?v=sillage-1"></script>
+<script src="godot/aldoria/v1/geometrie-sorts.js"></script>
+<script src="godot/aldoria/v1/presentation.js?v=profils-1"></script>
+<script src="godot/aldoria/v1/prison.js?v=profils-1"></script>
+<script src="godot/aldoria/v1/prison-rendu.js?v=profils-1"></script>
 <script>
 const COL={N:'#d9cfbc',C:'#e5534b',M:'#4f8ff7',R:'#ec8f3a',V:'#a371f7',D:'#57b36a',H:'#2cc6b2',I:'#d0b280'};
 const CLS={N:'Départ',C:'Combattant',M:'Magicien',R:'Archer',V:'Voleur',D:'Druide',H:'Hybride',I:'Villageois'};
@@ -958,9 +961,9 @@ function showcase(id){
     const target={x:a.k==='arc'||a.k==='spin'?180:285,y:110};
     c.clearRect(0,0,480,210);
     if(id==='GL6'){
-      const age=(now-start)/1000%(a.chan+IceWake.travel+a.freeze+.65)-a.chan;
-      const distance=Math.min(99,IceWake.radius({r:a.r},age/IceWake.travel));
-      const frozen=age>=IceWake.travel&&age<IceWake.travel+a.freeze;
+      const age=(now-start)/1000%(a.chan+IcePrison.travel+a.freeze+.65)-a.chan;
+      const distance=Math.min(99,IcePrison.radius({r:a.r},age/IcePrison.travel));
+      const frozen=age>=IcePrison.travel&&age<IcePrison.travel+a.freeze;
       IceWake.preview(c,age,a,false);
       ART.humanoid(c,285+distance*.52,118,18,Math.PI,{col:frozen?'#bfefff':'#805950',main:'sword',head:'helm',edge:'#201d24'});
       ART.humanoid(c,hero.x,hero.y,18,0,heroLook(heroProfile(),{}));
@@ -3033,14 +3036,15 @@ function updateAimPointer(e){
   const rect=cv.getBoundingClientRect();
   mouse.x=e.clientX-rect.left;mouse.y=e.clientY-rect.top;mouse.on=true;touchMode=false;
 }
+function validateSkillAim(){
+  const aim=G.skillAim;
+  if(aim&&(!canAim(aim.i)||G.slots[aim.i]!==aim.id))G.skillAim=null;
+}
 function drawSkillAim(c){
   const aim=G.skillAim;
   if(!aim)return;
-  if(!canAim(aim.i)||G.slots[aim.i]!==aim.id){G.skillAim=null;return}
-  const p=G.p,a=abil(aim.id),point=aimPoint(),angle=Math.atan2(point.y-p.y,point.x-p.x);
-  const range=(a.range||450)*1.45;
-  const distance=Math.min(range,Math.hypot(point.x-p.x,point.y-p.y));
-  const x=p.x+Math.cos(angle)*distance,y=p.y+Math.sin(angle)*distance;
+  const p=G.p,a=abil(aim.id),point=aimPoint();
+  const {angle,range,x,y}=spellEndpoint(p,point,a);
   c.save();c.lineWidth=2;c.strokeStyle='#a4efff';c.fillStyle='rgba(126,226,255,0.20)';
   function circle(cx,cy,r,filled=true){
     c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);if(filled)c.fill();c.stroke();
@@ -3055,8 +3059,8 @@ function drawSkillAim(c){
     const half=a.full?Math.PI:(a.half||1.1);
     c.beginPath();c.moveTo(p.x,p.y);c.arc(p.x,p.y,a.r,angle-half,angle+half);c.closePath();c.fill();c.stroke();
   }else if(a.k==='proj'||a.k==='recoil'){
-    const life=a.arrow||a.k==='recoil'?1.3*(1+G.st.range/100):2.1;
-    corridor(a.spd*life,a.k==='recoil'?12:a.wide?14:a.big?9:6);
+    const shape=projectileShape(a,G.st.range);
+    corridor(a.spd*shape.life,shape.r);
   }else if(a.k==='tornado')corridor(110*a.dur,a.r);
   else if(a.k==='dash')corridor(a.dist,a.trail?30:p.r);
   else if(a.k==='zone'){circle(p.x,p.y,range,false);circle(x,y,a.r)}
@@ -3209,8 +3213,8 @@ function redirectProjectile(b,x,y){
 }
 function cast(i,fromChan,lockedTarget){
   if(!G||G.over||G.paused)return;const id=G.slots[i];if(!id||G.cds[i]>0||G.p.stun>0)return;if(G.p.chan&&!fromChan)return;
-  const a=abil(id);if(!AB[id])return;const p=G.p,ap=fromChan||aimPoint(),ang=Math.atan2(ap.y-p.y,ap.x-p.x);p.face=ang;
-  const range=(a.range||450)*1.45,dd=Math.min(range,Math.hypot(ap.x-p.x,ap.y-p.y)),tx=p.x+Math.cos(ang)*dd,ty=p.y+Math.sin(ang)*dd;
+  const a=abil(id);if(!AB[id])return;const p=G.p,ap=fromChan||aimPoint();
+  const {angle:ang,x:tx,y:ty}=spellEndpoint(p,ap,a);p.face=ang;
   const target=a.k==='target'?(lockedTarget||spellTarget(ap,a)):null;
   if(a.k==='target'&&(!target||target.hp<=0||dist(p,target)>a.range*1.45||!los(p,target))){say('Vise un ennemi à portée.',1);return}
   if(['dash','charge','behind','recoil','blink'].includes(a.k)&&movementBlockedAt(G.l,p.x,p.y)){say('Appuis impossibles sur ce terrain.',1.4);return}
@@ -3240,12 +3244,12 @@ function cast(i,fromChan,lockedTarget){
       if(a.b==='rage')p.buffs.rage=a.dur;if(a.b==='heavy')p.buffs.heavy=a.dur;if(a.b==='inv')p.buffs.inv=a.dur;if(a.b==='hot')p.buffs.hot=a.dur;if(a.b==='flower')p.buffs.flower=a.dur;
       if(a.b==='shadow'){p.buffs.shadow=a.dur;p.buffs.shadowHit=has('V5')?2:0}
       fx('ring',p.x,p.y,40,'#f2c14e');break;
-    case 'proj':G.P.push({spell:1,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:a.wide?14:a.big?9:6,dmg:a.dmg,el:a.el,pierce:a.pierce,boom:a.boom,slow:a.slow,from:'p',life:(a.arrow?1.3*(1+G.st.range/100):2.1),hit:new Set(),col:a.col||'#fff',arrow:a.arrow,fire:a.el==='feu'});break;
+    case 'proj':G.P.push({spell:id,...projectileShape(a,G.st.range),x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,dmg:a.dmg,el:a.el,pierce:a.pierce,boom:a.boom,slow:a.slow,from:'p',hit:new Set(),col:a.col||'#fff',arrow:a.arrow,fire:a.el==='feu'});break;
     case 'lava':G.Z.push({x:p.x,y:p.y,r:a.r,cone:{a:ang,half:a.half},t:0,dur:a.dur,delay:0,inst:a.dmg,dps:a.dps,burn:0.12,el:'feu',from:'p',done:false,tick:0.5,lava:1});for(let q=0;q<26;q++){const aa=ang+(Math.random()-0.5)*a.half*2,v=200+Math.random()*300;G.F.push({type:'fl',x:p.x,y:p.y,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,col:['#ffd27a','#ff9a2a','#ff5a1a'][q%3],s:5+Math.random()*5,t:0,dur:0.6})}break;
-    case 'zone':if(id==='GL6'){G.Z.push(IceWake.create(tx,ty,a));break}G.Z.push({softGround:a.softGround,rain:a.rain,rainCol:a.rainCol,x:tx,y:ty,r:a.r,t:0,dur:a.dur||0.3,delay:a.delay||0,dmg:a.dmg||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});break;
+    case 'zone':if(id==='GL6'){G.Z.push(IcePrison.create(tx,ty,a));break}G.Z.push({softGround:a.softGround,rain:a.rain,rainCol:a.rainCol,x:tx,y:ty,r:a.r,t:0,dur:a.dur||0.3,delay:a.delay||0,dmg:a.dmg||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});break;
     case 'tornado':G.Z.push({x:p.x,y:p.y,r:a.r,t:0,dur:a.dur,dps:a.dmg,slow:a.slow,el:a.el,from:'p',vx:Math.cos(ang)*110,vy:Math.sin(ang)*110,tick:0});break;
     case 'chain':{let cur=nearestE(tx,ty,350)||nearestE(p.x,p.y,450);const hit=new Set();let from={x:p.x,y:p.y};for(let k=0;k<a.n&&cur;k++){hit.add(cur);hitE(cur,a.dmg,a.el,opt);fx('bolt',from.x,from.y,0,'#ffe066');G.F.at(-1).x2=cur.x;G.F.at(-1).y2=cur.y;from=cur;let nx=null,nd=260;for(const e of G.E){if(hit.has(e)||e.hp<=0)continue;const d=dist(e,cur);if(d<nd){nd=d;nx=e}}cur=nx}break}
-    case 'recoil':{G.P.push({spell:1,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:12,dmg:a.dmg,el:'rng',from:'p',life:1.3*(1+G.st.range/100),hit:new Set(),col:'#ec8f3a',arrow:true,heavyKb:1});p.roll={a:ang+Math.PI,t:0.18};p.inv=Math.max(p.inv,0.2);G.shake=Math.max(G.shake||0,5);fx('ring',p.x,p.y,36,'#ec8f3a');break}
+    case 'recoil':{G.P.push({spell:id,...projectileShape(a,G.st.range),x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,dmg:a.dmg,el:'rng',from:'p',hit:new Set(),col:'#ec8f3a',arrow:true,heavyKb:1});p.roll={a:ang+Math.PI,t:0.18};p.inv=Math.max(p.inv,0.2);G.shake=Math.max(G.shake||0,5);fx('ring',p.x,p.y,36,'#ec8f3a');break}
     case 'dash':{const sx=p.x,sy=p.y,dx=Math.cos(ang)*a.dist,dy=Math.sin(ang)*a.dist,f=dashFraction(p,dx,dy);p.x+=dx*f;p.y+=dy*f;clampW(p);if(a.inv)p.inv=0.4;if(a.trail){for(const e of G.E)if(segDist(e,sx,sy,p.x,p.y)<e.r+30)hitE(e,a.dmg,a.el,opt);fx('bolt',sx,sy,0,'#ffe066');G.F.at(-1).x2=p.x;G.F.at(-1).y2=p.y}break}
     case 'charge':{const e=nearestE(tx,ty,300)||nearestE(p.x,p.y,a.dist);if(!e)return;const an=Math.atan2(e.y-p.y,e.x-p.x),d=Math.max(0,dist(e,p)-e.r-p.r);const dx=Math.cos(an)*d,dy=Math.sin(an)*d,f=dashFraction(p,dx,dy);p.x+=dx*f;p.y+=dy*f;if(f<1)break;hitE(e,a.dmg,a.el,opt);p.inv=0.3;break}
     case 'behind':{const e=nearestE(tx,ty,300)||nearestE(p.x,p.y,600);if(!e)return;const an=Math.atan2(e.y-p.y,e.x-p.x);const dx=e.x+Math.cos(an)*(e.r+20)-p.x,dy=e.y+Math.sin(an)*(e.r+20)-p.y,f=dashFraction(p,dx,dy);if(f<1){say('Passage bloqué.',1.2);return}p.x+=dx;p.y+=dy;clampW(p);hitE(e,a.dmg,a.el,{crit:true});if(has('V5'))p.buffs.shadowHit=2;fx('ring',p.x,p.y,30,'#a371f7');break}
@@ -3966,12 +3970,12 @@ function tutoDone(){closeModal();if(!G)return;G.paused=false;last=performance.no
 let last=0;
 function loop(now){
   if(!G||G.paused||G.over)return;
-  if(G.dlg){last=now;draw();requestAnimationFrame(loop);return}
+  if(G.dlg){last=now;validateSkillAim();draw();requestAnimationFrame(loop);return}
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(G.mapOpen)updateMapWalk(dt);
   else if(G.finishSlow>0){G.finishSlow-=dt;update(dt*0.45)}
   else update(dt);
-  draw();requestAnimationFrame(loop)}
+  validateSkillAim();draw();requestAnimationFrame(loop)}
 function walkingInput(p,s){
   // déplacement
   let mx=0,my=0;
@@ -4145,7 +4149,7 @@ function update(dt){
   updFires(dt);
   for(const z of G.Z){const zoneDt=z.from==='e'?worldDt:dt;if(!zoneDt)continue;z.t+=zoneDt;if(z.vx){z.x+=z.vx*zoneDt;z.y+=z.vy*zoneDt}
     if(z.t<z.delay)continue;
-    if(z.prison){IceWake.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
+    if(z.prison){IcePrison.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
     if(z.from==='p'){
       if(!z.done){if(z.el==='feu'&&z.from==='p'){if(z.cone){for(const q of [0.35,0.7])igniteAt(z.x+Math.cos(z.cone.a)*z.r*q,z.y+Math.sin(z.cone.a)*z.r*q,z.r*0.2)}else igniteAt(z.x,z.y,z.r)}z.done=true;if(z.inst||z.freeze||z.root)for(const e of G.E)if(inZ(z,e))hitE(e,z.inst||0.01,z.el,{freeze:z.freeze,root:z.root});if(!z.cone)fx('ring',z.x,z.y,z.r,elCol(z.el))}
       z.tick-=dt;if(z.tick<=0){z.tick=0.5;for(const e of G.E)if(inZ(z,e)){if(z.dps)hitE(e,z.dps,z.el,{dot:true});if(z.burn){const cur=e.dot.find(x=>x.burn);const bd=BASE*mult('feu')*z.burn;if(cur){cur.t=Math.max(cur.t,2);cur.dps=Math.max(cur.dps,bd)}else e.dot.push({dps:bd,t:2,el:'feu',burn:1})}if(z.slow)e.slow={v:z.slow,t:0.6};if(z.blind)e.blind=0.6}}}
