@@ -1,5 +1,7 @@
 # Historique
 
+Aldoria ouvre désormais la V1 Godot depuis le lien officiel. Le menu joueur reprend la sauvegarde HTML du navigateur à la première ouverture. L’accès direct aux essais conserve la partie modérateur.
+
 Prison de glace utilise en combat les sept crêtes qui fendent le sol dans la V1 publique et les versions Godot. L’arbre montre le sillage agrandi choisi dans l’atelier.
 
 Dans l’atelier, Prison de glace ouvre sur le sillage agrandi. Chaque démonstration attend le chargement de la planche des personnages de Brune.

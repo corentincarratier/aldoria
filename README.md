@@ -1,6 +1,6 @@
 # Aldoria
 
-Ouvre `aldoria.html` dans ton navigateur pour lancer le prototype. Le jeu conserve la progression dans ce navigateur.
+[Jouer à Aldoria sur Godot](https://corentincarratier.github.io/aldoria/). La partie se conserve dans ce navigateur. [Ouvrir la version HTML historique](https://corentincarratier.github.io/aldoria/aldoria.html?version=html).
 
 ## Travailler depuis plusieurs ordinateurs
 

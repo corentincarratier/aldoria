@@ -1,6 +1,6 @@
 # Travailler sur Aldoria
 
-Ces consignes s’appliquent à Claude et à ChatGPT. Le dépôt GitHub `corentincarratier/aldoria` contient la version de référence du jeu. GitHub Pages publie `main`.
+Ces consignes s’appliquent à Claude et à ChatGPT. Le dépôt GitHub `corentincarratier/aldoria` contient la version de référence du jeu. GitHub Pages publie `main`. La version officielle jouable est le projet Godot `godot/aldoria/`. Pour une modification du jeu officiel, vérifie son export Web depuis la racine du site.
 
 ## Commencer une tâche
 
