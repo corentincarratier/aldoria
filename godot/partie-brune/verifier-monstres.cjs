@@ -12,6 +12,7 @@ url.searchParams.set('monstres','1');
     await page.goto(url.href);
     const ui=page.frameLocator('#aldoria-interface'),form=ui.locator('#balance-form');
     await form.waitFor({timeout:90000});
+    assert.equal(await ui.locator('#mbox').evaluate(box=>box.scrollTop),0);
     const edit=cmd=>form.locator('[data-edit="'+cmd+'"]').click();
     const editor=form.locator('#monster-editor');
     await edit('add');
@@ -54,11 +55,12 @@ url.searchParams.set('monstres','1');
         maximum=Math.max(maximum,g.E.filter(e=>e.act&&['tell','go'].includes(e.act.ph)&&!['guard','hop'].includes(e.act.m)).length);
       }
       g.mdown=false;
-      return {zone:g.zid,moderator:S.test,spawned,initialArmor,maximum,phase:troll.phase,
+      return {zone:g.zid,banner:g.banner.tag,moderator:S.test,spawned,initialArmor,maximum,phase:troll.phase,
         exposed:troll.exposedUntil>0,observed:wolf.observations?.some(v=>v.kind==='melee'),
         distinct:wolf.profile!==archer.profile};
     });
     assert.equal(result.zone,'cour-brune');
+    assert.equal(result.banner,'Loup · Troll du pont · Archer');
     assert.equal(result.moderator,true);
     assert.deepEqual(result.spawned.map(e=>e[0]),['loup','brute','archere']);
     assert.equal(result.spawned[1][2],'loup');

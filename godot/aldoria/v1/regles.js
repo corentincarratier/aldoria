@@ -3077,10 +3077,10 @@ function openWorkshop(){
     <p class="help">Cour de Brune · ${monsterLab?'Essai de comportement.':'Duel contre un troll.'} La classe de départ est offerte. Le niveau fixe le budget d’étoiles des autres compétences.</p>
     <form id="balance-form">
       ${monsterLab?'<section id="monster-editor"></section>':''}
-      ${monsterLab?`<label>Terrain <select name="arena">${Object.entries(MonsterAI.arenas).map(([id,a])=>`<option value="${id}" ${(cfg.arena||'court')===id?'selected':''}>${a.name}</option>`).join('')}</select></label>
+      ${monsterLab?`<div class="monster-scene"><label>Terrain <select name="arena">${Object.entries(MonsterAI.arenas).map(([id,a])=>`<option value="${id}" ${(cfg.arena||'court')===id?'selected':''}>${a.name}</option>`).join('')}</select></label>
       <label><input type="checkbox" name="observeIdle" ${cfg.observeIdle?'checked':''}>Commencer hors combat</label>
       <label><input type="checkbox" name="debug" ${cfg.debug?'checked':''}>Afficher les décisions et les détours</label>
-      <label><input type="checkbox" name="slow" ${cfg.slow?'checked':''}>Ralenti × 0,25</label>`:''}
+      <label><input type="checkbox" name="slow" ${cfg.slow?'checked':''}>Ralenti × 0,25</label></div>`:''}
       <div class="balance-grid">
         <label>Classe<select name="role">${Object.entries(workshop.classes).map(([id,c])=>`<option value="${id}" ${id===cfg.role?'selected':''}>${c.name}</option>`).join('')}</select></label>
         ${number('level','Niveau de départ',1,99)}
@@ -3120,7 +3120,10 @@ function openWorkshop(){
   });
   renderLoadout();
   form.addEventListener('submit',startWorkshopDuel);
-  form.elements.role.focus();
+  if(monsterLab){
+    form.querySelector('[data-actor]').focus({preventScroll:true});
+    $('#mbox').scrollTop=0;
+  }else form.elements.role.focus();
 }
 
 function startWorkshopDuel(event){
@@ -3179,6 +3182,12 @@ function startWorkshopDuel(event){
       if(grove)igniteForest(grove,grove.x,grove.y);
     }
     if(cfg.arena==='fog')G.totalFog=4;
+  }
+  if(monsterLab&&G.banner){
+    const counts=new Map();
+    for(const actor of G.E)counts.set(actor.profile.name,(counts.get(actor.profile.name)||0)+1);
+    const lineup=[...counts].map(([name,count])=>count>1?count+' × '+name:name).join(' · ');
+    G.banner.tag=lineup.length<64?lineup:'Rencontre de '+G.E.length+' adversaires';
   }
   const target=G.E[0];
   G.duel={target,actors:G.E.slice(),hits:0,xp:0,startStars:stars};
