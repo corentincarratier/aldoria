@@ -47,6 +47,10 @@ Le format du catalogue est décrit dans la [mémoire technique](PROJECT_MEMORY.m
 - Vérifie le diff destiné à `main` et le parcours concerné. Mets à jour `PROJECT_MEMORY.md` pour une décision technique durable et `CHANGELOG.md` pour un changement visible en jeu. Dans la demande de fusion, résume le changement et le test effectué.
 - Envoie uniquement ta branche. Intègre la demande de fusion quand le résultat est vérifié. Si GitHub signale un conflit ou si `main` a avancé sur le même sujet, actualise la branche et reprends la vérification. N’envoie jamais directement sur `main`, ne force jamais un envoi et ne remplace jamais `aldoria.html` par une copie ancienne.
 
+## De l’atelier à la V1 publique
+
+Comparer les variantes dans l’atelier concerné. Après la première validation, figer l’export du jeu complet en préproduction. La promotion du paquet testé vers le canal public exige la validation finale du concepteur, la vérification de la reprise d’une ancienne partie et une demande de fusion dédiée. Pour une refonte de l’accueil, présenter les captures avant la fusion. [Procédure et manifestes](PROJECT_MEMORY.md#figer-et-promouvoir-un-export)
+
 ## Versions test
 
 Construis les nouvelles versions test jouables dans Godot sur le gameplay partagé d’Aldoria V1 et publie leur export Web sous `essais/`. Le joueur doit pouvoir essayer la nouveauté avec les commandes, le combat, la progression, les menus et les déplacements entre régions de la V1. Un atelier de poses peut rester accessible en complément.

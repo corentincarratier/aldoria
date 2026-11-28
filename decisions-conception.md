@@ -101,7 +101,8 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Mode test [Validé]
 - Les essais Godot démarrent dans une partie modérateur qui conserve le gameplay de la V1. La nouveauté se teste avec les règles ordinaires du jeu.
-- Un mode à part, pour toi : accès par le bouton « Mode test (concepteur) » de l'accueil, avec une sauvegarde séparée qui ne touche pas la vraie partie.
+- Le mode concepteur ouvre la V1 complète de préproduction depuis l’[espace concepteur](ateliers/). La partie de test a son propre fichier. L’accueil public propose Continuer la partie, Nouvelle partie et Réglages.
+- Une création se compare d’abord dans son atelier. Après une première validation, elle peut entrer en préproduction. Seule la validation finale du concepteur autorise la promotion de cet export vers la V1 publique.
 - Étoiles illimitées et bouton « Tout débloquer » dans l'arbre. [Proposition] Toutes les zones sont visibles sur la carte. Dans la pause : invincibilité, +5 niveaux, soin complet, remise à zéro des zones. Les boutons concepteur de l'arbre (secrets, +10 points) n'apparaissent plus qu'en mode test.
 - En mode test aussi, les étoiles se dépensent uniquement près d’une source.
 - **Pas de téléportation pour le moment** [Validé le 27 novembre, remplace « un clic sur la carte te téléporte »] : personne ne peut se téléporter d'une zone à l'autre, même en mode test ; on voyage à pied par les chemins. Les capacités de combat Frappe de l'ombre et Faille spatiale (déplacements courts dans la zone) ne sont pas concernées.

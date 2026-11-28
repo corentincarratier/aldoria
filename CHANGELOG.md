@@ -1,5 +1,7 @@
 # Historique
 
+La V1 propose Continuer la partie, Nouvelle partie et Réglages devant la citadelle au clair de lune. L’[espace concepteur](ateliers/) rassemble les quatre ateliers et la préproduction jouable. Graphismes, Audio et Commandes partagent le même volet sur les deux accueils.
+
 Dans l’[atelier carmin](essais/heros-carmin/#frappe), les repos à l’épée et à l’arc ont été repris. Le grand slash engage les appuis, le bassin et le buste avant un retour haut de la main. Le film le montre à vitesse normale et au ralenti, avec un gros plan de la cape entre la nuque et les épaules.
 
 Dans l’[atelier carmin](essais/heros-carmin/#ports), six propositions permettent de comparer le port de l’épée et de l’arc au repos. La roulade parcourt sa distance en 0,70 s. Les deux bras accompagnent la course, le col de la cape suit les changements d’allure et le tissu contourne l’épaulière. Deux films montrent les gestes et comparent la roulade à la précédente.

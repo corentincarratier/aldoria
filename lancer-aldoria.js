@@ -1,7 +1,14 @@
 (() => {
   const url = new URL(window.location.href);
   // Les deux instantanés possèdent leur propre moteur et leur propre paquet.
-  if (/\/essais\/(?:stable-v1|preproduction)\/(?:index\.html)?$/.test(url.pathname)) return;
+  if (/\/essais\/stable-v1\/(?:index\.html)?$/.test(url.pathname)) {
+    if (url.searchParams.get('partie') !== 'officielle') {
+      url.searchParams.set('partie', 'officielle');
+      history.replaceState(history.state, '', url);
+    }
+    return;
+  }
+  if (/\/essais\/preproduction\/(?:index\.html)?$/.test(url.pathname)) return;
   const ancienneEntree = url.pathname.endsWith('/aldoria.html');
   if (ancienneEntree && (window !== window.top || url.searchParams.get('version') === 'html' ||
       url.hostname !== 'corentincarratier.github.io')) return;
