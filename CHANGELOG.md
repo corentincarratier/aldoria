@@ -1,5 +1,7 @@
 # Historique
 
+Dans l’[atelier carmin](essais/heros-carmin/#ports), six propositions permettent de comparer le port de l’épée et de l’arc au repos. La roulade parcourt sa distance en 0,70 s. Les deux bras accompagnent la course, le col de la cape suit les changements d’allure et le tissu contourne l’épaulière. Deux films montrent les gestes et comparent la roulade à la précédente.
+
 Dans Safari, la poussière de la Tornade officielle conserve son aspect sombre jusqu’en haut de l’entonnoir.
 
 Dans l’atelier du héros carmin, la frappe à l’épée et le tir à l’arc se jouent en marchant à caméra fixe. Les repères au sol et le [film au ralenti](essais/heros-carmin/apercus/armes-en-marche.mp4) permettent de suivre les bottes et les prises des mains.

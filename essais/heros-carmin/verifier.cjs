@@ -45,6 +45,26 @@ async function verify() {
     assert(await page.locator('#old').evaluate(c=>c.width>0&&c.height>0));
     await page.setViewportSize({width:390,height:844});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.locator('#ports').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('.port-triptych canvas')?.style.height);
+    const boards=page.locator('.port-triptych canvas');
+    assert.equal(await boards.count(),12);
+    const images=()=>boards.evaluateAll(cs=>cs.map(c=>c.toDataURL()));
+    const original=await images();
+    assert.equal(new Set(original).size,12);
+    await page.locator('#angle-ports').evaluate(e=>{e.value=210;e.dispatchEvent(new Event('input'));});
+    await page.waitForFunction(()=>document.querySelector('#valeur-angle-ports').textContent==='210°');
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert((await images()).every((image,i)=>image!==original[i]));
+    const portLink=page.locator('.port-triptych a').last();
+    const portId=new URL(await portLink.getAttribute('href'),url).searchParams.get('animation');
+    await portLink.click();await page.waitForSelector('[data-ready="true"]');
+    assert.equal(await page.locator('#action').inputValue(),portId);
+    assert.equal(await page.locator('#weapon').inputValue(),'bow');
+    await page.selectOption('#action','roll');
+    await seek(500);
+    assert.equal(await page.locator('#weapon').inputValue(),'none');
+    assert((await page.locator('#time').textContent()).endsWith('/ 0,70 s'));
     assert.deepEqual(errors,[]);
     console.log(clips.length+' séquences, 8 visées, 8 directions de pas et 9 fonds synchronisés.');
   } finally {await browser.close();}

@@ -2,6 +2,7 @@
 import {studyBody,curve} from './locomotion.js';
 import {bend} from './squelette.js';
 import {clamp,ease,mix} from './pose.js';
+import {bowBraceHeight} from './accessoires.js';
 
 export const weaponClips={
   sword:{name:'Épée · taille rapide',weapon:'sword',duration:.60},
@@ -9,6 +10,21 @@ export const weaponClips={
   heavy:{name:'Épée · frappe à deux mains',weapon:'sword',duration:.90},
   bow:{name:'Arc · tir sur place',weapon:'bow',duration:1.26},
   strafe:{name:'Arc · tir en marchant',weapon:'bow',duration:2.10,moving:true},
+};
+// Comparaison de silhouettes. Chaque proposition a son propre clip au repos.
+export const restPorts={
+  'sword-low':{name:'Lame basse le long de la jambe',weapon:'sword',duration:2.65,
+    grip:[16.0,-3.8,-18.6], heading:2.67, elevation:-.93},
+  'sword-diagonal':{name:'Lame en diagonale devant le corps',weapon:'sword',duration:2.65,
+    grip:[11.8,-10.8,-13.2], heading:-1.12, elevation:.31},
+  'sword-shoulder':{name:'Épée près de l’épaule',weapon:'sword',duration:2.65,
+    grip:[12.5,-8.1,-1.5], heading:2.91, elevation:.59},
+  'bow-side':{name:'Arc bas sur le côté',weapon:'bow',duration:2.65,
+    grip:[-17.1,-4.3,-18.6], span:[.03,-.93,.36], back:[-1,0,.10]},
+  'bow-diagonal':{name:'Arc en biais devant les cuisses',weapon:'bow',duration:2.65,
+    grip:[-5.7,-11.2,-14.2], span:[.90,-.36,.24], back:[-.39,-.91,.12]},
+  'bow-hip':{name:'Arc écarté de la hanche',weapon:'bow',duration:2.65,
+    grip:[-21.4,-4.4,-12.5], span:[.54,.61,.58], back:[-.76,.65,.12]},
 };
 const plus=(a,b)=>a.map((n,i)=>n+b[i]);
 const minus=(a,b)=>a.map((n,i)=>n-b[i]);
@@ -50,8 +66,8 @@ function relativeVector(body,v) {
 
 // Le centre de prise est un point de la paume. Le poignet reste à 2,6 unités
 // de ce point, même si l’avant-bras passe de profil ou pointe vers le sol.
-function poseHand(body,i,goal,handle,style,pole) {
-  const arm=body.arms[i], local=minus(goal,arm.base);
+function poseHand(body,i,goal,handle,style,pole,palm) {
+  const arm=body.arms[i], local=palm||minus(goal,arm.base);
   let fromWrist=minus(local,times(handle,dot(local,handle)));
   if(Math.hypot(...fromWrist)<.02)fromWrist=cross(handle,[0,0,1]);
   fromWrist=unit(fromWrist);
@@ -73,18 +89,26 @@ function axisAt(body,heading,elevation) {
   const flat=Math.cos(elevation);
   return unit(relativeVector(body,[Math.sin(heading)*flat,-Math.cos(heading)*flat,Math.sin(elevation)]));
 }
+function runningArm(body,side) {
+  // La charge portée retarde la main par rapport au passage du coude.
+  return side*Math.cos(body.phase*Math.PI*2-.31)*body.run*clamp(body.speed/46);
+}
 function swordPose(body,id,t) {
   const striking=weaponClips[id]?.weapon==='sword',heavy=id==='heavy';
   const phase=striking?cutPhase(id,t):0, keys=heavy?heavyCut:cut;
   const get=k=>curve(swordTimes,keys[k],phase);
-  const axis=axisAt(body,get('heading'),get('elevation'));
+  const port=restPorts[id], stride=runningArm(body,1);
+  const axis=axisAt(body,port?.heading??get('heading')+.20*stride,port?.elevation??get('elevation')+.27*stride);
   const span=unit(cross([0,0,1],axis));
   const walkSway=Math.sin(body.phase*Math.PI*2)*(id==='sword-walk'?.6:0);
-  const target=body.point(get('x'),get('y')+walkSway,get('z'));
-  const grip=poseHand(body,1,target,axis,'wrap',[.88,.47,-.34]);
+  const target=port?body.point(...port.grip):body.point(get('x')+Math.abs(stride)*1.85,
+    get('y')+walkSway-6.1*stride,get('z')+2.1*stride);
+  const pole=id==='sword-low'?[.28,.92,-.45]:[.88,.47,-.34];
+  const grip=poseHand(body,1,target,axis,'wrap',pole);
   if(heavy) {
     const pommel=minus(grip,times(axis,3.35));
-    poseHand(body,0,pommel,axis,'wrap',[-1,.53,-.35]);
+    // Maintenir le coude devant la lèvre de la coque pendant la remontée.
+    poseHand(body,0,pommel,axis,'wrap',[-.45,-1,-.67]);
   } else if(striking) {
     const u=Math.sin(Math.PI*phase);
     const neutral=body.arms[0].tip, balance=body.point(-15,3,-10);
@@ -108,21 +132,34 @@ function chestAngle(id,t) {
   return .68*raised-.07*follow;
 }
 function baseBody(id,t,travel) {
-  const clip=weaponClips[id],gait=clip?(clip.moving?'walk':'idle'):id;
+  const clip=weaponClips[id]||restPorts[id],gait=clip?(clip.moving?'walk':'idle'):id;
   const body=studyBody(gait,weaponWalkTime(id,t),0,travel,chestAngle(id,t));
   if(id==='strafe')body.speed*=1-.30*(ease(.57,.63,t)-ease(1.17,1.23,t));
   return body;
 }
+function restingBow(body,port) {
+  const span=unit(relativeVector(body,port.span)), back=relativeVector(body,port.back);
+  const axis=unit(times(minus(back,times(span,dot(back,span))),-1));
+  const grip=poseHand(body,0,body.point(...port.grip),span,'wrap',[-.28,.94,-.44]);
+  return {kind:'bow',grip,axis,span,draw:0,nock:minus(grip,times(axis,bowBraceHeight)),arrow:null};
+}
 function bowPose(body,id,t,travel) {
+  if(restPorts[id])return restingBow(body,restPorts[id]);
   const s=bowState(id,t), raised=s.raised, before=s.since<=0;
   // La visée garde son axe dans le plan du sol pendant le pas latéral.
-  const heading=mix(-.17,0,raised),tilt=mix(.13,.04,raised);
+  const stride=runningArm(body,-1), load=body.run*clamp(body.speed/46);
+  const heading=mix(-.17,0,raised)+1.55*load-.18*stride;
+  const tilt=mix(.13,.04,raised)+.19*stride;
   const axis=[Math.sin(heading)*Math.cos(tilt),-Math.cos(heading)*Math.cos(tilt),Math.sin(tilt)];
-  const across=[Math.cos(heading),Math.sin(heading),0], bank=mix(.76,.31,raised);
+  const across=[Math.cos(heading),Math.sin(heading),0], bank=mix(.76,.31,raised)-.34*load+.17*stride;
   const span=unit(plus(times(across,Math.cos(bank)),times(cross(axis,across),Math.sin(bank))));
-  const grip=poseHand(body,0,body.point(mix(-10,-2.45,raised),mix(-7.6,-19.8,raised),mix(-11.2,2.20,raised)),
-    span,'wrap',[-.90,.45,-.30]);
-  const relaxed=minus(grip,times(axis,5.67));
+  // Le coude passe par le bord extérieur et inférieur de la protection avant
+  // que la main ne rejoigne la ligne de visée devant le plastron.
+  const detour=Math.sin(Math.PI*raised);
+  const target=body.point(mix(-10,-2.45,raised)-2.6*detour-6.6*load-1.2*Math.abs(stride),
+    mix(-7.6,-19.8,raised)-2.1*detour-5.6*stride,mix(-11.2,2.20,raised)-1.6*detour+2.0*stride);
+  const grip=poseHand(body,0,target,span,'wrap',[-.88,.27,-.55]);
+  const relaxed=minus(grip,times(axis,bowBraceHeight));
   const drawn=minus(grip,times(axis,21.4));
   const rebound=before?0:.11*Math.exp(-s.since*25)*Math.sin(s.since*85);
   const stringDraw=before?s.draw:s.draw*(1-ease(0,.038,s.since))+rebound;
@@ -133,8 +170,13 @@ function bowPose(body,id,t,travel) {
     const takeup=ease(bowTimes(id).raise,bowTimes(id).charge,t);
     const loose=body.arms[1].tip;
     const followGoal=plus(plus(drawn,times(axis,-3.2*s.follow)),times(across,1.8*s.follow));
-    const goal=before?between(loose,nock,takeup):between(loose,followGoal,raised);
-    const socket=poseHand(body,1,goal,span,before?'pinch':'open',[1,.95,-.08]);
+    const goal=before?between(loose,nock,takeup):
+      plus(between(loose,followGoal,raised),times(across,4.2*Math.sin(Math.PI*raised)));
+    // Les doigts suivent la corde selon la visée. Le poignet garde ce sens
+    // pendant le lâcher, même quand la paume passe près de l'articulation.
+    const natural=unit(minus(loose,body.arms[1].wrist));
+    const palm=between(natural,axis,raised);
+    const socket=poseHand(body,1,goal,span,before?'pinch':'open',[1,.95,-.08],palm);
     if(before&&takeup===1)nock=socket;
   }
   const prop={kind:'bow',grip,axis,span,draw:clamp(stringDraw),nock,arrow:null};
@@ -148,7 +190,7 @@ function bowPose(body,id,t,travel) {
   return prop;
 }
 export function presentationBody(id,t,travel,weapon='none') {
-  const body=baseBody(id,t,travel),kind=weaponClips[id]?.weapon||weapon;
+  const body=baseBody(id,t,travel),kind=weaponClips[id]?.weapon||restPorts[id]?.weapon||weapon;
   if(kind==='sword')swordPose(body,id,t);
   if(kind==='bow')body.prop=bowPose(body,id,t,travel);
   return body;

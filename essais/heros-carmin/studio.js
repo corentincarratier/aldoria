@@ -1,5 +1,6 @@
-import {durations} from '../../assets/heros-carmin/locomotion.js';
-import {weaponClips,weaponPhaseLabel} from '../../assets/heros-carmin/gestes-armes.js';
+import {durations,rollKeys,takeRollStart} from '../../assets/heros-carmin/locomotion.js';
+import {mountPortGallery} from './ports.js';
+import {weaponClips,weaponPhaseLabel,restPorts} from '../../assets/heros-carmin/gestes-armes.js';
 import {makeVolumeRenderer} from '../../assets/heros-carmin/volume.js';
 import {createTake, sampleTake} from './prise.js';
 import {clamp} from '../../assets/heros-carmin/pose.js';
@@ -25,7 +26,7 @@ let clock=0, age=0, autoTurn=0, dirty=true, previousTime=0;
 let volume, take=createTake(), parts, targets=[], frameWidth=0, frameHeight=0;
 const sprite=document.createElement('canvas'), ink=sprite.getContext('2d');
 const basePixelScale=()=>clamp(Math.min(innerWidth/1150,innerHeight/760),.55,1.6);
-const activeWeaponClip=()=>weaponClips[settings.id];
+const activeWeaponClip=()=>weaponClips[settings.id]||restPorts[settings.id];
 const inVolume=()=>!settings.off && (activeWeaponClip() || (Object.hasOwn(durations,settings.id) && (
   settings.main==='none'||(['sword','bow'].includes(settings.main)&&['idle','walk','run','turn'].includes(settings.id))
 )));
@@ -40,18 +41,20 @@ function fieldSize() {
 const walkLabels=['Contact','Prise de poids','Passage','Poussée'];
 const runLabels=['Réception','Compression','Poussée','Suspension'];
 function volumeLabel(id,t) {
+  if(restPorts[id])return 'Repos · proposition';
   if(weaponClips[id])return weaponPhaseLabel(id,t);
   if(id==='walk'||id==='run'){
     const n=Math.min(7,Math.floor(t/durations[id]*8));
     return (id==='walk'?walkLabels:runLabels)[n%4]+(n<4?' · gauche':' · droite');
   }
   if(id==='roll') {
-    const marks=[[.18,'Préparation'],[.30,'Impulsion'],[.425,'Enroulement'],[.545,'Appui sur l’épaule'],[.70,'Bascule sur le dos'],[.865,'Sortie sur la hanche'],[1.04,'Réception'],[Infinity,'Redressement']];
-    return marks.find(([end])=>t<end)[1];
+    const labels=['Préparation','Impulsion','Enroulement','Appui sur l’épaule','Bascule sur le dos','Sortie sur la hanche','Réception','Redressement'];
+    const next=rollKeys.findIndex((key,i)=>i>=2 && t<(rollKeys[i-1]+key)/2);
+    return labels[next<0?labels.length-1:next-2];
   }
   if(id==='turn')t+=4.08;
   if(id==='take'||id==='turn') {
-    if(t>=6.55&&t<7.67)return volumeLabel('roll',t-6.55);
+    if(t>=takeRollStart&&t<takeRollStart+durations.roll)return volumeLabel('roll',t-takeRollStart);
     const marks=[[.82,'Repos'],[1.13,'Transfert du poids'],[3.05,'Marche'],[3.48,'Accélération'],[4.30,'Course'],[4.54,'Prise d’appui'],[4.96,'Pivot gauche'],[5.78,'Reprise'],[6.16,'Freinage'],[6.55,'Retombée de la cape'],[Infinity,'Repos']];
     return marks.find(([end])=>t<end)[1];
   }
@@ -141,7 +144,7 @@ function setMulti(flag) {
   makeCells();
 }
 function setOff() {
-  const allowed=settings.id!=='take' && settings.id!=='heavy' && settings.id!=='sword-walk' && (settings.main==='sword'||settings.main==='none');
+  const allowed=!restPorts[settings.id] && settings.id!=='roll' && settings.id!=='take' && settings.id!=='heavy' && settings.id!=='sword-walk' && (settings.main==='sword'||settings.main==='none');
   $('shield').disabled=!allowed;
   $('shield').checked=allowed&&settings.off==='shield';
   settings.off=settings.main==='dagger'?'dagger':$('shield').checked?'shield':'';
@@ -150,15 +153,15 @@ function selectClip(id) {
   if (!settings.playing) take=createTake();
   settings.id=id; $('action').value=id; clock=age=0;
   if(id==='strafe' && settings.travel===0){settings.travel=90; $('travel').value=90; $('travelValue').textContent='90°';}
-  if(id==='take'){settings.main='none';settings.off='';}
-  if(weaponClips[id])settings.off='';
+  if(id==='take'||id==='roll'){settings.main='none';settings.off='';}
+  if(activeWeaponClip())settings.off='';
   if(trackLength()) {
     const [w,h]=fieldSize(),size=basePixelScale(), panes=settings.multi?3:1;
     settings.zoom=[8,4,2,1].find(z=>z<=settings.zoom && z*w*size*panes<=$('stage').clientWidth &&
       z*h*size*panes<=Math.min(innerHeight*.58,570))||1;
     $('zoom').value=settings.zoom;
   }
-  const clip=weaponClips[id]||clips[id]||{};
+  const clip=activeWeaponClip()||clips[id]||{};
   if(clip.weapon) settings.main=clip.weapon;
   if(clip.off) settings.off=clip.off;
   $('weapon').value=settings.main; setOff();
@@ -226,11 +229,12 @@ function tick(now) {
 }
 for(const [label,entries] of [
   ['Étude du corps',['idle','walk','run','turn','roll','take']],
+  ['Propositions au repos',Object.keys(restPorts)],
   ['Épée et arc en volume',['sword-walk','strafe','sword','heavy','bow']],
   ['Autres gestes',Object.keys(clips).filter(id=>!Object.hasOwn(durations,id)&&!Object.hasOwn(weaponClips,id))],
 ]) {
   const group=document.createElement('optgroup');group.label=label;
-  for(const id of entries)group.append(new Option(weaponClips[id]?.name||clips[id]?.name||'Prise continue · mains nues',id));
+  for(const id of entries)group.append(new Option(restPorts[id]?.name||weaponClips[id]?.name||clips[id]?.name||'Prise continue · mains nues',id));
   $('action').append(group);
 }
 for (const bg of backgrounds) {
@@ -246,7 +250,7 @@ $('action').onchange=e=>selectClip(e.target.value);
 $('weapon').onchange=e=>{
   settings.main=e.target.value;
   const action=activeWeaponClip()||clips[settings.id];
-  if(settings.id==='take'||(action?.weapon&&action.weapon!==settings.main))selectClip('idle');
+  if(settings.id==='take'||settings.id==='roll'||(action?.weapon&&action.weapon!==settings.main))selectClip('idle');
   setOff(); dirty=true;
 };
 $('shield').onchange=e=>{settings.off=e.target.checked?'shield':''; setOff(); dirty=true;};
@@ -275,7 +279,7 @@ addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{previousTime=0;});
 const query=new URLSearchParams(location.search);
 const requested=query.get('animation');
-if(requested==='take'||Object.hasOwn(weaponClips,requested)||Object.hasOwn(clips,requested)) selectClip(requested);
+if(requested==='take'||Object.hasOwn(restPorts,requested)||Object.hasOwn(weaponClips,requested)||Object.hasOwn(clips,requested)) selectClip(requested);
 syncPlay(); makeCells();
 try {
   const embedded=document.getElementById('dessin-inclus');
@@ -287,6 +291,7 @@ try {
   }
   parts=await preparePieces(source);
   volume=makeVolumeRenderer(parts);window.carminStudy=volume;
+  mountPortGallery(makeVolumeRenderer(parts),basePixelScale);
   if(query.has('t')&&Number.isFinite(Number(query.get('t'))))seek(Number(query.get('t')));
   else draw(true);
   drawReference(); document.body.dataset.ready='true'; requestAnimationFrame(tick);

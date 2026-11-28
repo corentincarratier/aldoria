@@ -3,8 +3,11 @@ import {clamp, ease, mix, TAU} from './pose.js';
 import {bend} from './squelette.js';
 import {costumeFloor} from './costume-volume.js';
 
-export const durations = {idle:2.65, walk:.96, run:.60, turn:2.48, roll:1.12, take:8.60};
-export const rollKeys = [0,.12,.24,.37,.48,.60,.78,.94,1.12];
+// Préparation, poussée, enroulement, épaule, dos, hanche et réception dans le temps du lecteur.
+export const rollKeys = [0,.085,.155,.215,.278,.353,.455,.55,.70];
+export const durations = {idle:2.65, walk:.96, run:.60, turn:2.48, roll:rollKeys.at(-1), take:8.60};
+export const takeRollStart=6.55;
+const takeRollEnd=takeRollStart+durations.roll;
 const add=(a,b)=>a.map((x,i)=>x+b[i]);
 const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 const scale=(a,k)=>a.map(x=>x*k);
@@ -47,7 +50,7 @@ function path(id,t,travel) {
   if(t<=4.54) return {root:straight(curve(approachT,approachD,t)),yaw};
   // Le point du pied gauche reste fixe, le centre du bassin décrit un arc autour de lui.
   const around=add(pivot,rz(sub(end,pivot),yaw));
-  return {root:add(around,rz(straight(curve(returnT,returnD,t)+rollAt(t-6.55)),Math.PI)),yaw};
+  return {root:add(around,rz(straight(curve(returnT,returnD,t)+rollAt(t-takeRollStart)),Math.PI)),yaw};
 }
 function footTrack(id,t,i,travel) {
   const side=i*2-1, home=[side*5.65,0,0];
@@ -57,7 +60,7 @@ function footTrack(id,t,i,travel) {
   };
   let events;
   if(id==='take') {
-    if(t>=7.67)return {pos:pointAt(7.67),yaw:Math.PI,pitch:0,contact:true};
+    if(t>=takeRollEnd)return {pos:pointAt(takeRollEnd),yaw:Math.PI,pitch:0,contact:true};
     events=[{t:-10,off:i===0?.84:1.22,pos:home,yaw:0}];
     keyTimes.forEach((time,j)=>{
       if(j%2!==i)return;
@@ -117,8 +120,8 @@ function phaseAt(id,t) {
 export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
   const id=clip==='turn'?'take':clip;
   const t=clip==='turn'?elapsed+4.08:elapsed;
-  const rolling=id==='roll'||(id==='take'&&t>=6.55&&t<=7.67);
-  const rt=clamp(id==='roll'?t:t-6.55,0,1.12), roll=rolling?rt/1.12:null;
+  const rolling=id==='roll'||(id==='take'&&t>=takeRollStart&&t<=takeRollEnd);
+  const rt=clamp(id==='roll'?t:t-takeRollStart,0,durations.roll), roll=rolling?rt/durations.roll:null;
   const phase=phaseAt(id,t), a=phase*TAU;
   const run=id==='run'?1:id==='take'?ease(3.05,3.48,t)*(1-ease(5.78,6.16,t)):0;
   let gait=id==='walk'||id==='run'?1:0;
@@ -143,7 +146,9 @@ export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
   const footInfo=[0,1].map(i=>footTrack(id,t,i,travel));
   const stanceShift=(-1.36*Math.sin(a+.15)*gait - 2.25*turnLoad + 1.25*start);
   let hipHeight=28.45+bob-2.7*brake-1.9*turnLoad-1.15*start;
-  const hipTwist=Math.cos(a)*.10*gait, counter=-.85*hipTwist+chestTurn;
+  const hipTwist=Math.cos(a)*.10*gait;
+  const counter=chestTurn-hipTwist*(.85+1.7*run);
+  const shoulderBank=.065*run*gait*Math.sin(a+.3);
   const hipside=[stanceShift,0,0];
   const hipBase=side=>add(hipside,rz([side*5.05,0,0],hipTwist));
   const localGround=p=>rz(sub(p,root),-yaw);
@@ -163,21 +168,21 @@ export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0) {
   const breath=.13*Math.sin(elapsed*TAU/2.65);
   const lean=rolling?key([0,.24,.44,.73,.88,.82,.60,.34,0]):.042+(.10+.50*run)*gait+.18*start-.18*brake;
   const chestOffset=rx([0,0,15.0+breath],lean);
-  if(rolling)chestOffset[1]-=2.45*(ease(.60,.70,rt)-ease(.77,.88,rt));
+  if(rolling)chestOffset[1]-=2.45*(ease(.353,.41,rt)-ease(.449,.51,rt));
   const chestLean=lean+(rolling?.15*Math.sin(Math.PI*roll):0);
-  const chestLocal=(x,y,z)=>add(hipside,add(chestOffset,rz(rx([x,y,z],chestLean),counter)));
+  const chestLocal=(x,y,z)=>add(hipside,add(chestOffset,rz(ry(rx([x,y,z],chestLean),shoulderBank),counter)));
   const point=(x,y,z)=>actorPoint(chestLocal(x,y,z));
   const tuck=rolling?key([0,.10,.30,.91,1,.95,.72,.25,0]):0;
-  const chin=rolling?ease(.49,.55,rt)-ease(.65,.76,rt):0;
+  const chin=rolling?ease(.284,.322,rt)-ease(.381,.444,rt):0;
   const headCentre=chestLocal(-4.70*tuck,-1.35-3.60*tuck-3.25*chin,7.15-4.95*tuck);
   const headPoint=(x,y,z)=>actorPoint(add(headCentre,rz(rx([x,y,z],chestLean*.62+tuck*.85),counter-.76*chestTurn)));
   function arm(side) {
     const swing=side*Math.cos(a-.13)*gait;
-    const pend=-.07+swing*mix(.48,.98,run);
-    const elbowFlex=.24+gait*(.16+.96*run);
+    const pend=-.07+swing*mix(.48,1.12,run);
+    const elbowFlex=.24+gait*(.16+(.95+.18*swing)*run);
     // Le coude part légèrement en arrière au repos et le poignet rejoint le flanc.
     const shoulder=chestLocal(side*10.0,0,-.65);
-    const upper=ry(rx([0,0,-10.2],mix(-pend,-.32,tuck)),side*mix(-.16,.05,tuck));
+    const upper=ry(rx([0,0,-10.2],mix(-pend,-.32,tuck)),side*mix(-.16-.13*run*gait,.05,tuck));
     const lower=ry(rx([0,0,-10.0],mix(-pend-elbowFlex,-1.90,tuck)),side*mix(.19,.55,tuck));
     // Les coudes longent les côtes, les avant-bras se croisent devant le col.
     const foldedUpper=rx(unit([-side*.32,-.37,-.88]),chestLean);

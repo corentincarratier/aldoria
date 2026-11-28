@@ -19,3 +19,18 @@ aside{padding:17px 17px 0}aside h2{font-size:1.35rem;margin:0 0 16px}.pane{min-w
 .cell canvas{height:var(--stamp-h)}.cells.multi{grid-template-rows:repeat(3,minmax(var(--cell-h),1fr))}.cells.multi .cell{min-height:var(--cell-h)}
 
 #ground-control[hidden]{display:none}.study-prints .proof-links:last-child{margin-bottom:0}
+.study-nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin:-5px 0 18px;color:var(--wine);font-size:.92rem}
+.study-heading{display:flex;gap:16px 32px;align-items:flex-start;justify-content:space-between}
+.study-heading p,.port-scale{margin:5px 0 0;color:var(--muted);font-size:.9rem}
+.pose-angle{display:grid;grid-template-columns:auto auto;gap:0 15px;min-width:145px;font-size:.88rem}
+.pose-angle output{text-align:right;font-variant-numeric:tabular-nums}.pose-angle input{grid-column:span 2;margin:3px 0}
+.port-group{margin-top:20px}.port-group h3{font:normal 1.18rem Georgia,serif;margin:0}.port-scale{margin:3px 0 8px}
+.port-triptych,.film-grid{display:grid;gap:1px;border:1px solid var(--rule);background:var(--rule);border-radius:6px;overflow:hidden}
+.port-triptych{grid-template-columns:repeat(3,minmax(0,1fr))}.port-triptych figure{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:0}
+.port-triptych figcaption,.film-grid figcaption{padding:9px 12px;font-weight:600}.port-triptych figcaption a,.film-grid a{color:var(--wine)}
+.port-triptych canvas{height:64px;width:100%;display:block}.port-triptych canvas+canvas{border-top:1px dashed var(--rule)}
+.film-grid{grid-template-columns:1fr 1fr;margin-top:12px}.film-grid figcaption span{display:block;font-weight:400;color:var(--muted)}
+.film-grid video{display:block;width:100%;max-height:360px;background:#f4f2ef}.film-grid a{display:block;padding:8px 12px;font-size:.88rem}
+@media(max-width:650px){.study-prints{padding:12px}.study-heading{display:block}.pose-angle{margin-top:12px;max-width:200px}.film-grid{grid-template-columns:1fr}.port-triptych figcaption{font-size:.8rem;padding:6px}.study-nav{font-size:.85rem;gap:6px 14px}}
+
+.port-reading{margin:7px 0 0;color:#51484b;font-size:.91rem}

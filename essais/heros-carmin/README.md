@@ -2,11 +2,17 @@
 
 Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à ×4, cape et ombre visibles. **Zoom ×1 · Jeu** reprend l’échelle de la V1 pour les dimensions de la fenêtre. [Ouvrir l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site)
 
-## Étude du corps à mains nues
+## Comparer les ports et les mouvements
+
+Les trois ports de chaque arme se lisent côte à côte à taille de jeu, puis agrandis. Le curseur tourne les six propositions ensemble. Un clic sur le nom d’un port l’ouvre dans le lecteur, où il est possible de tourner, d’enlever la cape ou de changer le fond. Le repos équipé conserve sa pose de référence pendant le choix artistique. [Comparer les six propositions](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#ports)
+
+La roulade traverse les mêmes 44 unités en 0,70 s. À partir de la poussée, on peut arrêter le lecteur sur l’épaule à 0,278 s, sur le dos à 0,353 s et près du premier retour au pied à 0,455 s. Le comparatif rejoue la prise précédente de 1,12 s sous le même angle. [Voir les films](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#mouvements) · [Comparer les roulades](apercus/roulades-comparees.mp4) · [Course, roulade, frappe et tir](apercus/mouvements-revises.mp4)
+
+## Première étude du corps à mains nues
 
 La prise de 8,60 s enchaîne le repos, le départ, la marche, la course, le demi-tour sur le pied gauche, le freinage, la roulade sur l’épaule droite et le retour au repos. Le film la montre à taille de jeu puis à ×3 et à la moitié de sa vitesse. Les bandes utilisent le même angle de 75°, le même agrandissement et une croix fixe au sol. [Film](apercus/prise-mains-nues.mp4) · [Huit poses de marche](apercus/marche-mains-nues.png) · [Huit poses de roulade](apercus/roulade-mains-nues.png)
 
-Sous le lecteur, quatre arrêts ouvrent directement la phase à examiner. Les commandes **Cape carmin** et **Ombre portée** permettent d’isoler le corps sur la même image. [Marche, main gauche au passage](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=walk&t=0.24) · [Début du pivot](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=4.5567) · [Cape après l’arrêt](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=6.28) · [Semelles au-dessus du bassin](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=roll&t=0.60)
+Sous le lecteur, quatre arrêts ouvrent directement la phase à examiner. Les commandes **Cape carmin** et **Ombre portée** permettent d’isoler le corps sur la même image. [Marche, main gauche au passage](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=walk&t=0.24) · [Début du pivot](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=4.5567) · [Cape après l’arrêt](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=take&t=6.28) · [Semelles au-dessus du bassin](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=roll&t=0.353)
 
 Les genoux rejoignent les chevilles par deux segments de longueur fixe. Une main basse disparaît sous chaque surface qui la recouvre dans la projection verticale. La pose entière tourne dans l’espace pendant la roulade et son point le plus bas suit le sol. La lumière oblique projette les triangles du costume et du tissu. Les crampons, la fibule et le dessin des cheveux appartiennent au costume, indépendamment de la piste de mouvement. [Locomotion](../../assets/heros-carmin/locomotion.js) · [Costume](../../assets/heros-carmin/costume-volume.js) · [Drapé](../../assets/heros-carmin/drape.js) · [Rendu](../../assets/heros-carmin/volume.js)
 

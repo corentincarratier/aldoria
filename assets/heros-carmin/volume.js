@@ -33,7 +33,7 @@ export function makeVolumeRenderer(parts) {
   const histories=new Map();
   let image,depth;
   function render(ctx,{id='idle',time=0,x=0,y=0,scale=1,face=0,travel=0,cape=true,shadow=true,
-    centered=false, inspect=false, only=null,weapon='none'}={}) {
+    centered=false, inspect=false, measure=false, only=null,weapon='none'}={}) {
     const tick=Math.round(Math.max(0,time)*HZ), key=id+'/'+travel+'/'+weapon;
     if(!histories.has(key)) {
       if(histories.size>=6)histories.delete(histories.keys().next().value);
@@ -126,6 +126,7 @@ export function makeVolumeRenderer(parts) {
     ink.putImageData(image,0,0);
     const mx=centered?0:root[0]*co-root[1]*si,my=centered?0:root[1]*co+root[0]*si;
     ctx.drawImage(buffer,x+(mx+x0)*scale,y+(my+y0)*scale,w/res*scale,h/res*scale);
+    if(measure)return {left:x0,top:y0,right:x0+w/res,bottom:y0+h/res};
     if(inspect) {
       const counts={};for(const part of ids)if(part)counts[part]=(counts[part]||0)+1;
       return {counts,root:[mx,my],yaw:face+body.yaw,hips:body.hipPoint(0,0,0),
