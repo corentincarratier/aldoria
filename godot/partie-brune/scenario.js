@@ -45,10 +45,9 @@
     },
     terrain(z,t) {
       if(z.id!==COUR)return false;
-      t.rocks.push({x:98*sx,y:99*sy,r:74*sx,kind:'rock'});
-      for(let x=685;x<=940;x+=20) {
-        const edge = (544-(x-674)*0.73)*sy;
-        t.rocks.push({x:x*sx,y:edge+41,r:42,kind:'rock'});
+      t.rocks.push({x:98*sx,y:99*sy,r:42*sx,kind:'rock'});
+      for(const [x,y] of [[833,506],[807,79]]){
+        t.rocks.push({x:x*sx,y:y*sy,r:48*sx,kind:'rock'});
       }
       return true;
     },
@@ -79,7 +78,7 @@
       c.restore();return true;
     },
     obstacleCour(zone,x,y) {
-      return zone.id===COUR && (Math.hypot(x/sx-98,y/sy-99)<80 || (x/sx>670&&y/sy>535-(x/sx-674)*.73));
+      return zone.id===COUR && ([[98,99,42],[833,506,48],[807,79,48]].some(([cx,cy,r])=>Math.hypot(x/sx-cx,y/sy-cy)<r));
     },
     solCour(c,zone) {
       if(zone.id!==COUR||!ready(images.cour))return false;
