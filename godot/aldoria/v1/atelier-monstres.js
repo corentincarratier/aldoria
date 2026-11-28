@@ -1,6 +1,7 @@
 // L'atelier édite uniquement des fiches de rencontre. Les acteurs reçoivent une copie au lancement.
 const MonsterEditor = (() => {
   const {profiles,modules,moves,actions}=MonsterAI;
+  const presets={...profiles,bastion:{name:'Bastion',base:'brute'}};
   const stats={
     hp:['PV',1,100000,1],damage:['Dégâts',0,10000,0.1],xp:['XP',0,10000,1],
     speed:['Vitesse',1,500,1],armor:['Armure (%)',0,95,1],
@@ -11,14 +12,16 @@ const MonsterEditor = (() => {
   const key='aldoria/atelier-monstres/v1';
   const newId=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():'monstre-'+Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(36)).join('-');
   const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function create(base,types){
-    const d=types[base];
-    return {id:newId(),base,skin:base,routine:'post',size:100,reach:d.reach||88,rules:{},name:profiles[base].name,hp:d.hp,damage:d.dmg,xp:d.xp,speed:d.spd,
+  function create(preset,types){
+    const base=presets[preset].base||preset,d=types[base];
+    const profile={id:newId(),base,skin:base,routine:'post',size:100,reach:d.reach||88,rules:{},name:profiles[base].name,hp:d.hp,damage:d.dmg,xp:d.xp,speed:d.spd,
       armor:Math.round(100*(d.armor||0)),detection:d.det||280,reaction:320,phaseAt:0,phaseMoves:['heavy'],stages:[],
       element:d.el||'',fly:!!d.fly,swim:!!d.swim,modules:[...profiles[base].modules],moves:Object.keys(d.mv)};
+    if(preset==='bastion')Object.assign(profile,{preset,skin:preset,name:presets.bastion.name,size:125,modules:['shieldCounter'],moves:['heavy']});
+    return profile;
   }
   function validate(p){
-    if(!p || !Object.hasOwn(profiles,p.base)||!Object.hasOwn(profiles,p.skin)||
+    if(!p || !Object.hasOwn(profiles,p.base)||!Object.hasOwn(presets,p.skin)||
       typeof p.name!=='string'||!p.name.trim()||p.name.length>40)throw Error('Nom ou profil invalide.');
     for(const [field,[label,min,max]] of Object.entries(stats)){
       if(!Number.isFinite(p[field])||p[field]<min||p[field]>max)throw Error(label+' hors limites.');
@@ -27,6 +30,8 @@ const MonsterEditor = (() => {
       if(!Array.isArray(p[field])||p[field].length>Object.keys(library).length||
         new Set(p[field]).size!==p[field].length||p[field].some(id=>typeof id!=='string'||!Object.hasOwn(library,id)))throw Error('Sélection inconnue ou dupliquée.');
     }
+    if(p.preset!==undefined&&presets[p.preset]?.base!==p.base)throw Error('Profil de départ incompatible.');
+    if(p.modules.includes('shieldCounter')&&!p.moves.includes('heavy'))throw Error('Le bouclier de riposte exige le coup lourd.');
     if(p.modules.includes('solitary')&&p.modules.some(id=>['pack','support','follow','protector','rally'].includes(id)))throw Error('Un solitaire ne peut pas coopérer avec un groupe.');
     if(!p.moves.length||p.phaseAt&&!p.phaseMoves.length)throw Error('Choisis au moins une attaque pour chaque phase active.');
     if(!Array.isArray(p.stages)||p.stages.length>4)throw Error('Quatre transitions supplémentaires au maximum.');
@@ -77,14 +82,14 @@ const MonsterEditor = (() => {
     let selected=0,move='bite';
     function draw(){
       const p=roster[selected];
-      const options=selectedId=>Object.entries(profiles).map(([id,v])=>`<option value="${id}" ${id===selectedId?'selected':''}>${v.name}</option>`).join('');
+      const options=selectedId=>Object.entries(presets).map(([id,v])=>`<option value="${id}" ${id===selectedId?'selected':''}>${v.name}</option>`).join('');
       const boxes=(field,library)=>Object.entries(library).map(([id,title])=>`<label><input type="checkbox" data-set="${field}" value="${id}" ${p[field].includes(id)?'checked':''}>${title}</label>`).join(' ');
       root.innerHTML=`<fieldset><legend>Rencontre</legend>
         <label>Monstre à modifier <select data-actor>${roster.map((v,i)=>`<option value="${i}" ${i===selected?'selected':''}>${i+1} · ${escape(v.name)}</option>`).join('')}</select></label>
         <button type="button" data-edit="add" aria-label="Ajouter un loup" ${roster.length>=6?'disabled':''}>+</button>
         <button type="button" data-edit="duplicate" ${roster.length>=6?'disabled':''}>Dupliquer</button>
         <button type="button" data-edit="delete" ${roster.length===1?'disabled':''}>Supprimer</button>
-        <p><label>Profil de départ <select data-base>${options(p.base)}</select></label>
+        <p><label>Profil de départ <select data-base>${options(p.preset||p.base)}</select></label>
         <button type="button" data-edit="reset">Réinitialiser cette fiche</button></p>
         <label>Nom <input data-field="name" value="${escape(p.name)}" maxlength="40" required></label>
         <label>Identifiant <input data-field="id" value="${escape(p.id)}" maxlength="64" required></label>
@@ -97,7 +102,7 @@ const MonsterEditor = (() => {
         <label><input type="checkbox" data-field="swim" ${p.swim?'checked':''}>Nage</label></div></details>
         <details><summary>Comportements</summary>${[
           ['Tempérament',['assault','passive','territory','patient','caution','opportunist','defensive','timid','daring','impulsive','tenacious','vengeful','instinct','tactical','unpredictable']],
-          ['Combat',['spacing','flank','counter','versatile','feint']],
+          ['Combat',['spacing','flank','counter','versatile','feint','shieldCounter']],
           ['Coopération',['pack','protector','solitary','support','follow','rally']],['Terrain',['ambush','cover','avoidMud']]
         ].map(([label,ids])=>`<fieldset><legend>${label}</legend>${boxes('modules',Object.fromEntries(ids.map(id=>[id,modules[id]])))}</fieldset>`).join('')}
         <p>Pour tester l’appel, ajoute un allié à la rencontre. Il part en retrait si le terrain le permet.</p></details>
@@ -173,7 +178,7 @@ const MonsterEditor = (() => {
         if(cmd==='delete'&&roster.length>1){roster.splice(selected,1);selected=Math.min(selected,roster.length-1)}
         if(cmd==='addStage'&&p.stages.length<4)p.stages.push({trigger:'health',value:25,moves:['slam']});
         if(cmd==='removeStage')p.stages.splice(Number(event.target.dataset.index),1);
-        if(cmd==='reset')roster[selected]=create(p.base,types);
+        if(cmd==='reset')roster[selected]=create(p.preset||p.base,types);
         draw();
       }catch(err){out.textContent=err.message}
     };

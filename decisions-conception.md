@@ -221,6 +221,8 @@ Ancien prototype (campagne) : https://claude.ai/artifact/LRSWNr171GdSHs15FMrKAp
 
 ## Atelier des monstres et profils de référence
 
+**[Validé]** Le Bastion est un profil expérimental de l’atelier. Il tient l’arrière, garde son bouclier levé et riposte au coup reçu. Le joueur peut le blesser pendant son geste. La garde se referme à l’impact du marteau.
+
 **[Validé]** La feinte et l’appel de renforts sont attribuables séparément à chaque monstre dans l’atelier.
 
 **[Validé]** Le loup, le troll et l’archer servent de profils de travail. L’apparence, les comportements, les capacités et le répertoire d’attaques se règlent séparément. Les fiches créées en modérateur restent des essais jusqu’à leur intégration explicite dans le monde.
