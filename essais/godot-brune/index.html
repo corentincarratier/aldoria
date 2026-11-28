@@ -109,20 +109,8 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":49526320,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46656992,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
-if (new URLSearchParams(location.search).get('atelier') !== '1') {
-    const surface = document.getElementById('canvas');
-    GODOT_CONFIG.canvasResizePolicy = 0;
-    surface.dataset.portrait = 'true';
-    surface.width = surface.height = 96;
-    surface.style.opacity = '0';
-    document.body.style.backgroundColor = '#0b0a0f';
-    surface.style.width = '100vw';
-    surface.style.height = '100%';
-    surface.style.position = 'fixed';
-    surface.style.inset = '0';
-}
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {

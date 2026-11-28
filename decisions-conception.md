@@ -221,6 +221,8 @@ Ancien prototype (campagne) : https://claude.ai/artifact/LRSWNr171GdSHs15FMrKAp
 
 ## Atelier des monstres et profils de référence
 
+**[Validé]** La feinte et l’appel de renforts sont attribuables séparément à chaque monstre dans l’atelier.
+
 **[Validé]** Le loup, le troll et l’archer servent de profils de travail. L’apparence, les comportements, les capacités et le répertoire d’attaques se règlent séparément. Les fiches créées en modérateur restent des essais jusqu’à leur intégration explicite dans le monde.
 
 **[Proposition]** À Brune, comparer deux loups puis trois : celui de front occupe la cible, les autres cherchent ses flancs et les survivants redistribuent les rôles. Comparer ensuite un troll et un archer près du pont du Gué. Les choix observés et leurs causes se consultent en pause. Le plafond V1 reste de deux attaques ordinaires simultanées. Les seuils, répertoires et pondérations des profils restent expérimentaux.

@@ -2,6 +2,14 @@
 
 Depuis le répertoire des essais, ouvrir la version 4. Le bouton **+** ajoute un loup. Choisir un profil de départ recharge ses statistiques V1. Changer seulement son apparence conserve la fiche. Modifier les attaques ou les comportements, puis lancer la rencontre. Avec Échap, rouvrir l’atelier pour examiner les choix, reprendre le combat ou relancer avec de nouveaux paramètres. Le pas à pas avance la simulation de 1/30 s. Les changements de fiche s’appliquent à la prochaine relance. Cocher **Commencer hors combat** pour observer le guet, la patrouille ou l’errance avant la détection du joueur. Une fiche fournie à une rencontre V1 peut utiliser ces routines et les transitions sans ouvrir l’éditeur.
 
+## Essayer la feinte et les renforts
+
+- **Feinte.** Dans *Comportements → Combat*, coche **Feinte** sur un archer et équipe un tir. Observe l’armement, le retrait marqué « Feinte », puis la préparation du tir suivant. Le faux départ ne produit aucun projectile ni dégât. Le joueur peut garder sa parade ou son esquive pour la véritable attaque.
+- **Appel de renforts.** Coche **Appel de renforts** sur un loup, ajoute un troll et lance la rencontre. Si le terrain s’y prête, le troll commence en retrait. Le loup annonce « Appel… ». Un coup qui l’interrompt pendant cette préparation coupe le signal. Sinon, l’allié répond « En renfort », rejoint à pied l’endroit d’où provenait le signal et cherche le joueur avec sa propre perception.
+- Un appel peut mobiliser un seul allié vivant et disponible parmi les créatures déjà présentes. Les solitaires, les passifs et les boss gardent leur rôle. Les attaques qui suivent utilisent le plafond V1. Depuis la pause, *Observer les décisions* indique le nom de l’allié appelé ou la dernière feinte.
+
+Pour cette première version, la feinte a six secondes de recharge. L’appel se prépare en 0,85 seconde, porte à 720 unités et se recharge en douze secondes. L’équipe de *League of Legends* adapte l’importance de ses signaux à la réaction attendue du joueur. À Brune, la rupture de la feinte se lit dans le retrait du geste. L’appel qui peut amener un deuxième adversaire dispose en plus d’un signal sonore. [Riot Games, Clarity in League](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)
+
 ## Répartition des responsabilités
 
 | Responsabilité | Entrée utilisée en jeu |
@@ -16,6 +24,8 @@ Depuis le répertoire des essais, ouvrir la version 4. Le bouton **+** ajoute un
 | Configuration | Les fiches JSON version 1 sont validées à l’import et au lancement. Un import rejeté laisse la rencontre en place. Les fiches ne modifient ni ET ni la ressource d’équilibrage. |
 
 ## Vérifications
+
+- `node godot/partie-brune/verifier-feinte-renforts.cjs` sélectionne les deux modules dans l’atelier et joue les essais dans la cour exportée. Il contrôle la fausse préparation, le tir réel suivant, la marche du renfort vers la source de l’appel, son entrée en combat et un appel interrompu.
 
 - `node godot/partie-brune/verifier-decisions.cjs` exerce le changement d’habitude, l’expiration et la taille de la mémoire, les rôles collectifs et deux transitions successives.
 - `node godot/partie-brune/verifier-monstres.cjs` exerce l’export Web avec Playwright. Le parcours crée, duplique et supprime des monstres, change l’apparence, recharge une rencontre, refuse un JSON invalide, joue le groupe, vérifie la phase et consulte les décisions en pause.

@@ -27,7 +27,7 @@ const MonsterEditor = (() => {
       if(!Array.isArray(p[field])||p[field].length>Object.keys(library).length||
         new Set(p[field]).size!==p[field].length||p[field].some(id=>typeof id!=='string'||!Object.hasOwn(library,id)))throw Error('Sélection inconnue ou dupliquée.');
     }
-    if(p.modules.includes('solitary')&&p.modules.some(id=>['pack','support','follow','protector'].includes(id)))throw Error('Un solitaire ne peut pas suivre ou protéger un groupe.');
+    if(p.modules.includes('solitary')&&p.modules.some(id=>['pack','support','follow','protector','rally'].includes(id)))throw Error('Un solitaire ne peut pas coopérer avec un groupe.');
     if(!p.moves.length||p.phaseAt&&!p.phaseMoves.length)throw Error('Choisis au moins une attaque pour chaque phase active.');
     if(!Array.isArray(p.stages)||p.stages.length>4)throw Error('Quatre transitions supplémentaires au maximum.');
     for(const stage of p.stages){
@@ -65,6 +65,7 @@ const MonsterEditor = (() => {
       const pos=p=>p?Math.round(p.x)+', '+Math.round(p.y):'—';
       return `<p><b>${escape(e.profile.name)}</b> · ${e.hp<=0?'vaincu':escape(e.state)} · phase ${e.phase||1}<br>
         ${escape(e.tacticalReason||'Observe')} · ${escape(e.attackReason||'Aucune attaque')} · ${escape(e.act?.ph||'libre')}<br>
+        ${e.lastTactic?escape(e.lastTactic)+'<br>':''}
         Rôle · ${escape(e.role||'Libre')} · arme · ${escape(e.weaponMode||'de base')} · habitude · ${escape(e.habit||'aucune')}<br>
         Capacités · ${Object.keys(e.d.mv).map(m=>escape(moves[m]||m)+(e.cd[m]>0?' (recharge)':'')).join(', ')}<br>
         ${e.considered?.length?'Dernière évaluation · '+e.considered.map(v=>escape(moves[v.move]||v.move)+' ('+escape(v.reason||'possible')+')').join(', ')+'<br>':''}
@@ -96,9 +97,10 @@ const MonsterEditor = (() => {
         <label><input type="checkbox" data-field="swim" ${p.swim?'checked':''}>Nage</label></div></details>
         <details><summary>Comportements</summary>${[
           ['Tempérament',['assault','passive','territory','patient','caution','opportunist','defensive','timid','daring','impulsive','tenacious','vengeful','instinct','tactical','unpredictable']],
-          ['Combat',['spacing','flank','counter','versatile']],
-          ['Coopération',['pack','protector','solitary','support','follow']],['Terrain',['ambush','cover','avoidMud']]
-        ].map(([label,ids])=>`<fieldset><legend>${label}</legend>${boxes('modules',Object.fromEntries(ids.map(id=>[id,modules[id]])))}</fieldset>`).join('')}</details>
+          ['Combat',['spacing','flank','counter','versatile','feint']],
+          ['Coopération',['pack','protector','solitary','support','follow','rally']],['Terrain',['ambush','cover','avoidMud']]
+        ].map(([label,ids])=>`<fieldset><legend>${label}</legend>${boxes('modules',Object.fromEntries(ids.map(id=>[id,modules[id]])))}</fieldset>`).join('')}
+        <p>Pour tester l’appel, ajoute un allié à la rencontre. Il part en retrait si le terrain le permet.</p></details>
         <details><summary>Bibliothèque d’attaques</summary>${boxes('moves',moves)}</details>
         <details><summary>Régler une attaque</summary><label>Attaque <select data-rule-move>${Object.entries(moves).map(([id,n])=>`<option value="${id}" ${id===move?'selected':''}>${n}</option>`).join('')}</select></label>
         <div data-rule-controls></div></details>
