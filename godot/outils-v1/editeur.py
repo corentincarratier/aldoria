@@ -1,4 +1,5 @@
 from copy import copy
+from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 import gzip, os, re, shutil, sys
@@ -6,6 +7,21 @@ import gzip, os, re, shutil, sys
 base=Path('godot/aldoria')
 tools=Path('godot/outils-v1')
 public=Path('essais/godot-v1')
+# Réutiliser le chemin interne attendu par le moteur, avec une URL par paquet.
+pack=public/'index.pck'
+version=sha256(pack.read_bytes()).hexdigest()[:16]
+page=public/'index.html'
+texte=page.read_text(encoding='utf-8')
+appel="engine.startGame({"
+assert texte.count(appel)==1, 'Démarrage de la copie Godot introuvable'
+lancement="""function lancerAldoria(options) {
+            const fichier = 'index.pck';
+            return Promise.all([engine.init('index'), engine.preloadFile(fichier + '?v=VERSION', fichier)])
+                .then(() => engine.start({...options, args:['--main-pack', fichier, ...GODOT_CONFIG.args]}));
+        }
+        lancerAldoria({"""
+page.write_text(texte.replace(appel,lancement.replace('VERSION',version)),encoding='utf-8')
+
 dest=public/'editeur'
 dest.mkdir(parents=True,exist_ok=True)
 editor_zip=Path(sys.argv[1])
