@@ -71,9 +71,9 @@ const assert = require('node:assert/strict');
       status: SpellVersions.status('AI8'),
       fallback: SpellVersions.resolve('AI8','ellipses').name
     }));
-    assert.deepEqual(tornado, {ids:['originale'], status:'Non validé', fallback:'Entonnoir de poussière sombre'});
+    assert.deepEqual(tornado, {ids:['originale'], status:'Officiel', fallback:'Entonnoir de poussière sombre'});
     assert.equal(await scenes().count(), 1);
-    assert.ok(await page.locator('#spellVersions').isHidden());
+    assert.equal(await page.locator('#spellVersions .official-version').innerText(), 'Officiel');
 
     entry.official = 'essai-4';
     entry.versions = all.filter(v => v.number !== 2);
