@@ -134,31 +134,52 @@ function runningArm(body,side) {
   // La charge portée retarde la main par rapport au passage du coude.
   return side*Math.cos(body.phase*Math.PI*2-.31)*body.run*clamp(body.speed/46);
 }
-function swordPose(body,id,t) {
-  const walking=id==='walk'||id==='sword-walk';
-  if(id==='idle'||id==='walk'||isSlash(id)) {
+function carriedSwordAt(body,stride=runningArm(body,1)) {
+  return {x:carriedSword.x+Math.abs(stride)*1.85,y:carriedSword.y-6.1*stride,
+    z:carriedSword.z+2.1*stride,heading:carriedSword.heading+.20*stride,
+    elevation:carriedSword.elevation+.27*stride};
+}
+function swordPose(body,id,t,travel) {
+  const walking=id==='walk'||id==='sword-walk', study=id==='cape-study';
+  if(id==='idle'||id==='walk'||isSlash(id)||study) {
     const elapsed=isSlash(id)?slashTime(id,t):0;
     const v=key=>curve(slashTimes,slash[key],elapsed);
     // Le balancement du pas se fond dans l'armé, puis reprend en fin de trajet.
-    const walkingPort=walking?1-ease(.04,.33,elapsed)+ease(1.16,1.50,elapsed):0;
+    const walkingPort=study?body.gait:
+      walking?1-ease(.04,.33,elapsed)+ease(1.16,1.50,elapsed):0;
     const sway=walkingPort*Math.cos(2*Math.PI*body.phase-.27);
-    const axis=axisAt(body,v('heading')+.075*sway,v('elevation')+.16*walkingPort+.055*sway);
-    const span=unit(cross([0,0,1],axis));
-    const target=body.point(v('x'),v('y')-2.35*sway,v('z')+1.35*walkingPort+.38*sway);
+    // La pointe au port gagne treize degrés. Le raccord s'éteint avant
+    // l'armé et ne reprend qu'après le retour haut.
+    const port=1-ease(.13,.25,elapsed)+ease(1.25,1.50,elapsed);
+    const step=port*walkingPort;
+    // Au pas du côté armé, la garde passe devant le genou droit qui se lève.
+    const rightStep=clamp(5.5*Math.sin(travel));
+    let heading=v('heading')+.075*sway+.20*port;
+    let elevation=v('elevation')+.16*walkingPort+.055*sway+13*Math.PI/180*port+.10*rightStep*step;
+    let target=body.point(v('x')+2.8*step,v('y')-2.35*sway-7*rightStep*step,
+      v('z')+1.35*walkingPort+.38*sway+4.5*rightStep*step);
     const lifted=ease(.08,.42,elapsed)*(1-ease(.88,1.23,elapsed));
-    const pole=between([.18,.62,-.95],[.82,.34,-.48],lifted);
+    let pole=between([.18,.62,-.95],[.82,.34,-.48],lifted);
+    if(study&&body.run>0) {
+      // La prise continue franchit le pivot et retrouve le port bas au freinage.
+      const load=body.run,runPort=carriedSwordAt(body,Math.cos(2*Math.PI*body.phase-.31)*load*walkingPort);
+      heading=mix(heading,runPort.heading,load);
+      elevation=mix(elevation,runPort.elevation,load);
+      const high=body.point(runPort.x+6*rightStep,runPort.y-9*rightStep,runPort.z+8*rightStep);
+      target=between(target,high,load);
+      pole=between(pole,[.88,.47,-.34],load);
+    }
+    const axis=axisAt(body,heading,elevation),span=unit(cross([0,0,1],axis));
     const grip=relaxedGrip(body,1,target,axis,pole,1.45);
     body.prop={kind:'sword',axis,span,grip};
     return;
   }
   const heavy=id==='heavy';
-  const phase=heavy?cutPhase(id,t):0;
-  const get=k=>heavy?curve(swordTimes,heavyCut[k],phase):carriedSword[k];
-  const port=restPorts[id], stride=runningArm(body,1);
-  const axis=axisAt(body,port?.heading??get('heading')+.20*stride,port?.elevation??get('elevation')+.27*stride);
+  const phase=heavy?cutPhase(id,t):0, carry=carriedSwordAt(body), port=restPorts[id];
+  const get=k=>heavy?curve(swordTimes,heavyCut[k],phase):carry[k];
+  const axis=axisAt(body,port?.heading??get('heading'),port?.elevation??get('elevation'));
   const span=unit(cross([0,0,1],axis));
-  const target=port?body.point(...port.grip):body.point(get('x')+Math.abs(stride)*1.85,
-    get('y')-6.1*stride,get('z')+2.1*stride);
+  const target=port?body.point(...port.grip):body.point(get('x'),get('y'),get('z'));
   const pole=id==='sword-low'?[.28,.92,-.45]:[.88,.47,-.34];
   const grip=poseHand(body,1,target,axis,'wrap',pole);
   if(heavy) {
@@ -256,7 +277,7 @@ function bowPose(body,id,t,travel) {
 }
 export function presentationBody(id,t,travel,weapon='none') {
   const body=baseBody(id,t,travel),kind=weaponClips[id]?.weapon||restPorts[id]?.weapon||weapon;
-  if(kind==='sword')swordPose(body,id,t);
+  if(kind==='sword')swordPose(body,id,t,travel??0);
   if(kind==='bow')body.prop=bowPose(body,id,t,travel);
   return body;
 }

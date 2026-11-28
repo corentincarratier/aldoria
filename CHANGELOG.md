@@ -1,5 +1,7 @@
 # Historique
 
+Dans l’[atelier carmin](essais/heros-carmin/#cape-vive), la pointe de l’épée se relève au repos et à la marche. Une prise à caméra fixe suit la cape depuis le premier pas jusqu’au demi-tour et au freinage. Le film rejoue le même trajet au ralenti pour suivre les plis des épaules à l’ourlet.
+
 Dans l’[atelier carmin](essais/heros-carmin/#frappe), les repos à l’épée et à l’arc ont été repris. Le grand slash engage les appuis, le bassin et le buste avant un retour haut de la main. Le film le montre à vitesse normale et au ralenti, avec un gros plan de la cape entre la nuque et les épaules.
 
 Dans l’[atelier carmin](essais/heros-carmin/#ports), six propositions permettent de comparer le port de l’épée et de l’arc au repos. La roulade parcourt sa distance en 0,70 s. Les deux bras accompagnent la course, le col de la cape suit les changements d’allure et le tissu contourne l’épaulière. Deux films montrent les gestes et comparent la roulade à la précédente.
