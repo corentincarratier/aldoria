@@ -15,13 +15,20 @@ permissions:
 jobs:
   atelier:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
       - name: Rejouer les deux animations sur ordinateur et mobile
         run: |
           npm install --prefix "$RUNNER_TEMP/test" --no-audit --no-fund playwright@1.55.0
           python3 -m http.server 8090 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          export ATELIER_URL='https://corentincarratier.github.io/aldoria/essais/sortileges.html?v=0e8d2007'
+          export JEU_URL='https://corentincarratier.github.io/aldoria/aldoria.html?v=0e8d2007'
+          export COUR_URL='https://corentincarratier.github.io/aldoria/essais/godot-brune/?v=0e8d2007'
+          for i in $(seq 1 42); do
+            if curl -fsS "https://corentincarratier.github.io/aldoria/aldoria.html?v=0e8d2007-$i" | grep -F 'prison.js?v=sillage-1' > /dev/null; then break; fi
+            sleep 5
+          done
           NODE_PATH="$RUNNER_TEMP/test/node_modules" node essais/tests/prison-de-glace.cjs
           NODE_PATH="$RUNNER_TEMP/test/node_modules" node essais/tests/prison-en-combat.cjs
       - uses: actions/upload-artifact@v4

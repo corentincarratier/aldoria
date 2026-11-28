@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 
 (async () => {
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await chromium.launch({ channel: 'chrome', args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
   const url = process.env.JEU_URL || 'http://127.0.0.1:8090/aldoria.html';
   try {
     for (const moderator of [false, true]) {
@@ -53,6 +53,7 @@ const os = require('node:os');
       await page.waitForFunction(()=>__aldoria.G.Z.some(z=>z.prison && z.t>.32 && !z.done));
       const before=await page.evaluate(()=>{const g=__aldoria.G,z=g.Z.find(z=>z.prison);
         return [g.E[0].hp,g.E[0].freeze,Math.hypot(g.E[0].x-z.x,g.E[0].y-z.y)]});
+      if(!moderator)console.log('PRISON_EN_JEU '+(await page.screenshot({type:'jpeg',quality:50,clip:{x:320,y:140,width:440,height:360}})).toString('base64'));
       assert.equal(before[0],800); assert.ok(before[1]<=0);
       await page.screenshot({path:path.join(process.env.RUNNER_TEMP||os.tmpdir(),'prison-combat-'+(moderator?'moderateur':'joueur')+'.png')});
       await page.waitForFunction(()=>__aldoria.G.Z.some(z=>z.prison && z.done) && __aldoria.G.E[0].freeze>0);
@@ -71,5 +72,17 @@ const os = require('node:os');
       console.log(moderator?'Modérateur':'Partie normale',result);
       await page.close();
     }
+    const scene=await browser.newPage({viewport:{width:1000,height:700}});
+    await scene.goto(process.env.COUR_URL);
+    await scene.waitForFunction(()=>document.querySelector('#aldoria-interface')?.contentWindow?.__aldoria?.G?.t>0,null,{timeout:95000});
+    const frame=await (await scene.locator('#aldoria-interface').elementHandle()).contentFrame();
+    await frame.locator('#cv').focus();
+    await frame.evaluate(()=>{const g=__aldoria.G;g.god=true;for(const e of g.E){e.x=g.p.x+45;e.y=g.p.y;e.stun=18;e.guard=0;e.shield=0;e.d={...e.d,parry:0}}});
+    const pos=await frame.evaluate(()=>{const g=__aldoria.G;return {x:g.ox+(g.p.x+48)*g.sc,y:g.oy+g.p.y*g.sc}});
+    const rect=await frame.locator('#cv').boundingBox();await scene.mouse.move(rect.x+pos.x,rect.y+pos.y);
+    await scene.keyboard.down('2');await frame.waitForFunction(()=>__aldoria.G.skillAim?.id==='GL6');
+    await scene.keyboard.up('2');await frame.waitForFunction(()=>typeof IceWake!=='undefined'&&__aldoria.G.Z.some(z=>z.spell==='GL6'&&z.done)&&__aldoria.G.E.some(e=>e.freeze>0));
+    console.log('BRUNE_PUBLIQUE_SILLAGE_EN_COMBAT');
+    await scene.close();
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});
