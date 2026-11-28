@@ -82,11 +82,13 @@ module.exports = async function verifierInclinaison(page,url) {
   const vise = async () => {
     const pt=await jeu.evaluate(()=>{
       const g=__aldoria.G,e=g.E[0];
-      const m=new DOMMatrix(getComputedStyle(document.querySelector('#cour-projetee')).transform);
-      const v=m.transformPoint({x:g.ox+e.x*g.sc-g.vw/2,y:g.oy+e.y*g.sy-g.vh/2});
-      return {x:g.vw/2+v.x/v.w,y:g.vh/2+v.y/v.w};
+      const style=getComputedStyle(document.querySelector('#cour-projetee'));
+      const m=new DOMMatrix(style.transform), [ox,oy]=style.transformOrigin.split(' ').map(parseFloat);
+      const v=m.transformPoint({x:g.ox+e.x*g.sc-ox,y:g.oy+e.y*g.sy-oy});
+      return {x:ox+v.x/v.w,y:oy+v.y/v.w};
     });
     const r=await jeu.locator('#cv').boundingBox();
+    assert.ok(pt.x>=0 && pt.x<r.width && pt.y>=0 && pt.y<r.height,'Cible hors du cadre : '+JSON.stringify(pt));
     await page.mouse.move(r.x+pt.x,r.y+pt.y);
   };
   const lancer = async (key,id) => {
@@ -107,6 +109,9 @@ module.exports = async function verifierInclinaison(page,url) {
   });
   await jeu.waitForFunction(()=>window.alphaPremierPlan.toit<.44);
   await lancer('2','GL6');
+  await jeu.waitForFunction(()=>__aldoria.G.p.chan?.ap || __aldoria.G.Z.some(z=>z.prison));
+  const ecart=await jeu.evaluate(()=>{const g=__aldoria.G,pt=g.p.chan?.ap||g.Z.find(z=>z.prison);return Math.hypot(pt.x-g.E[0].x,pt.y-g.E[0].y)});
+  assert.ok(ecart<32,'Écart de visée sous le toit : '+ecart);
   await jeu.waitForFunction(()=>window.alphaPremierPlan.toit<.44 &&
     __aldoria.G.E.some(e=>e.freeze>0&&e.hp<e.hpMax));
   await jeu.evaluate(()=>{for(const e of __aldoria.G.E){e.hp=e.hpMax;e.stun=0}});

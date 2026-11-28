@@ -10,6 +10,7 @@ if (window.aldoriaSettings.inclinee) {
   // Plan en perspective sous la surface d'entrée. HUD et carte sont dessinés à plat.
   const fuite = .56, cadrage = 1 + fuite / 2;
   let vue, encre, arrivee = true;
+  let axeX, axeY, zoomCentre, profondeur;
   function surfaceMonde(cv, g) {
     if (g.zid !== 'cour-brune' || g.mapOpen) {
       if (vue) vue.hidden = true;
@@ -27,17 +28,29 @@ if (window.aldoriaSettings.inclinee) {
     if (vue.width !== cv.width || vue.height !== cv.height || vue.dataset.h !== String(g.vh)) {
       vue.width = cv.width; vue.height = cv.height;
       encre.setTransform(cv.width/g.vw,0,0,cv.height/g.vh,0,0);
-      vue.style.transform = 'matrix3d('+[cadrage,0,0,0, 0,cadrage,0,-fuite/g.vh, 0,0,1,0, 0,0,0,1].join(',')+')';
       vue.dataset.h = String(g.vh);
+      axeX = undefined;
+    }
+    // Décentrer l'axe optique vers le bord approché : les pieds restent dans
+    // le cadre tout en gardant le même agrandissement du premier plan.
+    const x = Math.round(g.vw*Math.max(0,Math.min(1,g.p.x/largeur)));
+    const y = Math.round(g.vh*Math.max(0,Math.min(1,g.p.y/hauteur)));
+    if (x !== axeX || y !== axeY) {
+      axeX=x; axeY=y;
+      const distance=1+fuite*(.5-y/g.vh);
+      zoomCentre=cadrage/distance;
+      profondeur=fuite/(distance*g.vh);
+      vue.style.transformOrigin=x+'px '+y+'px';
+      vue.style.transform='matrix3d('+[zoomCentre,0,0,0, 0,zoomCentre,0,-profondeur, 0,0,1,0, 0,0,0,1].join(',')+')';
     }
     return encre;
   }
 
   function ecranVersPlan(g, point) {
-    if (g.zid !== 'cour-brune' || g.mapOpen) return point;
-    const dx = point.x - g.vw/2, dy = point.y - g.vh/2;
-    const echelle = cadrage + fuite * dy / g.vh;
-    return {x:g.vw/2 + dx/echelle, y:g.vh/2 + dy/echelle};
+    if (g.zid !== 'cour-brune' || g.mapOpen || axeX === undefined) return point;
+    const dx = point.x - axeX, dy = point.y - axeY;
+    const echelle = zoomCentre + profondeur * dy;
+    return {x:axeX + dx/echelle, y:axeY + dy/echelle};
   }
 
   function surface(w, h) {
