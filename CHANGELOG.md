@@ -1,5 +1,7 @@
 # Historique
 
+La [version test 4 de Brune](essais/godot-brune/?monstres=1) permet de créer, dupliquer et sauvegarder une rencontre de un à six monstres. Choisis une apparence, des comportements, des attaques et une éventuelle seconde phase. Rejoue la rencontre près du pont, dans le marais ou au milieu d’un incendie, puis examine en pause les observations et les décisions de chaque adversaire.
+
 L’adresse publique du jeu devient `godot-v1/`. Les anciens favoris officiels y conduisent automatiquement.
 
 Graphismes accessibles depuis l’accueil et la pause. Faible, Normal et Élevé ajustent la résolution du monde, le plafond de dessin, la poussière de roulade et les ombres de contact. Chaque option peut être modifiée séparément.
