@@ -28,10 +28,10 @@ const sprite=document.createElement('canvas'), ink=sprite.getContext('2d');
 const basePixelScale=()=>clamp(Math.min(innerWidth/1150,innerHeight/760),.55,1.6);
 const activeWeaponClip=()=>weaponClips[settings.id]||restPorts[settings.id];
 const inVolume=()=>!settings.off && (activeWeaponClip() || (Object.hasOwn(durations,settings.id) && (
-  settings.main==='none'||(['sword','bow'].includes(settings.main)&&['idle','walk','run','turn'].includes(settings.id))
+  settings.main==='none'||settings.id==='cape-study'||(['sword','bow'].includes(settings.main)&&['idle','walk','run','turn'].includes(settings.id))
 )));
 const duration=()=>inVolume()?(activeWeaponClip()?.duration??durations[settings.id]):clips[settings.id].duration;
-const trackLength=()=>settings.id==='take'?184:activeWeaponClip()?.moving?88.32:0;
+const trackLength=()=>['take','cape-study'].includes(settings.id)?184:activeWeaponClip()?.moving?88.32:0;
 function fieldSize() {
   const distance=trackLength(),direction=(settings.face+settings.travel)*rad;
   const margin=activeWeaponClip()?.moving?146:distance?92:122;
@@ -53,7 +53,8 @@ function volumeLabel(id,t) {
     return labels[next<0?labels.length-1:next-2];
   }
   if(id==='turn')t+=4.08;
-  if(id==='take'||id==='turn') {
+  if(id==='take'||id==='turn'||id==='cape-study') {
+    if(id==='cape-study'&&t>=6.16)return t<6.90?'Retombée de la cape':'Repos';
     if(t>=takeRollStart&&t<takeRollStart+durations.roll)return volumeLabel('roll',t-takeRollStart);
     const marks=[[.82,'Repos'],[1.13,'Transfert du poids'],[3.05,'Marche'],[3.48,'Accélération'],[4.30,'Course'],[4.54,'Prise d’appui'],[4.96,'Pivot gauche'],[5.78,'Reprise'],[6.16,'Freinage'],[6.55,'Retombée de la cape'],[Infinity,'Repos']];
     return marks.find(([end])=>t<end)[1];
@@ -144,7 +145,7 @@ function setMulti(flag) {
   makeCells();
 }
 function setOff() {
-  const allowed=!restPorts[settings.id] && settings.id!=='roll' && settings.id!=='take' && settings.id!=='heavy' && settings.id!=='sword-walk' && (settings.main==='sword'||settings.main==='none');
+  const allowed=!restPorts[settings.id] && !['roll','take','cape-study','heavy','sword-walk'].includes(settings.id) && (settings.main==='sword'||settings.main==='none');
   $('shield').disabled=!allowed;
   $('shield').checked=allowed&&settings.off==='shield';
   settings.off=settings.main==='dagger'?'dagger':$('shield').checked?'shield':'';
@@ -154,6 +155,7 @@ function selectClip(id) {
   settings.id=id; $('action').value=id; clock=age=0; previousTime=performance.now();
   if(id==='strafe' && settings.travel===0){settings.travel=90; $('travel').value=90; $('travelValue').textContent='90°';}
   if(id==='take'||id==='roll'){settings.main='none';settings.off='';}
+  if(id==='cape-study'){settings.main='sword';settings.off='';}
   if(activeWeaponClip())settings.off='';
   if(trackLength()) {
     const [w,h]=fieldSize(),size=basePixelScale(), panes=settings.multi?3:1;
@@ -232,11 +234,11 @@ function tick(now) {
 for(const [label,entries] of [
   ['Étude du corps',['idle','walk','run','turn','roll','take']],
   ['Propositions au repos',Object.keys(restPorts)],
-  ['Épée et arc en volume',['sword-walk','strafe','sword','heavy','bow']],
+  ['Épée et arc en volume',['cape-study','sword-walk','strafe','sword','heavy','bow']],
   ['Autres gestes',Object.keys(clips).filter(id=>!Object.hasOwn(durations,id)&&!Object.hasOwn(weaponClips,id))],
 ]) {
   const group=document.createElement('optgroup');group.label=label;
-  for(const id of entries)group.append(new Option(restPorts[id]?.name||weaponClips[id]?.name||clips[id]?.name||'Prise continue · mains nues',id));
+  for(const id of entries)group.append(new Option(restPorts[id]?.name||weaponClips[id]?.name||clips[id]?.name||(id==='cape-study'?'Prise continue · épée et cape':'Prise continue · mains nues'),id));
   $('action').append(group);
 }
 for (const bg of backgrounds) {
@@ -252,7 +254,7 @@ $('action').onchange=e=>selectClip(e.target.value);
 $('weapon').onchange=e=>{
   settings.main=e.target.value;
   const action=activeWeaponClip()||clips[settings.id];
-  if(settings.id==='take'||settings.id==='roll'||(action?.weapon&&action.weapon!==settings.main))selectClip('idle');
+  if(['take','roll','cape-study'].includes(settings.id)||(action?.weapon&&action.weapon!==settings.main))selectClip('idle');
   setOff(); dirty=true;
 };
 $('shield').onchange=e=>{settings.off=e.target.checked?'shield':''; setOff(); dirty=true;};
@@ -281,9 +283,9 @@ addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{previousTime=document.hidden?0:performance.now();});
 const query=new URLSearchParams(location.search);
 const requested=query.get('animation');
-if(requested==='take'||Object.hasOwn(restPorts,requested)||Object.hasOwn(weaponClips,requested)||Object.hasOwn(clips,requested)) selectClip(requested);
+if(Object.hasOwn(durations,requested)||Object.hasOwn(restPorts,requested)||Object.hasOwn(weaponClips,requested)||Object.hasOwn(clips,requested)) selectClip(requested);
 // Les liens d’étude préparent les mêmes commandes que le lecteur manuel.
-if(requested==='idle' && ['sword','bow'].includes(query.get('weapon'))) {
+if(['idle','walk','run','turn'].includes(requested) && ['sword','bow'].includes(query.get('weapon'))) {
   settings.main=query.get('weapon');$('weapon').value=settings.main;setOff();
 }
 for(const key of ['zoom','rate']) {

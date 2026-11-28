@@ -31,6 +31,6 @@ Après validation du joueur, ajouter ici une entrée indiquant l’élément con
 
 La référence choisie montre deux menus sur la gauche devant la même citadelle lointaine. Le cadrage proposé en 16:9 reprend la lune dorée, les fenêtres du château, la maison et les sapins. Les crêtes ardoise restent en retrait et l’or désigne l’action prioritaire. Gwenaël Massé emploie des couleurs voisines pour étager un paysage extérieur et réserve des contrastes plus francs aux éléments que le joueur doit lire. Ce principe guide la séparation entre les reliefs et les commandes d’Aldoria. [Texte de Gwenaël Massé sur Dead Cells](https://www.gamedeveloper.com/production/art-design-deep-dive-giving-back-colors-to-cryptic-worlds-in-i-dead-cells-i-)
 
-Le [paysage commun](godot/aldoria/v1/accueil/paysage.webp) est une adaptation réalisée avec ImageGen à partir de la capture préférée du concepteur. Les commandes et les étoiles filantes sont dessinées par le navigateur. Le rendu des deux écrans reste soumis à validation graphique.
+Le [paysage commun](godot/aldoria/v1/accueil/paysage.webp) est une adaptation réalisée avec ImageGen à partir de la capture préférée du concepteur. Les commandes et les étoiles filantes sont dessinées par le navigateur. Le concepteur a validé le rendu des deux accueils pour la publication de la V1.
 
 Captures du navigateur en 1920 × 1080. [Accueil public](references/accueils/menu-public.png) · [Espace concepteur](references/accueils/espace-concepteur.png) · [Réglages](references/accueils/reglages.png)

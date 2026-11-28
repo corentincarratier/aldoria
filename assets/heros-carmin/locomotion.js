@@ -5,7 +5,7 @@ import {costumeFloor} from './costume-volume.js';
 
 // Préparation, poussée, enroulement, épaule, dos, hanche et réception dans le temps du lecteur.
 export const rollKeys = [0,.085,.155,.215,.278,.353,.455,.55,.70];
-export const durations = {idle:2.65, walk:.96, run:.60, turn:2.48, roll:rollKeys.at(-1), take:8.60};
+export const durations = {idle:2.65, walk:.96, run:.60, turn:2.48, roll:rollKeys.at(-1), take:8.60, 'cape-study':8};
 export const takeRollStart=6.55;
 const takeRollEnd=takeRollStart+durations.roll;
 const add=(a,b)=>a.map((x,i)=>x+b[i]);
@@ -119,8 +119,10 @@ function phaseAt(id,t) {
 
 const still={hipTurn:0,shift:0,advance:0,sink:0,lean:0,bank:0,freeArm:0,freeFlex:0,breath:0};
 export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0,gesture=still) {
-  const id=clip==='turn'?'take':clip;
-  const t=clip==='turn'?elapsed+4.08:elapsed;
+  const capeStudy=clip==='cape-study';
+  const id=clip==='turn'||capeStudy?'take':clip;
+  // Après le dernier appui, les pieds restent posés. La respiration et le tissu gardent leur horloge.
+  const t=clip==='turn'?elapsed+4.08:capeStudy?Math.min(elapsed,6.50):elapsed;
   const rolling=id==='roll'||(id==='take'&&t>=takeRollStart&&t<=takeRollEnd);
   const rt=clamp(id==='roll'?t:t-takeRollStart,0,durations.roll), roll=rolling?rt/durations.roll:null;
   const phase=phaseAt(id,t), a=phase*TAU;
@@ -217,6 +219,6 @@ export function studyBody(clip,elapsed,angle=0,travel=0,chestTurn=0,gesture=stil
     lift=-costumeFloor({point,hipPoint,headPoint,arms:[arm(-1),arm(1)],legs:[leg(0),leg(1)]});
   }
   const speed=Math.hypot(...sub(path(id,t+.001,travel).root,path(id,t-.001,travel).root))/.002;
-  return {time:elapsed,root:worldRoot,phase,run,roll,yaw:yawWorld,speed,point,hipPoint,headPoint,
+  return {time:elapsed,root:worldRoot,phase,gait,run,roll,yaw:yawWorld,speed,point,hipPoint,headPoint,
     arms:[arm(-1),arm(1)],legs:[leg(0),leg(1)]};
 }

@@ -2,6 +2,14 @@
 
 Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à ×4, cape et ombre visibles. **Zoom ×1 · Jeu** reprend l’échelle de la V1 pour les dimensions de la fenêtre. [Ouvrir l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site)
 
+## Script de la cape en mouvement
+
+**Repos et marche.** Garde la main d’épée près de la cuisse. Relève un peu la pointe pour laisser voir davantage d’acier depuis la caméra du jeu. Raccorde ce port détendu à la montée du grand slash et à la descente qui suit son retour haut.
+
+**Départ et course.** Suspends une seule étoffe à dix coutures réparties sur l’encolure. Au repos, laisse frémir le bord libre. À la première foulée, les épaules tendent le haut de la cape. Fais naître un pli près d’une épaule, puis laisse-le gagner le milieu du dos et l’ourlet avec du retard.
+
+**Demi-tour et freinage.** Garde les attaches sur le costume. Le bord extérieur poursuit sa course pendant que le bord intérieur se replie. Quand les bottes s’arrêtent, laisse l’ourlet dépasser le corps, revenir et se poser sur le dos. Montre le trajet entier à caméra fixe et à taille de jeu, puis rejoue-le agrandi à mi-vitesse. [Voir le film et le trajet dans l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#cape-vive)
+
 ## Repos équipés et grand slash
 
 À l’épée, le héros porte la poignée près de la cuisse. La lame descend et rentre légèrement vers le corps. À l’arc, le poignet bas accompagne l’inclinaison du bois. Les entrées directes ouvrent le nouveau repos au zoom du jeu. Le sélecteur de zoom permet ensuite de lire les prises en détail. [Repos à l’épée](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=idle&weapon=sword&zoom=1#lecteur) · [Repos à l’arc](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=idle&weapon=bow&zoom=1#lecteur)
@@ -54,7 +62,7 @@ Les [séquences de démonstration](sequences.js) tiennent l’horloge de l’ate
 
 Les mains et les armes partagent la prise calculée à l’extrémité de l’avant-bras. Les genoux relient les chevilles au bassin. Un pied posé garde son point de contact au sol jusqu’au lever, tandis que le buste avance au-dessus de lui. L’atelier conserve ce déplacement dans un repère monde et cadre la caméra sur le personnage. [Squelette et appuis](../../assets/heros-carmin/squelette.js)
 
-Trois attaches suivent le col, douze points mobiles portent le reste de la cape. Le modèle horizontal représente le tombé du dos par une forme de repos et projette l’étoffe dans la vue de dessus. Les accélérations et les pivots déplacent les plis et l’ourlet brodé. La lecture à pas fixe de 1/120 s permet de retrouver la même pose en revenant au curseur. [Simulation de la cape](../../assets/heros-carmin/cape.js) · [Lecture des prises](prise.js)
+Dans cette première étude à plat, trois attaches suivent le col et douze points mobiles portent le reste de la cape. Le modèle horizontal représente le tombé du dos par une forme de repos et projette l’étoffe dans la vue de dessus. Les accélérations et les pivots déplacent les plis et l’ourlet brodé. La lecture à pas fixe de 1/120 s permet de retrouver la même pose en revenant au curseur. [Simulation de la cape](../../assets/heros-carmin/cape.js) · [Lecture des prises](prise.js)
 
 La [composition du personnage](../../assets/heros-carmin/rendu.js) prépare les pièces rigides une fois. Un canevas transparent reçoit la pose complète avant son affichage sur les fonds.
 

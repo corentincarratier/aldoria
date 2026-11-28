@@ -1,5 +1,13 @@
 # Vérification de l’atelier
 
+## Port de l’épée et trajet de la cape
+
+Au repos, la projection de la garde à la pointe passe de 8,84 à 12,89 pixels à l’échelle du jeu. Sur un cycle de marche, elle passe de 9,20–11,05 à 13,04–14,72 pixels. La poignée conserve sa position au repos. En marche avant, la main s’écarte de 2,8 unités pour dégager le tibia. Un pas latéral du côté armé fait passer la garde devant le genou. Sur la frappe sur place, l’axe et la prise concordent avec la version précédente entre 0,25 et 1,25 s, retour haut compris. La piste des appuis est commune au trajet à mains nues jusqu’au freinage. Le test contrôle les deux bottes posées, la vitesse nulle et l’épée en main durant le repos final. [Contrôle du corps](verifier-volume.mjs) · [Trajet à l’épée](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=cape-study&zoom=1#lecteur)
+
+Le contrôle géométrique à 120 Hz ne relève plus d’intersection entre l’épée et les jambes pendant la marche simple et le trajet de la cape dans les huit directions testées. La frappe déjà approuvée conserve ses poses actives. Dans sa variante en marche, la garde et le départ de lame chevauchent brièvement le tibia droit au retour, visible au ralenti vers 1,24 s. [Examiner ce passage](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=sword-walk&zoom=4&t=1.24#lecteur)
+
+Lors d’une accélération contrôlée de 0 à 88 unités/s en 0,20 s, les deux plis suivis près du col atteignent la moitié de leur déplacement après 0,06 et 0,08 s. Le milieu y arrive à 0,33 s, puis l’ourlet à 0,49 s. Dans la prise à l’épée, la cape reste ouverte pendant le demi-tour. Entre 6,16 et 6,34 s, après l’arrêt du bassin, le milieu se déplace encore de 9,1 unités et le bord libre de 11,3 dans le repère du thorax. Au repos, son frémissement vertical reste inférieur à un pixel de jeu. [Film et script de la passe](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#cape-vive)
+
 ## Repos équipés et grand slash
 
 Le contrôle compare la main et l’axe de la lame des deux extrémités de la frappe au repos équipé, puis vérifie la montée à 0,44 s, le retour haut à 1,16 s et la position finale. La rotation déplace le bassin, le genou et la main libre entre la montée et la fin du balayage. Les contrôles d’appuis et de prises sont rejoués sur les huit directions du pas dans la version en mouvement. [Contrôle des poses](verifier-volume.mjs)
