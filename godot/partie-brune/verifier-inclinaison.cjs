@@ -62,7 +62,7 @@ module.exports = async function verifierInclinaison(page,url) {
     for(const [i,e] of g.E.entries()){e.x=g.p.x+96+i*10;e.y=g.p.y-88;e.guard=0;e.freeze=100;e.shield=0;e.hp=e.hpMax}
   });
   await jeu.waitForFunction(()=>window.alphaPremierPlan.toit>.97);
-  assert.equal(await jeu.evaluate(()=>Number((__aldoria.G.sy/__aldoria.G.sc).toFixed(2))),.95);
+  assert.equal(await jeu.evaluate(()=>Number((__aldoria.G.sy/__aldoria.G.sc).toFixed(2))),.80);
   const vise = async () => {
     const pt=await jeu.evaluate(()=>{const g=__aldoria.G,e=g.E[0];return {x:g.ox+e.x*g.sc,y:g.oy+e.y*g.sy}});
     const r=await jeu.locator('#cv').boundingBox();

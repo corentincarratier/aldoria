@@ -2,7 +2,7 @@
 if (window.aldoriaSettings.inclinee) {
   const cour = window.aldoriaEssai;
   const largeur = 1600, hauteur = 1100;
-  const compression = .95;
+  const compression = .80;
   const facteurX = largeur / 1536, facteurY = hauteur / 1024;
   const plans = [];
   let sol, atlasPret = false, horloge;
