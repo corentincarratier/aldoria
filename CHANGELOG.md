@@ -2,6 +2,8 @@
 
 Les anciens essais indépendants sont retirés. Les trois entrées de la cour de Brune sont numérotées dans le répertoire des tests.
 
+Dans l’arbre de la V1, les capacités secrètes apparaissent quand leurs conditions sont remplies. Les liens d’amélioration sont en pointillé. Grande explosion se débloque depuis Boule de feu et Magicien donne immédiatement accès au bâton.
+
 La [cour de Brune en perspective](essais/godot-brune/cour-inclinee.html) ouvre près du puits. Les pavés du premier plan apparaissent plus grands, la face sud du puits est visible et les bottes de l’archer restent au sol quand il tourne.
 
 Prison de glace utilise en combat les sept crêtes qui fendent le sol dans la V1 publique et les versions Godot. L’arbre montre le sillage agrandi choisi dans l’atelier.
