@@ -42,6 +42,8 @@ async function replay(browser, profile, fps) {
       }));
       const states=[];
       for(let tick=0;tick<120;tick++){
+        // À 30 Hz le deuxième tick ne dessine rien. La recharge doit quand même annuler la visée.
+        if(tick===1)g.skillAim={i:0,id:'GL6',owner:'test'};
         if(tick===4){
           a.keys.add('ArrowLeft');
           window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));
@@ -49,7 +51,7 @@ async function replay(browser, profile, fps) {
         if(tick===35)a.keys.clear();
         clock+=1000/60;
         host.tick(1/60);
-        states.push([g.p.x,g.p.y,g.p.hp,g.p.rollCd,g.cds[0],
+        states.push([g.p.x,g.p.y,g.p.hp,g.p.rollCd,g.cds[0],g.skillAim?.id,
           g.E.map(e=>[e.t,e.x,e.y,e.hp,e.state,e.act?.m,e.freeze]),
           g.Z.map(z=>[z.spell,z.t,z.r,z.done])]);
       }
@@ -73,6 +75,7 @@ async function replay(browser, profile, fps) {
     assert.notEqual(classic.pixels,alternate.pixels);
     assert.ok(classic.paints>alternate.paints && alternate.paints>0);
     assert.ok(classic.hp<800 && classic.outside===800);
+    assert.equal(classic.states[1][5],undefined);
     assert.ok(classic.states.some(s=>s[3]>0),'La roulade doit être exécutée');
     assert.equal(Object.keys(classic.terrain).length,38);
     assert.deepEqual(alternate.terrain,classic.terrain);

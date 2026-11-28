@@ -11,7 +11,7 @@ module.exports=function peindreCour(){
   decor(c,zone,1,0,0);
   for(const [x,y,v] of [[833,506,'long'],[807,79,'cottage']]){
     c.save();c.translate(x*WW/896,y*WH/560);c.scale(2,2);
-    drawHouse(c,{x:0,y:0,r:HOUSER[v]||46,v},village);c.restore();
+    drawHouse(c,houseObstacle(village.id,{x:0,y:0,v},0),village);c.restore();
   }
   const atlas=document.createElement('canvas');
   atlas.width=116*12;atlas.height=116*10;

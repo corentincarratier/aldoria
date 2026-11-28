@@ -67,7 +67,8 @@ const IceWake = (() => {
       polygon(ctx, '#706755', [[bx-3,by],[bx+1,by-h],[bx+4,by+1],[bx,by+2]]);
     }
   }
-  function draw(ctx, zone, front) {
+  function draw(ctx, {x, y, r, t, dur}, front) {
+    const zone = {x, y, r, t, dur};
     const progress = clamp(zone.t / travel);
     const fade = clamp((zone.dur - zone.t) / 0.32);
     ctx.save();
