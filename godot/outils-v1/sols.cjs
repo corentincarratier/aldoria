@@ -4,7 +4,7 @@ const path = require('node:path');
 const project = path.resolve(process.argv[3] || 'godot/aldoria');
 const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
 (async()=>{
-  const regions = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  const {regions,balance} = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
   const mapping = {PRISON:'prison.js',CSS:'interface.css',HOST:'hote.js',SKILLS:'competences.js',ILLUSTRATIONS:'illustrations.js',ART:'personnages.js',GAME:'regles.js'};
   let html=read('interface.html').replace('/*ALDORIA_PLANCHES*/',()=> 'window.aldoriaPlanches='+read('planches.json')+';');
   for(const [key,file] of Object.entries(mapping)){
@@ -33,7 +33,7 @@ const read = name => fs.readFileSync(path.join(project,'v1',name),'utf8');
     };window.__aldoria={`);
     html=html.replace('/*ALDORIA_'+key+'*/',()=>value);
   }
-  html=html.replace('/*ALDORIA_SETTINGS*/',()=> 'window.aldoriaSettings='+JSON.stringify({regions,saves:{},moderator:false,paintGround:false})+';');
+  html=html.replace('/*ALDORIA_SETTINGS*/',()=> 'window.aldoriaSettings='+JSON.stringify({regions,balance,saves:{},moderator:false,paintGround:false})+';');
   const folder=path.join(project,'sols'), stamp=path.join(folder,'recette.txt');
   const digest=require('node:crypto').createHash('sha256')
     .update(JSON.stringify(regions)).update(read('illustrations.js')).update(read('regles.js'))
