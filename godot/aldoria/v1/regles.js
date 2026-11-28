@@ -116,6 +116,16 @@ function showcase(id){
     const hero={x:100+(travel?185*Math.min(1,k*2):a.k==='recoil'?-42*k:0),y:110};
     const target={x:a.k==='arc'||a.k==='spin'?180:285,y:110};
     c.clearRect(0,0,480,210);
+    if(id==='GL6'){
+      const age=(now-start)/1000%(a.chan+IceWake.travel+a.freeze+.65)-a.chan;
+      const distance=Math.min(99,IceWake.radius({r:a.r},age/IceWake.travel));
+      const frozen=age>=IceWake.travel&&age<IceWake.travel+a.freeze;
+      IceWake.preview(c,age,a,false);
+      ART.humanoid(c,285+distance*.52,118,18,Math.PI,{col:frozen?'#bfefff':'#805950',main:'sword',head:'helm',edge:'#201d24'});
+      ART.humanoid(c,hero.x,hero.y,18,0,heroLook(heroProfile(),{}));
+      IceWake.preview(c,age,a,true);
+      requestAnimationFrame(draw);return;
+    }
     ART.humanoid(c,target.x,target.y,18,Math.PI,{paintBody:paintedCostume('garde'),col:'#805950',main:'sword',head:'helm',edge:'#201d24'});
     heroPortrait(c,hero.x,hero.y,18,0,heroLook(heroProfile(),{swing:Math.sin(k*Math.PI)}));
     if(phase>.15&&phase<1.14){
@@ -1913,7 +1923,7 @@ function cast(i,fromChan){
       fx('ring',p.x,p.y,40,'#f2c14e');break;
     case 'proj':G.P.push({spell:1,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:a.wide?14:a.big?9:6,dmg:a.dmg,el:a.el,pierce:a.pierce,boom:a.boom,slow:a.slow,from:'p',life:(a.arrow?1.3*(1+G.st.range/100):2.1),hit:new Set(),col:a.col||'#fff',arrow:a.arrow,fire:a.el==='feu'});break;
     case 'lava':G.Z.push({x:p.x,y:p.y,r:a.r,cone:{a:ang,half:a.half},t:0,dur:a.dur,delay:0,inst:a.dmg,dps:a.dps,burn:0.12,el:'feu',from:'p',done:false,tick:0.5,lava:1});for(let q=0;q<26;q++){const aa=ang+(Math.random()-0.5)*a.half*2,v=200+Math.random()*300;G.F.push({type:'fl',x:p.x,y:p.y,vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,col:['#ffd27a','#ff9a2a','#ff5a1a'][q%3],s:5+Math.random()*5,t:0,dur:0.6})}break;
-    case 'zone':if(id==='GL6'){G.Z.push(window.aldoriaPrison.prison(tx,ty,a,G.E,inZ));break}G.Z.push({softGround:a.softGround,rain:a.rain,rainCol:a.rainCol,x:tx,y:ty,r:a.r,t:0,dur:a.dur||0.3,delay:a.delay||0,dmg:a.dmg||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});break;
+    case 'zone':if(id==='GL6'){G.Z.push(IceWake.create(tx,ty,a));break}G.Z.push({softGround:a.softGround,rain:a.rain,rainCol:a.rainCol,x:tx,y:ty,r:a.r,t:0,dur:a.dur||0.3,delay:a.delay||0,dmg:a.dmg||0,dps:a.dur&&a.dmg?a.dmg:0,inst:a.dur?0:a.dmg,slow:a.slow,root:a.root,freeze:a.freeze,blind:a.blind,el:a.el,from:'p',done:false,tick:0});break;
     case 'tornado':G.Z.push({tornado:true,x:p.x,y:p.y,r:a.r,t:0,delay:0,dur:a.dur,dps:a.dmg,slow:a.slow,el:a.el,from:'p',vx:Math.cos(ang)*110,vy:Math.sin(ang)*110,tick:0});break;
     case 'chain':{let cur=nearestE(tx,ty,350)||nearestE(p.x,p.y,450);const hit=new Set();let from={x:p.x,y:p.y};for(let k=0;k<a.n&&cur;k++){hit.add(cur);hitE(cur,a.dmg,a.el,opt);fx('bolt',from.x,from.y,0,'#ffe066');G.F.at(-1).x2=cur.x;G.F.at(-1).y2=cur.y;from=cur;let nx=null,nd=260;for(const e of G.E){if(hit.has(e)||e.hp<=0)continue;const d=dist(e,cur);if(d<nd){nd=d;nx=e}}cur=nx}break}
     case 'recoil':{G.P.push({spell:1,x:p.x,y:p.y,vx:Math.cos(ang)*a.spd,vy:Math.sin(ang)*a.spd,r:12,dmg:a.dmg,el:'rng',from:'p',life:1.3*(1+G.st.range/100),hit:new Set(),col:'#ec8f3a',arrow:true,heavyKb:1});p.roll={a:ang+Math.PI,t:0.18};p.inv=Math.max(p.inv,0.2);G.shake=Math.max(G.shake||0,5);fx('ring',p.x,p.y,36,'#ec8f3a');break}
@@ -1924,7 +1934,7 @@ function cast(i,fromChan){
     case 'global':if(a.slow){G.global.slow=a.slow;G.global.slowT=a.dur}if(a.freeze)G.global.freeze=a.freeze;if(a.dmg)for(const e of G.E.slice())hitE(e,a.dmg,a.el);fx('flash',p.x,p.y,0,'#fff',0.6);break;
   }
   const atTarget=a.k==='zone';
-  G.F.push({type:'skillMotion',id,x:atTarget?tx:startX,y:atTarget?ty:startY,endX:p.x,endY:p.y,angle:ang,t:0,dur:a.k==='buff'||a.k==='spin'?a.dur:a.k==='global'?.85:.42});
+  if(id!=='GL6')G.F.push({type:'skillMotion',id,x:atTarget?tx:startX,y:atTarget?ty:startY,endX:p.x,endY:p.y,angle:ang,t:0,dur:a.k==='buff'||a.k==='spin'?a.dur:a.k==='global'?.85:.42});
   playCue('spell');G.cds[i]=a.cd*(1-G.st.cdr/100);
 }
 function usePotion(i){
@@ -2731,7 +2741,7 @@ function update(dt){
     const recoiling=advanceRecoil(e,dt);
     if(gf||e.stun>0||e.freeze>0){if(e.act&&e.act.ph!=='rec'){e.act=null;e.guard=0;e.alpha=1}continue}
     if(e.d.boss&&!e.rage&&e.hp<e.hpMax*(e.t==='maitre'?0.65:0.5)&&e.state==='hunt'){e.rage=1;e.shield=1;say(`${e.d.n.split(',')[0]} entre en furie !`,2.4);fx('ring',e.x,e.y,90,'#ff3a3a');if(BOSSTALK[e.t])bubble(e,BOSSTALK[e.t].rage)}
-    if(recoiling)continue;
+    if(recoiling||e.iceWallUntil>G.t)continue;
     if(e.t==='sanglier'){
       const home={x:e.hx,y:e.hy};
       if(e.state==='hunt'&&dist(p,home)>330){e.state='return';e.act=null;e.sus=0}
@@ -2796,7 +2806,7 @@ function update(dt){
   updFires(dt);
   for(const z of G.Z){z.t+=dt;if(z.tornado){z.x+=z.vx*dt;z.y+=z.vy*dt}
     if(z.t<z.delay)continue;
-    if(z.prison){window.aldoriaPrison.avancerPrison(z,dt,G.l,pushOut,clampW,hitE);continue}
+    if(z.prison){IceWake.advance(z,dt,G.t,G.E,inZ,step,hitE);continue}
     if(z.from==='p'){
       if(!z.done){if(z.el==='feu'&&z.from==='p'){if(z.cone){for(const q of [0.35,0.7])igniteAt(z.x+Math.cos(z.cone.a)*z.r*q,z.y+Math.sin(z.cone.a)*z.r*q,z.r*0.2)}else igniteAt(z.x,z.y,z.r)}z.done=true;if(z.inst||z.freeze||z.root)for(const e of G.E)if(inZ(z,e))hitE(e,z.inst||0.01,z.el,{freeze:z.freeze,root:z.root});if(!z.cone)fx('ring',z.x,z.y,z.r,elCol(z.el))}
       z.tick-=dt;if(z.tick<=0){z.tick=0.5;for(const e of G.E)if(inZ(z,e)){if(z.dps)hitE(e,z.dps,z.el,{dot:true});if(z.burn){const cur=e.dot.find(x=>x.burn);const bd=BASE*mult('feu')*z.burn;if(cur){cur.t=Math.max(cur.t,2);cur.dps=Math.max(cur.dps,bd)}else e.dot.push({dps:bd,t:2,el:'feu',burn:1})}if(z.slow)e.slow={v:z.slow,t:0.6};if(z.blind)e.blind=0.6}}}
@@ -3026,7 +3036,7 @@ function draw(){
   }
   for(const z of G.Z)if(z.rain&&z.t<z.dur){for(let q=0;q<6;q++){const aa=Math.random()*6.28,rr2=Math.sqrt(Math.random())*z.r,lx=z.x+Math.cos(aa)*rr2,ly=z.y+Math.sin(aa)*rr2;c.strokeStyle=z.rainCol||'#d6f5ff';c.lineWidth=2;c.beginPath();c.moveTo(lx-6,ly-18);c.lineTo(lx,ly);c.stroke()}}
   for(const z of G.Z)if(z.lava){const k=z.t/z.dur,al=k>0.75?(1-k)/0.25:1,a0=z.cone.a-z.cone.half,a1=z.cone.a+z.cone.half;c.save();c.globalAlpha=al;c.beginPath();c.moveTo(z.x,z.y);c.arc(z.x,z.y,z.r,a0,a1);c.closePath();const g=c.createRadialGradient(z.x,z.y,10,z.x,z.y,z.r);g.addColorStop(0,'#ffd27acc');g.addColorStop(0.45,'#ff6a1acc');g.addColorStop(1,'#7a1a0a99');c.fillStyle=g;c.fill();c.restore()}
-  for(const z of G.Z){if(z.prison){window.aldoriaPrison.dessinerPrison(c,z,false,l);continue}if(z.lava||z.tornado)continue;const pend=z.t<z.delay;c.beginPath();c.arc(z.x,z.y,z.r,0,7);c.fillStyle=(z.col||elCol(z.el))+(pend?'22':'44');c.fill();c.lineWidth=2;c.strokeStyle=(z.col||elCol(z.el))+(pend?'cc':'88');c.setLineDash(pend?[8,6]:[]);c.stroke();c.setLineDash([])}
+  for(const z of G.Z){if(z.prison){IceWake.draw(c,z,false);continue}if(z.lava||z.tornado)continue;const pend=z.t<z.delay;c.beginPath();c.arc(z.x,z.y,z.r,0,7);c.fillStyle=(z.col||elCol(z.el))+(pend?'22':'44');c.fill();c.lineWidth=2;c.strokeStyle=(z.col||elCol(z.el))+(pend?'cc':'88');c.setLineDash(pend?[8,6]:[]);c.stroke();c.setLineDash([])}
   const acteurs = effetsEnProfondeur ? [] : null;
   drawTmp(c);
   for(const v of G.V) {
@@ -3055,17 +3065,17 @@ function draw(){
   if(acteurs){
     acteurs.push({acteur:p,dessiner:()=>{drawCharge(c);drawHero(c,p)}});
     for(const z of G.Z)if(z.prison) effetsEnProfondeur.push({
-      pied:z.y+z.r, dessiner:()=>window.aldoriaPrison.dessinerPrison(c,z,true,l)
+      pied:z.y+IceWake.radius(z,z.t/IceWake.travel), dessiner:()=>IceWake.draw(c,z,true)
     });
     essai.plansCour(c,G,acteurs,effetsEnProfondeur,essai.dessinerEau);
   }else{
     drawCharge(c);drawHero(c,p);
-    for(const z of G.Z)if(z.prison)window.aldoriaPrison.dessinerPrison(c,z,true,l);
+    for(const z of G.Z)if(z.prison)IceWake.draw(c,z,true);
   }
   if(p.inForest||p.sneak||p.buffs.shadow||p.buffs.invis)eyeOff(c,p.x,p.y-44);
   for(const b of G.P)drawShot(c,b);
   for(const f of G.F){const k=f.t/f.dur;c.globalAlpha=Math.max(0,1-k);
-    if(f.type==='skillMotion'){if(f.id!=='GL6')drawSkillMotion(c,f,k);}
+    if(f.type==='skillMotion')drawSkillMotion(c,f,k);
     else if(f.type==='impact'&&f.element)elementalBurst(c,f,k);
     else if(f.type==='impact'){
       c.save();c.globalAlpha=1-k;c.strokeStyle=f.col;c.lineWidth=2.8*(1-k)+0.6;
