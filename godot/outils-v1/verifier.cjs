@@ -18,6 +18,7 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
       console.error('État du lancement',await page.locator('body').innerText(),page.frames().map(f=>f.url()));
       throw error;
     });
+    await page.waitForFunction(()=>typeof document.querySelector('#aldoria-interface')?.contentWindow?.aldoriaHost?.moderator==='boolean',{},{timeout:30000});
     assert.equal(await official.locator('#hNew').evaluate(el=>el.ownerDocument.defaultView.aldoriaHost.moderator),false);
     console.log('Menu joueur officiel ouvert depuis la racine');
     await page.goto(url);
