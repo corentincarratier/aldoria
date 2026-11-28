@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1")
 central = {
+"bulwark_chip": 0.05,
+"bulwark_brace": 0.25,
+"bulwark_windup": 0.85,
 "feint_cooldown": 6.0,
 "rally_cooldown": 12.0,
 "rally_radius": 720.0,

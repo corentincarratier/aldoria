@@ -2547,7 +2547,7 @@ function startAct(e,m,tell){
   const M=MV[m],k=e.rage?0.78:1;
   const a={m,ph:'tell',t:0,T:(tell??rr(M.tell))*k*(e.attackRules?.[m]?.windup||1),lead:[0,0,0.15,0.3,0.45][ri(5)]};
   a.ang=aimAt(e,a.lead);
-  if(e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
+  if(!e.bulwark&&e.feintCooldown&&!e.feintedLastAttack&&!['guard','hop','howl'].includes(m)&&!(e.cd.feint>0)&&!e.lostSight){
     // Le faux départ conserve la pose du coup équipé, puis rend la main à la décision.
     a.withdrawAt=Math.max(.28,a.T*.65);
     a.T=Math.max(a.T,a.withdrawAt+.1);
@@ -2593,7 +2593,7 @@ function runAct(e,dt){
       if(e.attackRules&&(!e.d.mv.hop||e.cd.hop>0)){recover(a);return}
       e.act={m:'hop',ph:'tell',t:0,T:0.04,ang:a.ang};e.cd.hop=0;return}
     if(a.t>=a.T){
-      if(G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
+      if(!a.shieldCounter&&G.p.rollT>0&&!a.waited&&Math.random()<0.5){a.waited=1;a.T+=0.12+Math.random()*0.28;return}
       if(e.feintedLastAttack&&!['guard','hop','howl'].includes(a.m))e.feintedLastAttack=false;
       a.ph='go';a.t=0;exec(e,a)}
   }else if(a.ph==='go')goAct(e,a,dt);
@@ -2916,7 +2916,22 @@ function hitE(e,base,el,o={}){
   const heavy=!o.dot&&!o.extra&&(o.exec||o.push||o.from?.heavyKb||base>=2);
   const exposedBeforeHit=e.exposedUntil>G.t;
   const breaksGuard=heavy&&!o.basicMelee&&(!o.from?.basic||o.exec||o.from.heavyKb);
-  if(e.guard&&breaksGuard){stagger(e,0.55);combatEvent('Garde brisée')}
+  const counterOpen=e.act?.shieldCounter&&e.act.ph==='tell';
+  const braced=e.bulwark&&!counterOpen&&!exposedBeforeHit&&!(e.stun>0||e.freeze>0);
+  if(braced&&!o.unblockable&&!o.dot&&!o.extra&&!breaksGuard){
+    const chip=base*BASE*mult(el)*(1-(e.d.armor||0))*elMult(el,e)*e.bulwark.chip;
+    e.hp-=chip;
+    fx('txt',e.x,e.y-e.r-15,'Bouclier · '+Math.round(chip),'#d4dfdd',.55);
+    playCue('hit');
+    if(e.hp<=0)killE(e);
+    else{
+      if(sees(e,pp))aggro(e,true);
+      if(e.state==='hunt'&&!e.bulwark.pending){e.bulwark.pending=true;e.cd.brace=e.bulwark.brace}
+      e.lastTactic='Coup absorbé par le bouclier';
+    }
+    return;
+  }
+  if((e.guard||braced)&&breaksGuard){stagger(e,0.55);combatEvent('Garde brisée')}
   else if(!o.unblockable&&e.guard&&!o.dot&&Math.abs(angD(Math.atan2(pp.y-e.y,pp.x-e.x),e.face))<1.15){fx('txt',e.x,e.y-e.r,'paré','#e8f2ff');if(el==='mel'&&e.act&&e.act.m==='guard'&&(!e.attackRules||e.d.mv.slash&&e.cd.slash<=0)&&attackers()<2){e.guard=0;startAct(e,'slash',0.08+Math.random()*0.12)}return}
   const surprise=e.state!=='hunt'&&!o.dot&&!o.extra;
   let d=base*BASE*mult(el)*(1-(e.d.armor||0));let crit=o.crit||Math.random()*100<G.st.crit;if(crit&&!o.dot)d*=1+G.st.critDmg/100;
@@ -2929,7 +2944,7 @@ function hitE(e,base,el,o={}){
   if(surprise&&!e.dummy){if(o.exec&&!e.d.boss&&!e.d.elite){d=Math.max(d,e.hp+1);fx('txt',e.x,e.y-e.r-18,'mise à mort','#ffe066',1.1)}else{d*=o.exec?2.5:2;fx('txt',e.x,e.y-e.r-18,'surprise ×'+(o.exec?'2,5':'2'),'#ffe066',1)}}
   if(!o.dot&&!o.extra){
     if(exposedBeforeHit){d*=1.35;fx('txt',e.x,e.y-e.r-28,'point faible',GOLD)}
-    if(heavy&&e.act?.ph==='tell'){stagger(e,0.45);combatEvent('Attaque interrompue')}
+    if(heavy&&e.act?.ph==='tell'&&!(counterOpen&&o.basicMelee)){stagger(e,0.45);combatEvent('Attaque interrompue')}
   }
   if(e.dummy){e.dummyTotal=(e.dummyTotal||0)+d;e.firstStrike??=G.t;e.dummyHits=(e.dummyHits||0)+1;
     fx('txt',e.x,e.y-e.r,Math.round(d),combatPalette[el]||GOLD);
@@ -2948,7 +2963,7 @@ function hitE(e,base,el,o={}){
   if(el==='feu'&&!o.dot){const bt=has('FE4')?4:2,bd=d*(has('FE4')?0.24:0.12),cur=e.dot.find(x=>x.burn);if(cur){cur.t=Math.max(cur.t,bt);cur.dps=Math.max(cur.dps,bd)}else e.dot.push({dps:bd,t:bt,el:'feu',burn:1})}
   if(o.slow)e.slow={v:o.slow,t:2};if(o.stun)e.stun=Math.max(e.stun,o.stun*(e.d.boss?0.4:1));if(o.freeze)e.freeze=Math.max(e.freeze,o.freeze*(e.d.boss?0.3:1));if(o.root)e.root=Math.max(e.root,o.root);
   if(o.from?.heavyKb)startRecoil(e,Math.atan2(o.from.vy,o.from.vx),70);
-  else if(o.push&&e.hp>0)startRecoil(e,Math.atan2(e.y-o.py,e.x-o.px),o.push,!!o.launch);
+  else if(o.push&&e.hp>0&&!(counterOpen&&o.basicMelee))startRecoil(e,Math.atan2(e.y-o.py,e.x-o.px),o.push,!!o.launch);
   if(has('S2')&&!e.d.boss&&e.hp>0&&e.hp<e.hpMax*0.15)e.hp=0;
   if(has('V8')&&el==='mel'&&!o.dot&&Math.random()<0.5)e.dot.push({dps:3,t:4,el:'poison'});
   if(e.hp<=0)killE(e);
