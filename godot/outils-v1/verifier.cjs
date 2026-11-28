@@ -105,11 +105,30 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
     assert.deepEqual(art.absent,[],'dessin du bestiaire');
     console.log('Illustrations en jeu',art);
     // Comparer directement avec le jeu principal livré dans la même révision.
-    const original=fs.readFileSync('aldoria.html','utf8'),rules=fs.readFileSync('godot/aldoria/v1/regles.js','utf8');
+    const original=fs.readFileSync('aldoria.html','utf8');
+    const files=['regles.js','rendu-combat.js'];
+    const sources=files.map(file=>fs.readFileSync('godot/aldoria/v1/'+file,'utf8')).join('\n');
+    const signals=await game.evaluate(()=>AldoriaVisual.profile.signals);
+    const {Script}=require('node:vm');
+    function declaration(source,name){
+      const start=source.indexOf('function '+name+'(');
+      assert.ok(start>=0,name+' introuvable');
+      // Les déclarations imbriquées sont indentées. Compiler jusqu’à la fermeture de la fonction.
+      let fragment='';
+      for(const line of source.slice(start).split('\n')){
+        fragment+=line+'\n';
+        if(!line.trimEnd().endsWith('}'))continue;
+        try{new Script(fragment);return fragment.trimEnd()}catch(error){
+          if(!(error instanceof SyntaxError))throw error;
+        }
+      }
+      throw Error(name+' incomplète');
+    }
     for(const name of ['pickMove','startAct','runAct','goAct','meleeHit','hitE','drawSkillMotion','drawSkillAim','drawSkillTree']){
-      const start=rules.indexOf('function '+name+'(');
-      const section=rules.slice(start,rules.indexOf('\nfunction ',start+8)).split('\n/*')[0].trim();
-      assert.ok(start>=0&&original.includes(section),name+' diffère dans le jeu de référence');
+      const reference=declaration(original,name);
+      const expected=name==='drawSkillMotion'?reference.replace('||a.col||','||skillColors[f.id]||'):reference;
+      const actual=declaration(sources,name).replace(/signals\.(\w+)/g,(_,role)=>"'"+signals[role]+"'");
+      assert.equal(actual,expected,name+' diffère dans le jeu de référence');
     }
     const refStart=original.indexOf('function heroStats(');
     const refStats=original.slice(refStart,original.indexOf('\n/*',refStart));

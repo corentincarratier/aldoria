@@ -13,6 +13,8 @@ async function replay(browser, profile, fps) {
     await page.goto(new URL('?habillage='+profile, base).href);
     const game = page.frameLocator('#jeu').frameLocator('#aldoria-interface');
     await game.locator('#hNew').waitFor({timeout:90000});
+    await page.waitForFunction(()=>document.querySelector('#jeu')?.contentDocument
+      ?.querySelector('#aldoria-interface')?.contentWindow?.__aldoria,undefined,{timeout:15000});
     return await game.locator('#cv').evaluate(canvas => {
       const a=window.__aldoria, host=window.aldoriaHost;
       let seed=123456789, clock=1000, paints=0;
