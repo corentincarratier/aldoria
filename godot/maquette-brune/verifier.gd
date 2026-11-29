@@ -50,8 +50,34 @@ func verifier() -> void:
 	assert(is_equal_approx(scene.camera.basis.z.y,sin(deg_to_rad(65.0))))
 	assert(scene.camera.size == zoom)
 	assert(await verifier_duel(scene,zoom))
+	assert(await verifier_trajet(scene,zoom))
 	print("MAQUETTE_GODOT_OK")
 	quit()
+
+func verifier_trajet(scene: Node3D, zoom: float) -> bool:
+	for angle: float in [55.0,65.0,90.0]:
+		await presser(KEY_R)
+		assert(scene.joueur.position.is_equal_approx(scene.depart.position))
+		assert(is_equal_approx(scene.camera.basis.z.y,sin(deg_to_rad(angle))))
+		assert(scene.camera.size == zoom)
+		assert(scene.panneau_trajet.visible and scene.etape_trajet.text == "Rejoins la fontaine")
+		await presser(KEY_F)
+		assert(not scene.brom_rencontre and not scene.parole_brom.visible)
+		await marcher(&"maquette_nord",34)
+		assert(scene.fontaine_rejointe and scene.etape_trajet.text == "Rejoins Brom à la forge")
+		await marcher(&"maquette_est",135)
+		assert(scene.etape_trajet.text == "F · Parler à Brom")
+		await presser(KEY_F)
+		assert(scene.brom_rencontre and scene.parole_brom.visible)
+		await marcher(&"maquette_ouest",32)
+		assert(not scene.parole_brom.visible and scene.etape_trajet.text.begins_with("Trajet terminé"))
+		print("Trajet à %.0f° : départ, passage à la fontaine, dialogue avec Brom et retour vérifiés" % angle)
+		if angle == 55.0:
+			await presser(KEY_C)
+		elif angle == 65.0:
+			await presser(KEY_M)
+	await presser(KEY_R)
+	return true
 
 func verifier_duel(scene: Node3D, zoom: float) -> bool:
 	var duel: DuelForge = scene.duel

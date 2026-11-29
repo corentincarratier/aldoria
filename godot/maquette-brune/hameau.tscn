@@ -1,4 +1,4 @@
-[gd_scene load_steps=134 format=3]
+[gd_scene load_steps=142 format=3]
 
 [ext_resource type="Script" path="res://hameau.gd" id="hameau"]
 [ext_resource type="PackedScene" path="res://duel_forge.tscn" id="duel"]
@@ -500,6 +500,37 @@ size = Vector3(0.19, 0.12, 0.08)
 material = SubResource("Ombre")
 size = Vector3(0.73, 0.025, 0.67)
 
+[sub_resource type="StandardMaterial3D" id="Feuillage"]
+albedo_color = Color(0.4, 0.54, 0.29, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Tronc"]
+material = SubResource("BoisPorte")
+size = Vector3(0.45, 2.6, 0.45)
+
+[sub_resource type="BoxShape3D" id="CollisionTronc"]
+size = Vector3(0.45, 2.6, 0.45)
+
+[sub_resource type="BoxMesh" id="Cime"]
+material = SubResource("Feuillage")
+size = Vector3(1.85, 1.12, 1.7)
+
+[sub_resource type="BoxMesh" id="AuventForge"]
+material = SubResource("BoisPorte")
+size = Vector3(2.85, 0.16, 0.88)
+
+[sub_resource type="StandardMaterial3D" id="TablierBrom"]
+albedo_color = Color(0.72, 0.5, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="BusteBrom"]
+material = SubResource("TablierBrom")
+size = Vector3(0.65, 1.22, 0.42)
+
+[sub_resource type="BoxMesh" id="TeteBrom"]
+material = SubResource("Reperes")
+size = Vector3(0.39, 0.36, 0.33)
+
 [sub_resource type="Environment" id="Ciel"]
 background_mode = 1
 background_color = Color(0.075, 0.10, 0.12, 1)
@@ -806,6 +837,18 @@ font_size = 42
 outline_size = 8
 text = "Fontaine"
 
+[node name="Tronc de l’Arbre aux Étoiles" type="MeshInstance3D" parent="Volumes/Fontaine"]
+position = Vector3(-1.85, 0.82, -1.15)
+mesh = SubResource("Tronc")
+
+[node name="CollisionTronc" type="CollisionShape3D" parent="Volumes/Fontaine"]
+position = Vector3(-1.85, 0.82, -1.15)
+shape = SubResource("CollisionTronc")
+
+[node name="Cime de l’Arbre aux Étoiles" type="MeshInstance3D" parent="Volumes/Fontaine"]
+position = Vector3(-1.85, 2.38, -1.15)
+mesh = SubResource("Cime")
+
 [node name="Longère nord" type="StaticBody3D" parent="Volumes"]
 position = Vector3(-4.9, 1.35, -3.78182)
 collision_layer = 1
@@ -1037,6 +1080,29 @@ font_size = 42
 outline_size = 8
 text = "Forge"
 
+[node name="Auvent" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(0, 1.13, -2.45)
+mesh = SubResource("AuventForge")
+
+[node name="Brom" type="Node3D" parent="Volumes/Forge de Brom"]
+position = Vector3(-0.95, -1.35, -3.69)
+
+[node name="Buste" type="MeshInstance3D" parent="Volumes/Forge de Brom/Brom"]
+position = Vector3(0, 0.79, 0)
+mesh = SubResource("BusteBrom")
+
+[node name="Tête" type="MeshInstance3D" parent="Volumes/Forge de Brom/Brom"]
+position = Vector3(0, 1.53, 0)
+mesh = SubResource("TeteBrom")
+
+[node name="Nom" type="Label3D" parent="Volumes/Forge de Brom/Brom"]
+position = Vector3(0, 1.98, -0.25)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Brom"
+
 [node name="Rocher 1" type="StaticBody3D" parent="Volumes"]
 position = Vector3(-10, 0.425, -1.45455)
 collision_layer = 1
@@ -1223,6 +1289,26 @@ text = "C · Comparer 55° / 65°  |  Vue 65°"
 
 [node name="Comparaison" type="Label" parent="Interface/Aide/Lignes"]
 text = "B · Chaumière est agrandie"
+
+[node name="Trajet" type="PanelContainer" parent="Interface"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -338.0
+offset_top = 16.0
+offset_right = -16.0
+theme_override_styles/panel = SubResource("FondUI")
+mouse_filter = 2
+
+[node name="Lignes" type="VBoxContainer" parent="Interface/Trajet"]
+mouse_filter = 2
+
+[node name="Etape" type="Label" parent="Interface/Trajet/Lignes"]
+text = "Rejoins la fontaine"
+
+[node name="Parole" type="Label" parent="Interface/Trajet/Lignes"]
+visible = false
+text = "Bienvenue à Brune ! Je suis Brom, le forgeron. Tu viens pour une arme ?"
+autowrap_mode = 2
 
 [node name="Mesure" type="Label" parent="Interface"]
 anchor_top = 1.0

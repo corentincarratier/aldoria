@@ -12,6 +12,12 @@ Le terrain mesure 32 × 32 m, le personnage sert de repère à 1,72 m et le quad
 
 Les petites maisons mesurent de 4,2 à 4,5 m de large et les longères environ 6 m. La grande maison atteint 4,7 m au faîte et la tour 6,35 m. Les portes d’habitation font 2 m de haut. L’entrée de la forge mesure 1,55 × 2,25 m.
 
+## Découvrir Brune
+
+Depuis le départ, rejoins la fontaine à côté de l’Arbre aux Étoiles, contourne le bassin et gagne l’auvent de la forge à l’est de la place. Approche-toi de Brom et appuie sur **F** pour lui parler. **R** relance ce parcours. Utilise **M** et **C** pour comparer la lecture du trajet aux trois inclinaisons.
+
+Dans l’éditeur, les bâtiments se déplacent sous `Volumes`. Brom et l’auvent suivent la forge. L’arbre suit la fontaine.
+
 ## Comparer la visée et l’esquive
 
 - **T** lance ou relance la charge au coin de la forge. Le garde et le héros repartent des mêmes positions.
@@ -23,5 +29,5 @@ Fais un passage à 65°, change avec **C**, puis relance avec **T** à 55°. Le 
 ## Vérifier la scène
 
 ```sh
-godot --headless --path godot/maquette-brune --fixed-fps 60 --quit-after 2100 --script res://verifier.gd
+godot --headless --path godot/maquette-brune --fixed-fps 60 --quit-after 3000 --script res://verifier.gd
 ```

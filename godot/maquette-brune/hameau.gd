@@ -9,6 +9,8 @@ const INCLINAISON_BASSE := deg_to_rad(55.0)
 const VITESSE_ESQUIVE := 10.8
 const DUREE_ESQUIVE := 0.24
 const REPRISE_ESQUIVE := 0.9
+const DISTANCE_SOURCE := 1.9
+const DISTANCE_BROM := 1.55
 
 @onready var joueur: CharacterBody3D = $Joueur
 @onready var camera: Camera3D = $Camera3D
@@ -17,6 +19,11 @@ const REPRISE_ESQUIVE := 0.9
 @onready var comparaison: Label = $Interface/Aide/Lignes/Comparaison
 @onready var indication_camera: Label = $Interface/Aide/Lignes/Inclinaison
 @onready var duel = $DuelForge
+@onready var fontaine: StaticBody3D = $Volumes/Fontaine
+@onready var brom: Node3D = $"Volumes/Forge de Brom/Brom"
+@onready var panneau_trajet: PanelContainer = $Interface/Trajet
+@onready var etape_trajet: Label = $Interface/Trajet/Lignes/Etape
+@onready var parole_brom: Label = $Interface/Trajet/Lignes/Parole
 @onready var chaumiere_originale: StaticBody3D = $"Volumes/Chaumière est/Originale"
 @onready var chaumiere_agrandie: StaticBody3D = $"Volumes/Chaumière est/Agrandie"
 var angle := INCLINAISON_INITIALE
@@ -29,11 +36,14 @@ var temps_esquive := 0.0
 var reprise_esquive := 0.0
 var demande_esquive := false
 var tir_demande := Vector2.INF
+var fontaine_rejointe := false
+var brom_rencontre := false
 
 func _ready() -> void:
 	joueur.position = depart.position
 	cadrer()
 	associer_commandes()
+	actualiser_trajet()
 
 func associer_commandes() -> void:
 	for definition in [[&"maquette_nord",KEY_W,KEY_UP],[&"maquette_sud",KEY_S,KEY_DOWN],
@@ -70,6 +80,8 @@ func _physics_process(dt: float) -> void:
 		COTE,COTE,marche,joueur.position.distance_to(depart.position)]
 	cadrer()
 	duel.avancer(dt,joueur,ancien)
+	if not duel.actif():
+		actualiser_trajet()
 	if tir_demande.is_finite():
 		duel.tirer(joueur,camera,tir_demande)
 		tir_demande = Vector2.INF
@@ -98,11 +110,38 @@ func _unhandled_input(event: InputEvent) -> void:
 			replacer_joueur(duel.depart_heros.position)
 			joueur.rotation.y = -PI/2
 			duel.lancer()
+			panneau_trajet.hide()
+		elif event.physical_keycode == KEY_F and not duel.actif() and proche_de(brom,DISTANCE_BROM):
+			brom_rencontre = true
+			parole_brom.show()
 		elif event.physical_keycode == KEY_SPACE and duel.actif():
 			demande_esquive = true
 		elif event.physical_keycode == KEY_R:
 			duel.quitter()
 			replacer_joueur(depart.position)
+			fontaine_rejointe = false
+			brom_rencontre = false
+			parole_brom.hide()
+			panneau_trajet.show()
+			actualiser_trajet()
+
+func proche_de(repere: Node3D, distance: float) -> bool:
+	var ecart := joueur.global_position - repere.global_position
+	return Vector2(ecart.x,ecart.z).length_squared() <= distance * distance
+
+func actualiser_trajet() -> void:
+	if proche_de(fontaine,DISTANCE_SOURCE):
+		fontaine_rejointe = true
+	if proche_de(brom,DISTANCE_BROM):
+		etape_trajet.text = "Brom" if parole_brom.visible else "F · Parler à Brom"
+		return
+	parole_brom.hide()
+	if not fontaine_rejointe:
+		etape_trajet.text = "Rejoins la fontaine"
+	elif not brom_rencontre:
+		etape_trajet.text = "Rejoins Brom à la forge"
+	else:
+		etape_trajet.text = "Trajet terminé · R pour recommencer"
 
 func replacer_joueur(position_depart: Vector3) -> void:
 	joueur.position = position_depart

@@ -163,6 +163,8 @@ La [maquette jouable de Brune](godot/maquette-brune/) utilise la scène Godot é
 
 L’essai de caméra à la forge se lance avec T. La scène `duel_forge.tscn` donne au garde, au héros et à la fin de charge des repères fixes. Après 0,85 s d’attente et 0,8 s de préparation, le garde charge en ligne droite à 11 m/s. La bande d’annonce suit la largeur de sa capsule. L’impact de la charge dépend du déplacement relatif des deux capsules au sol. L’esquive déplace le héros sans invulnérabilité. Le tir de comparaison projette le curseur sur le plan horizontal à hauteur de poitrine et rencontre le premier collider sur son trajet. L’essai utilise les mêmes paramètres aux deux inclinaisons.
 
+Le parcours de découverte suit le départ, la fontaine et Brom. La progression est indicative et se réinitialise avec R. L’Arbre aux Étoiles est rattaché au bloc de la fontaine. Brom et son auvent sont rattachés à la forge. La proximité de chaque repère est mesurée dans le plan du sol à partir de sa position dans la scène, ce qui permet de déplacer les volumes sans modifier la logique du parcours.
+
 
 ## Sommaire du code Godot
 
