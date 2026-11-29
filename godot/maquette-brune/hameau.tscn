@@ -1214,6 +1214,9 @@ ZQSD ou flèches · Déplacement
 Clic droit · Orbite  |  Molette · Zoom
 M · Vue de dessus  |  R · Départ"
 
+[node name="Inclinaison" type="Label" parent="Interface/Aide/Lignes"]
+text = "C · Comparer 55° / 65°  |  Vue 65°"
+
 [node name="Comparaison" type="Label" parent="Interface/Aide/Lignes"]
 text = "B · Chaumière est agrandie"
 

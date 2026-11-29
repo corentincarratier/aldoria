@@ -37,13 +37,16 @@ func verifier() -> void:
 	assert(scene.camera.size<taille)
 	var zoom: float = scene.camera.size
 	await verifier_orbite(scene,65.0,zoom)
-	var dessus := InputEventKey.new()
-	dessus.physical_keycode = KEY_M
-	dessus.pressed = true
-	Input.parse_input_event(dessus)
-	await physics_frame
-	await physics_frame
+	await presser(KEY_C)
+	assert(scene.indication_camera.text.ends_with("55°"))
+	await verifier_orbite(scene,55.0,zoom)
+	await presser(KEY_M)
 	await verifier_orbite(scene,90.0,zoom)
+	await presser(KEY_M)
+	assert(is_equal_approx(scene.camera.basis.z.y,sin(deg_to_rad(55.0))))
+	await presser(KEY_C)
+	assert(is_equal_approx(scene.camera.basis.z.y,sin(deg_to_rad(65.0))))
+	assert(scene.camera.size == zoom)
 	print("MAQUETTE_GODOT_OK")
 	quit()
 
@@ -91,21 +94,21 @@ func verifier_chaumiere(scene: Node3D) -> bool:
 	p.global_position = agrandie.global_position + Vector3(0,0,3.25)
 	await marcher(&"maquette_nord",32)
 	assert(absf(p.global_position.z - agrandie.global_position.z - 2.32)<0.025)
-	await basculer_chaumiere()
+	await presser(KEY_B)
 	assert(origine.visible and not agrandie.visible)
 	await marcher(&"maquette_nord",32)
 	assert(absf(p.global_position.z - origine.global_position.z - 1.42)<0.025)
-	await basculer_chaumiere()
+	await presser(KEY_B)
 	assert(origine.visible)
 	await marcher(&"maquette_sud",23)
-	await basculer_chaumiere()
+	await presser(KEY_B)
 	assert(agrandie.visible and not origine.visible)
 	print("Chaumière : proportions, collisions et bascule vérifiées à 65°")
 	return true
 
-func basculer_chaumiere() -> void:
+func presser(code: Key) -> void:
 	var touche := InputEventKey.new()
-	touche.physical_keycode = KEY_B
+	touche.physical_keycode = code
 	touche.pressed = true
 	Input.parse_input_event(touche)
 	await physics_frame

@@ -5,15 +5,18 @@ const HAUTEUR_VUE := 16.0
 const DISTANCE_CAMERA := 48.0
 const VITESSE := 4.0
 const INCLINAISON_INITIALE := deg_to_rad(65.0)
+const INCLINAISON_BASSE := deg_to_rad(55.0)
 
 @onready var joueur: CharacterBody3D = $Joueur
 @onready var camera: Camera3D = $Camera3D
 @onready var depart: Marker3D = $Repères/Depart
 @onready var mesure: Label = $Interface/Mesure
 @onready var comparaison: Label = $Interface/Aide/Lignes/Comparaison
+@onready var indication_camera: Label = $Interface/Aide/Lignes/Inclinaison
 @onready var chaumiere_originale: StaticBody3D = $"Volumes/Chaumière est/Originale"
 @onready var chaumiere_agrandie: StaticBody3D = $"Volumes/Chaumière est/Agrandie"
 var angle := INCLINAISON_INITIALE
+var vue_dessus := false
 var lacet := 0.0
 var zoom := HAUTEUR_VUE
 var marche := 0.0
@@ -58,7 +61,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			zoom = minf(45.0,zoom*1.13)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_M:
-			angle = PI/2 if angle < PI/2 else INCLINAISON_INITIALE
+			vue_dessus = not vue_dessus
+			indiquer_inclinaison()
+		elif event.physical_keycode == KEY_C:
+			angle = INCLINAISON_BASSE if angle == INCLINAISON_INITIALE else INCLINAISON_INITIALE
+			vue_dessus = false
+			indiquer_inclinaison()
 		elif event.physical_keycode == KEY_B:
 			comparer_chaumiere()
 		elif event.physical_keycode == KEY_R:
@@ -85,7 +93,13 @@ func comparer_chaumiere() -> void:
 	original.set_deferred("disabled",agrandir)
 	comparaison.text = "B · Chaumière est agrandie" if agrandir else "B · Chaumière est d’origine"
 
+func inclinaison_active() -> float:
+	return PI/2 if vue_dessus else angle
+
+func indiquer_inclinaison() -> void:
+	indication_camera.text = "C · Comparer 55° / 65°  |  Vue %.0f°" % rad_to_deg(inclinaison_active())
+
 func cadrer() -> void:
-	camera.rotation = Vector3(-angle,lacet,0.0)
+	camera.rotation = Vector3(-inclinaison_active(),lacet,0.0)
 	camera.position = joueur.position + camera.basis.z * DISTANCE_CAMERA
 	camera.size = zoom
