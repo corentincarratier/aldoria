@@ -23,19 +23,26 @@ html,body{height:100%;margin:0;background:#2c3c30;color:#fff;font:16px/1.5 syste
 <script type="module">
 import {lancerCarmin} from '../heros-carmin-bleu/lancer.js';
 
+async function chargerImage(url) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
 async function chargerSentiers() {
   const root = new URL('../../assets/materiaux/', location.href);
   const response = await fetch(new URL('catalogue.json', root));
   if (!response.ok) throw new Error('Le catalogue des sentiers est indisponible.');
   const {materiaux} = await response.json();
   const sentier = materiaux.find(({id}) => id === 'sentier-terre');
-  window.sentiersCarmin = await Promise.all([1, 2].map(async (numero, i) => {
+  const sentiers = Promise.all([1, 2].map(async (numero, i) => {
     const {apparence} = sentier.versions.find(version => version.numero === numero);
-    const image = new Image();
-    image.src = new URL(apparence.texture, root);
-    await image.decode();
+    const image = await chargerImage(new URL(apparence.texture, root));
     return {numero, image, y:456 + i * 154, dimensions:apparence.dimensions};
   }));
+  const boue = window.boueSentiersActive && chargerImage(new URL('textures/boue-sentiers-v2.webp', root));
+  [window.sentiersCarmin, window.boueSentiersImage] = await Promise.all([sentiers, boue]);
 }
 
 window.boueSentiersActive = new URLSearchParams(location.search).get('boue') === '1';

@@ -10,6 +10,7 @@ Avec Python 3 et les paquets NumPy, SciPy et Pillow, lancer depuis le dépôt `p
 
 - **Sentier de terre.** Une bande compacte atténue le grain et le relief. Les nuances et les bords suivent des champs de bruit à plusieurs échelles. Les cailloux émergent du champ de hauteur. Les champs sont périodiques sur la longueur.
 - **Sentier V2.** La bande plus lisse, légèrement en creux et plus claire, a moins de cailloux. Les deux rives varient indépendamment et concentrent les mottes. L’emprise et le raccord longitudinal sont les mêmes qu’en V1.
+- **Boue des sentiers.** La recette reprend les grains, les cailloux et la lumière du sentier. L’eau trouble occupe des creux irréguliers et le masque alpha délimite la zone détrempée de l’essai jouable.
 - **Route pavée.** Des cellules de Voronoï déformées donnent à chaque pierre un contour, un biseau, une pente et une teinte. Des empreintes irrégulières creusent certains pavés. La distribution des centres et le relief se raccordent dans le sens de la route.
 - **Pan de toiture.** Les tuiles sont profilées et composées de l’égout vers le haut du pan. Les ombres courtes et le bord inférieur épaissi font lire le recouvrement. Le pan est une pièce isolée.
 
