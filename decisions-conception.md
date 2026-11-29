@@ -1,5 +1,107 @@
 # Décisions de conception
 
+## Partie A — Identité et ambition du jeu
+
+Les points A1 à A10 et [B11 à B22](REFERENCES-VISUELLES.md) ouvrent la révision des 500 décisions. Pour chaque point, la **conception** indique le choix du concepteur (validé, en discussion, en réserve, abandonné ou remplacé). Le **développement** indique l’état du travail concerné (à développer, en cours, en test, intégré, intégré et vérifié). Pour un principe éditorial, « intégré à la documentation » décrit uniquement son inscription dans les références. Pour le jeu, le périmètre figure à côté du statut.
+
+### A1. Identité générale
+
+**Conception** — Validé. **Développement** — En cours pour la V1.
+
+Aldoria est un RPG d'action et d'aventure médiéval-fantastique en monde ouvert, en vue du dessus, dans lequel le joueur incarne un demi-dieu découvrant progressivement sa puissance.
+
+Le joueur commence relativement faible et devient capable d’exploits extraordinaires. L’exploration libre, les combats exigeants et stratégiques, la diversité des builds et les interactions physiques et élémentaires forment une même expérience. Habitants et créatures réagissent aux actes du héros. Toute décision future se rapporte à cette définition.
+
+### A2. Six piliers
+
+**Conception** — Validé. **Développement** — Intégré à la documentation comme guide des propositions futures.
+
+| Pilier | Ce que le joueur peut faire ou percevoir |
+| --- | --- |
+| Liberté | Choisir son chemin, ses combats, ses compétences, ses interactions et sa manière de progresser. |
+| Montée en puissance | Ressentir l’écart entre le paysan inexpérimenté du début et le demi-dieu de la fin. |
+| Profondeur des combats | Observer l’adversaire, maîtriser les commandes, choisir sa position et sa stratégie. |
+| Cohérence du monde | Anticiper les interactions entre créatures, personnages, magie, matériaux et décors grâce à des règles cohérentes. |
+| Conséquences des décisions | Retrouver les effets de ses actes dans ses relations, ses interactions ou certaines situations du monde. |
+| Découverte et expérimentation | Trouver des secrets, essayer des compétences et des builds, comprendre comment leurs effets se combinent. |
+
+### A3. Inspirations
+
+**Conception** — Validé. **Développement** — Intégré à la documentation.
+
+| Jeu | Ce que l’équipe y étudie |
+| --- | --- |
+| Dark Souls | Difficulté, boss, secrets et satisfaction de la victoire. |
+| Elden Ring | Exploration libre, diversité des builds et découverte. |
+| The Legend of Zelda: Breath of the Wild | Interactions physiques et élémentaires avec l’environnement. |
+| League of Legends | Visée, sortilèges et lisibilité des combats. |
+| Path of Exile | Profondeur de l’arbre de compétences. |
+| Baldur’s Gate 3 | Dialogues, choix et conséquences. |
+| Hades | Fluidité, dynamisme et réactivité des combats. |
+| Dead Cells | Animations et lisibilité graphique. |
+| The Witcher 3 | Ambiance médiéval-fantastique et personnalité des créatures. |
+
+Ces jeux fournissent des méthodes de conception. Leur sélection ne crée aucune obligation de copier leurs mécaniques, leurs interfaces ou leur direction artistique.
+
+### A4. Prise en main et maîtrise
+
+**Conception** — Validé. **Développement** — En cours pour le parcours du joueur.
+
+**Facile à prendre en main, difficile à maîtriser.** Le début introduit progressivement commandes et mécaniques. Difficulté et profondeur stratégique augmentent au fil du parcours. Aucun public démographique précis n’est défini.
+
+### A5. Durée visée
+
+**Conception** — Validé. **Développement** — À développer et à mesurer sur des parcours complets.
+
+| Parcours | Objectif indicatif |
+| --- | --- |
+| Histoire principale | 5 à 10 heures |
+| Exploration approfondie | 10 à 20 heures |
+| Complétion, secrets et découverte approfondie | 20 à 40 heures |
+
+Ces objectifs évolutifs remplacent la cible unique de 5 à 15 heures. La durée réelle reste à mesurer. Du contenu futur pourra dépasser ces fourchettes. La qualité prime sur le temps passé. Écarter les tâches répétitives, le remplissage et les contraintes qui allongeraient artificiellement la partie.
+
+### A6. Ambition de la V1
+
+**Conception** — Validé. **Développement** — En cours pour la V1. Les distributions téléchargeables Windows, macOS et Linux restent à développer.
+
+La V1 est conçue comme un jeu complet, autonome et abouti, avec son identité, son histoire complète, sa progression, ses combats, ses régions, ses créatures et ses interactions. Godot reste le moteur de référence. La structure 2D et le gameplay en vue du dessus accueillent une direction artistique donnant une véritable sensation de volume tridimensionnel. La qualité du contenu prime sur la quantité que peuvent produire de grands studios.
+
+La V1 reste prioritaire. La V2 sera un projet indépendant, entièrement en 3D et à la première personne. Préserver cette indépendance lors des développements futurs.
+
+### A7. Différenciation face aux autres RPG — point supprimé
+
+**Conception** — Abandonné. **Développement** — Intégré à la documentation par le retrait de cet objectif.
+
+Le numéro reste réservé. Le concepteur cherche un jeu intéressant, cohérent, amusant et fidèle à sa vision. Se distinguer de la concurrence ne justifie aucune obligation de fonctionnalité.
+
+### A8. Liberté d’exploration
+
+**Conception** — Validé. **Développement** — En cours pour le monde ouvert et ses régions.
+
+Un niveau recommandé renseigne le joueur sur le danger. Il peut entrer plus tôt dans une région si les chemins, le terrain et ses capacités le permettent. La puissance des ennemis, les obstacles naturels et les dangers environnementaux donnent du relief à cette liberté. Les monstres des dernières régions doivent être sensiblement plus puissants que ceux du départ. Éviter les barrières fondées sur le seul niveau du joueur et l’adaptation automatique généralisée des ennemis à ce niveau.
+
+### A9. Sentiment de progression
+
+**Conception** — Validé. **Développement** — En cours pour la progression du héros.
+
+Le paysan inexpérimenté découvre progressivement ses pouvoirs de demi-dieu. Revenir au début du jeu doit rendre ses progrès perceptibles. Un loup ordinaire devient beaucoup plus facile à vaincre, tout en restant dangereux si le joueur se montre inattentif. Cette vulnérabilité tient à la part humaine du héros.
+
+### A10. Rejouabilité et difficultés
+
+**Conception** — Validé pour la rejouabilité et la cible Normal / Hardcore. **Développement** — En cours pour la diversité des parcours. À développer pour les deux modes cibles.
+
+La variété des builds, des classes et spécialisations, les secrets, les choix narratifs, les relations, les façons d’explorer et de combattre donnent envie de recommencer. Le joueur reste libre de s’en tenir à une partie.
+
+| Mode cible | Conséquence d’une mort effective |
+| --- | --- |
+| Normal | Expérience principale. Le héros peut mourir et réapparaît selon le système de réapparition prévu. Sa partie continue sans remise à zéro complète. |
+| Hardcore | La tentative prend définitivement fin. Pour rejouer, il faut commencer une nouvelle partie depuis zéro, au niveau 1. La progression de la tentative terminée ne permet pas de la reprendre. |
+
+**En discussion** — Équilibrage, sauvegardes, succès, réinitialisation des compétences et interaction avec les capacités ou objets de résurrection. Le principe de la mort définitive est validé. Son articulation avec ces systèmes reste à décider.
+
+**Ancienne cible Facile / Difficile. Conception** — Remplacé. **Développement** — Intégré dans les règles actuelles de la V1. À la création de partie, Facile applique 85 % des PV et 75 % des dégâts des ennemis et permet la réinitialisation complète de l’arbre. Difficile applique 95 % des PV et 90 % des dégâts et demande confirmation des achats définitifs. Aucun des deux ne permet de retirer une compétence isolée. Changer de mode passe par une nouvelle partie. Ces réglages décrivent l’existant et ne fixent aucun paramètre de Normal ou Hardcore. [Règles V1](godot/aldoria/v1/regles.js) · [Paramètres](godot/aldoria/equilibrage/v1.tres)
+
 ## Affichage de la V1
 
 [Validé] Godot reste le moteur de la V1, avec pour objectif des versions téléchargeables Windows, macOS et Linux. Le joueur peut réduire le coût du dessin en gardant les zones de danger, les projectiles et les gestes de combat lisibles. Riot réserve les accents visuels aux événements qui demandent une réaction. Pour Aldoria, la réduction des particules porte donc sur la poussière de roulade. [Riot Games, La clarté dans League](https://www.leagueoflegends.com/fr-fr/news/dev/clarity-in-league/)
@@ -13,16 +115,9 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Le jeu
 - **Monde ouvert [Validé].** Le joueur peut aller partout où le décor et les collisions le permettent. La carte (M) suit sa position sur une grille de 5 × 7 zones, complétée par les lieux secrets.
-- **Identité [Validé].** Aldoria vise un RPG exigeant dans l’esprit de Dark Souls. En fin de jeu, le héros peut vaincre facilement les ennemis ordinaires du départ. Les builds donnent envie de rejouer. La durée cible est de 5 à 15 heures ; la durée actuelle reste à mesurer.
-- **Combat et monde [Validé].** Le rythme mêle les différents aspects du combat. Les interactions physiques et élémentaires recherchent une logique réaliste dans la direction artistique actuelle.
-- **Mode Hardcore [Validé, à développer plus tard].** Les modalités restent à définir.
+- **Combat et monde [Validé].** Le rythme mêle les différents aspects du combat. Les interactions physiques et élémentaires suivent les principes A1 et A2.
 - **Zones et entrées** [Validé le 28 novembre] : le monde reste découpé en zones (pas de défilement continu), mais les entrées de chaque zone sont **beaucoup plus larges et ouvertes** pour donner l'impression d'un monde ouvert. Carte de **5 cases de large sur 7 de haut** (35 zones). Détail dans « histoire-et-niveaux ».
 - **Accueil** [Validé] : « Continuer la partie » ou « Nouvelle partie » (avec confirmation de perte des données), puis directement sur la carte ; tout tient dans l'écran.
-- **Deux modes, choisis au début d'une partie** (écart volontairement réduit) :
-  - **Facile** : ennemis à 85 % de leurs PV et 75 % de leurs dégâts ; l'arbre peut être réinitialisé entièrement quand on veut.
-  - **Difficile** : ennemis à 95 % de leurs PV et 90 % de leurs dégâts ; les choix dans l'arbre sont définitifs (une confirmation est demandée avant chaque achat).
-  - Dans les deux modes, on ne peut **jamais retirer une compétence seule**. Changer de mode = nouvelle partie.
-  - [Proposition] Le mode se choisit dans la fenêtre de confirmation de « Nouvelle partie ».
 - **Terrain** : les obstacles bloquent les déplacements (et les tirs, sauf l'eau).
   - **Forêt** [Validé, remplace « les forêts ralentissent tout le monde de 40 % »] : ralentit un peu (−20 %) et **empêche les ruées**, pour les ennemis, les alliés et le héros (Charge, Éclair, Frappe dans le dos, Flèche de recul ; bonds, plongeons et charges des ennemis). Tu y es aussi plus discret. [Proposition] L'esquive d'Espace reste possible en forêt.
   - **Ruées et téléportations de combat** [Validé] : l’eau, la boue, les marécages et les sables mouvants interdisent les ruées, roulades et téléportations du héros, des alliés et des ennemis, même volants. Les ruées s’arrêtent au bord. Une téléportation dont le trajet traverse ces terrains échoue au départ. Un pont sec reste praticable.
@@ -36,14 +131,14 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
   - [Proposition] **F** interagir (parler, source, coffre, armurier) et faire avancer un dialogue ; **T** dépense des étoiles, **seulement auprès d'une source** [Validé].
   - [Hypothèse prise] La torche est permanente : on l'allume et l'éteint dans l'inventaire.
 - **Esquive universelle** : roulade courte dans la direction du déplacement, intouchable 0,3 s, recharge 1 s, avec une traînée de fumée.
-- **Caméra** [Proposition] : elle suit le héros avec une légère avance vers le curseur ; des flèches au bord de l'écran montrent les ennemis qui te chassent hors champ. L'ancienne vue d'ensemble (V) et la mini-carte sont remplacées par la carte M.
+- **Suivi de caméra** [Proposition dans le plan du sol, en vue verticale selon B13] : elle suit le héros avec une légère avance vers le curseur ; des flèches au bord de l'écran montrent les ennemis qui te chassent hors champ. L'ancienne vue d'ensemble (V) et la mini-carte sont remplacées par la carte M.
 - Les **sons** décrits auparavant ne sont pas dans le code actuel.
 
 ## Ennemis : peu nombreux, coriaces, imprévisibles
 - **Beaucoup moins d'ennemis, durs à tuer** [Validé] : 2 à 4 ennemis par zone.
 - **Jeu plus facile au début, difficulté croissante** [Validé, remplace les PV « environ 240 pour un Éteint du départ »] : chaque zone a un **niveau recommandé, affiché sur la carte** sous son nom et à l'entrée de la zone.
   - Paliers recommandés : voir [Histoire et niveaux](histoire-et-niveaux.md). Sur la carte, le niveau est vert si tu l'as atteint, orange s'il te manque 1 ou 2 niveaux, rouge au-delà.
-  - **PV des ennemis** [Validé] : un ennemi ordinaire a environ **100 à 110 PV**, une brute (troll) **600 à 800 PV**. [Proposition] Éteint 120, lancier et pillard 110, sorcier 95, archère 90, loup 85, chauve-souris 45, Brak 450, brute et griffon 800, golem 850 (avant le mode : en facile ×0,85). +3 % de PV et +7 % de dégâts par niveau de zone ; dégâts de base à 60 % ; +15 % d'XP par niveau. Exemple en facile : Éteint 102 PV au Bois de Saule, 135 à la Citadelle ; brute de la Plaine 781. Boss : 70 % de leurs PV et 75 % de leurs dégâts (Morwen environ 1 300 PV, Orvain environ 2 900).
+  - **PV des ennemis** [Validé] : un ennemi ordinaire a environ **100 à 110 PV**, une brute (troll) **600 à 800 PV**. [Proposition] Éteint 120, lancier et pillard 110, sorcier 95, archère 90, loup 85, chauve-souris 45, Brak 450, brute et griffon 800, golem 850 (avant le multiplicateur du mode historique Facile, ×0,85). +3 % de PV et +7 % de dégâts par niveau de zone ; dégâts de base à 60 % ; +15 % d'XP par niveau. Exemple historique en Facile : Éteint 102 PV au Bois de Saule, 135 à la Citadelle ; brute de la Plaine 781. Boss : 70 % de leurs PV et 75 % de leurs dégâts (Morwen environ 1 300 PV, Orvain environ 2 900).
 - **Détection** [Validé, remplace le cône de vision] : un ennemi te repère dans une zone autour de lui, **qui n'est pas montrée au joueur** et qui dépend de l'ennemi (courte pour une brute, longue pour les loups). Trois distances :
   - normale : il te repère si tu marches normalement ;
   - discrète : plus courte, il te repère même en discrétion (Maj) ;
@@ -156,11 +251,13 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 - **Sacoche de potions** (Alchimiste) : 3 emplacements, 4 avec Sacoche élargie. [Validé] Deux potions secrètes, préparables seulement avec leur plan trouvé dans un coffre : [Proposition] **Élixir d'ombre** et **Tonique des étoiles**.
 - Principe : surtout des **passifs** ; capacités actives rares (environ 20 % des nœuds). **Légendaires secrets** affichés « ??? ». **Compétences à exclusion** inchangées.
 
-## Apparence : des ronds armés et de vraies créatures
-- **Tous les humains sont des ronds** vus du dessus ; **c'est leur arme qui dit ce qu'ils font** (épée, grande épée, épée et bouclier, lance, masse, dagues, fouet, arc, bâton à cristal, bâton de druide).
+## Apparence des personnages et créatures
+
+**[Validé]** La V1 adopte un style médiéval-fantastique semi-réaliste et stylisé, en vue verticale à 90°, avec une forte sensation de volume 3D. La silhouette humaine, les vêtements, les gestes et l’arme permettent de reconnaître les rôles. Les « ronds armés » sont une ancienne convention remplacée. [Charte et références B11 à B22](REFERENCES-VISUELLES.md)
+
 - Les **non-humains ont leur vraie silhouette** (loup, troll pour la brute et le golem de cristal, griffon, oiseau pour les chauves-souris…).
 - [Proposition] Le **héros** garde la cape rouge, sans couronne. Il prend l'arme de sa classe principale, et une seconde s'il développe une deuxième classe.
-- [Proposition] Les boss sont à taille humaine, avec couronne, aura et barre de vie nommée.
+- [Proposition] La proposition de boss à taille humaine, avec couronne, aura et barre de vie nommée, s’apprécie selon la nature de chaque boss et les proportions définies en B14.
 - Les armuriers tiennent un marteau, avec ⚒ au-dessus de la tête.
 
 ## Statistiques du personnage
@@ -203,7 +300,7 @@ Les descriptions et coûts de cette section documentent la v12. Pour les compét
 
 ## Questions ouvertes
 - **Zones cachées** [Plus tard] : où les placer sur les bords, et quels boss cachés.
-- **Multijoueur** [Plus tard, piste notée le 27 novembre] : coopération à 2 joueurs en ligne (l'hôte fait tourner le monde, l'ami le rejoint), à envisager seulement quand le jeu solo sera stable ; d'ici là, le jeu en équipe passe par les compagnons (`COMP`, `makeAllies`). Pistes : pas de pause partagée (un dialogue, l'arbre ou l'armurerie ne bloquent que celui qui les ouvre), étoiles et niveaux propres à chacun, ennemis à environ +60 % de PV, sauvegarde de l'hôte inchangée. À trancher : discrétion à deux, focus permanent et limite de deux attaquants, cercle du duel de Varek, partage des coffres, de la réputation et du mode Facile/Difficile.
+- **Multijoueur** [Plus tard, piste notée le 27 novembre] : coopération à 2 joueurs en ligne (l'hôte fait tourner le monde, l'ami le rejoint), à envisager seulement quand le jeu solo sera stable ; d'ici là, le jeu en équipe passe par les compagnons (`COMP`, `makeAllies`). Pistes : pas de pause partagée (un dialogue, l'arbre ou l'armurerie ne bloquent que celui qui les ouvre), étoiles et niveaux propres à chacun, ennemis à environ +60 % de PV, sauvegarde de l'hôte inchangée. À trancher : discrétion à deux, focus permanent et limite de deux attaquants, cercle du duel de Varek, partage des coffres, de la réputation et du mode de difficulté (ancienne mention Facile/Difficile remplacée en A10).
 - Les ennemis doivent-ils réapparaître pour permettre de gagner davantage d’XP ?
 - Les ennemis qui te chassent doivent-ils te suivre dans la zone voisine ?
 - Avec seulement deux sources (Hameau, Bourg-Lanterne), faut-il ajouter une source plus loin (par exemple la cabane de la Côte, ou près de la Caldeira) pour ne pas obliger à de longs allers-retours en fin de partie ?
@@ -211,7 +308,7 @@ Les descriptions et coûts de cette section documentent la v12. Pour les compét
 - Le feu a-t-il un élément supérieur à lui seul ? D'autres légendaires secrets (Archer, Druide…) ?
 
 Maquette de l'arbre : https://claude.ai/artifact/RuD31oEXLbZMRU8VbtrPCS
-Prototype jouable (monde ouvert) : https://claude.ai/artifact/9fpeKCuUxD6YgjFk8AEHLm
+Prototype historique (monde ouvert) : https://claude.ai/artifact/9fpeKCuUxD6YgjFk8AEHLm
 Ancien prototype (campagne) : https://claude.ai/artifact/LRSWNr171GdSHs15FMrKAp
 
 - **Tutoriel** [Validé le 27 novembre] : au début d'une nouvelle partie, une fenêtre propose « Oui, explique-moi » ou « Passer le tutoriel ». L'explication tient en quatre lignes : ZQSD pour se déplacer ; clic gauche pour attaquer ; on gagne des étoiles en montant de niveau et en trouvant des coffres ; les étoiles débloquent des compétences (T, près de la source), qu'on lance avec 1, 2, 3 et 4. Pas de tutoriel en mode test.
