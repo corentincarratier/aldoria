@@ -1,11 +1,15 @@
 // Le masque du rendu délimite la terre détrempée. La frange à demi transparente
 // est le raccord humide avec le sol sec. Les règles de vitesse viennent de la V1.
-function creerBoueSentiers(image,pistes,region) {
+function creerBoueSentiers(pistes,placement,region) {
+  const image = pistes[0].detrempe;
   const resolution = 4;
   const largeur = image.naturalWidth;
   const hauteur = image.naturalHeight;
   const w = largeur/resolution, h = hauteur/resolution;
-  const empreintes = pistes.map(piste => ({x:600-w/2,y:piste.y-3-h/2}));
+  // Les deux rendus ont le même masque, avec le relief et les pigments propres à chaque sol.
+  const empreintes = pistes.map(piste => ({
+    x:placement.x-w/2,y:piste.y+placement.decalageY-h/2,image:piste.detrempe
+  }));
   const support = document.createElement('canvas');
   support.width = largeur; support.height = hauteur;
   const ink = support.getContext('2d');
@@ -23,7 +27,7 @@ function creerBoueSentiers(image,pistes,region) {
       empreintes.some(empreinte => estDetrempe(empreinte,acteur)));
 
   return (c,index) => {
-    const {x,y} = empreintes[index];
+    const {x,y,image} = empreintes[index];
     c.drawImage(image,x,y,w,h);
   };
 }

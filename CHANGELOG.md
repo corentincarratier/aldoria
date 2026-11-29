@@ -1,6 +1,6 @@
 # Historique
 
-La [version test 7](essais/sentiers-carmin/?boue=1) permet de traverser ou de contourner la même plaque de boue sur chacun des deux sentiers. La boue déborde de la bande et ralentit le héros.
+La [version test 7](essais/sentiers-carmin/?boue=1) permet de traverser ou de contourner la même plaque de boue sur chacun des deux sentiers. Les sillons et les empreintes déforment la terre détrempée. La boue déborde de la bande et ralentit le héros.
 
 La [version test 6](essais/sentiers-carmin/) permet de courir et de combattre à l’épée ou à l’arc sur les sentiers V1 et V2. Chaque bande dispose d’un mannequin. Le regard du héros suit le curseur pendant les déplacements.
 

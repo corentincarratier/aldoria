@@ -13,7 +13,16 @@
   "materiaux": [
     {
       "id": "sentier-terre", "categorie": "sols", "nom": "Sentier de terre",
-      "proprietesPhysiques": {}, "etatsTemporaires": {},
+      "proprietesPhysiques": {},
+      "etatsTemporaires": {
+        "boue": {
+          "textures": {
+            "1": "textures/sentier-v1-detrempe-v3.webp",
+            "2": "textures/sentier-v2-detrempe-v3.webp"
+          },
+          "placementEssai": {"x": 600, "decalageY": -3}
+        }
+      },
       "versions": [{
         "numero": 1, "statut": "Non validé",
         "description": "La terre brun ocre se tasse sur la bande de passage. Des cailloux affleurent parmi les grains, et les bordures s’effilochent sur le terrain.",

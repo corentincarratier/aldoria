@@ -6,7 +6,7 @@ const cibleSentiers = 843;
 const motifsSentiers = new Map();
 const boueActive = window.parent.boueSentiersActive;
 const dessinerBoueSentier = boueActive ?
-  creerBoueSentiers(window.parent.boueSentiersImage,pistesCarmin,regionSentiers) : null;
+  creerBoueSentiers(pistesCarmin,window.parent.placementBoueSentiers,regionSentiers) : null;
 if (boueActive) document.getElementById('repere-sentiers').prepend('Boue à gauche · ');
 
 window.aldoriaEssai = {

@@ -1,4 +1,5 @@
 """Génère les rendus zénithaux de l’atelier. Les distances sont en unités du studio carmin."""
+import json
 from pathlib import Path
 
 import numpy as np
@@ -86,6 +87,7 @@ def sentier():
     color += smooth(-4, 13, 12 - edge)[..., None] * np.array([-9, -2, 2])
     scatter_pebbles(s, color, height, grit, 136)
     s.render("sentier-terre", color, height, alpha)
+    return s, color, height, alpha
 
 
 def sentier_v2():
@@ -116,50 +118,75 @@ def sentier_v2():
     color += crumble[..., None] * np.array([-8, -4, 1])
     scatter_pebbles(s, color, height, grit, 170, 0.19 + 0.81 * loose)
     s.render("sentier-terre", color, height, alpha, version=2)
+    return s, color, height, alpha
 
 
-def boue():
+def boue_sur_sentiers(sentiers):
+    catalogue = json.loads((OUT.parent / "catalogue.json").read_text())
+    materiau = next(m for m in catalogue["materiaux"] if m["id"] == "sentier-terre")
+    boue = materiau["etatsTemporaires"]["boue"]
+    placement = boue["placementEssai"]
+
     s = Surface(176, 152, 329)
     x, y = s.x - 88, s.y - 76
     large, mottes, grain, grains_fins = (s.noise(size) for size in (22, 7.6, 2.85, 0.72))
-    # Une langue humide s'étire sur le passage et remonte sur l'accotement.
+    # Même empreinte de terrain meuble pour les deux sentiers de l'essai.
     u, v = (x + 0.24 * y) / 57, (y + 10 - 5 * np.sin(x / 24)) / 48
     theta = np.arctan2(v, u)
     rive = 1 + 0.11 * np.sin(3 * theta + 0.6) + 0.08 * np.cos(5 * theta - 1.2)
     rive += 0.035 * np.sin(9 * theta + 0.8)
     bord = (rive - np.hypot(u, v)) * 49 + 7 * large + 4.5 * mottes + 2.2 * grain
     alpha = smooth(-4.6, 7.8, bord)
-    humidite = smooth(1, 20, bord)
-    detrempe = smooth(8, 28, bord)
+    humide = smooth(-4.6, 26, bord)
+    detrempe = smooth(5, 23, bord)
 
-    height = 0.53 * large + (0.43 - 0.25 * detrempe) * mottes
-    height += (0.32 - 0.22 * detrempe) * grain + (0.097 - 0.054 * detrempe) * grains_fins
-    color = rgb([119, 89, 61], 11 * large + 10 * mottes + 7 * grain + 3 * grains_fins)
-    color -= humidite[..., None] * np.array([20, 20, 16])
-    color -= detrempe[..., None] * np.array([11, 9, 5])
-    exposure = (1 - 0.88 * detrempe) * smooth(-4, 11, bord)
-    scatter_pebbles(s, color, height, grains_fins, 150, exposure)
+    # Des sillons évasés et des creux de pas déforment la surface et repoussent les mottes.
+    relief = np.zeros_like(x)
+    compression = np.zeros_like(x)
+    for cx, cy, longueur, largeur, phase in [(-11, -12, 53, 4.3, 0.4), (9, 13, 48, 5.4, 2.1),
+                                              (-30, 0, 23, 2.6, 3.1)]:
+        axe = cy + .08 * (x - cx) + 3.7 * np.sin((x - cx) / 13 + phase) + 1.9 * large
+        distance = abs(y - axe) / (largeur + 1.6 * mottes)
+        fin = smooth(1, .35, abs(x - cx) / longueur) * detrempe
+        creux = smooth(1.3, .15, distance) * fin
+        levre = np.exp(-((distance - 1.17 - .19 * grain) / .29) ** 2) * fin
+        relief += -1.5 * creux + (.79 + .52 * mottes) * levre
+        compression = np.maximum(compression, creux)
 
-    # L'eau suit des creux ramifiés et laisse dépasser les crêtes de terre.
-    chenal = y + 0.24 * x + 7 * np.sin(x / 17) + 7 * large
-    flaque = 1 - np.hypot((x - 5) / 55, (chenal + 9) / 15)
-    flaque = smooth(-.07, .26, flaque + .33 * mottes + .13 * grain)
-    bas_cote = 1 - np.hypot((x + 23) / 26, (y - 11 - .14 * x) / 10)
-    bas_cote = smooth(-.12, .31, bas_cote + .42 * large + .22 * mottes)
-    eau = np.maximum(flaque, bas_cote * .76) * smooth(10, 24, bord)
-    height -= 0.33 * eau
-    height = height * (1 - eau * .66) + s.blur(height, 2.5) * eau * .66
-    profondeur = smooth(.2, .94, eau)
-    reflet = smooth(.04, .66, .30 + 0.56 * large - .31 * mottes)
-    eau_trouble = rgb([84, 68, 51], 10 * large + 5 * mottes + 3 * grain)
-    vue_du_ciel = profondeur * reflet
-    eau_trouble += vue_du_ciel[..., None] * np.array([18, 25, 30])
-    rides = np.sin(y * .82 + x * .24 + 4.2 * large + 3.8 * mottes + .35 * grain)
-    glints = smooth(.58, .98, rides) * smooth(.42, .87, eau)
-    glints *= smooth(.07, .63, .92 * large + .34 * mottes + .28 * grain)
-    eau_trouble += glints[..., None] * np.array([13, 16, 18])
-    color += (eau_trouble - color) * (eau * .9)[..., None]
-    s.render("boue-sentiers", color, height, alpha, relief=0.69, version=2)
+    for cx, cy, angle in [(-38, 4, .22), (-23, -3, -.21), (-4, 9, .39),
+                          (12, -6, -.19), (28, 8, .14), (38, -12, .32)]:
+        dx, dy = x - cx, y - cy
+        pas_x = dx * np.cos(angle) + dy * np.sin(angle)
+        pas_y = dy * np.cos(angle) - dx * np.sin(angle)
+        trace = np.minimum(np.hypot((pas_x - 2) / 4.8,pas_y / 3.2),
+                           np.hypot((pas_x + 4) / 2.7,pas_y / 2.6)) + .23 * grain
+        empreinte = smooth(1.2,.48,trace) * detrempe
+        rebord = np.exp(-((trace - 1.06) / .2) ** 2) * detrempe
+        relief += -1.18 * empreinte + .5 * rebord
+        compression = np.maximum(compression, empreinte)
+
+    lumieres = smooth(.1, .58, mottes + .44 * grain) * detrempe
+    relief += (1.05 * mottes + .56 * grain + .13 * grains_fins) * humide * (1 - .64 * compression)
+    dy, dx = np.gradient(s.blur(relief, .35), 1 / SCALE)
+    incidence = smooth(.06, .48, .42 * dx + .48 * dy)
+    luisance = incidence * (.45 * lumieres + .55 * compression)
+    sediment = rgb([128, 99, 67], 10 * large + 12 * mottes + 7 * grain)
+
+    for numero, (sec, albedo, hauteur, masque) in enumerate(sentiers, start=1):
+        # Échantillonner les pigments et le relief du vrai module, au même endroit qu'en jeu.
+        px = (x + placement["x"] - 1.9 * dy * detrempe) % sec.width
+        py = y + sec.height / 2 + placement["decalageY"] - 2.3 * dx * detrempe
+        coord = [np.clip(py * SCALE, 0, sec.height * SCALE - 1), px * SCALE]
+        couverture = map_coordinates(masque, coord, order=1, mode="grid-wrap") * ((py >= 0) & (py < sec.height))
+        base = np.stack([map_coordinates(channel, coord, order=1, mode="grid-wrap")
+                         for channel in np.moveaxis(albedo, -1, 0)], axis=-1)
+        deforme = map_coordinates(hauteur, coord, order=1, mode="grid-wrap") * couverture
+        color = base * couverture[..., None] + sediment * (1 - couverture[..., None])
+        color *= (1 - .20 * humide - .08 * compression)[..., None]
+        color += (mottes * 6 * detrempe + luisance * 31)[..., None] * np.array([1, .94, .81])
+        height = deforme * (1 - .55 * compression) + relief
+        nom, version = Path(boue["textures"][str(numero)]).stem.rsplit("-v", 1)
+        s.render(nom, color, height, alpha, relief=.89, version=int(version))
 
 
 def paves():
@@ -254,8 +281,6 @@ def toiture():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    sentier()
-    sentier_v2()
-    boue()
+    boue_sur_sentiers((sentier(), sentier_v2()))
     paves()
     toiture()

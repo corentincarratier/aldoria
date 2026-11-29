@@ -36,13 +36,16 @@ async function chargerSentiers() {
   if (!response.ok) throw new Error('Le catalogue des sentiers est indisponible.');
   const {materiaux} = await response.json();
   const sentier = materiaux.find(({id}) => id === 'sentier-terre');
-  const sentiers = Promise.all([1, 2].map(async (numero, i) => {
+  const boue = window.boueSentiersActive ? sentier.etatsTemporaires.boue : null;
+  window.placementBoueSentiers = boue?.placementEssai;
+  window.sentiersCarmin = await Promise.all([1, 2].map(async (numero, i) => {
     const {apparence} = sentier.versions.find(version => version.numero === numero);
-    const image = await chargerImage(new URL(apparence.texture, root));
-    return {numero, image, y:456 + i * 154, dimensions:apparence.dimensions};
+    const [image, detrempe] = await Promise.all([
+      chargerImage(new URL(apparence.texture, root)),
+      boue && chargerImage(new URL(boue.textures[numero], root))
+    ]);
+    return {numero, image, detrempe, y:456 + i * 154, dimensions:apparence.dimensions};
   }));
-  const boue = window.boueSentiersActive && chargerImage(new URL('textures/boue-sentiers-v2.webp', root));
-  [window.sentiersCarmin, window.boueSentiersImage] = await Promise.all([sentiers, boue]);
 }
 
 window.boueSentiersActive = new URLSearchParams(location.search).get('boue') === '1';
