@@ -10,7 +10,7 @@
 <header class="masthead"><div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#8d3748" d="M14 1 27 25l-9-3-4 9-4-9-9 3z"/><path fill="#e3b5a3" d="m14 7 1 11-5 3z"/></svg><b>ALDORIA</b></div><span class="division"></span><a href="../../ateliers/" target="_top">Espace concepteur</a><a class="notes" href="https://github.com/corentincarratier/aldoria/blob/main/essais/heros-carmin/README.md">Dossier artistique <span aria-hidden="true">↗</span></a></header>
 <main>
   <div class="intro"><div><p class="type">Étude de personnage</p><h1>L’aventurier carmin</h1></div><p class="view-note"><i></i> Vue zénithale</p></div>
-  <nav class="study-nav" aria-label="Études du héros"><a href="#etudes">Études du héros</a><a href="#cape-vive">La cape en mouvement</a><a href="guide-capes.html">Guide des capes</a><a href="#frappe">Le grand slash</a><a href="#ports">Études de ports d’armes</a><a href="#mouvements">Mouvements et roulades</a></nav>
+  <nav class="study-nav" aria-label="Études du héros"><a href="../heros-carmin-bleu/">Jouer sur le plateau bleu</a><a href="#etudes">Études du héros</a><a href="#cape-vive">La cape en mouvement</a><a href="guide-capes.html">Guide des capes</a><a href="#frappe">Le grand slash</a><a href="#ports">Études de ports d’armes</a><a href="#mouvements">Mouvements et roulades</a></nav>
   <div class="workspace" id="lecteur">
     <section class="viewer" aria-label="Présentation du personnage">
       <div class="viewbar"><div class="segmented" aria-label="Mode de présentation"><button id="single" aria-pressed="true">Vue seule</button><button id="versions" aria-pressed="false">Avant / après</button><button id="compare" aria-pressed="false">Comparer les fonds</button></div>
@@ -40,7 +40,7 @@
       <label class="check"><input type="checkbox" id="auto"> Rotation automatique</label></fieldset>
       <fieldset class="pane"><legend>Équipement</legend><label class="sr" for="weapon">Arme en main</label><select id="weapon"><option value="sword">Épée</option><option value="bow">Arc</option><option value="staff">Bâton</option><option value="dagger">Dagues</option><option value="spear">Lance</option><option value="none" selected>Mains nues</option></select>
       <label class="check"><input type="checkbox" id="shield"> Bouclier secondaire</label></fieldset>
-      <div class="shadow-row"><label class="check"><input type="checkbox" id="cape" checked> Cape</label><label class="check" id="col-control"><input type="checkbox" id="col"> Pli ivoire à la nuque</label><label class="check"><input type="checkbox" id="shadow" checked> Ombre portée</label><label id="ground-control" class="check" hidden><input type="checkbox" id="ground" checked> Repères d’appui au sol</label></div>
+      <div class="shadow-row"><label class="check"><input type="checkbox" id="cape" checked> Cape</label><label class="check" id="col-control"><input type="checkbox" id="col"> Pli ivoire à la nuque</label><label id="attaches-control" hidden>Attaches du pli <select id="attaches"><option value="six">6 attaches</option><option value="previous">10 attaches · ancienne couture</option></select></label><label class="check"><input type="checkbox" id="shadow" checked> Ombre portée</label><label id="ground-control" class="check" hidden><input type="checkbox" id="ground" checked> Repères d’appui au sol</label></div>
     </aside>
   </div>
   <section id="etudes" class="study-prints" aria-labelledby="etudes-title">
@@ -69,6 +69,12 @@
       <figure><figcaption>Le pli ivoire à la nuque <span>Repos et course de dos</span></figcaption><a href="apercus/pli-ivoire.webp" class="plate"><img src="apercus/pli-ivoire.webp" width="790" height="550" loading="lazy" alt="Même cape au repos et en course, avec le col carmin à gauche et son pli ivoire à droite."></a></figure>
       <figure><figcaption>Visage et étoffes <span>Vues d’examen du maillage et des garnitures</span></figcaption><a class="plate" href="apercus/portrait-etoffes.webp"><img loading="lazy" src="apercus/portrait-etoffes.webp" width="1352" height="838" alt="Le visage avant et après, puis les quatre études de tenue de face et de dos."></a></figure>
       <figure><figcaption>Gestes de magie <span>Trois poses par sort depuis la caméra du jeu</span></figcaption><a class="plate" href="apercus/gestes-magie.webp"><img loading="lazy" src="apercus/gestes-magie.webp" width="960" height="508" alt="Trois instants de Séisme, Vague, Boule de feu, Prison de glace, Tornade et Faille temporelle."></a></figure>
+    </div>
+  </section>
+  <section id="couture" class="study-prints" aria-labelledby="couture-title">
+    <h2 id="couture-title">Le pli à six attaches</h2>
+    <div class="slash-layout"><div class="slash-film"><video controls playsinline preload="none" poster="apercus/six-attaches.webp" aria-label="Le même trajet avec dix puis six attaches, côte à côte"><source src="apercus/six-attaches.mp4" type="video/mp4"></video></div>
+      <div class="slash-links"><a href="apercus/six-attaches.mp4#t=4.9">Comparer les cols en course</a><a href="apercus/six-attaches.mp4#t=5.78">Examiner le demi-tour</a><a href="?etude=1&amp;col=plie&amp;attaches=6&amp;animation=cape-study&amp;zoom=1#lecteur">Rejouer le trajet à taille de jeu</a></div>
     </div>
   </section>
   <section id="cape-vive" class="study-prints" aria-labelledby="cape-title">

@@ -1,5 +1,7 @@
 # Historique
 
+La [version test 5](essais/heros-carmin-bleu/) ouvre le plateau bleu avec le héros carmin, son épée et son arc. Le [film du pli](essais/heros-carmin/#couture) compare les dix attaches précédentes à la nouvelle couture à six points sur le même départ, le même virage et le même freinage.
+
 L’[atelier du héros carmin](essais/heros-carmin/#etudes) compare le pli ivoire à la nuque, le repos, les études de classe et deux rythmes de roulade. Le lecteur propose la tension variable de l’arc, les dagues, le bâton, six gestes de magie et huit réactions corporelles. Une prise à caméra fixe montre la course, la roulade, la frappe et le tir.
 
 Dans l’[atelier du héros carmin](essais/heros-carmin/#cape-vive), la cape naît au bas de la nuque avec une encolure plus large sous les cheveux. Le film la compare au premier col de nuque, au repos et en course. Un [guide de confection](essais/heros-carmin/guide-capes.html) explique comment reprendre le patron sur une autre morphologie.

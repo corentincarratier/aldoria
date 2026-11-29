@@ -42,7 +42,7 @@ for(const scene of scenes) {
   const clip=volumes[id],duration=clip?.duration??studyDuration(id,{refined:true});
   const weapon=clip?.weapon||(id==='cape-study'?'sword':'none');
   const options={refined:true,aim:-travel,charge,impact,impactAt:duration*.43};
-  const cloth=createDrape();
+  const cloth=createDrape(undefined,'six');
   const start=['run','walk'].includes(id)||weaponClips[id]?.moving?-60:0;
   let first;
   for(let i=start;i<=Math.ceil(duration*120);i++) {

@@ -221,6 +221,7 @@ function syncStudy() {
   $('ground-control').hidden=!activeWeaponClip()?.moving;
   $('col-control').hidden=!physical;
   $('col').disabled=!settings.cape;
+  $('attaches-control').hidden=!physical||!settings.cape||!settings.foldedCollar;
 }
 function drawView(refined,previous=false) {
   const view=readTake(settings,refined), id=view.id;
@@ -235,7 +236,7 @@ function drawView(refined,previous=false) {
     if(activeWeaponClip()?.moving&&$('ground').checked)drawGround(x,y,heading,scale);
     volume.render(ink,{id,time:t,scale,face:angle,travel,cape:settings.cape,shadow:settings.shadow,
       weapon:refined&&view.weapon==='dagger'?'daggers':view.weapon,x,y,centered:id==='walk'||id==='run',
-      foldedCollar:settings.foldedCollar&&!previous,...(refined?poseOptions():{})});
+      foldedCollar:settings.foldedCollar&&!previous,collarSupport:settings.collarSupport,...(refined?poseOptions():{})});
   } else {
     ink.setTransform(scale,0,0,scale,px/2,sprite.height/2);
     const gear={main:view.weapon==='daggers'?'dagger':view.weapon,off:view.weapon==='dagger'?'dagger':settings.off};
@@ -315,7 +316,7 @@ $('auto').onchange=e=>{
   settings.auto=e.target.checked; if(trackLength())resize(); dirty=true;
 };
 $('ground').onchange=()=>{dirty=true;};
-$('cape').onchange=e=>{settings.cape=e.target.checked;$('col').disabled=!settings.cape;dirty=true;};
+$('cape').onchange=e=>{settings.cape=e.target.checked;syncStudy();dirty=true;};
 for(const button of document.querySelectorAll('[data-clip]'))button.onclick=()=>{
   settings.main='none';settings.off='';settings.auto=false;autoTurn=0;$('auto').checked=false;
   settings.cape=$('cape').checked=true;settings.shadow=$('shadow').checked=true;
@@ -363,7 +364,9 @@ if(query.has('face') && Number.isFinite(Number(query.get('face')))) {
   $('face').value=settings.face;
   $('faceValue').textContent=settings.face+'°';
 }
-$('col').onchange=e=>{settings.foldedCollar=e.target.checked;dirty=true;};
+$('col').onchange=e=>{settings.foldedCollar=e.target.checked;syncStudy();dirty=true;};
+settings.collarSupport=$('attaches').value=query.get('attaches')==='10'?'previous':'six';
+$('attaches').onchange=e=>{settings.collarSupport=e.target.value;dirty=true;};
 settings.foldedCollar=$('col').checked=(query.has('col')?query.get('col')==='plie':settings.refined);
 const requested=query.get('animation');
 if(Object.hasOwn(studyClips,requested)||Object.hasOwn(durations,requested)||Object.hasOwn(restPorts,requested)||Object.hasOwn(weaponClips,requested)||Object.hasOwn(clips,requested)) selectClip(requested);
