@@ -1,6 +1,6 @@
 # Version test nº 8 — Terrain pavé à 65°
 
-Le terrain démarre à **65°** en mode modérateur. Déplace Carmine avec **ZQSD** et maintiens le **clic droit** pour faire tourner la caméra. Le comparateur dans **Pause → Caméra orthographique** propose 90°, 80°, 70°, 65° et 60°. Le terrain est vide au départ. Le menu Pause permet d’ajouter un mannequin pour essayer l’épée et les trois sorts.
+Le terrain démarre à **65°** en mode modérateur. Déplace Carmine avec **ZQSD** et maintiens le **clic droit** pour faire tourner la caméra. Le comparateur dans **Pause → Caméra orthographique** propose 90°, 80°, 70°, 65° et 60°. Carmine regarde dans le sens de son déplacement et garde sa dernière orientation à l’arrêt. Le curseur dirige les attaques et les sorts. Le terrain est vide au départ. Le menu Pause permet d’ajouter un mannequin pour essayer l’épée et les trois sorts.
 
 Le sol est formé d’un seul plan texturé et se prolonge hors de la zone jouable. Carmine a une ombre de contact et le moteur évite de produire une carte d’ombres. La texture reprend les blocs peints de Brune. Wube décrit le problème des grilles visibles sur les grands sols de *Factorio*. Ici, les assises et la patine sont composées dans une texture qui se prolonge aux limites de la vue. [Wube, Concrete rendering](https://www.factorio.com/blog/post/fff-214)
 

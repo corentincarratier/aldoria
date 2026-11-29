@@ -2,7 +2,7 @@
 
 ### Version test nº 8 — Terrain pavé à 65°
 
-Un terrain couvert de pavés permet de tester les déplacements de Carmine et la rotation de la caméra orthographique à 65°. Le mode modérateur s’ouvre directement et possède son propre créneau de sauvegarde. [Essai jouable](essais/paves-camera/)
+Un terrain couvert de pavés permet de tester les déplacements de Carmine et la rotation de la caméra orthographique à 65°. Le mode modérateur s’ouvre directement et possède son propre créneau de sauvegarde. Carmine s’oriente dans le sens de son déplacement et garde son dernier cap à l’arrêt. [Essai jouable](essais/paves-camera/)
 
 ### Version test nº 5 — Cour de Brune : caméra 3D rotative
 
