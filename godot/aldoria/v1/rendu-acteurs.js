@@ -3,7 +3,7 @@ const oswinPortrait={col:'#6a5a7a',hair:'#d8d0c8'};
 function portrait(cv2,who){const c=cv2.getContext('2d');c.clearRect(0,0,72,72);c.save();c.translate(36,40);c.scale(1.6,1.6);
   if(who==='hero')heroIcon(c,0,0,14);else if(who&&ET[who])enemyIcon(c,who,0,0,14);else if(who&&who.col&&!dessinerApparence(c,who,0,0))ART.humanoid(c,0,0,who.small?11:14,0,{paintBody:paintedCostume(BRUNE.villager(who),0,who),col:who.col,head:'hair',hair:who.hair,glow:0});c.restore()}
 function drawVillager(c,v){if(v.hp<=0)return;shadow(c,v.x,v.y,v.r);
-  if(!dessinerApparence(c,v,v.x,v.y))ART.humanoid(c,v.x,v.y,v.r,v.face,{paintBody:paintedCostume(BRUNE.villager(v),0,v,G.t),col:v.col,head:'hair',hair:v.hair,walk:v.walk||0,glow:0,lw:1.2,main:v.smith?'hammer':undefined});
+  if(!dessinerApparence(c,v,v.x,v.y))ART.humanoid(c,v.x,v.y,v.r,v.face,{paintBody:paintedCostume(BRUNE.villager(v),0,v,G.t),col:v.col??'#655444',head:'hair',hair:v.hair??'#524334',walk:v.walk||0,glow:0,lw:1.2,main:v.smith?'hammer':undefined});
   if(v.smith){c.fillStyle=GOLD;c.font='700 16px Alegreya Sans';c.textAlign='center';c.fillText('⚒',v.x,v.y-v.r-12)}
   if(v.hp<v.hpMax)hpBar(c,v.x,v.y-v.r-12,30,v.hp/v.hpMax,'#7bd66b');
   const near=dist(v,G.p)<160;if(near||v.scared){c.fillStyle=v.scared?'#ffd27a':'#efe7d8';c.font='700 12px Alegreya Sans';c.textAlign='center';c.fillText(v.scared?v.n+' !':v.n,v.x,v.y+v.r+16)}
@@ -66,7 +66,10 @@ function heroPortrait(c,x,y,r,f,g){
   ART.humanoid(c,x,y,r,f,{...g,paintBody:ink=>ink.drawImage(h.archer,-side/2,-side/2,side,side)});
 }
 function heroIcon(c,x,y,r){heroPortrait(c,x,y,r,-Math.PI/2,heroLook(heroProfile(),{glow:.5}))}
-function drawHero(c,p){if(settings.dialogues&&drawDialogueCarmine(c,p,weaponClass()))return;ART.t=G.t;
+function drawHero(c,p){if(settings.dialogues&&drawDialogueCarmine(c,p,weaponClass())){
+  if(settings.alchemy&&S.alchemy?.armor)drawForgedArmor(c,p.x,p.y,p.face,1,S.alchemy.armor.type);
+  return;
+}ART.t=G.t;
   const t=G.t,f=p.face,x=p.x,y=p.y,pf=G.prof;
   c.beginPath();c.arc(p.x,p.y,30+Math.sin(t*4)*2,0,7);c.strokeStyle='#f2c14e99';c.lineWidth=3;c.stroke();
   c.save();c.globalAlpha=(p.buffs.shadow||p.buffs.invis)?0.4:p.sneak?0.7:1;
@@ -177,6 +180,11 @@ function blitImpact(world,layer,color,blur,filter='none'){
   world.restore();
 }
 function drawEnemy(c,e){
+  if(e.hp>0&&e.alchemyMorph>G.t){
+    shadow(c,e.x,e.y,8);
+    ART.beast(c,'dog',e.x,e.y,8,e.face,{col:'#d0b58b'});
+    return;
+  }
   const d=e.d,r=e.r,a=e.act;let x=e.x,y=e.y,f=e.face||0;
   let alpha=e.alpha??1;if(d.ghost&&!(a&&(a.ph==='go'||a.m==='slash'||a.m==='combo')))alpha=Math.min(alpha,e.state==='hunt'?0.45:0.3);
   c.save();c.globalAlpha=alpha;
@@ -276,7 +284,7 @@ function drawEnemy(c,e){
 
 function drawStudy(canvas,type){
   const ctx=canvas.getContext('2d'),look=lookOf(type);
-  function frame(now){if(!canvas.isConnected||G?.journal!=='Bestiaire')return;
+  function frame(now){if(!canvas.isConnected||G?.journal!=='Bestiaire'&&G?.alchemyMenu?.tab!=='bestiary')return;
     ctx.clearRect(0,0,240,160);const phase=now/350,pose={...look,walk:phase,swing:Math.max(0,Math.sin(phase)),glow:0.6,flut:Math.sin(phase)*3,edge:'#18212a'};
     if(!(BRUNE.animal(type)&&BRUNE.beast(ctx,type,120,85,36,.45,pose.swing,null,now/1000))){if(look.beast)ART.beast(ctx,look.beast,120,85,36,.45,pose);else ART.humanoid(ctx,120,85,36,.45,{...pose,paintBody:paintedCostume(type,pose.swing)})}
     requestAnimationFrame(frame)}
@@ -294,6 +302,18 @@ function godotFrame(){
 
 function swingPhase(p){return p.swingT>0?1-p.swingT/MELEE_SWING_TIME:0}
 
+function drawForgedArmor(c,x,y,face,scale,type){
+  const colors={rodeur:'#59633d',magicien:'#4d596d',assassin:'#494052',druide:'#656841',metal:'#69777d',draconique:'#322d33'};
+  c.save();c.translate(x,y);c.rotate(face);c.scale(scale,scale);
+  c.fillStyle=colors[type];c.strokeStyle=type==='draconique'?'#c17754':'#3d302a';c.lineWidth=1.15;
+  for(const side of [-1,1]){
+    c.beginPath();c.moveTo(-4,side*5);c.lineTo(5,side*7);c.lineTo(2,side*13);c.lineTo(-6,side*11);c.closePath();c.fill();c.stroke();
+    if(type==='draconique')for(const offset of [0,3,6]){
+      c.beginPath();c.moveTo(-4+offset,side*8);c.lineTo(-2+offset,side*10);c.lineTo(offset,side*8);c.stroke();
+    }
+  }
+  c.restore();
+}
 function drawJournalHero(canvas){
   heroPortrait(canvas.getContext('2d'),140,155,54,0.5,{...heroLook(G.prof),walk:0,swing:0,pull:0,flut:0,glow:0.4,edge:'#392d33',lw:2});
 }

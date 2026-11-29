@@ -1,5 +1,11 @@
 # Historique
 
+### Version test 9 — Dialogues, carnet et fabrication
+
+Le profil expérimente aussi le carnet en parchemin, les récoltes ponctuelles, les butins persistants et les préparations de 4,5 secondes à la forge et en alchimie.
+
+Le premier lot local expérimente le déplacement pendant les échanges, la progression des répliques fondée sur leur longueur, les bulles blanches, la sortie près des réponses et les paroles ambiantes de Brom et du Vieux Fou. La Sorcière de l’Ouest réagit à l’accumulation de certaines réponses. Les contrôles Node passent et Chromium vérifie le parcours des ateliers et la reprise de l’armure sauvegardée. [Essai jouable](essais/refonte/)
+
 ### Version test nº 8 — Terrain pavé à 65°
 
 Un terrain couvert de pavés permet de tester les déplacements de Carmine et la rotation de la caméra orthographique à 65°. Le mode modérateur s’ouvre directement et possède son propre créneau de sauvegarde. Carmine s’oriente dans le sens de son déplacement et garde son dernier cap à l’arrêt. [Essai jouable](essais/paves-camera/)

@@ -1,5 +1,13 @@
 # Mémoire technique
 
+### Refonte test 9 en développement
+
+La base de la PR 158 est intégrée au profil. Le sac 4 × 3 est transposé en 3 × 4. Une préparation et son résultat sont persistés dans S.alchemy. Le butin est identifié par région et créature. Les récoltes suivent le temps de jeu sauvegardé.
+
+La branche `codex/refonte-test9` part de `02dbd12`. Le profil Godot `--refonte-test9` active les dialogues libres et utilise `user://aldoria_refonte_test9.json`. Le constructeur Web est dans `essais/refonte/construire.cjs`. L’entrée sera ajoutée au catalogue après génération et vérification du paquet.
+
+La conversation conserve une seule échéance dans son état. La fermeture retire cet état avant le nettoyage du personnage temporaire. Le réglage provisoire est de 120 unités pour les interlocuteurs ordinaires et de 235 pour l’appel devant la cabane. Les interruptions sur impact joueur passent aussi par `absorb`, avant le calcul de la part absorbée.
+
 La version test 5 assemble le projet partagé de Brune dans un paquet Web indépendant et utilise `user://aldoria_brune_carmine.json`. Le compositeur de la cour lit des matières, des masques et des sprites remplaçables indépendamment des obstacles et des rencontres. Dans `essais/brune-carmine/peindre.py`, la place et le potager forment un fond continu, les blocs sont échantillonnés entiers dans la planche de pavés et le masque des passages règle l’ensablement des joints. Le bassin et sa vasque font partie du sol. Le script `essais/brune-carmine/fontaine.py` reprend le mascaron et l'eau de la case 12 de la planche d'architecture V1, puis calcule le mouvement du jet, des deux déversoirs et des ondes dans un atlas de 120 cases de 232 pixels. Le scénario lit la taille des cases sur l'image. Le dessin et l'interaction utilisent les emplacements historiques de Brune. Le panneau illustré est ancré au portail du scénario. Le rendu de Carmine reçoit l’état V1 de l’arme, du déplacement et de l’incantation. Le rendu original de l’atelier peint les fractures du Séisme sur une copie du nouveau fond et répartit la Tornade devant et derrière les acteurs, sur la position réelle de la zone.
 
 Les deux scènes de `assets/brune-carmine/batiments.blend` contiennent les volumes éditables du fournil et de la halle, leur caméra et leur éclairage. Chacune produit un WebP transparent. Le script Blender `essais/brune-carmine/assises.py` calcule leurs ombres au sol, la patine à la base des murs et la partie enterrée, enregistrées sur les canaux rouge, vert et bleu des passes `assise-*.png`. Le compositeur applique ces passes au moment de l’export sur le plan historique. Le navigateur charge le fond composé. [Rendu et export des bâtiments](essais/brune-carmine/README.md#modèles-des-bâtiments)

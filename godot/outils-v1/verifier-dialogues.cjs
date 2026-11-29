@@ -175,3 +175,64 @@ for(const [step,node] of Object.entries(steps)){
   for(let i=0;i<4;i++)if(!katnissPaths[step].includes(i))assert.equal(alternatives[step][i].length,3);
 }
 console.log(count+' échanges du catalogue avec identifiants et deux réactions validés, '+Object.keys(ordinary).length+' PNJ couverts.');
+
+sandbox.travelKeys=new Set(['KeyW']);
+sandbox.travelCode=event=>event.code;
+sandbox.settings.freeConversation=true;
+sandbox.npc={...npc,id:'brom',x:10,y:10,hp:70};
+G.p.x=12;
+G.p.y=12;
+G.t=10;
+G.E=[];
+G.bub=[];
+const panel=$('#conversation');
+panel.classList={add(){}};
+panel.clientWidth=800;
+panel.clientHeight=600;
+const box=$('#conversation-line');
+box.classList={toggle(){}};
+box.style.setProperty=()=>{};
+box.offsetWidth=340;
+box.offsetHeight=60;
+$('#conversation-choices').append=function(child){this.children.push(child)};
+let outcomes=0;
+sandbox.commitChoice=()=>outcomes++;
+run('beginConversation(npc);conversationLine(npc,"Tu voulais me parler ?",[["Une réponse assez longue pour être lue sans presser la prochaine réplique.","Je t’écoute.",commitChoice]])');
+input('KeyW');
+assert.ok(sandbox.keys.has('KeyW'));
+G.p.x=75;
+run('updateConversation()');
+assert.ok(G.conversation);
+input('Digit1');
+input('Digit1');
+const next=G.conversation.advanceAt;
+assert.ok(next>12);
+input('KeyF');
+assert.equal(G.conversation.speaker,G.p);
+G.t=next;
+run('updateConversation()');
+assert.equal(G.conversation.speaker,sandbox.npc);
+G.p.x=150;
+G.t=next+10;
+run('updateConversation()');
+assert.equal(G.conversation,null);
+assert.equal(outcomes,0);
+assert.equal(panel.hidden,true);
+console.log('Profil de refonte : déplacement, enchaînement automatique et annulation de la réponse hors portée.');
+
+for(const route of [[3,4,2],[2,3,2,3]]){
+  sandbox.route=route.slice(0,-1);
+  sandbox.witchHostile=()=>outcomes++;
+  G.p.x=12;
+  G.V=[sandbox.npc];
+  run('beginConversation(npc);westernWitchStep(npc,route)');
+  input('Digit'+route.at(-1));
+  for(let i=0;i<2;i++){
+    G.t=G.conversation.advanceAt;
+    run('updateConversation()');
+  }
+  assert.equal(G.conversation,null);
+}
+assert.equal(outcomes,2);
+assert.equal(run('witchPatienceCost([4,1,3,4,3,4])'),0);
+console.log('Sorcière : deux affrontements déclenchés par accumulation et parcours secret préservé.');
