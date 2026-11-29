@@ -1,4 +1,4 @@
-[gd_scene load_steps=123 format=3]
+[gd_scene load_steps=133 format=3]
 
 [ext_resource type="Script" path="res://hameau.gd" id="hameau"]
 
@@ -272,15 +272,7 @@ size = Vector3(0.62, 0.022, 1.67615)
 
 [sub_resource type="BoxMesh" id="M67"]
 material = SubResource("Routes")
-size = Vector3(0.62, 0.022, 1.17517)
-
-[sub_resource type="BoxMesh" id="M68"]
-material = SubResource("Routes")
-size = Vector3(0.62, 0.022, 2.1107)
-
-[sub_resource type="BoxMesh" id="M69"]
-material = SubResource("Routes")
-size = Vector3(0.62, 0.022, 2.29307)
+size = Vector3(0.62, 0.022, 1.99794)
 
 [sub_resource type="BoxMesh" id="M70"]
 material = SubResource("Routes")
@@ -302,39 +294,39 @@ material = SubResource("Fontaine")
 size = Vector3(2, 0.96, 2)
 
 [sub_resource type="BoxShape3D" id="C75"]
-size = Vector3(3.6, 3.2, 2.44)
+size = Vector3(6, 2.7, 4.1)
 
 [sub_resource type="BoxMesh" id="M76"]
 material = SubResource("Maisons")
-size = Vector3(3.6, 3.2, 2.44)
+size = Vector3(6, 2.7, 4.1)
 
 [sub_resource type="BoxShape3D" id="C77"]
-size = Vector3(2.52, 2.56, 2.52)
+size = Vector3(4.5, 2.55, 3.9)
 
 [sub_resource type="BoxMesh" id="M78"]
 material = SubResource("Maisons")
-size = Vector3(2.52, 2.56, 2.52)
+size = Vector3(4.5, 2.55, 3.9)
 
 [sub_resource type="BoxShape3D" id="C79"]
-size = Vector3(2.08, 5.44, 2.08)
+size = Vector3(3.2, 6.2, 3.2)
 
 [sub_resource type="BoxMesh" id="M80"]
 material = SubResource("Maisons")
-size = Vector3(2.08, 5.44, 2.08)
+size = Vector3(3.2, 6.2, 3.2)
 
 [sub_resource type="BoxShape3D" id="C81"]
-size = Vector3(2.64, 2.56, 2.36)
+size = Vector3(4.3, 2.7, 4)
 
 [sub_resource type="BoxMesh" id="M82"]
 material = SubResource("Maisons")
-size = Vector3(2.64, 2.56, 2.36)
+size = Vector3(4.3, 2.7, 4)
 
 [sub_resource type="BoxShape3D" id="C83"]
-size = Vector3(3.28, 3.36, 2.72)
+size = Vector3(6.2, 3.2, 5)
 
 [sub_resource type="BoxMesh" id="M84"]
 material = SubResource("Maisons")
-size = Vector3(3.28, 3.36, 2.72)
+size = Vector3(6.2, 3.2, 5)
 
 [sub_resource type="BoxShape3D" id="C85"]
 size = Vector3(2.32, 2.336, 2.2)
@@ -367,32 +359,80 @@ material = SubResource("BoisPorte")
 size = Vector3(0.95, 2, 0.05)
 
 [sub_resource type="BoxShape3D" id="C87"]
-size = Vector3(2.5, 2.336, 2.4)
+size = Vector3(4.5, 2.55, 4)
 
 [sub_resource type="BoxMesh" id="M88"]
 material = SubResource("Maisons")
-size = Vector3(2.5, 2.336, 2.4)
+size = Vector3(4.5, 2.55, 4)
 
 [sub_resource type="BoxShape3D" id="C89"]
-size = Vector3(2.2, 2.656, 2.3)
+size = Vector3(4.2, 2.6, 3.8)
 
 [sub_resource type="BoxMesh" id="M90"]
 material = SubResource("Maisons")
-size = Vector3(2.2, 2.656, 2.3)
+size = Vector3(4.2, 2.6, 3.8)
 
 [sub_resource type="BoxShape3D" id="C91"]
-size = Vector3(3.4, 3.072, 2.24)
+size = Vector3(5.8, 2.7, 4.1)
 
 [sub_resource type="BoxMesh" id="M92"]
 material = SubResource("Maisons")
-size = Vector3(3.4, 3.072, 2.24)
+size = Vector3(5.8, 2.7, 4.1)
 
 [sub_resource type="BoxShape3D" id="C93"]
-size = Vector3(3.12, 3.36, 2.5)
+size = Vector3(5.5, 2.7, 4.1)
 
 [sub_resource type="BoxMesh" id="M94"]
 material = SubResource("Forge")
-size = Vector3(3.12, 3.36, 2.5)
+size = Vector3(5.5, 2.7, 4.1)
+
+[sub_resource type="StandardMaterial3D" id="ArdoiseProvisoire"]
+albedo_color = Color(0.26, 0.35, 0.39, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="TuileProvisoire"]
+albedo_color = Color(0.48, 0.28, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="PorteForge"]
+material = SubResource("BoisPorte")
+size = Vector3(1.55, 2.25, 0.05)
+
+[sub_resource type="BoxMesh" id="ChemineeForge"]
+material = SubResource("Rochers")
+size = Vector3(0.64, 1.87, 0.7)
+
+[sub_resource type="PrismMesh" id="Toit75"]
+material = SubResource("ArdoiseProvisoire")
+size = Vector3(4.3, 1.45, 6.2)
+
+[sub_resource type="PrismMesh" id="Toit77"]
+material = SubResource("ChaumePrototype")
+size = Vector3(4.7, 1.25, 4.1)
+
+[sub_resource type="BoxMesh" id="Toit79"]
+material = SubResource("Maisons")
+size = Vector3(3.45, 0.3, 3.45)
+
+[sub_resource type="PrismMesh" id="Toit81"]
+material = SubResource("TuileProvisoire")
+size = Vector3(4.5, 1.35, 4.2)
+
+[sub_resource type="PrismMesh" id="Toit83"]
+material = SubResource("ArdoiseProvisoire")
+size = Vector3(5.2, 1.5, 6.4)
+
+[sub_resource type="PrismMesh" id="Toit89"]
+material = SubResource("TuileProvisoire")
+size = Vector3(4.4, 1.3, 4)
+
+[sub_resource type="PrismMesh" id="Toit91"]
+material = SubResource("ArdoiseProvisoire")
+size = Vector3(4.3, 1.35, 6)
+
+[sub_resource type="PrismMesh" id="Toit93"]
+material = SubResource("TuileProvisoire")
+size = Vector3(4.3, 1.35, 5.7)
 
 [sub_resource type="BoxShape3D" id="C95"]
 size = Vector3(1.5, 0.85, 1.4)
@@ -724,19 +764,9 @@ rotation = Vector3(0, 0.16294, 0)
 mesh = SubResource("M66")
 
 [node name="Troncon3_2" type="MeshInstance3D" parent="Chemins"]
-position = Vector3(9.97, 0.017, 4.26182)
-rotation = Vector3(0, 0.16445, 0)
+position = Vector3(10.525, 0.017, 4.5)
+rotation = Vector3(0, 0.75817, 0)
 mesh = SubResource("M67")
-
-[node name="Troncon3_3" type="MeshInstance3D" parent="Chemins"]
-position = Vector3(10.24, 0.017, 5.55636)
-rotation = Vector3(0, 0.22528, 0)
-mesh = SubResource("M68")
-
-[node name="Troncon3_4" type="MeshInstance3D" parent="Chemins"]
-position = Vector3(9.98, 0.017, 7.30182)
-rotation = Vector3(0, -0.48508, 0)
-mesh = SubResource("M69")
 
 [node name="Troncon4_0" type="MeshInstance3D" parent="Chemins"]
 position = Vector3(-5.2, 0.017, 3.11273)
@@ -776,7 +806,7 @@ outline_size = 8
 text = "Fontaine"
 
 [node name="Longère nord" type="StaticBody3D" parent="Volumes"]
-position = Vector3(-4.9, 1.6, -3.78182)
+position = Vector3(-4.9, 1.35, -3.78182)
 collision_layer = 1
 collision_mask = 0
 
@@ -786,8 +816,17 @@ shape = SubResource("C75")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Longère nord"]
 mesh = SubResource("M76")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Longère nord"]
+position = Vector3(0, 2.075, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit75")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Longère nord"]
+position = Vector3(0, -0.35, 2.076)
+mesh = SubResource("PorteChaumiere")
+
 [node name="Maison nord-ouest" type="StaticBody3D" parent="Volumes"]
-position = Vector3(-9, 1.28, -7.56364)
+position = Vector3(-9.8, 1.275, -9.1)
 collision_layer = 1
 collision_mask = 0
 
@@ -797,8 +836,16 @@ shape = SubResource("C77")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Maison nord-ouest"]
 mesh = SubResource("M78")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Maison nord-ouest"]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("Toit77")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Maison nord-ouest"]
+position = Vector3(0, -0.275, 1.976)
+mesh = SubResource("PorteChaumiere")
+
 [node name="Tour" type="StaticBody3D" parent="Volumes"]
-position = Vector3(-3.8, 2.72, -10.47273)
+position = Vector3(-3.8, 3.1, -10.47273)
 collision_layer = 1
 collision_mask = 0
 
@@ -808,8 +855,16 @@ shape = SubResource("C79")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Tour"]
 mesh = SubResource("M80")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Tour"]
+position = Vector3(0, 3.1, 0)
+mesh = SubResource("Toit79")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Tour"]
+position = Vector3(0, -2.1, 1.626)
+mesh = SubResource("PorteChaumiere")
+
 [node name="Maison près de la place" type="StaticBody3D" parent="Volumes"]
-position = Vector3(4.2, 1.28, -4.07273)
+position = Vector3(4.2, 1.35, -4.07273)
 collision_layer = 1
 collision_mask = 0
 
@@ -819,8 +874,16 @@ shape = SubResource("C81")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Maison près de la place"]
 mesh = SubResource("M82")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Maison près de la place"]
+position = Vector3(0, 2.025, 0)
+mesh = SubResource("Toit81")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Maison près de la place"]
+position = Vector3(0, -0.35, 2.026)
+mesh = SubResource("PorteChaumiere")
+
 [node name="Grande maison nord-est" type="StaticBody3D" parent="Volumes"]
-position = Vector3(8.4, 1.68, -7.56364)
+position = Vector3(8.4, 1.6, -9.8)
 collision_layer = 1
 collision_mask = 0
 
@@ -829,6 +892,15 @@ shape = SubResource("C83")
 
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Grande maison nord-est"]
 mesh = SubResource("M84")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Grande maison nord-est"]
+position = Vector3(0, 2.35, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit83")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Grande maison nord-est"]
+position = Vector3(0, -0.6, 2.526)
+mesh = SubResource("PorteChaumiere")
 
 [node name="Chaumière est" type="Node3D" parent="Volumes"]
 position = Vector3(12.6, 0, -3.49091)
@@ -875,7 +947,7 @@ outline_size = 8
 text = "Chaumière est"
 
 [node name="Chaumière sud-ouest" type="StaticBody3D" parent="Volumes"]
-position = Vector3(-7.9, 1.168, 8)
+position = Vector3(-9.2, 1.275, 8)
 collision_layer = 1
 collision_mask = 0
 
@@ -885,8 +957,16 @@ shape = SubResource("C87")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Chaumière sud-ouest"]
 mesh = SubResource("M88")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Chaumière sud-ouest"]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("ToitChaumiere")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Chaumière sud-ouest"]
+position = Vector3(0, -0.275, -2.026)
+mesh = SubResource("PorteChaumiere")
+
 [node name="Maison sud-ouest" type="StaticBody3D" parent="Volumes"]
-position = Vector3(-3.6, 1.328, 9.6)
+position = Vector3(-3.6, 1.3, 9.6)
 collision_layer = 1
 collision_mask = 0
 
@@ -896,8 +976,16 @@ shape = SubResource("C89")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Maison sud-ouest"]
 mesh = SubResource("M90")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Maison sud-ouest"]
+position = Vector3(0, 1.95, 0)
+mesh = SubResource("Toit89")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Maison sud-ouest"]
+position = Vector3(0, -0.3, -1.926)
+mesh = SubResource("PorteChaumiere")
+
 [node name="Longère sud-est" type="StaticBody3D" parent="Volumes"]
-position = Vector3(4.6, 1.536, 9.30909)
+position = Vector3(4.15, 1.35, 9.30909)
 collision_layer = 1
 collision_mask = 0
 
@@ -907,8 +995,17 @@ shape = SubResource("C91")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Longère sud-est"]
 mesh = SubResource("M92")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Longère sud-est"]
+position = Vector3(0, 2.025, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit91")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Longère sud-est"]
+position = Vector3(0, -0.35, -2.076)
+mesh = SubResource("PorteChaumiere")
+
 [node name="Forge de Brom" type="StaticBody3D" parent="Volumes"]
-position = Vector3(9, 1.68, 6.54545)
+position = Vector3(11.15, 1.35, 7.21)
 collision_layer = 1
 collision_mask = 0
 
@@ -918,8 +1015,21 @@ shape = SubResource("C93")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
 mesh = SubResource("M94")
 
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(0, 2.025, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit93")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(0, -0.225, -2.076)
+mesh = SubResource("PorteForge")
+
+[node name="Cheminée" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(1.6, 2.365, 0.65)
+mesh = SubResource("ChemineeForge")
+
 [node name="Repère" type="Label3D" parent="Volumes/Forge de Brom"]
-position = Vector3(0, 2.23, 0)
+position = Vector3(0, 3.75, 0)
 billboard = 1
 pixel_size = 0.006
 font_size = 42
@@ -938,7 +1048,7 @@ shape = SubResource("C95")
 mesh = SubResource("M96")
 
 [node name="Rocher 2" type="StaticBody3D" parent="Volumes"]
-position = Vector3(-5.6, 0.45, 6.4)
+position = Vector3(-4.4, 0.45, 5.75)
 collision_layer = 1
 collision_mask = 0
 
@@ -949,7 +1059,7 @@ shape = SubResource("C97")
 mesh = SubResource("M98")
 
 [node name="Rocher 3" type="StaticBody3D" parent="Volumes"]
-position = Vector3(11, 0.5125, 4.50909)
+position = Vector3(14.2, 0.5125, 11.6)
 collision_layer = 1
 collision_mask = 0
 

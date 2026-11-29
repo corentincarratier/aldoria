@@ -16,7 +16,7 @@ func verifier() -> void:
 	var fontaine: StaticBody3D = scene.get_node("Volumes/Fontaine")
 	assert(p.position.z < depart.z-2.0 and p.position.z > fontaine.position.z+1.2)
 	print("Fontaine solide à ",p.position.z,". Départ à ",depart.z)
-	await marcher(&"maquette_est",134)
+	await marcher(&"maquette_est",167)
 	await marcher(&"maquette_sud",100)
 	var forge: StaticBody3D = scene.get_node("Volumes/Forge de Brom")
 	assert(absf(p.position.x-forge.position.x) < 0.5 and p.position.z < forge.position.z-1.4)
@@ -25,6 +25,7 @@ func verifier() -> void:
 	await marcher(&"maquette_est",144)
 	assert(p.position.x>14.0 and p.position.x<16.0)
 	print("Sortie est atteinte. Distance parcourue : ",scene.marche)
+	assert(await verifier_passages(scene))
 	assert(await verifier_chaumiere(scene))
 	var taille: float = scene.camera.size
 	var molette := InputEventMouseButton.new()
@@ -45,6 +46,38 @@ func verifier() -> void:
 	await verifier_orbite(scene,90.0,zoom)
 	print("MAQUETTE_GODOT_OK")
 	quit()
+
+func verifier_passages(scene: Node3D) -> bool:
+	var p: CharacterBody3D = scene.joueur
+	var volumes := scene.get_node("Volumes")
+	var nord: StaticBody3D = volumes.get_node("Longère nord")
+	var maison: StaticBody3D = volumes.get_node("Maison nord-ouest")
+	var tour: StaticBody3D = volumes.get_node("Tour")
+	var forge: StaticBody3D = volumes.get_node("Forge de Brom")
+	var longere_sud: StaticBody3D = volumes.get_node("Longère sud-est")
+	var chaumiere_sud: StaticBody3D = volumes.get_node("Chaumière sud-ouest")
+	var maison_sud: StaticBody3D = volumes.get_node("Maison sud-ouest")
+	for batiment in [nord,maison,tour,forge,longere_sud,chaumiere_sud,maison_sud,
+			volumes.get_node("Maison près de la place"),volumes.get_node("Grande maison nord-est")]:
+		var forme: BoxShape3D = batiment.get_node("CollisionShape3D").shape
+		var murs: BoxMesh = batiment.get_node("Volume").mesh
+		assert(forme.size == murs.size)
+		assert(batiment.get_node("Porte").mesh.size.y >= 2.0)
+	assert(tour.get_node("Volume").mesh.size.y > 6.0)
+	assert(nord.get_node("Volume").mesh.size.x > maison.get_node("Volume").mesh.size.x)
+
+	# Les deux ruelles gardent une largeur de passage au-delà du diamètre du héros.
+	for voisins in [[longere_sud,forge,5.5,10.1],[chaumiere_sud,maison_sud,5.5,10.1]]:
+		var gauche: StaticBody3D = voisins[0]
+		var droite: StaticBody3D = voisins[1]
+		var bord_gauche: float = gauche.position.x + gauche.get_node("CollisionShape3D").shape.size.x/2.0
+		var bord_droit: float = droite.position.x - droite.get_node("CollisionShape3D").shape.size.x/2.0
+		assert(bord_droit-bord_gauche >= 1.2)
+		p.position = Vector3((bord_gauche+bord_droit)/2.0,0,voisins[2])
+		await marcher(&"maquette_sud",80)
+		assert(p.position.z > voisins[3])
+	print("Gabarits des bâtiments et passage dans les deux ruelles vérifiés")
+	return true
 
 func verifier_chaumiere(scene: Node3D) -> bool:
 	var p: CharacterBody3D = scene.joueur

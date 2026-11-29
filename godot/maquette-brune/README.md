@@ -9,8 +9,10 @@ Importe ce dossier comme projet dans Godot 4.4.1 et lance-le avec F5. La scène 
 
 Le terrain mesure 32 × 32 m, le personnage sert de repère à 1,72 m et le quadrillage est espacé de 2 m. La course de référence du prototype natif est de 4 m/s. Le compteur relève les mètres effectivement parcourus, y compris quand le personnage glisse le long d’un volume. Les mesures sont provisoires.
 
+Les petites maisons mesurent de 4,2 à 4,5 m de large et les longères environ 6 m. La grande maison atteint 4,7 m au faîte et la tour 6,35 m. Les portes d’habitation font 2 m de haut. L’entrée de la forge mesure 1,55 × 2,25 m.
+
 ## Vérifier la scène
 
 ```sh
-godot --headless --path godot/maquette-brune --fixed-fps 60 --quit-after 1000 --script res://verifier.gd
+godot --headless --path godot/maquette-brune --fixed-fps 60 --quit-after 1200 --script res://verifier.gd
 ```
