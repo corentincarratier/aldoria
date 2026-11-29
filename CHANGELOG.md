@@ -2,6 +2,8 @@
 
 ### Version test nº 5 — Cour de Brune : caméra 3D rotative
 
+Le personnage avance sans saut au raccord des boucles de marche et de course.
+
 La cour de Brune s’ouvre en modérateur avec une caméra orthographique à 70°. Le clic droit maintenu fait tourner la caméra. Le menu Pause compare quatre inclinaisons et règle la sensibilité. Carmine dispose de l’épée, de Séisme, de Boule de feu et de Tornade dès le départ. Trois mannequins permettent de tester la visée, les déplacements relatifs à la caméra et la lisibilité des sorts. [Essai jouable](essais/brune-carmine/)
 
 L’atelier accueille [Carmine animé](essais/heros-carmin/nouvelle-generation/?mode=anime), une proposition aux volumes taillés pour la vue du dessus. Sa cape allongée prend le vent et sa course existe aussi en sprites transparents. On peut comparer sa silhouette, sa cape et ses gestes à ceux du Carmine d’origine et du prototype détaillé.

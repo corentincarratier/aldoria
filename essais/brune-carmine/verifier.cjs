@@ -71,6 +71,36 @@ async function test(){
     await frame.waitForFunction(()=>__aldoria.G.t>3.2);
     await snap('cour-70');
 
+    // Un hertz élevé n’empêche pas le squelette de reculer au raccord d’une prise.
+    async function verifierRaccordAnimation(animation, tours){
+      const resultat=await page.evaluate(async ({animation,tours})=>{
+        const deadline=performance.now()+5000;
+        let phase=null, raccords=0, ecart=0;
+        while(raccords<tours && performance.now()<deadline){
+          await new Promise(requestAnimationFrame);
+          const pose=window.bruneCameraGodot;
+          if(pose?.animation!==animation)continue;
+          if(phase!==null && pose.phase<phase)raccords++;
+          phase=pose.phase;
+          ecart=Math.max(ecart,pose.ecartRacine);
+        }
+        return {raccords,ecart};
+      },{animation,tours});
+      assert.equal(resultat.raccords,tours,animation);
+      assert.ok(resultat.ecart<.001,`${animation} : l’os Root s’est décalé de ${resultat.ecart} m`);
+    }
+    await cv.focus();
+    await page.keyboard.down('d');
+    await verifierRaccordAnimation('run',2);
+    await page.keyboard.up('d');
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('q');
+    await verifierRaccordAnimation('walk',1);
+    await page.keyboard.up('q');
+    await page.keyboard.up('Shift');
+    await frame.evaluate(({x,y})=>Object.assign(__aldoria.G.p,{x,y}),initial);
+    console.log('Raccords de marche et de course sans translation du squelette au rendu.');
+
     // Comparateur et sensibilité dans le vrai menu Pause.
     for(const value of [90,80,70,60]){
       await angle(value);await projection();

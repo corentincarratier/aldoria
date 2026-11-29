@@ -7,7 +7,7 @@ try {
   const canvas = document.getElementById('canvas');
   const engine = new Engine({executable:base,canvas,canvasResizePolicy:2,focusCanvas:false});
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
-  await Promise.all([engine.init(base),engine.preloadFile('brune.pck?v=camera-3d','brune.pck')]);
+  await Promise.all([engine.init(base),engine.preloadFile('brune.pck?v=camera-3d-fluidite','brune.pck')]);
   const watch = new MutationObserver(() => {
     const frame=document.getElementById('aldoria-interface');
     if(!frame)return;
