@@ -8,7 +8,7 @@ from subprocess import run
 import sys
 from tempfile import TemporaryDirectory
 
-from peindre import paint
+from peindre import ART, paint
 
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
@@ -57,7 +57,18 @@ def build(stage, output, artwork):
         "res://partie-carmine.tscn"), "aldoria-brune-partie", "aldoria-brune-carmine"))
     copyfile(here / "partie-carmine.tscn", stage / "partie-carmine.tscn")
     v1 = stage / "v1"
-    append(v1 / "scenario.js", here / "scenario.js")
+    scenario = v1 / "scenario.js"
+    sign = "panneau-hameau.webp"
+    sign_path = artwork / sign if artwork and (artwork / sign).is_file() else ART / sign
+    script = replace(scenario.read_text(), "Object.entries({",
+                     'Object.entries({"panneau":"' + image_uri(sign_path) + '",')
+    script = replace(script, "function panneau(c,x,y,nom) {", """function panneau(c,x,y,nom) {
+    if (nom === 'HAMEAU' && ready(images.panneau)) {
+      c.drawImage(images.panneau, x-51, y-31, 102, 34);
+      return;
+    }""")
+    scenario.write_text(script)
+    append(scenario, here / "scenario.js")
 
     interface = v1 / "interface.html"
     html = interface.read_text()
@@ -87,11 +98,12 @@ def build(stage, output, artwork):
         run([engine, "--headless", "--path", stage, *args], check=True)
 
 
-def replace_image(scenario, original, image):
-    def uri(path):
-        return "data:image/webp;base64," + b64encode(path.read_bytes()).decode("ascii")
+def image_uri(path):
+    return "data:image/webp;base64," + b64encode(path.read_bytes()).decode("ascii")
 
-    scenario.write_text(replace(scenario.read_text(), uri(original), uri(image)))
+
+def replace_image(scenario, original, image):
+    scenario.write_text(replace(scenario.read_text(), image_uri(original), image_uri(image)))
     copyfile(image, original)
 
 

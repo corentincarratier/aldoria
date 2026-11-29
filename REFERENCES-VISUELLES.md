@@ -99,6 +99,12 @@ Réunir dans une future scène le nouveau héros, un villageois, un archer et un
 
 La future galerie officielle est prioritaire. L’enrichir progressivement dans les catégories personnages, créatures, armes, vêtements, textiles, matériaux, textures, bâtiments, végétation, sols, effets magiques et interfaces. Après validation, consigner l’élément, sa version identifiable, son lien et le détail à conserver. Privilégier les captures d’Aldoria lorsqu’elles montrent le choix retenu.
 
+### Cour de Brune, version test 5
+
+**Conception** — Le concepteur a retenu le village de la deuxième image et la maison au toit bleu comme références du décor sur le plan jouable actuel. Les charpentes légèrement courbes, les tuiles épaisses, la cheminée décentrée et les différences d'usage entre les bâtiments donnent son caractère au village. Carmine fixe l'échelle. Les pierres du Séisme et l'entonnoir sombre de la Tornade guident le choix des volumes et des contrastes de la place. *Dead Cells* reste une référence de méthode pour l'animation.
+
+**Développement** — Cette direction est jouable dans l'étude de Brune, ouverte à la comparaison à l'échelle du jeu. [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
+
 ### Six références centrales désignées par le concepteur
 
 Le nouveau héros guide proportions, anatomie, vêtements, niveau de détail et animations. Les cinq sorts guident la représentation des matières, du mouvement, de la magie et des interactions environnementales. La désignation artistique et le champ `official` du catalogue d’atelier répondent à deux questions distinctes. [Catalogue des variantes](essais/variantes-sortileges.js) · [Compétences de la V1](godot/aldoria/v1/competences.js)
