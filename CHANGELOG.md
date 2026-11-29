@@ -1,5 +1,7 @@
 # Historique
 
+Dans l’[atelier du héros carmin](essais/heros-carmin/#cape-vive), la cape naît au bas de la nuque avec une encolure plus large sous les cheveux. Le film la compare au premier col de nuque, au repos et en course. Un [guide de confection](essais/heros-carmin/guide-capes.html) explique comment reprendre le patron sur une autre morphologie.
+
 Dans l’[atelier carmin](essais/heros-carmin/#cape-vive), la cape est cousue sur le cuir de l’épaule gauche et sur la manche droite. Une comparaison de la course vue de dos montre comment chaque épaule emporte le tissu pendant la foulée.
 
 La V1 propose Continuer la partie, Nouvelle partie et Réglages devant la citadelle au clair de lune. L’[espace concepteur](ateliers/) rassemble les quatre ateliers et la préproduction jouable. Graphismes, Audio et Commandes partagent le même volet sur les deux accueils.
