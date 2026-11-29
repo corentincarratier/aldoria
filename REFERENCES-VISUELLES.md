@@ -103,7 +103,9 @@ La future galerie officielle est prioritaire. L’enrichir progressivement dans 
 
 **Conception** — Le concepteur a retenu le village de la deuxième image et la maison au toit bleu comme références du décor sur le plan jouable actuel. Les charpentes légèrement courbes, les tuiles épaisses, la cheminée décentrée et les différences d'usage entre les bâtiments donnent son caractère au village. Carmine fixe l'échelle. Les pierres du Séisme et l'entonnoir sombre de la Tornade guident le choix des volumes et des contrastes de la place. *Dead Cells* reste une référence de méthode pour l'animation.
 
-**Développement** — Cette direction est jouable dans l'étude de Brune, ouverte à la comparaison à l'échelle du jeu. [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
+**Conception de la source** — Le concepteur a demandé une fontaine et une place composée autour des usages du village. La planche de fontaines fournie sert d'inspiration. L'essai retient le bassin à quatre lobes, la vasque, le jet central et quelques nénuphars visibles sur le modèle en bas à droite.
+
+**Développement** — L'essai adapte le bronze de la source d'Aldoria et ses matières. Il relie le bassin au potager par une rigole et la place de terre battue à la halle par deux traces de roues. [Carmine auprès de la fontaine](references/fontaine-brune-en-jeu.webp) · [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
 
 ### Six références centrales désignées par le concepteur
 

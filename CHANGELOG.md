@@ -1,5 +1,7 @@
 # Historique
 
+Dans la [version test 5](essais/brune-carmine/), la fontaine de Brune a un bassin à quatre lobes, une vasque sur pied et un jet animé. Une rigole relie son parvis au potager. La terre battue et les traces des charrettes dessinent le passage jusqu’à la halle. Carmine peut se reposer au bord du bassin. [Fontaine en jeu](references/fontaine-brune-en-jeu.webp)
+
 La [cour de Brune de la version test 5](essais/brune-carmine/) ouvre sur une place de village aux pavés usés. La maison d’ardoise à lucarne, la halle à auvent rayé, le potager et la margelle réparée donnent chacun un repère à Carmine. Les plaques de Séisme reprennent les pierres du nouveau sol. [Vue d’ensemble](references/cour-brune-carmine.webp)
 
 La [version test 5 — Cour de Brune : Carmine](essais/brune-carmine/) retrouve le plan jouable de Brune avec de nouveaux sols, deux toitures, une source animée et de la végétation. L’essai s’ouvre en modérateur avec l’épée, l’arc, Séisme et Tornade. Il est également accessible dans l’Atelier graphique sous « Cour de Brune — Bibliothèque graphique ».
