@@ -1,5 +1,7 @@
 # Historique
 
+Dans la [cour jouable de Brune](essais/brune-carmine/), un fournil à pignon d’ardoise borde le potager. Son four en briques donne sur la place. Au bout des ornières, la halle ouverte abrite les étals sous un toit de terre cuite à huit pans. [Les deux bâtiments en jeu](references/batiments-brune-en-jeu.webp)
+
 Dans la [version test 5](essais/brune-carmine/), la fontaine de Brune a un bassin à quatre lobes, une vasque sur pied et un jet animé. Une rigole relie son parvis au potager. La terre battue et les traces des charrettes dessinent le passage jusqu’à la halle. Carmine peut se reposer au bord du bassin. [Fontaine en jeu](references/fontaine-brune-en-jeu.webp)
 
 La [cour de Brune de la version test 5](essais/brune-carmine/) ouvre sur une place de village aux pavés usés. La maison d’ardoise à lucarne, la halle à auvent rayé, le potager et la margelle réparée donnent chacun un repère à Carmine. Les plaques de Séisme reprennent les pierres du nouveau sol. [Vue d’ensemble](references/cour-brune-carmine.webp)

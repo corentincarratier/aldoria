@@ -118,6 +118,38 @@ async function verify() {
     await game.waitForFunction(() => __aldoria.G.p.hp===__aldoria.G.st.hpMax);
     console.log('FONTAINE, JET, DÉVERSOIRS, REPOS ET ACCÈS À L’ARBRE OK');
 
+    // Comparer les modèles livrés aux pixels du paquet réellement chargé.
+    // Une ancienne cour peut encore avoir un toit bleu et réussir le test de collision.
+    const buildings = await game.evaluate(async assetRoot => {
+      const canvas = document.createElement('canvas');
+      canvas.width=1792; canvas.height=1120;
+      const ctx=canvas.getContext('2d');
+      ctx.scale(1792/1600,1120/1100);
+      if (!aldoriaEssai.dessinerCour(ctx,__aldoria.G.l,0)) throw Error('Cour indisponible');
+      const scores=[];
+      for (const [name,x,y,w,h] of [['maison',744,13,124,124],['halle',766,444,129,105]]) {
+        const sprite=new Image();
+        sprite.src=new URL(name+'.webp',assetRoot).href;
+        await sprite.decode();
+        const ref=document.createElement('canvas');
+        ref.width=w*2; ref.height=h*2;
+        const refCtx=ref.getContext('2d');
+        refCtx.drawImage(sprite,0,0,ref.width,ref.height);
+        const expected=refCtx.getImageData(0,0,ref.width,ref.height).data;
+        const actual=ctx.getImageData(x*2,y*2,ref.width,ref.height).data;
+        let error=0, count=0;
+        for(let i=0;i<expected.length;i+=4) {
+          if(expected[i+3]<252) continue;
+          for(let k=0;k<3;k++) error+=Math.abs(expected[i+k]-actual[i+k]);
+          count++;
+        }
+        scores.push({name,count,mean:error/(count*3)});
+      }
+      return scores;
+    },new URL('assets/brune-carmine/',root).href);
+    assert.ok(buildings.every(b=>b.count>10000 && b.mean<9),JSON.stringify(buildings));
+    console.log('FOURNIL ET HALLE DU PAQUET IDENTIQUES AUX MODÈLES À LA COMPRESSION PRÈS');
+
     const targets = (first, second) => game.evaluate(([first,second]) => {
       const g=__aldoria.G;
       g.p.x=650;g.p.y=670;g.p.hp=g.st.hpMax;g.p.stun=0;
