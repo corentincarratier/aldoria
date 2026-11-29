@@ -11,6 +11,7 @@ var decor: Node3D
 var camera_3d: Camera3D
 var avatar: Node3D
 var avatar_pos := Vector3.INF
+var cap_marche := -PI/2
 var prise := ""
 var coup := 0
 var cibles: Dictionary = {}
@@ -87,14 +88,21 @@ func sonder_rendu() -> void:
 		"opacites":opacites,"angle":roundi(-camera_3d.rotation_degrees.x),
 		"fps":Engine.get_frames_per_second(),"animation":prise,
 		"phase":avatar.animation_player.current_animation_position,
+		"direction":PI/2-avatar.rotation.y,
 		"ecartRacine":Vector2(ecart.x,ecart.z).length()}))
 
 func animer_heros(hero: Dictionary) -> void:
 	var position_hero := Vector3(hero.x,0,hero.y)*ECHELLE
-	var mobile := avatar_pos != Vector3.INF and avatar_pos.distance_to(position_hero) > .0005
+	var deplacement := position_hero-avatar_pos if avatar_pos != Vector3.INF else Vector3.ZERO
+	var mobile := deplacement.length() > .0005
 	avatar_pos = position_hero
 	avatar.position = position_hero
-	avatar.rotation.y = PI/2-hero.face
+	var direction: float = hero.face
+	if paves_seuls:
+		if mobile:
+			cap_marche = atan2(deplacement.z,deplacement.x)
+		direction = cap_marche
+	avatar.rotation.y = PI/2-direction
 	avatar.animation_player.speed_scale = 0.0 if hero.paused else 1.0
 	var geste := "idle"
 	if hero.roll > 0:

@@ -126,7 +126,7 @@ Conserver la souris pour la visée, les attaques et les interfaces.
 
 **Conception** — Validé. **Développement** — Intégré pour la visée indépendante du déplacement en attaque. À développer pour l’orientation naturelle hors combat lorsque la souris est active.
 
-Dissocier la direction du déplacement et celle de la visée pendant les attaques. Hors combat, le héros regarde naturellement dans sa direction de déplacement. Les rotations du corps doivent rester crédibles.
+Dissocier la direction du déplacement et celle de la visée pendant les attaques. Hors combat, le héros regarde naturellement dans sa direction de déplacement. Les rotations du corps doivent rester crédibles. Le [test nº 8](essais/paves-camera/) applique cette orientation au modèle de Carmine et conserve le dernier cap à l’arrêt. Le curseur détermine la visée.
 
 ### D40. Vitesse
 

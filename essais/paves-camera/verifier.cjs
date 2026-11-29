@@ -26,6 +26,17 @@ async function tester(){
     await jeu.waitForFunction(()=>__aldoria.G.t>3.25);
     if(process.env.CAPTURE)await page.screenshot({path:process.env.CAPTURE});
 
+    const direction = ()=>page.evaluate(()=>window.bruneCameraGodot.direction);
+    const proche = (a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<.03;
+    const deplacerSouris = async (x,y)=>{
+      const images = (await etat()).orbite.images;
+      await page.mouse.move(x,y);
+      await jeu.waitForFunction(n=>bruneCamera.inspecter().images>n+1,images);
+    };
+    const capInitial = await direction();
+    await deplacerSouris(280,420);
+    assert.ok(proche(await direction(),capInitial));
+
     const mesure = ()=>page.evaluate(async()=>{
       const debut=performance.now();
       const stats=()=>{const h=document.querySelector('#aldoria-interface');return h.contentWindow.bruneCamera.inspecter().images};
@@ -49,6 +60,9 @@ async function tester(){
     const [marche]=await Promise.all([mesure(),page.waitForFunction(()=>window.bruneCameraGodot?.animation==='run')]);
     await page.keyboard.up('d');
     assert.ok((await etat()).x>initial.x+220);
+    assert.ok(proche(await direction(),0),'Carmine doit regarder à droite malgré le curseur à gauche.');
+    await deplacerSouris(300,560);
+    assert.ok(proche(await direction(),0),'À l’arrêt, le curseur ne change pas le dernier cap.');
 
     await page.mouse.move(285,420);
     await page.mouse.down({button:'right'});
@@ -70,6 +84,13 @@ async function tester(){
     await page.waitForFunction(()=>window.bruneCameraGodot.angle===65);
     await jeu.getByRole('button',{name:'Reprendre',exact:true}).click();
     await cv.focus();
+
+    await page.keyboard.down('z');
+    await page.keyboard.down('d');
+    await page.waitForFunction(()=>window.bruneCameraGodot.animation==='run'&&
+      Math.abs(window.bruneCameraGodot.direction+Math.PI/4)<.03);
+    await page.keyboard.up('d');
+    await page.keyboard.up('z');
 
     await jeu.evaluate(()=>{__aldoria.G.p.x=1560;__aldoria.G.p.y=560});
     await page.keyboard.down('d');
