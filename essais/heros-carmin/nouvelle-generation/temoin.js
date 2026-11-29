@@ -14,6 +14,7 @@ function linearColor(hex){
   return tints.get(hex);
 }
 export function prise(id) {
+  if(id.endsWith('_bow'))return {id:id.replace('_bow',''),weapon:'bow'};
   return {id:id==='cape'?'cape-study':id,weapon:id==='bow'?'bow':id==='roll'?'none':'sword'};
 }
 export async function temoin(){
@@ -39,10 +40,10 @@ export async function temoin(){
     colors=geom.attributes.color.array;uvs=geom.attributes.uv.array;
   }
   reserve(24576);
-  const clips=new Map();
+  const clips=new Map(),main=new T.Vector3(),mainCorde=new T.Vector3();
   function display(id,second){
     const take=prise(id),tick=Math.max(0,Math.round(second*120));
-    if(!clips.has(id))clips.set(id,{next:id==='walk'?-Math.round(4*.96*120):id==='run'?-Math.round(4*.6*120):0,cloth:createDrape(undefined,'six'),frames:[]});
+    if(!clips.has(id))clips.set(id,{next:take.id==='walk'?-Math.round(4*.96*120):take.id==='run'?-Math.round(4*.6*120):0,cloth:createDrape(undefined,'six'),frames:[]});
     const cache=clips.get(id);
     for(;cache.next<=tick;cache.next++){
       const i=cache.next,b=studyBody(take.id,i/120,0,take.weapon,costume);
@@ -50,6 +51,10 @@ export async function temoin(){
       if(i>=0)cache.frames[i]={points:cache.cloth.points.map(p=>p.slice())};
     }
     const body=studyBody(take.id,tick/120,0,take.weapon,costume),root=body.root;
+    const grip=body.prop?.grip||body.arms[1].wrist;
+    main.set(-(grip[0]-root[0])*metre,grip[2]*metre,-(grip[1]-root[1])*metre);
+    const encoche=body.prop?.nock||body.arms[1].wrist;
+    mainCorde.set(-(encoche[0]-root[0])*metre,encoche[2]*metre,-(encoche[1]-root[1])*metre);
     n=0;
     function face(a,b,c,hex,part,uv){
       const base=uv?baseColors.indexOf(hex)+1:0,rgb=linearColor(base?'#ffffff':hex);
@@ -73,5 +78,5 @@ export async function temoin(){
     geom.setDrawRange(0,n);
     for(const attr of Object.values(geom.attributes)){attr.clearUpdateRanges();attr.addUpdateRange(0,n*attr.itemSize);attr.needsUpdate=true;}
   }
-  return {object:mesh,display,pieces,triangles:()=>n/3};
+  return {object:mesh,display,main,mainCorde,pieces,triangles:()=>n/3};
 }

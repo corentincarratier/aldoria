@@ -24,8 +24,9 @@ function png(name,data){fs.writeFileSync(path.join(dossier,name),Buffer.from(dat
       await p.locator('[data-view='+view+']').click();assert.equal(await p.locator('[data-view='+view+']').getAttribute('aria-pressed'),'true');
     }
     await p.locator('[data-mode=duo]').click();
+    await p.locator('#paire').selectOption('origine-detail');
     await p.locator('#jeu').click();
-    const clips=await p.locator('#prise option').evaluateAll(os=>os.map(o=>o.value));
+    const clips=await p.locator('#prise option:not(:disabled)').evaluateAll(os=>os.map(o=>o.value));
     for(const id of clips){
       await p.locator('#prise').selectOption(id);
       const poses=await p.evaluate(id=>{
