@@ -161,6 +161,8 @@ Le [test nº 8](essais/paves-camera/README.md) réutilise la scène caméra et l
 
 La [maquette jouable de Brune](godot/maquette-brune/) utilise la scène Godot éditable `hameau.tscn` sur un carré de 32 m. Les bâtiments et obstacles associent `BoxMesh` et `BoxShape3D`. Le clic droit agit sur l’azimut, C compare 55° et 65° et M passe en vue de dessus à 90° avec retour à l’angle choisi. La molette règle la taille orthographique, que les changements d’inclinaison conservent. Les valeurs en mètres servent à comparer la disposition du hameau. Les deux variantes de la chaumière est conservent le même ancrage. La touche B active le volume et le collider correspondants. Le passage au grand volume attend que la capsule du héros ait dégagé son emprise. Les nouveaux gabarits partagent des portes de 2 m pour les habitations, et la forge dispose d’une entrée plus large. Les passages entre la forge et la longère sud-est, puis entre les deux maisons du sud-ouest, sont contrôlés à la largeur de la capsule en mouvement.
 
+L’essai de caméra à la forge se lance avec T. La scène `duel_forge.tscn` donne au garde, au héros et à la fin de charge des repères fixes. Après 0,85 s d’attente et 0,8 s de préparation, le garde charge en ligne droite à 11 m/s. La bande d’annonce suit la largeur de sa capsule. L’impact de la charge dépend du déplacement relatif des deux capsules au sol. L’esquive déplace le héros sans invulnérabilité. Le tir de comparaison projette le curseur sur le plan horizontal à hauteur de poitrine et rencontre le premier collider sur son trajet. L’essai utilise les mêmes paramètres aux deux inclinaisons.
+
 
 ## Sommaire du code Godot
 

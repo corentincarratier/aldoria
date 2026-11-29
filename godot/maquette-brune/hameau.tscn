@@ -1,6 +1,7 @@
-[gd_scene load_steps=133 format=3]
+[gd_scene load_steps=134 format=3]
 
 [ext_resource type="Script" path="res://hameau.gd" id="hameau"]
+[ext_resource type="PackedScene" path="res://duel_forge.tscn" id="duel"]
 
 [sub_resource type="StandardMaterial3D" id="Herbe"]
 albedo_color = Color(0.22, 0.31, 0.25, 1)
@@ -1182,6 +1183,8 @@ mesh = SubResource("M111")
 position = Vector3(0, 0.023, 0)
 mesh = SubResource("M112")
 
+[node name="DuelForge" parent="." instance=ExtResource("duel")]
+
 [node name="Camera3D" type="Camera3D" parent="."]
 projection = 1
 current = true
@@ -1212,7 +1215,8 @@ mouse_filter = 2
 text = "Hameau de Brune
 ZQSD ou flèches · Déplacement
 Clic droit · Orbite  |  Molette · Zoom
-M · Vue de dessus  |  R · Départ"
+M · Vue de dessus  |  R · Départ
+T · Tester la charge à la forge"
 
 [node name="Inclinaison" type="Label" parent="Interface/Aide/Lignes"]
 text = "C · Comparer 55° / 65°  |  Vue 65°"

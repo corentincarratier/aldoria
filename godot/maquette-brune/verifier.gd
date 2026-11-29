@@ -1,5 +1,7 @@
 extends SceneTree
 
+const DuelForge = preload("res://duel_forge.gd")
+
 func _initialize() -> void:
 	verifier.call_deferred()
 
@@ -47,8 +49,64 @@ func verifier() -> void:
 	await presser(KEY_C)
 	assert(is_equal_approx(scene.camera.basis.z.y,sin(deg_to_rad(65.0))))
 	assert(scene.camera.size == zoom)
+	assert(await verifier_duel(scene,zoom))
 	print("MAQUETTE_GODOT_OK")
 	quit()
+
+func verifier_duel(scene: Node3D, zoom: float) -> bool:
+	var duel: DuelForge = scene.duel
+	var joueur: CharacterBody3D = scene.joueur
+	var camera: Camera3D = scene.camera
+	scene.lacet = 0.0
+	for angle: float in [65.0,55.0]:
+		await presser(KEY_T)
+		assert(duel.phase == DuelForge.Phase.ATTENTE)
+		assert(joueur.position.is_equal_approx(duel.depart_heros.position))
+		assert(duel.garde.position.is_equal_approx(duel.depart_garde.position))
+		assert(camera.size == zoom)
+		assert(is_equal_approx(camera.basis.z.y,sin(deg_to_rad(angle))))
+		var cible := duel.garde.global_position + Vector3.UP * DuelForge.HAUTEUR_TIR
+		await cliquer(camera.unproject_position(cible))
+		assert(duel.dernier_tir_touche)
+		await cliquer(camera.unproject_position(cible + Vector3.FORWARD * 2.0))
+		assert(not duel.dernier_tir_touche)
+		for _i in 150:
+			await physics_frame
+		assert(duel.phase == DuelForge.Phase.RECUPERATION and duel.touche)
+		assert(duel.etat.text.begins_with("Charge subie"))
+
+		await presser(KEY_T)
+		assert(joueur.position.is_equal_approx(duel.depart_heros.position))
+		for _i in 85:
+			await physics_frame
+		assert(duel.phase == DuelForge.Phase.PREPARATION and duel.trajectoire.visible)
+		Input.action_press(&"maquette_nord")
+		await presser(KEY_SPACE)
+		Input.action_release(&"maquette_nord")
+		for _i in 70:
+			await physics_frame
+		assert(joueur.position.z < duel.depart_heros.position.z - 2.2)
+		assert(duel.phase == DuelForge.Phase.RECUPERATION and not duel.touche)
+		assert(duel.etat.text.begins_with("Charge évitée"))
+		assert(camera.size == zoom)
+		print("Forge à %.0f° : visée, tir manqué, charge subie et esquive vérifiés au même zoom" % angle)
+		if angle == 65.0:
+			await presser(KEY_C)
+	await presser(KEY_R)
+	assert(not duel.actif() and not duel.garde.visible)
+	return true
+
+func cliquer(position: Vector2) -> void:
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.position = position
+	clic.pressed = true
+	Input.parse_input_event(clic)
+	await physics_frame
+	await physics_frame
+	clic.pressed = false
+	Input.parse_input_event(clic)
+	await physics_frame
 
 func verifier_passages(scene: Node3D) -> bool:
 	var p: CharacterBody3D = scene.joueur

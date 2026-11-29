@@ -6,6 +6,9 @@ const DISTANCE_CAMERA := 48.0
 const VITESSE := 4.0
 const INCLINAISON_INITIALE := deg_to_rad(65.0)
 const INCLINAISON_BASSE := deg_to_rad(55.0)
+const VITESSE_ESQUIVE := 10.8
+const DUREE_ESQUIVE := 0.24
+const REPRISE_ESQUIVE := 0.9
 
 @onready var joueur: CharacterBody3D = $Joueur
 @onready var camera: Camera3D = $Camera3D
@@ -13,6 +16,7 @@ const INCLINAISON_BASSE := deg_to_rad(55.0)
 @onready var mesure: Label = $Interface/Mesure
 @onready var comparaison: Label = $Interface/Aide/Lignes/Comparaison
 @onready var indication_camera: Label = $Interface/Aide/Lignes/Inclinaison
+@onready var duel = $DuelForge
 @onready var chaumiere_originale: StaticBody3D = $"Volumes/Chaumière est/Originale"
 @onready var chaumiere_agrandie: StaticBody3D = $"Volumes/Chaumière est/Agrandie"
 var angle := INCLINAISON_INITIALE
@@ -20,6 +24,11 @@ var vue_dessus := false
 var lacet := 0.0
 var zoom := HAUTEUR_VUE
 var marche := 0.0
+var direction_esquive := Vector3.ZERO
+var temps_esquive := 0.0
+var reprise_esquive := 0.0
+var demande_esquive := false
+var tir_demande := Vector2.INF
 
 func _ready() -> void:
 	joueur.position = depart.position
@@ -37,10 +46,20 @@ func associer_commandes() -> void:
 			touche.physical_keycode = code
 			InputMap.action_add_event(definition[0],touche)
 
-func _physics_process(_dt: float) -> void:
+func _physics_process(dt: float) -> void:
 	var axe := Input.get_vector("maquette_ouest","maquette_est","maquette_nord","maquette_sud")
 	var direction := Vector3(axe.x,0,axe.y).rotated(Vector3.UP,lacet)
 	var vitesse := VITESSE * (0.55 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
+	reprise_esquive = maxf(0.0,reprise_esquive-dt)
+	if demande_esquive and reprise_esquive <= 0.0:
+		direction_esquive = direction.normalized() if direction.length_squared() > 0.01 else -joueur.basis.z
+		temps_esquive = DUREE_ESQUIVE
+		reprise_esquive = REPRISE_ESQUIVE
+	demande_esquive = false
+	if temps_esquive > 0.0:
+		direction = direction_esquive
+		vitesse = VITESSE_ESQUIVE * minf(1.0,temps_esquive/dt)
+		temps_esquive -= dt
 	joueur.velocity = direction * vitesse
 	var ancien := joueur.position
 	joueur.move_and_slide()
@@ -50,6 +69,10 @@ func _physics_process(_dt: float) -> void:
 	mesure.text = "%d × %d m  ·  Parcouru %.1f m  ·  Depuis le départ %.1f m" % [
 		COTE,COTE,marche,joueur.position.distance_to(depart.position)]
 	cadrer()
+	duel.avancer(dt,joueur,ancien)
+	if tir_demande.is_finite():
+		duel.tirer(joueur,camera,tir_demande)
+		tir_demande = Vector2.INF
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
@@ -59,6 +82,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			zoom = maxf(5.0,zoom/1.13)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom = minf(45.0,zoom*1.13)
+		elif event.button_index == MOUSE_BUTTON_LEFT and duel.actif():
+			tir_demande = event.position
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_M:
 			vue_dessus = not vue_dessus
@@ -69,10 +94,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			indiquer_inclinaison()
 		elif event.physical_keycode == KEY_B:
 			comparer_chaumiere()
+		elif event.physical_keycode == KEY_T:
+			replacer_joueur(duel.depart_heros.position)
+			joueur.rotation.y = -PI/2
+			duel.lancer()
+		elif event.physical_keycode == KEY_SPACE and duel.actif():
+			demande_esquive = true
 		elif event.physical_keycode == KEY_R:
-			joueur.position = depart.position
-			joueur.velocity = Vector3.ZERO
-			marche = 0.0
+			duel.quitter()
+			replacer_joueur(depart.position)
+
+func replacer_joueur(position_depart: Vector3) -> void:
+	joueur.position = position_depart
+	joueur.velocity = Vector3.ZERO
+	marche = 0.0
+	temps_esquive = 0.0
+	reprise_esquive = 0.0
+	demande_esquive = false
+	tir_demande = Vector2.INF
 
 func comparer_chaumiere() -> void:
 	var agrandir := not chaumiere_agrandie.visible
