@@ -1,5 +1,9 @@
 # Historique
 
+### Version test nº 10 — À l’ouest de Brune
+
+Suivez le chemin du hameau au pont. La plaine offre un détour sec ou une traversée directe dans la boue. La boue ralentit le héros, bloque son esquive et garde les traces de ses pas pendant la session. L’essai part en modérateur dans une sauvegarde dédiée. [Essai jouable](essais/carte-brune/)
+
 ### Version test nº 8 — Terrain pavé à 65°
 
 Un terrain couvert de pavés permet de tester les déplacements de Carmine et la rotation de la caméra orthographique à 65°. Le mode modérateur s’ouvre directement et possède son propre créneau de sauvegarde. Carmine s’oriente dans le sens de son déplacement et garde son dernier cap à l’arrêt. [Essai jouable](essais/paves-camera/)
