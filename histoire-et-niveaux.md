@@ -105,6 +105,12 @@ Le lien éventuel entre honneur et réputation reste à décider.
 - Le joueur **combat le maître d'armes du roi tout au long de l'affrontement**.
 - Pendant tout le combat, **le roi se cache derrière son trône**. Si le joueur essaie de le frapper, **il fuit en courant**. [Hypothèse prise] Les dialogues sont provisoires. L'auteur retravaillera tous les boss plus tard.
 
+## Cycle jour-nuit — piste pour le point 266
+
+**Conception** — Piste future à approfondir au point 266. **Développement** — À développer. La durée d’une journée, la progression du temps et les comportements précis restent ouverts.
+
+Prévoir une horloge commune au monde. Elle pourrait rythmer les activités des PNJ, l’apparition ou l’activité des créatures diurnes et nocturnes, les éclairages et la réparation d’une maison incendiée. Pour cette dernière, l’ordre de grandeur retenu est une journée dans le jeu. Les villageois passeraient par des états de bâtiment et des animations de réparation. Les forêts brûlées ou les passages secrets ouverts peuvent conserver leur état. [Conséquences persistantes et reconstruction en H122](decisions-conception.md#h122-destruction-et-reconstruction)
+
 ## Les villages : source, arbre et armurier [Validé le 27 novembre]
 - E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. T donne accès aux achats à la source. F permet de changer d’arme chez l’armurier.
 - Armuriers : **Brom** au Hameau de Brune, **Hilde** à Bourg-Lanterne. Ils tiennent un marteau et portent ⚒ au-dessus de la tête. Leur immobilité reste une hypothèse de conception. Leur immunité aux dégâts est validée pour le moment (E73).

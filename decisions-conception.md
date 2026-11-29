@@ -106,6 +106,8 @@ La variété des builds, des classes et spécialisations, les secrets, les choix
 
 Après les parties A et B, les points 23 à 73 couvrent le [personnage principal (C23–C36)](REFERENCES-VISUELLES.md#partie-c--personnage-principal), les [commandes et déplacements (D37–D49)](#partie-d--commandes-et-déplacements) et le [système de combat (E50–E73)](#partie-e--système-de-combat). La décision indique la cible. La mention de développement précise séparément ce qui existe dans la V1, ce qui s’essaie dans un atelier et ce qui reste à réaliser. [Écarts avec le code actuel](PROJECT_MEMORY.md#commandes-terrains-et-combat-dans-les-sources-v1)
 
+Les points suivants couvrent les [armes et équipements (F74–F87)](#partie-f--armes-et-équipements), les [sorts et compétences (G88–G102)](#partie-g--sorts-et-compétences) et la [magie et les interactions élémentaires (H103–H122)](#partie-h--magie-et-interactions-élémentaires).
+
 ## Partie D — Commandes et déplacements
 
 ### D37. Déplacements
@@ -269,17 +271,17 @@ Conserver les attaques ordinaires comme un élément important du combat. Certai
 
 **Conception** — Validé. **Développement** — Intégré pour la charge et ses indicateurs actuels. À développer pour la refonte des indicateurs de tirs et de sorts.
 
-Conserver le système de charge. Refondre ultérieurement les indicateurs de visée des tirs immédiats, précis et puissants, ainsi que ceux des sorts.
+Conserver le système de charge pour l’arc (F75). Le bâton suit désormais F76. Refondre ultérieurement les indicateurs de visée des tirs immédiats, précis et puissants, ainsi que ceux des sorts.
 
 ### E52. Attaques en mouvement
 
 **Conception** — Validé. Ralentissements provisoires. **Développement** — Intégré pour les attaques en mouvement et la charge de l’arc et du bâton.
 
-Conserver la possibilité de combattre en se déplaçant. Les ralentissements actuels de l’arc et du bâton restent des références provisoires. Une immobilisation ne doit intervenir que lorsqu’elle fait partie des règles explicites d’une compétence.
+Conserver la possibilité de combattre en se déplaçant. Les ralentissements actuels de l’arc et du bâton restent des références provisoires. F76 retire la charge du futur bâton et laisse ouvert le mouvement pendant le geste. Une immobilisation ne doit intervenir que lorsqu’elle fait partie des règles explicites d’une compétence.
 
 ### E53. Vitesse d’attaque et charge de l’arc
 
-**Conception** — Validé pour le rythme des armes et la progression de précision de l’arc. Courbes intermédiaires, dispersion, vitesse du projectile et bâton en discussion. **Développement** — Intégré pour la charge actuelle en deux phases. À développer pour la nouvelle relation entre tension, portée, dégâts et précision.
+**Conception** — Validé pour le rythme des armes et la progression de précision de l’arc. Courbes intermédiaires de l’arc, dispersion et vitesse du projectile en discussion. **Développement** — Intégré pour la charge actuelle en deux phases. À développer pour la nouvelle relation entre tension, portée, dégâts et précision.
 
 Conserver les différences de rythme entre les armes, puis les rééquilibrer. Pour l’arc :
 
@@ -290,7 +292,7 @@ Conserver les différences de rythme entre les armes, puis les rééquilibrer. P
 - La précision progresse de 36 % à charge nulle jusqu’à 100 % à charge maximale.
 - Une augmentation de la vitesse du projectile avec la tension peut être testée.
 
-Éviter un cône initial excessivement large. La valeur de 36 % représente une précision initiale normalisée et non un angle de 36 degrés. La conversion exacte entre précision et dispersion angulaire devra être définie et testée. Les valeurs intermédiaires ne sont pas définitivement équilibrées. Le fonctionnement de la charge du bâton reste à approfondir séparément.
+Éviter un cône initial excessivement large. La valeur de 36 % représente une précision initiale normalisée et non un angle de 36 degrés. La conversion exacte entre précision et dispersion angulaire devra être définie et testée. Les valeurs intermédiaires ne sont pas définitivement équilibrées. L’attaque de base du bâton au clic est défini en [F76](#f76-bâton-magique).
 
 ### E54. Portées
 
@@ -393,7 +395,7 @@ Ne pas supprimer par erreur les compétences spécifiques d’Assassin, les atta
 
 **Conception** — Validé. **Développement** — Intégré pour plusieurs interruptions explicites. À développer pour harmoniser les contrôles et prévenir les enchaînements d’immobilisations.
 
-Distinguer les dégâts ordinaires des véritables effets de contrôle. Un coup ordinaire ne doit pas systématiquement interrompre une attaque chargée, un déplacement ou une incantation. Les étourdissements, gels, déséquilibres et autres contrôles possédant explicitement cette propriété peuvent interrompre une action. Éviter les immobilisations infinies.
+Distinguer les dégâts ordinaires des véritables effets de contrôle. Un coup ordinaire ne doit pas systématiquement interrompre une attaque chargée, un déplacement ou une incantation. Les étourdissements, gels, déséquilibres et autres contrôles possédant explicitement cette propriété peuvent interrompre une action. Éviter les immobilisations infinies. [G102 précise quand une interruption consomme la recharge du sort](#g102-annulation-et-interruption).
 
 ### E69. Lisibilité des attaques
 
@@ -438,6 +440,342 @@ Nouvelles règles officielles de conception :
 
 Les conséquences narratives, l’honneur et la réputation seront définis ultérieurement. Une autre solution concernant les armuriers pourra être envisagée plus tard.
 
+## Partie F — Armes et équipements
+
+### F74. Épée
+
+**Conception** — Validé. L’ancienne règle de recul est remplacée. **Développement** — Balayage intégré. Recul des coups légers à modifier.
+
+L’épée est l’arme polyvalente du corps à corps. Son poids, sa parade et ses attaques puissantes aident le joueur à tenir plusieurs adversaires de front. Elle est plus lente que les dagues. Réserver le recul aux attaques lourdes et aux compétences qui l’annoncent explicitement. Aujourd’hui, même une frappe légère à l’épée demande un recul de 90 unités.
+
+### F75. Arc
+
+**Conception** — Validé selon E51 à E54. **Développement** — Charge intégrée. Courbes de tension à rééquilibrer.
+
+En tendant la corde, l’Archer gagne de la portée, de la puissance et de la précision, de 36 % à 100 % pour cette dernière. Un ennemi qui comble la distance doit le mettre en danger. Les portées et la conversion de la précision en dispersion restent à tester. [Charge de l’arc en E53](#e53-vitesse-dattaque-et-charge-de-larc)
+
+### F76. Bâton magique
+
+**Conception** — Attaque de base validée. Réglages et contraintes de mouvement en discussion. **Développement** — À développer. La V1 utilise encore la charge de l’arc.
+
+Un clic gauche déclenche une boule magique sans charge préalable. Un intervalle obligatoire sépare deux attaques, quelle que soit la vitesse des clics. La portée, les dégâts et la cadence restent à équilibrer. Le projectile pourra prendre l’apparence de la magie maîtrisée. Réserver les lasers aux compétences particulières. Le ralentissement de l’ancienne charge cesse d’être une contrainte de conception. La liberté de mouvement pendant le geste reste à déterminer.
+
+### F77. Dagues
+
+**Conception** — Validé. **Développement** — Frappes rapides intégrées. Équilibrage à poursuivre.
+
+Le Voleur et l’Assassin exploitent la mobilité, les critiques et les attaques dans le dos. Les dagues permettent de se replacer entre les coups. Face à plusieurs adversaires de front, le balayage de l’épée reste plus adapté.
+
+### F78. Armes disponibles
+
+**Conception** — Cinq armes validées. Autres familles en réserve. **Développement** — Les cinq armes figurent dans l’armurerie de la V1.
+
+L’épée, l’arc, le bâton, les dagues et la lance constituent la sélection actuelle. La lance se débloque avec le Lancier (`VL1`). Marteau, hache et grande épée restent des pistes lointaines.
+
+### F79. Boucliers et équipements défensifs
+
+**Conception** — Orientations par classe validées. **Développement** — Parades présentes dans la V1. Spécialisations défensives à développer.
+
+Le Combattant pare avec son arme. Le Guerrier garde une orientation offensive, avec parade et riposte. Le Paladin pourra se spécialiser dans l’épée et le bouclier physique. Le Voleur pare rapidement avec ses dagues. Le Lancier se défend avec sa lance. Le Magicien dispose de protections magiques. L’Archer se protège par la mobilité et la maîtrise des distances.
+
+### F80. Armures
+
+**Conception** — Orientation validée. Gestion détaillée des pièces écartée pour le moment. **Développement** — Protections de classe à approfondir.
+
+L’armure traduit la classe et la spécialisation du héros. Écarter pour l’instant l’inventaire séparé de casques, bottes, plastrons et gants.
+
+### F81. Accessoires
+
+**Conception** — Orientation validée. Effets en Hardcore en discussion. **Développement** — Collier du phénix intégré. Règles Hardcore à définir.
+
+Privilégier les objets rares qui ont une histoire et un usage identifiable. Le Collier du phénix, remis par la sorcière dans la V1, se consume lorsqu’il relève le héros. Son interaction avec la mort définitive reste ouverte. [Difficultés en A10](#a10-rejouabilité-et-difficultés)
+
+### F82. Changement d’arme
+
+**Conception** — Validé. Réexamen possible si le monde s’agrandit considérablement. **Développement** — Armurerie de village intégrée.
+
+Le joueur change d’arme auprès d’un armurier. Son choix l’engage pour le combat à venir. Le changement instantané d’arme pendant l’affrontement reste écarté.
+
+### F83. Armuriers
+
+**Conception** — Enrichissement prévu. Évolutions visuelles possibles. **Développement** — Armuriers et immunité intégrés. Personnalisation à développer.
+
+Donner à chaque armurier une personnalité perceptible dans ses dialogues, sa forge et ses animations. Certains pourront proposer des évolutions visuelles des armes. L’immunité des armuriers s’applique conformément à [E73](#e73-tir-ami).
+
+### F84. Amélioration des équipements
+
+**Conception** — Orientation validée. **Développement** — Évolutions par maîtrise à développer.
+
+Faire évoluer l’équipement avec la maîtrise d’une classe. Écarter la gestion complexe de matériaux et de niveaux d’équipement. Une évolution esthétique peut rester purement visuelle.
+
+### F85. Rareté
+
+**Conception** — Orientation validée. **Développement** — Principe de sélection des futurs objets intégré à la documentation.
+
+Réserver les objets exceptionnels à des découvertes qui justifient leur place dans le monde. Écarter le classement généralisé par rareté et la distribution aléatoire de butin.
+
+### F86. Armes légendaires
+
+**Conception** — Chantier reporté. Épée céleste en réserve. **Développement** — Développement différé.
+
+L’épée céleste sort des projets actifs. Seule une réouverture explicite du sujet par le concepteur permet de la proposer à nouveau ou d’en commencer le développement.
+
+### F87. Apparence
+
+**Conception** — Identité humaine validée. **Développement** — Études visuelles en atelier. Équipement par spécialisation à approfondir.
+
+Les armes, les protections et les vêtements peuvent évoluer avec la classe ou la spécialisation. Même lorsqu’il découvre ses pouvoirs, le héros conserve une apparence humaine, sans transformation divine systématique. [Évolution visuelle en C35](REFERENCES-VISUELLES.md#c35-évolution-visuelle)
+
+## Partie G — Sorts et compétences
+
+### G88. Organisation des sortilèges
+
+**Conception** — Fiche de référence validée. **Développement** — Descriptions, règles, paramètres et versions répartis entre plusieurs sources. Données communes à compléter.
+
+Chaque fiche rassemble la description du sort, son animation, ses dégâts, sa portée, sa zone d’effet, ses effets, sa recharge, ses conditions de lancement et ses interactions. Faire lire au jeu et aux ateliers les mêmes données chaque fois qu’ils décrivent le même comportement.
+
+### G89. Visée
+
+**Conception** — Validé. **Développement** — Maintien, relâchement et annulation intégrés. Concordance de la géométrie à vérifier par sort.
+
+Maintenir la touche pour viser, la relâcher pour lancer et utiliser le clic droit pour annuler. L’indicateur doit montrer exactement la zone, la trajectoire ou la cible réellement affectée. Pour un essai de Prison de glace, placer un garde de chaque côté de la limite visible et vérifier lequel est atteint au relâchement. [Méthode de comparaison](METHODES-DEVELOPPEMENT.md#comment-savoir-si-un-sort-touche-)
+
+### G90. Incantations
+
+**Conception** — Augmentation retenue pour certains sorts puissants. Durées expérimentales approuvées pour essai. **Développement** — Incantations existantes. Nouveaux réglages à tester.
+
+Distinguer la visée, l’incantation, le lancement et la récupération dans la fiche et dans l’atelier. Les valeurs de la dernière colonne sont des repères expérimentaux.
+
+| Sort | Incantation actuelle en V1 | Incantation à essayer |
+| --- | --- | --- |
+| Faille spatiale (`SP`) | Instantanée | Instantanée |
+| Prison de glace (`GL6`) | 0,4 s | 0,4 à 0,6 s |
+| Séisme (`TE8`) | 0,5 s | 0,5 à 0,8 s |
+| Météore (`MA4`) | 0,6 s | 1 à 1,5 s |
+| Annihilation (`DS2`) | 1 s | 2 à 3 s |
+
+### G91. Recharges
+
+**Conception** — Principe validé. Plages indicatives. **Développement** — Recharges individuelles intégrées. Équilibrage à poursuivre.
+
+Évaluer la puissance, les contraintes de lancement et l’utilité de chaque sort. Les intervalles de 3 à 8, 8 à 15, 15 à 30 et 30 à 60 secondes servent de repères pour les essais. Une compétence puissante peut garder une recharge courte si ses autres contraintes le justifient.
+
+### G92. Emplacements
+
+**Conception** — Quatre actifs validés. Cinquième emplacement en réserve. **Développement** — Quatre emplacements intégrés. La sélection se fait à la source. La restriction pendant un affrontement reste à vérifier.
+
+Le joueur prépare quatre compétences actives. Il ne doit pas pouvoir modifier librement cette sélection pendant le combat. Un cinquième emplacement, éventuellement réservé à une compétence particulière, reste une piste future.
+
+### G93. Compétences actives
+
+**Conception** — Orientation validée. **Développement** — Utilités présentes dans la V1. Critère à appliquer à chaque nouvelle fiche.
+
+Donner à chaque capacité un rôle identifiable en situation de jeu, qu’il s’agisse de dégâts, de défense, de contrôle, de déplacement, d’une interaction avec le décor ou de la préparation d’une combinaison. Éviter les capacités redondantes.
+
+### G94. Compétences passives
+
+**Conception** — Orientation validée. Vol et lévitation du mage en réserve. **Développement** — Bonus statistiques intégrés. Nouvelles interactions à étudier.
+
+Conserver les bonus statistiques utiles et privilégier les passifs qui changent une décision de jeu, par exemple la mobilité du Voleur, la traversée d’un terrain ou la maîtrise d’un élément. Un mage pourrait un jour voler ou léviter pour échapper à certaines contraintes du sol. Cette piste est reportée.
+
+### G95. Améliorations
+
+**Conception** — Orientation validée. **Développement** — Des améliorations existent dans l’arbre. À approfondir par sort.
+
+Privilégier une amélioration qui transforme les propriétés du sort ou la manière de s’en servir. L’augmentation des dégâts reste une possibilité parmi ces choix.
+
+### G96. Exclusions
+
+**Conception** — Validé. **Développement** — Exclusions présentes. Lisibilité des incompatibilités à vérifier dans les fiches.
+
+Une exclusion se justifie lorsqu’elle crée un choix stratégique. Expliquer au joueur les incompatibilités avant qu’il s’engage. Préserver la possibilité de construire des parcours hybrides.
+
+### G97. Secrets
+
+**Conception** — Validé. **Développement** — Compétences cachées intégrées. Indices à prévoir dans le monde.
+
+Les compétences secrètes gardent leur mystère. Les dialogues, les descriptions et les indices environnementaux doivent permettre au joueur d’en découvrir la piste.
+
+### G98. Légendaires
+
+**Conception** — Accomplissement validé. Conditions spéciales proposées. Boss de la Destruction en discussion. **Développement** — Prérequis actuels de l’arbre en vigueur.
+
+Un objet caché, un lieu précis ou une victoire contre un boss pourraient conditionner l’accès à une compétence légendaire. L’idée de vaincre un boss particulier pour accéder à la Magie de destruction attend une nouvelle validation. L’arbre actuel donne à `DS1` les prérequis `MA6`, `FE10` et `FO9`.
+
+### G99. Animations et références officielles
+
+**Conception** — Séisme définitivement validé sur le plan artistique. Tornade et Prison de glace officielles. Nom de Faille spatiale confirmé. **Développement** — Rendus présents en atelier. Statut de Séisme à synchroniser dans le catalogue exécutable.
+
+Pour **Séisme (`TE8`)**, conserver la **version 1 `originale`**, nom affiché « Originale ». Les plaques de sol se disjoignent et leurs flancs deviennent visibles. L’atelier utilise le dessin `fracture`. Il sert cette unique version par défaut avec `official: null`. La mise à jour de ce champ relève d’un chantier technique distinct. [Scène Séisme](essais/sortileges.html?scene=TE8&variante=originale) · [Dessin retenu à la révision examinée](https://github.com/corentincarratier/aldoria/blob/c48e07a74f8075c870b4aec24136f78cbb7f6f67/essais/matieres-sortileges.js#L150)
+
+**Tornade (`AI8`)** garde la version 1 `originale`, « Entonnoir de poussière sombre ». **Prison de glace (`GL6`)** garde la version 2 `sillage`, « Glace qui fend le sol ». La référence précédemment appelée « Faille temporelle » est **Faille spatiale (`SP`)**. Son identification ne confère pas de statut officiel à une variante. Toute nouvelle proposition suit la comparaison dans l’atelier. L’équilibrage et le portage gardent leurs validations propres. [Galerie B21](REFERENCES-VISUELLES.md#b21-galerie-et-références-artistiques)
+
+### G100. Équilibrage
+
+**Conception** — Méthode validée. **Développement** — Centralisation partielle. Équilibrage définitif à venir.
+
+Centraliser les paramètres et comparer les compétences en atelier sur les mêmes cibles, aux mêmes distances et dans les mêmes conditions. L’équilibrage final dépendra aussi des classes, des monstres, des prochaines règles de combat et des interactions élémentaires.
+
+### G101. Combinaisons
+
+**Conception** — Orientation validée. **Développement** — Synergies à approfondir.
+
+Permettre aux sorts de se préparer ou de se renforcer mutuellement par leurs propriétés élémentaires. Un effet naturel comme le gel de l’eau doit pouvoir résulter de règles communes sans exiger un nœud d’arbre pour chaque combinaison. [Pistes H120](#h120-combinaisons-élémentaires)
+
+### G102. Annulation et interruption
+
+**Conception** — Règles validées. Précision de E68. **Développement** — Annulation de visée intégrée. Engagement de la recharge au début de l’incantation à développer.
+
+Le moment décisif est l’entrée effective en incantation ou, pour un sort instantané, le lancement. Appliquer les règles suivantes à la recharge du sort visé.
+
+- Clic droit pendant la visée → aucune recharge.
+- Roulade ou ruée annulant la préparation avant le lancement, tant que l’incantation n’a pas commencé → aucune recharge.
+- Cible invalide avant le lancement et avant toute incantation → aucune recharge.
+- Incantation effectivement commencée → recharge engagée.
+- Interruption de cette incantation par un véritable contrôle → recharge consommée normalement.
+- Cible devenue invalide pendant l’incantation → recharge consommée.
+- Sort déjà lancé → recharge normale.
+- Coup ordinaire → aucune interruption systématique de l’incantation.
+
+Conserver la cible choisie. Si elle devient invalide, la compétence ne se transfère pas automatiquement sur un autre adversaire. [Écarts avec la V1](PROJECT_MEMORY.md#armes-sorts-et-interactions-élémentaires-dans-la-v1)
+
+## Partie H — Magie et interactions élémentaires
+
+### H103. Feu
+
+**Conception** — Identité offensive validée. **Développement** — Dégâts, brûlures et incendies intégrés.
+
+Le feu inflige des dégâts, prolonge la menace par la brûlure et peut embraser le décor. La propagation donne une conséquence visible au lieu d’impact. [Incendies et matériaux en H118](#h118-propagation-du-feu)
+
+### H104. Eau
+
+**Conception** — Polyvalence validée. Extinction et humidification à étudier. **Développement** — Branche Eau présente. États des surfaces à développer.
+
+L’eau peut infliger des dégâts, soigner, contrôler ou projeter les adversaires. Elle doit aussi permettre de modifier le terrain et de préparer une combinaison, par exemple en éteignant des flammes ou en humidifiant une surface.
+
+### H105. Terre
+
+**Conception** — Défense, dégâts et contrôle du terrain validés. Obstacles temporaires prévus. **Développement** — Branche Terre présente. Murs physiques à développer.
+
+Un mur temporaire doit pouvoir fermer un passage. Les collisions, les projectiles et les décisions de déplacement des ennemis doivent reconnaître l’obstacle pendant sa présence et le passage libre après sa disparition.
+
+### H106. Air
+
+**Conception** — Mobilité et contrôle des distances validés. Interactions avec les nuages proposées. **Développement** — Branche Air présente. Interactions à étudier.
+
+Les projections et la perturbation des ennemis permettent au mage d’air de choisir la distance. Étudier l’effet du vent sur la propagation des flammes et sur la dispersion de la brume, de la fumée ou des nuages de poison.
+
+### H107. Glace
+
+**Conception** — Identité de contrôle et principe de friction validés. **Développement** — Ralentissements et gel présents. Surfaces glissantes à approfondir.
+
+Le mage de glace tient les ennemis à distance en les ralentissant ou en les immobilisant. La mobilité reste la spécialité du mage d’air. Une surface gelée peut faire glisser les acteurs qui la traversent, même lorsqu’ils ne subissent aucun dégât direct du sort.
+
+### H108. Foudre
+
+**Conception** — Identité validée. Conductivité à approfondir. **Développement** — Branche Foudre présente. Propagation dans l’eau à développer.
+
+Une magie rapide et spectaculaire, qui étourdit et menace particulièrement les groupes par ses dégâts de zone et sa propagation électrique. [Premiers essais de conductivité en H116](#h116-conductivité-électrique)
+
+### H109. Magma
+
+**Conception** — Orientation validée. Recharges à équilibrer par sort. **Développement** — Branche Magma et lave présentes. Réglages à approfondir.
+
+Le magma est puissant, lent et exigeant. Ses dégâts massifs, ses coulées et ses zones persistantes peuvent interdire un passage et justifier une longue recharge. La lave naturelle reste extrêmement dangereuse. Une coulée créée par un sort a une durée et des paramètres propres.
+
+### H110. Brume
+
+**Conception** — Orientation validée. Synergies avec l’Assassin à approfondir. **Développement** — Branche Brume présente. Comportements à approfondir.
+
+Jouer sur les sens par l’illusion, les hallucinations et la dissimulation pour modifier les réactions adverses. Éviter l’invisibilité permanente qui permettrait d’attaquer sans réaction. Appliquer les règles de discrétion et de surprise. [D42](#d42-discrétion) · [E67](#e67-effet-de-surprise)
+
+### H111. Temps
+
+**Conception** — Magie exceptionnelle validée. Interactions et Hardcore en discussion. **Développement** — Branche temporelle et Retour en arrière présents en V1.
+
+Étudier les conséquences sur les déplacements, les projectiles, les recharges, les compagnons et les phénomènes environnementaux. Le sort Retour en arrière (`TM3`) demande une décision spécifique pour le Hardcore. Faille spatiale (`SP`) relève de l’Espace.
+
+### H112. Destruction
+
+**Conception** — Identité de fin de jeu validée. **Développement** — Branche et Annihilation présentes. Contraintes à rééquilibrer.
+
+Réserver à cette voie une puissance exceptionnelle avec des contraintes d’incantation et de recharge adaptées. Les autres compétences doivent conserver leur utilité en fin de jeu.
+
+### H113. Autres magies
+
+**Conception** — Approfondissement des voies existantes retenu. Lumière et gravité en réserve. **Développement** — Voies et compétences existantes recensées dans l’arbre.
+
+Approfondir notamment la Nature, les Ténèbres, l’Espace et le Sang. Leur organisation dans l’arbre pourra évoluer. La Lumière, la gravité et les autres voies envisagées restent non prioritaires.
+
+### H114. Forces et faiblesses
+
+**Conception** — Refonte ultérieure validée. Relations à redéfinir. **Développement** — Table actuelle intégrée à la V1.
+
+De nombreuses créatures n’auront aucun élément associé. Définir les rapports élémentaires lors du travail conjoint sur les sorts, les magies et les monstres. L’attribution d’un type à toutes les espèces est écartée. [Table actuellement exécutée](PROJECT_MEMORY.md#armes-sorts-et-interactions-élémentaires-dans-la-v1)
+
+### H115. Résistances individuelles
+
+**Conception** — Profils individuels prévus. Passifs du héros proposés. Valeurs et immunités en discussion. **Développement** — Modèle individuel à approfondir en complément de la table V1.
+
+Une créature pourra résister à une attaque ou y être vulnérable indépendamment de son élément, y compris si elle n’en possède aucun. Étudier les passifs qui protègent le héros contre l’élément de sa spécialisation, par exemple la foudre, la glace ou le feu. Chaque éventuelle immunité devra être justifiée pour la créature ou le passif concerné.
+
+### H116. Conductivité électrique
+
+**Conception** — Propagation dans l’eau et protection du groupe du lanceur retenues pour les sorts du héros. Étendue en discussion. **Développement** — À développer et à tester.
+
+Le héros et ses compagnons restent à l’abri de ses propres sorts électriques. Une électrification d’origine ennemie demeure dangereuse. Commencer par une propagation limitée dont le joueur peut voir la frontière. La distance exacte et la possibilité d’atteindre toute une rivière dans une région restent à arbitrer.
+
+### H117. Gel de l’eau
+
+**Conception** — Traversée temporaire validée. Eaux profondes proposées. Dégel en discussion. **Développement** — À développer sur la géométrie commune de l’eau, du courant et des traversées.
+
+Sur la portion gelée, le joueur trouve un sol praticable, sans ralentissement aquatique ni entraînement par le courant. Le glissement de la glace s’applique. Confirmer lors de la conception des terrains si des eaux profondes normalement infranchissables deviennent traversables par le gel. Fixer ensuite la durée, les conditions de fonte et le sort d’un acteur encore sur la glace quand elle disparaît.
+
+### H118. Propagation du feu
+
+**Conception** — Réutilisation des incendies validée. Réactions matérielles à approfondir. **Développement** — Propagation de proche en proche entre bois intégrée. Extension à développer.
+
+Partir des incendies existants. La propagation future dépendra des matériaux et des conditions de l’environnement. Le bois, la végétation, la pierre et l’eau doivent pouvoir réagir différemment à une même flamme.
+
+### H119. Réactions en chaîne
+
+**Conception** — Orientation validée. **Développement** — À approfondir au-delà de la propagation actuelle des incendies.
+
+Relier les réactions des créatures, des sorts et des décors. Une chaîne doit pouvoir se terminer. Prévenir les boucles infinies et les propagations incontrôlables qui dégraderaient les performances.
+
+### H120. Combinaisons élémentaires
+
+**Conception** — Règles communes retenues. Dix pistes d’étude. Modalités ouvertes. **Développement** — Système commun à développer.
+
+Décrire les interactions par des propriétés partagées. Les associations suivantes constituent le programme d’étude.
+
+| Rencontre | Réaction envisagée |
+| --- | --- |
+| Eau et foudre | Électrification |
+| Eau et glace | Gel |
+| Feu et eau | Extinction ou vapeur |
+| Feu et air | Propagation des flammes |
+| Feu et glace | Fonte |
+| Air et brume | Dispersion |
+| Eau et terre | Boue |
+| Glace et attaque lourde | Fracture |
+| Terre et feu | Magma |
+| Foudre et matériau conducteur | Propagation électrique |
+
+### H121. Bibliothèque de matériaux et environnement
+
+**Conception** — Structure et usages communs validés. **Développement** — Bibliothèque commune à développer selon B17.
+
+Distinguer ce qui donne son apparence à une ressource, ses propriétés physiques et les états temporaires qui l’affectent. Prévoir l’inflammabilité, la conductivité, la friction, la solidité, la possibilité de geler et les réactions aux différents éléments. Le monde, les sorts, les collisions et les ateliers doivent consulter les mêmes données. Établir la bibliothèque avant de généraliser les interactions. [Bibliothèque visuelle en B17](REFERENCES-VISUELLES.md#b17-bibliothèque-commune-de-matériaux)
+
+### H122. Destruction et reconstruction
+
+**Conception** — Conséquences persistantes et reconstruction future retenues. Délai indicatif. **Développement** — Forêts brûlées persistantes. État durable des maisons et réparation à développer.
+
+Conserver les traces qui comptent pour l’exploration, notamment une forêt brûlée ou un passage secret déjà ouvert. Les phénomènes magiques temporaires expirent normalement à la fin prévue. La destruction reste sélective et préserve les éléments indispensables à la progression.
+
+Les villageois pourront reconstruire une maison incendiée après **environ une journée de jeu**. Prévoir des états de bâtiment, un délai mesuré dans le temps du monde et des animations de réparation. Une simulation complète du chantier est superflue. Cette durée dépend du futur cycle jour-nuit. [Piste du point 266](histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
+
 ## Affichage de la V1
 
 [Validé] Godot reste le moteur de la V1, avec pour objectif des versions téléchargeables Windows, macOS et Linux. Le joueur peut réduire le coût du dessin en gardant les zones de danger, les projectiles et les gestes de combat lisibles. Riot réserve les accents visuels aux événements qui demandent une réaction. Pour Aldoria, la réduction des particules porte donc sur la poussière de roulade. [Riot Games, La clarté dans League](https://www.leagueoflegends.com/fr-fr/news/dev/clarity-in-league/)
@@ -458,7 +796,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
   - **Forêt.** La V1 ralentit les acteurs au sol et favorise la discrétion. L’ancienne liste citait Charge, Éclair, Frappe dans le dos, Flèche de recul et les bonds, plongeons ou charges ennemis. Pour chaque compétence, identifier la nature du mouvement selon D45. Les anciennes consignes distinguaient les ruées et une roulade possible en forêt. D45 interdit désormais les deux et traite à part les véritables téléportations. Le réglage historique du ralentissement ordinaire est de −20 %.
   - **Passages et terrains.** Le blocage commun des ruées et des téléportations dans l’eau, la boue, les marécages et les sables mouvants décrit encore le code. D45 le remplace comme cible. Les ponts secs restent praticables.
   - **Boue, marais et sables mouvants** [Validé le 28 novembre] : une créature au sol y marche au ralenti. Le héros ne peut ni rouler avec Espace ni utiliser une ruée. Les ennemis, y compris les loups, ne peuvent ni bondir ni charger. Une roulade ou un bond en cours s’arrête au contact du terrain. Le sort Sables mouvants crée ce même terrain pendant cinq secondes, y compris sous son lanceur et sur un chemin. Les créatures en vol survolent la zone. Le ralentissement actuel du marais est de 55 % pour le héros et de 60 % pour les alliés et les ennemis. Toute future zone naturelle de sables mouvants suit cette règle.
-- **Forces et faiblesses des éléments** [Validé] : feu bat glace et plante, eau bat feu, foudre bat terre. [Proposition] Pour compléter : eau bat terre, foudre bat eau, glace bat air et plante, terre bat glace, air bat plante. Contre un élément que tu bats : ×1,5 (« efficace ! ») ; contre un élément qui te bat : ×0,6 ; même élément : ×0,5 (« résiste »). Éléments des ennemis : sorciers et Ignar feu, Vesna glace, Morwen eau, golems et brutes terre, griffon air. Les flèches et la mêlée sont neutres.
+- **Forces et faiblesses des éléments.** Les anciennes consignes retenaient le feu contre la glace et la plante, l’eau contre le feu et la foudre contre la terre. Elles proposaient aussi l’eau contre la terre, la foudre contre l’eau, la glace contre l’air et la plante, la terre contre la glace et l’air contre la plante. La table exécutée donne notamment l’avantage à la glace contre le feu. H114 reporte la définition des nouveaux rapports au travail sur les sorts et les monstres. [Table V1 et multiplicateurs](PROJECT_MEMORY.md#armes-sorts-et-interactions-élémentaires-dans-la-v1)
 - **Le feu brûle** : brûlure de 2 s, Brûlure FE4, le héros n'est pas blessé. [Validé] **Seuls les sorts de feu** enflamment forêts et maisons. Le feu gagne les bois en contact à vitesse de marche (200) et dure 10 à 12 s ; ensuite les arbres carbonisés **restent dans la sauvegarde** et ne cachent ni ne ralentissent plus.
 - **Forêt et vision** [Validé] : un ennemi à l'orée garde toute sa vue ; le héros en forêt est moins détectable. Les ennemis au fond d'un bois sont **masqués** (bestiaire compris) jusqu'au soupçon ou à la détection.
 - **Brouillard** [Validé] : clair, percé par le héros proche et par les flammes, indépendant de la torche.
@@ -540,6 +878,8 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Atelier des sortilèges
 
+**Séisme (TE8).** Le concepteur a définitivement retenu la version 1 `originale`. Le catalogue de l’atelier affiche encore cette version par défaut comme « Non validé ». [Identification du rendu et suivi de la synchronisation en G99](#g99-animations-et-références-officielles)
+
 **Tornade (AI8) — Officiel.** Le concepteur valide explicitement l’entonnoir historique de poussière sombre et dense jusqu’au sommet (dessin `funnel` de `f7c35c4`). Il se lance par défaut. Les autres propositions sont rejetées.
 
 **[Validé]** L’atelier sert de référence pour le geste, le projectile, l’impact, les effets au sol, les zones et le comportement de chaque sort. Une nouvelle proposition significative s’ajoute sous le sort et conserve les versions déjà essayables. Le concepteur peut en garder plusieurs en comparaison. Lui seul décide de leur validation, de leur remplacement ou de leur retrait. La référence officielle reste proposée par défaut pendant les essais ultérieurs. L’équilibrage et l’intégration dans Godot restent des décisions distinctes.
@@ -570,20 +910,20 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Combat de base
 - **Attaque de base au clic gauche** [Validé], plus d'attaque automatique.
-  - **Charge.** La V1 actuelle fait d’abord converger le cône de visée, puis renforce le tir. La vitesse d’attaque accélère la convergence. La charge laisse actuellement 70 % de la vitesse de déplacement à l’arc et 25 % au bâton. Ces ralentissements sont provisoires (E52). La refonte de l’arc est définie en E53.
+  - **Charge.** La V1 actuelle fait d’abord converger le cône de visée, puis renforce le tir. La vitesse d’attaque accélère la convergence. La charge laisse actuellement 70 % de la vitesse de déplacement à l’arc et 25 % au bâton. Ces ralentissements sont provisoires (E52). La refonte de l’arc est définie en E53 et F75. Le remplacement de la charge du bâton est validé en F76.
   - **Anciens repères de réglage.** Le cône de ±32°, les temps de visée de 0,6 s (arc) ou 1,1 s (bâton), puis 0,8 s ou 1,3 s pour le tir puissant, et les coefficients de dégâts ×0,85, ×1,35 et ×2,4 étaient des propositions de comparaison. Les anciennes références de conception étaient de 550 pour l’arc et 420 pour le bâton, avec un gain maximal de 12 %. Voir E53–E54 pour les paramètres à tester et la mémoire technique pour les formules exécutées.
   - **Tir puissant.** L’arrêt au premier ennemi reste la décision historique validée sur la pénétration du tir. Le bonus fixe contre une cible qui n’a pas vu le héros est abandonné (E67).
-  - **Vitesse des armes** [Rythmes distincts validés, chiffres provisoires selon E53] : arc 0,25 s ; bâton 0,7 s (plus lent que l'arc) ; **épée lente qui repousse les ennemis** (remplace 0,6 s) ; **dagues très rapides et qui font beaucoup de dégâts**. [Proposition] Épée 0,9 s, dagues 0,25 s.
-  - **Les coups du combattant touchent tous les ennemis devant lui et les repoussent** [Validé]. [Proposition] Recul de 90, sauf les boss.
+  - **Vitesse des armes.** Les rythmes restent distincts (E53, F74–F77). Repères actuels de base en secondes entre les coups ou tirs : arc 0,25, bâton 0,7, épée 0,9 et dagues 0,25. La cadence du futur bâton au clic reste à équilibrer.
+  - **Balayage de l’épée.** Le coup peut atteindre plusieurs ennemis devant le héros. F74 remplace l’ancienne consigne qui repoussait systématiquement chaque cible touchée. La V1 transmet encore un recul de 90.
   - **Attaques de base plus fortes pour toutes les armes** [Validé]. [Proposition] Épée ×2,4 par coup, dagues ×1,6 par coup. Sur la durée, les dagues font environ 40 % de dégâts en plus que l'épée, sans recul.
 - **Armes principales** [Validé] : l'arc (Archer), l'épée (Combattant) et les dagues (Voleur). Si tu prends aussi de la magie, tu gardes ton arme, et chaque coup ajoute des **dégâts magiques de ton élément** en plus des dégâts physiques. [Proposition] Ces dégâts magiques valent 45 % du coup : brûlure si c'est du feu, avec les forces et faiblesses des éléments.
-- **Quatre armes seulement** [Validé] : **épée** (Combattant), **arc** (Archer), **bâton** (Magicien ou Druide : le bâton du druide en fait partie) et **dagues** (Voleur). Plus de grande épée, de fouet ni de fioles comme arme. **Le bâton partage le principe de charge**. La consigne antérieure utilisait le même cône et le même tir puissant avec un rythme plus lent au bâton. Les boules du bâton font des **dégâts magiques** et **50 à 60 % de dégâts de plus qu'une flèche** [référence d’équilibrage antérieure de +55 %]. [Rythmes antérieurs, charge du bâton à approfondir séparément en E53] Visée en 1,1 s (arc 0,6 s), tir puissant après 1,3 s de plus (arc 0,8 s), 0,7 s entre deux tirs (arc 0,25 s). **Le bâton s'obtient dès la classe Magicien** [Validé], sans attendre un élément ; sans élément, il fait moins de dégâts [Validé ; proposition : +10 % au lieu de +55 % par rapport à l'arc]. Pour un druide sans magie, son élément est la plante. La hache de départ est abandonnée.
-- **Changer d'arme** [Validé le 27 novembre, remplace « maintenir A + molette », qui remplaçait la touche R] : on ne change d'arme **que chez l'armurier d'un village** (Brom au Hameau de Brune, Hilde à Bourg-Lanterne, repérés par ⚒). F près de lui ouvre l'armurerie : les quatre armes, avec « Équipée », « Prendre » ou « Pas apprise ». L’arme reste équipée ailleurs. L’ancien rappel envisagé sur A ne fixe aucune nouvelle attribution (D48).
+- **Cinq armes (F78).** Épée du Combattant, arc de l’Archer, bâton du Magicien ou du Druide, dagues du Voleur et lance du Lancier. Le bâton reste accessible dès la classe Magicien, avant l’apprentissage d’un élément. Sans élément, la référence antérieure prévoyait des dégâts moindres. Pour un Druide sans autre magie, son élément est la plante. Le fouet, les fioles comme arme et la hache de départ restent écartés. L’ancienne charge partagée avec l’arc et les propositions de dégâts du bâton (+50 à +60 %, ou +10 % sans élément, par rapport à une flèche) sont des repères historiques. F76 définit la prochaine attaque et rouvre son équilibrage.
+- **Changer d'arme** [Validé le 27 novembre, remplace « maintenir A + molette », qui remplaçait la touche R] : on ne change d'arme **que chez l'armurier d'un village** (Brom au Hameau de Brune, Hilde à Bourg-Lanterne, repérés par ⚒). F près de lui ouvre l'armurerie : les cinq armes, avec « Équipée », « Prendre » ou « Pas apprise ». L’arme reste équipée ailleurs. L’ancien rappel envisagé sur A ne fixe aucune nouvelle attribution (D48).
   - [Hypothèse prise] Ta toute première arme se prend seule quand tu apprends ta première classe. Ensuite, apprendre une nouvelle classe ne change plus ton arme : un message t'envoie chez l'armurier.
 - **4 emplacements** pour les capacités actives [Validé], touches 1 à 4 à titre provisoire (D48), chacune avec un temps de recharge.
 - **Visée des compétences** [Validé] : maintenir la touche affiche la zone, la trajectoire ou la cible sous la souris ; **relâcher la touche lance** ; **clic droit annule** (comme dans League of Legends). [Proposition] Les compétences sans cible (renforcements, sorts autour de soi) partent tout de suite.
 - **Portée des tirs du héros** [Repères antérieurs, à rééquilibrer selon E54] : attaque de base à distance 550 (au départ du prototype : 400) ; projectiles des sorts environ 1,7 fois plus loin ; sorts de zone lançables 1,45 fois plus loin.
-- **Sorts canalisés** : inchangés (Pluie mortelle 0,7 s, Météore 0,6 s, Séisme 0,5 s, Prison de glace 0,4 s, Annihilation 1 s).
+- **Sorts canalisés.** La V1 utilise 0,7 s pour Pluie mortelle, 0,6 s pour Météore, 0,5 s pour Séisme, 0,4 s pour Prison de glace et 1 s pour Annihilation. [Incantations proposées pour les essais en G90](#g90-incantations)
 - **Sacoche de potions** (Alchimiste) : 3 emplacements, 4 avec Sacoche élargie. [Validé] Deux potions secrètes, préparables seulement avec leur plan trouvé dans un coffre : [Proposition] **Élixir d'ombre** et **Tonique des étoiles**.
 - Principe : surtout des **passifs** ; capacités actives rares (environ 20 % des nœuds). **Légendaires secrets** affichés « ??? ». **Compétences à exclusion** inchangées.
 
@@ -631,7 +971,7 @@ Les descriptions et coûts de cette section documentent la v12. Pour les compét
 
 ## Idées et travaux reportés
 
-- **Épée céleste [Idée pour plus tard].** Piste d’une épée à portée accrue projetant une onde.
+- **Épée céleste [Réserve, F86].** L’idée d’une épée à portée accrue projetant une onde est archivée. Attendre que le concepteur rouvre le sujet avant de la proposer ou de la développer.
 - **Design combat [À développer].** Les règles validées de résistance, de faiblesse élémentaire, de garde réussie et de brise-garde restent applicables. Leurs distinctions seront approfondies lors du travail sur le combat.
 
 ## Questions ouvertes

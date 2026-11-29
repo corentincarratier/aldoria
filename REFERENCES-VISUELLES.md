@@ -63,6 +63,8 @@ Commencer par inventorier les ressources d’Aldoria et repérer celles à conse
 
 Donner aux chemins l’usure du passage, aux bâtiments des traces d’habitation et aux objets des traces d’usage. Éviter les raccords visibles, la répétition mécanique des textures, les angles excessivement géométriques et les surfaces uniformes.
 
+Les propriétés physiques et les états temporaires de ces matériaux sont définis séparément de leur apparence. [Usages communs du monde, des sorts, des collisions et des ateliers en H121](decisions-conception.md#h121-bibliothèque-de-matériaux-et-environnement)
+
 ## B18. Lumières et ombres
 
 **Conception** — Validé. **Développement** — En cours pour les rendus existants. L’harmonisation du monde reste à développer.
@@ -104,11 +106,11 @@ Le nouveau héros guide proportions, anatomie, vêtements, niveau de détail et 
 | Référence | Source identifiable et portée de la validation |
 | --- | --- |
 | Nouveau héros | L’Aventurier carmin, étude `heros-carmin`. Le corps en volume, ses appuis, ses gestes et son costume servent de références. Les ports d’arme et les prises comparées restent en atelier. La révision exacte à figer pour la préproduction attend la validation du concepteur. [Studio](essais/heros-carmin/) · [Comparaison avec le héros actuellement jouable](essais/heros-carmin/apercus/comparaison-v1.png) |
-| Séisme | `TE8`. Conserver les plaques de sol disjointes et leurs flancs visibles. L’atelier sert la version 1 `originale` par défaut, sans variante déclarée officielle. La version exacte à figer reste à confirmer. [Scène Séisme](essais/sortileges.html?scene=TE8&variante=originale) |
+| Séisme | `TE8`, **version 1 `originale` (« Originale »), référence artistique définitivement validée en G99**. Conserver les plaques de sol disjointes et leurs flancs visibles (dessin `fracture`). Le catalogue sert ce rendu par défaut et affiche encore « Non validé ». Sa synchronisation est un travail distinct. [Scène Séisme](essais/sortileges.html?scene=TE8&variante=originale) · [Identification et décision](decisions-conception.md#g99-animations-et-références-officielles) |
 | Tornade | `AI8`, version 1 `originale`, **officielle**. L’entonnoir historique de poussière sombre et dense jusqu’au sommet utilise le dessin `funnel`. [Scène Tornade](essais/sortileges.html?scene=AI8&variante=originale) |
 | Prison de glace | `GL6`, version 2 `sillage`, **officielle**, « Glace qui fend le sol ». Conserver les sept crêtes, leur mouvement de rabattement et le gel. La version 1 « Pic d’origine » a été rejetée. [Scène Prison de glace](essais/sortileges.html?scene=GL6&variante=sillage) |
 | Vague | `EW1` désigne la Vague actuelle dans la V1. L’ancien atelier montre le croissant d’eau sous `EA3`, version 1 `originale` par défaut. Dans la V1, `EA3` désigne désormais **Lame aqueuse**. Le relevé montre la lèvre claire qui avance sur le revers sombre. Le choix du rendu exact pour la galerie reste à confirmer. [Scène historique](essais/sortileges.html?scene=EA3&variante=originale) · [Relevé des sorts](essais/heros-carmin/RECHERCHE.md) |
-| Faille temporelle | La référence est désignée. Son identifiant et sa version restent à confirmer avec le concepteur. Le dépôt identifie séparément **Faille spatiale** (`SP`), **Ralentir le temps** (`TM2`) et **Arrêt du temps** (`TM4`). Aucun de ces identifiants ne peut être attribué à « Faille temporelle » sur la seule ressemblance du nom ou de l’effet. |
+| Faille spatiale | `SP`, référence identifiée par le concepteur en G99. L’ancien libellé « Faille temporelle » désignait cette téléportation de l’Assassin. Le catalogue présente la version 1 `originale` par défaut. La correction du nom ne valide aucune variante supplémentaire. [Scène Faille spatiale](essais/sortileges.html?scene=SP&variante=originale) |
 
 ### Références antérieures et usages conservés
 
