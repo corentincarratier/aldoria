@@ -27,6 +27,8 @@ Avant de développer une nouveauté, relis les prochaines étapes validées qui 
 
 Pour un avis, décris une situation de jeu qui départagerait les options. Pour une réalisation, essaie la modification dans cette situation, à l’échelle et à la vitesse du jeu. Observe l’action du joueur et sa conséquence, ajuste ce qui se lit ou se joue mal et indique ce que tu as effectivement vérifié.
 
+Pour le héros et ses animations, consulte les [décisions C23 à C36](REFERENCES-VISUELLES.md#partie-c--personnage-principal). Pour un déplacement ou un combat, vérifie les [règles D37 à E73](decisions-conception.md#suite-de-la-révision-générale). Évalue les choix de combat selon leur réactivité, l’impact perceptible des actions et la maîtrise qu’ils donnent au joueur.
+
 ## Retrouver ou enregistrer une décision
 
 Pour les règles, l’interface, le combat et les pistes à explorer, consulte [les décisions de conception](decisions-conception.md). Pour le monde, le récit et la progression, consulte [l’histoire et les niveaux](histoire-et-niveaux.md). Garde les statuts du document et classe chaque décision dans la rubrique concernée. Une demande d’avis reste une discussion. « On garde ça » valide la décision. « Fais-le » demande sa mise en œuvre et sa vérification.

@@ -102,6 +102,342 @@ La variété des builds, des classes et spécialisations, les secrets, les choix
 
 **Ancienne cible Facile / Difficile. Conception** — Remplacé. **Développement** — Intégré dans les règles actuelles de la V1. À la création de partie, Facile applique 85 % des PV et 75 % des dégâts des ennemis et permet la réinitialisation complète de l’arbre. Difficile applique 95 % des PV et 90 % des dégâts et demande confirmation des achats définitifs. Aucun des deux ne permet de retirer une compétence isolée. Changer de mode passe par une nouvelle partie. Ces réglages décrivent l’existant et ne fixent aucun paramètre de Normal ou Hardcore. [Règles V1](godot/aldoria/v1/regles.js) · [Paramètres](godot/aldoria/equilibrage/v1.tres)
 
+## Suite de la révision générale
+
+Après les parties A et B, les points 23 à 73 couvrent le [personnage principal (C23–C36)](REFERENCES-VISUELLES.md#partie-c--personnage-principal), les [commandes et déplacements (D37–D49)](#partie-d--commandes-et-déplacements) et le [système de combat (E50–E73)](#partie-e--système-de-combat). La décision indique la cible. La mention de développement précise séparément ce qui existe dans la V1, ce qui s’essaie dans un atelier et ce qui reste à réaliser. [Écarts avec le code actuel](PROJECT_MEMORY.md#commandes-terrains-et-combat-dans-les-sources-v1)
+
+## Partie D — Commandes et déplacements
+
+### D37. Déplacements
+
+**Conception** — Validé. **Développement** — Intégré pour les déplacements au clavier et la normalisation des diagonales. À développer pour la personnalisation des commandes.
+
+Conserver ZQSD par défaut. Permettre au joueur de personnaliser ses commandes. Normaliser les déplacements diagonaux. Ne pas réintroduire le déplacement à la souris.
+
+### D38. Souris
+
+**Conception** — Validé. **Développement** — Intégré pour la visée, les attaques et les interfaces de la V1.
+
+Conserver la souris pour la visée, les attaques et les interfaces.
+
+### D39. Orientation
+
+**Conception** — Validé. **Développement** — Intégré pour la visée indépendante du déplacement en attaque. À développer pour l’orientation naturelle hors combat lorsque la souris est active.
+
+Dissocier la direction du déplacement et celle de la visée pendant les attaques. Hors combat, le héros regarde naturellement dans sa direction de déplacement. Les rotations du corps doivent rester crédibles.
+
+### D40. Vitesse
+
+**Conception** — Validé à titre provisoire. **Développement** — Intégré pour la vitesse actuelle. À réexaminer après les premiers décors et régions refondus.
+
+Conserver provisoirement la vitesse actuelle. La réévaluer après la refonte des décors et des premières régions.
+
+### D41. Course
+
+**Conception** — Validé pour la course ordinaire et le bonus des voies aménagées. Réglage en discussion. **Développement** — Intégré pour le déplacement et le bonus sur routes pavées. À développer pour le système d’énergie de D43.
+
+Le déplacement normal correspond principalement à une course naturelle. Conserver le bonus de vitesse sur les routes et les pavés, à rééquilibrer si nécessaire. Ne pas ajouter actuellement de sprint manuel. L’énergie destinée aux roulades ne doit pas être consommée par le déplacement normal.
+
+### D42. Discrétion
+
+**Conception** — Validé pour la réaction à une attaque. Les deux ou trois flèches sont un repère d’essai. **Développement** — Intégré pour la discrétion, la forêt, les bruits et la poursuite. À développer et à tester pour le rapprochement selon l’espèce, le terrain et les tirs répétés.
+
+Conserver la discrétion et l’avantage fourni par les forêts. Cependant, empêcher les archers et les magiciens de rester indétectables en attaquant continuellement. Lorsqu’un projectile touche un ennemi :
+
+- La victime réagit rapidement.
+- Elle cherche l’origine de l’attaque ou engage sa poursuite.
+- Les ennemis proches peuvent être alertés.
+- Les attaques répétées facilitent fortement la localisation du héros.
+- La réaction dépend des sens, de l’intelligence et du tempérament des créatures.
+
+Objectif de conception : dans une rencontre ordinaire, un archer caché ne devrait généralement pouvoir tirer que deux ou trois flèches avant qu’un adversaire ne soit quasiment à son contact. Ce nombre constitue une cible de comportement à tester, pas une téléportation forcée ni un compteur universel ignorant la distance et les obstacles.
+
+### D43. Roulade et énergie
+
+**Conception** — Validé pour l’énergie de roulade. Les valeurs de prototype et la régénération restent expérimentales. Les autres usages sont en réserve. **Développement** — Intégré pour la roulade universelle. À développer dans la V1 pour la réserve, son coût et son remboursement. La démonstration citée ne vaut pas intégration au jeu.
+
+Conserver une roulade universelle accessible à toutes les classes. Introduire un futur système d’énergie. Premières valeurs de référence pour le prototype :
+
+- Réserve : 100 points.
+- Coût d’une roulade : 25 points.
+- Récupération lors d’une esquive parfaite : 15 points.
+
+Ces valeurs ont été appréciées par le concepteur dans la démonstration. Elles constituent une base expérimentale, pas un équilibrage définitif. Lorsque l’énergie est insuffisante, le joueur ne peut plus effectuer de roulade. Il peut néanmoins continuer à courir et à se déplacer normalement. L’énergie se régénère selon des modalités restant à définir.
+
+Le Voleur pourra éventuellement améliorer sa mobilité, sa réserve énergétique, sa récupération ou son coût de roulade grâce à ses compétences. Dans un premier temps, l’énergie concerne uniquement les roulades. Son utilisation pour les parades ou les autres actions physiques reste une piste ultérieure.
+
+### D44. Collisions
+
+**Conception** — Validé. **Développement** — Intégré pour les collisions du décor et des projectiles. À vérifier obstacle par obstacle lors de la refonte.
+
+Faire correspondre les collisions aux obstacles visibles. Éviter les murs invisibles, les angles bloquants et les projectiles traversant sans justification des obstacles solides. Les exceptions doivent correspondre à une propriété explicite de la compétence concernée.
+
+### D45. Terrains
+
+**Conception** — Validé pour la matrice et l’exception des téléportations véritables. Les cases « À préciser » et la traversée des murs restent en discussion. **Développement** — Intégré pour une partie des ralentissements, du courant et des blocages. À développer pour appliquer l’ensemble de la matrice et distinguer les téléportations.
+
+Nouvelle référence officielle :
+
+| Terrain | Déplacement | Roulades et ruées |
+|---|---|---|
+| Routes et pavés | Bonus de vitesse | Autorisées |
+| Plaine | Normal | Autorisées |
+| Forêt | Ralenti | Interdites |
+| Marais | Ralenti | Interdites |
+| Boue | Ralenti | Interdites |
+| Sable | Légèrement ralenti | Interdites |
+| Eau | Ralenti et entraîné par le courant | Interdites |
+| Sables mouvants | Ralenti | Interdites |
+| Neige superficielle | Normal | À préciser |
+| Neige profonde | Ralenti | À préciser |
+| Glace | Glissement et inertie | À préciser |
+| Lave | Dégâts extrêmement élevés | À préciser |
+
+Les véritables compétences de téléportation constituent une exception aux restrictions de déplacement des terrains. Elles peuvent ignorer les restrictions de la forêt, du marais, de la boue, du sable, de l’eau et des sables mouvants, sous réserve d’une destination valide et des règles propres au sort. La traversée des murs solides reste à définir séparément.
+
+Ne pas confondre une ruée physique, un déplacement rapide et une véritable téléportation magique. Les créatures subissent également les propriétés des terrains, sauf exceptions cohérentes avec leur nature. Les terrains particuliers doivent généralement occuper certaines portions des régions plutôt que ralentir systématiquement toute l’exploration.
+
+Ils doivent créer des possibilités stratégiques pour le héros et les monstres. Exemples : repousser un adversaire dans la boue, profiter du courant d’une rivière, exploiter la glace ou menacer un personnage à proximité de la lave.
+
+### D46. Régions et transitions
+
+**Conception** — Validé pour l’ordre du chantier. Taille finale du monde en discussion. **Développement** — Intégré pour la grille actuelle et ses passages. À développer pour la refonte des transitions. L’extension reste envisagée.
+
+Les 35 zones principales actuelles ne constituent plus une limite définitive. Elles représentent une base évolutive, susceptible d’être fortement modifiée. L’agrandissement du monde est envisagé. La refonte des transitions doit intervenir avant la généralisation des nouveaux décors à toute la carte. Ordre de développement validé pour ce chantier :
+
+1. Terminer le héros.
+2. Créer la bibliothèque commune de matériaux.
+3. Créer les premiers éléments de décor et définir leur échelle.
+4. Repenser les régions et leurs transitions.
+5. Créer une première zone complète de référence.
+6. Valider les déplacements entre plusieurs zones.
+7. Étendre progressivement le nouveau système au monde.
+
+Aucun nombre définitif de régions supplémentaires n’est fixé.
+
+### D47. Caméra
+
+**Conception** — Validé pour la verticale, le suivi et la stabilité de la visée. Distance finale en discussion. **Développement** — Intégré pour le suivi et le calcul de visée avant secousse. À tester pour la distance dans la future scène de référence.
+
+Conserver une vue strictement verticale à 90 degrés. La caméra suit naturellement le héros, avec fluidité et réactivité. Les secousses et les déplacements de caméra ne doivent pas perturber la visée. La distance définitive sera validée dans la future scène graphique de référence.
+
+### D48. Raccourcis
+
+**Conception** — Validé pour les raccourcis de référence. Ergonomie de 1–4 et fonction de A en discussion. **Développement** — Intégré pour les commandes principales et le menu sur E. À développer pour la personnalisation intégrale.
+
+Conserver actuellement :
+
+- ZQSD : déplacement.
+- Souris : visée.
+- Clic gauche : attaque de base.
+- Clic droit : annulation de la visée.
+- Maj : discrétion.
+- Espace : roulade.
+- F : interaction et dialogue.
+- E : menu du personnage.
+- M : carte.
+- T : dépense des étoiles près d’une source.
+- Échap : pause.
+
+Le menu E conserve les onglets Profil, Inventaire, Arbre et Bestiaire. Supprimer à terme la touche I dédiée à l’inventaire. Les touches 1, 2, 3 et 4 restent provisoirement les raccourcis des compétences, mais leur ergonomie devra être revue. La touche A pourra recevoir une fonction spécifique ultérieurement. Aucune nouvelle attribution définitive n’est encore décidée.
+
+L’intégralité des raccourcis doit pouvoir être personnalisée.
+
+### D49. Manette
+
+**Conception** — Validé pour le périmètre V1. **Développement** — Intégré à la documentation. Aucun chantier manette prévu pour la V1.
+
+La compatibilité manette n’est pas prévue. Ne pas la développer ni la considérer comme un objectif de la V1.
+
+## Partie E — Système de combat
+
+Trois principes validés guident les futures décisions de combat.
+
+| Principe | Ce que le joueur doit ressentir |
+| --- | --- |
+| Réactivité | Les commandes répondent rapidement et clairement. |
+| Impact | Les attaques transmettent leur poids, leur vitesse et leur puissance. |
+| Maîtrise | Les décisions et l’habileté du joueur lui permettent de surmonter des adversaires puissants. |
+
+### E50. Attaques de base
+
+**Conception** — Validé. **Développement** — Intégré pour les attaques ordinaires et les compétences équipées. Leur usage dépend du build.
+
+Conserver les attaques ordinaires comme un élément important du combat. Certains builds, notamment Magicien ou Voleur, peuvent toutefois privilégier fortement leurs compétences. Ne pas imposer la même proportion d’attaques de base à toutes les classes.
+
+### E51. Attaques chargées
+
+**Conception** — Validé. **Développement** — Intégré pour la charge et ses indicateurs actuels. À développer pour la refonte des indicateurs de tirs et de sorts.
+
+Conserver le système de charge. Refondre ultérieurement les indicateurs de visée des tirs immédiats, précis et puissants, ainsi que ceux des sorts.
+
+### E52. Attaques en mouvement
+
+**Conception** — Validé. Ralentissements provisoires. **Développement** — Intégré pour les attaques en mouvement et la charge de l’arc et du bâton.
+
+Conserver la possibilité de combattre en se déplaçant. Les ralentissements actuels de l’arc et du bâton restent des références provisoires. Une immobilisation ne doit intervenir que lorsqu’elle fait partie des règles explicites d’une compétence.
+
+### E53. Vitesse d’attaque et charge de l’arc
+
+**Conception** — Validé pour le rythme des armes et la progression de précision de l’arc. Courbes intermédiaires, dispersion, vitesse du projectile et bâton en discussion. **Développement** — Intégré pour la charge actuelle en deux phases. À développer pour la nouvelle relation entre tension, portée, dégâts et précision.
+
+Conserver les différences de rythme entre les armes, puis les rééquilibrer. Pour l’arc :
+
+- Un tir non chargé possède une portée faible.
+- Un tir non chargé inflige peu de dégâts.
+- Plus la corde est tendue, plus la portée augmente.
+- La puissance augmente avec la charge.
+- La précision progresse de 36 % à charge nulle jusqu’à 100 % à charge maximale.
+- Une augmentation de la vitesse du projectile avec la tension peut être testée.
+
+Éviter un cône initial excessivement large. La valeur de 36 % représente une précision initiale normalisée et non un angle de 36 degrés. La conversion exacte entre précision et dispersion angulaire devra être définie et testée. Les valeurs intermédiaires ne sont pas définitivement équilibrées. Le fonctionnement de la charge du bâton reste à approfondir séparément.
+
+### E54. Portées
+
+**Conception** — Validé. **Développement** — À développer pour le rééquilibrage général. Les portées actuelles servent de point de comparaison.
+
+Rééquilibrer ultérieurement toutes les portées d’armes et de compétences. Le rendu visuel doit toujours correspondre à la portée réelle.
+
+### E55. Dégâts
+
+**Conception** — Validé. **Développement** — Intégré pour les types de dégâts, les défenses et les rapports élémentaires existants. À développer pour approfondir les résistances et avantages.
+
+Conserver la distinction entre dégâts physiques, magiques et élémentaires. Développer ultérieurement les résistances et les avantages correspondants. Éviter de rendre une classe inutile face à un adversaire sans justification particulière.
+
+### E56. Critiques
+
+**Conception** — Validé. **Développement** — Intégré pour les critiques probabilistes et certains contres critiques explicites. Les récompenses propres aux futures parades restent à développer.
+
+Les coups critiques reposent principalement sur les statistiques et les probabilités. Des critiques garantis peuvent récompenser certaines actions maîtrisées, comme une riposte après une bonne parade.
+
+### E57. Recul
+
+**Conception** — Validé. **Développement** — Intégré pour la projection, le poids et la collision dans le recul existant. L’animation reste à évaluer pour chaque impact.
+
+Le recul doit correspondre à une projection physique animée. Tenir compte du poids des créatures et des obstacles. Ne pas téléporter les adversaires lors d’un impact.
+
+### E58. Hitstop
+
+**Conception** — Validé pour un essai indépendant. Adoption du micro-arrêt en discussion. **Développement** — À développer et à évaluer dans un atelier. Le gel général précédemment retiré reste écarté.
+
+Le gel général du jeu précédemment supprimé ne doit pas être réintroduit automatiquement. Tester ultérieurement un micro-arrêt visuel localisé dans un atelier indépendant. Préserver les commandes, les déplacements et la fluidité. Conserver cette mécanique uniquement si les tests démontrent son intérêt.
+
+### E59. Secousses de caméra
+
+**Conception** — Validé. **Développement** — Intégré pour les secousses existantes et leur séparation du calcul de visée. À développer pour le réglage d’intensité ou de désactivation.
+
+Réserver les effets importants aux attaques puissantes, explosions, séismes et événements majeurs. Prévoir un réglage d’intensité ou de désactivation. Ne jamais perturber la précision de la visée.
+
+### E60. Esquive parfaite
+
+**Conception** — Validé pour la menace réelle et la récompense privilégiée. Fenêtre et protection en discussion. **Développement** — Intégré pour la détection d’une esquive précise au moment d’un coup. À développer pour la récompense en énergie, la protection spécifique et le signal audiovisuel prévu.
+
+Une roulade réalisée avec un timing particulièrement précis au moment d’une attaque permet d’éviter l’impact. Seule l’esquive parfaite pourra bénéficier d’une protection temporaire permettant d’éviter un coup qui aurait autrement touché le héros. Prévoir un signal visuel et sonore identifiable. La récupération d’énergie constitue la récompense privilégiée pour les premiers prototypes.
+
+La fenêtre temporelle exacte et la protection doivent être définies par les tests. Ne pas permettre de déclencher une esquive parfaite sans menace réelle.
+
+### E61. Parade
+
+**Conception** — Validé pour la priorité à la parade active. Refonte des passifs en discussion. **Développement** — Intégré pour la coexistence actuelle de la commande active et des parades probabilistes. À développer pour la révision des passifs.
+
+Privilégier les décisions et la maîtrise du joueur. Les parades automatiques aléatoires sont jugées insatisfaisantes. La nouvelle orientation consiste à privilégier la parade active et à revoir les compétences passives correspondantes. Les passifs pourront améliorer une parade réalisée par le joueur plutôt que parer automatiquement à sa place.
+
+La refonte exacte des compétences existantes sera décidée lors des parties consacrées aux classes et aux compétences.
+
+### E62. Parade parfaite
+
+**Conception** — Validé pour la distinction entre classes. Détail par arme et spécialisation en discussion. **Développement** — Intégré pour la parade précise actuelle. À développer pour ses conditions de classe et d’équipement.
+
+Réserver la parade physique et la parade parfaite aux classes appropriées. Notamment Combattant, Guerrier, Paladin, Voleur et Assassin, selon leurs armes et spécialisations. Le Magicien et l’Archer ne doivent pas disposer de la même maîtrise de la parade physique. Une parade parfaite peut ouvrir une opportunité de riposte.
+
+### E63. Brise-garde
+
+**Conception** — Validé. **Développement** — Intégré pour la garde, le brise-garde et les ouvertures existantes. À développer pour distinguer visuellement les quatre états dans toutes les rencontres concernées.
+
+Certaines attaques lourdes et compétences doivent pouvoir briser les gardes. Distinguer clairement, visuellement :
+
+- Un adversaire en garde.
+- Une attaque parée.
+- Une garde brisée.
+- Une fenêtre de vulnérabilité.
+
+### E64. Riposte
+
+**Conception** — Validé. **Développement** — Intégré pour des contres du héros et des ripostes ennemies. À approfondir pour la lecture des ouvertures.
+
+Conserver et approfondir les contre-attaques fondées sur de véritables ouvertures. Le joueur doit également pouvoir reconnaître les ripostes ennemies.
+
+### E65. Combos
+
+**Conception** — Validé. **Développement** — Intégré pour des enchaînements d’attaques et d’effets. À développer pour la variété des combinaisons par classe et par rencontre.
+
+Les combos doivent être adaptés aux classes. Le Combattant peut disposer de combinaisons physiques. Le Magicien peut combiner ses sorts. Éviter qu’une combinaison optimale soit répétée pendant toute l’aventure. La variété des monstres, des résistances, des terrains, des comportements et des situations doit rendre différentes combinaisons pertinentes.
+
+Un griffon, un golem, une meute de loups et un boss de glace ne doivent pas être combattus systématiquement de la même manière.
+
+### E66. Attaques dans le dos
+
+**Conception** — Validé. Attribution détaillée en discussion. **Développement** — À développer pour l’attribution par classe. La V1 possède déjà des capacités spécifiques d’attaque dans le dos.
+
+Réserver principalement les bonus d’attaque dans le dos aux classes et spécialisations qui les justifient, notamment Voleur et Assassin. Ne pas donner systématiquement ce bonus à toutes les classes.
+
+### E67. Effet de surprise
+
+**Conception** — Validé pour l’abandon des bonus génériques de surprise. **Développement** — À développer pour leur retrait du calcul de dégâts. Les valeurs fixes de l’ancienne consigne et le calcul effectivement exécuté sont distingués dans la mémoire technique.
+
+Abandonner les bonus génériques de dégâts liés à l’absence de détection. Cela concerne notamment les anciens dégâts fixes de 100 à l’arc et 140 au bâton sur une cible qui n’a pas détecté le héros. La discrétion conserve ses avantages de positionnement et de détection. La précision et la puissance des tirs chargés restent indépendantes de cette suppression.
+
+Ne pas supprimer par erreur les compétences spécifiques d’Assassin, les attaques dans le dos ou les critiques garantis explicitement prévus par une compétence.
+
+### E68. Interruptions
+
+**Conception** — Validé. **Développement** — Intégré pour plusieurs interruptions explicites. À développer pour harmoniser les contrôles et prévenir les enchaînements d’immobilisations.
+
+Distinguer les dégâts ordinaires des véritables effets de contrôle. Un coup ordinaire ne doit pas systématiquement interrompre une attaque chargée, un déplacement ou une incantation. Les étourdissements, gels, déséquilibres et autres contrôles possédant explicitement cette propriété peuvent interrompre une action. Éviter les immobilisations infinies.
+
+### E69. Lisibilité des attaques
+
+**Conception** — Validé. **Développement** — Intégré pour les phases des attaques ordinaires de la V1. La lisibilité reste à vérifier par ennemi.
+
+Chaque attaque ennemie doit présenter des phases compréhensibles de préparation, d’impact et de récupération. Privilégier la lisibilité des animations. Un adversaire peut être imprévisible dans ses choix, mais ses gestes doivent rester compréhensibles.
+
+### E70. Invulnérabilité
+
+**Conception** — Validé pour l’abandon de la protection systématique. Les protections propres aux compétences restent en discussion. **Développement** — À développer pour la roulade ordinaire. L’invulnérabilité actuelle reste active dans le code.
+
+Supprimer à terme l’invulnérabilité systématique de la roulade ordinaire. Une roulade ordinaire permet d’éviter une attaque en se déplaçant réellement hors de sa trajectoire. Une esquive parfaite peut bénéficier d’une protection spécifique. Les autres compétences d’intangibilité ou d’invulnérabilité devront être réévaluées individuellement.
+
+Éviter toute combinaison permettant de devenir continuellement intouchable.
+
+### E71. Combat contre plusieurs adversaires
+
+**Conception** — Validé pour le réexamen du plafond. Réglages par rencontre en discussion. **Développement** — Intégré pour le plafond actuel de deux attaquants ordinaires. À développer et tester pour la pression adaptée aux rencontres.
+
+Réexaminer la limite actuelle de deux ennemis ordinaires attaquant simultanément. Ne pas définir immédiatement une nouvelle limite universelle. Adapter le nombre d’attaquants aux espèces, aux comportements et aux rencontres. La priorité est d’éviter des ennemis excessivement passifs.
+
+Les adversaires doivent chercher des ouvertures, se déplacer, prendre des positions intéressantes et exercer une pression crédible. Préserver également des situations de combat réalisables.
+
+### E72. Combats entre factions
+
+**Conception** — En réserve pour les affrontements spontanés. Rencontres scénarisées conservées. **Développement** — À développer ultérieurement pour un éventuel système général. Les raids de village sont intégrés.
+
+Reporter le développement d’un système général de combats spontanés entre factions. Cette idée pourra devenir pertinente lorsque le monde sera plus vaste. Ne pas supprimer les rencontres scénarisées déjà existantes, notamment les attaques de villages.
+
+### E73. Tir ami
+
+**Conception** — Validé pour les règles de tir ami et l’immunité actuelle des armuriers. Conséquences narratives en discussion. **Développement** — Intégré pour les coups de base et les projectiles sur les villageois et pour l’immunité des armuriers. À développer pour couvrir les sorts et attaques de zone.
+
+Nouvelles règles officielles de conception :
+
+- Les attaques de base du héros peuvent blesser les villageois.
+- Ses projectiles peuvent les blesser.
+- Ses sorts et attaques de zone peuvent également les blesser.
+- Le héros ne peut pas blesser ses propres compagnons.
+- Les ennemis ne peuvent pas blesser leurs propres alliés.
+- Les armuriers restent immunisés et ne peuvent pas être tués pour le moment.
+
+Les conséquences narratives, l’honneur et la réputation seront définis ultérieurement. Une autre solution concernant les armuriers pourra être envisagée plus tard.
+
 ## Affichage de la V1
 
 [Validé] Godot reste le moteur de la V1, avec pour objectif des versions téléchargeables Windows, macOS et Linux. Le joueur peut réduire le coût du dessin en gardant les zones de danger, les projectiles et les gestes de combat lisibles. Riot réserve les accents visuels aux événements qui demandent une réaction. Pour Aldoria, la réduction des particules porte donc sur la poussière de roulade. [Riot Games, La clarté dans League](https://www.leagueoflegends.com/fr-fr/news/dev/clarity-in-league/)
@@ -116,22 +452,22 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 ## Le jeu
 - **Monde ouvert [Validé].** Le joueur peut aller partout où le décor et les collisions le permettent. La carte (M) suit sa position sur une grille de 5 × 7 zones, complétée par les lieux secrets.
 - **Combat et monde [Validé].** Le rythme mêle les différents aspects du combat. Les interactions physiques et élémentaires suivent les principes A1 et A2.
-- **Zones et entrées** [Validé le 28 novembre] : le monde reste découpé en zones (pas de défilement continu), mais les entrées de chaque zone sont **beaucoup plus larges et ouvertes** pour donner l'impression d'un monde ouvert. Carte de **5 cases de large sur 7 de haut** (35 zones). Détail dans « histoire-et-niveaux ».
+- **Zones et entrées** [Validé le 28 novembre] : le monde reste découpé en zones (pas de défilement continu), mais les entrées de chaque zone sont **beaucoup plus larges et ouvertes** pour donner l'impression d'un monde ouvert. La carte actuelle compte **5 cases de large sur 7 de haut** (35 zones principales). D46 ouvre sa refonte et son agrandissement. Détail dans « histoire-et-niveaux ».
 - **Accueil** [Validé] : « Continuer la partie » ou « Nouvelle partie » (avec confirmation de perte des données), puis directement sur la carte ; tout tient dans l'écran.
 - **Terrain** : les obstacles bloquent les déplacements (et les tirs, sauf l'eau).
-  - **Forêt** [Validé, remplace « les forêts ralentissent tout le monde de 40 % »] : ralentit un peu (−20 %) et **empêche les ruées**, pour les ennemis, les alliés et le héros (Charge, Éclair, Frappe dans le dos, Flèche de recul ; bonds, plongeons et charges des ennemis). Tu y es aussi plus discret. [Proposition] L'esquive d'Espace reste possible en forêt.
-  - **Ruées et téléportations de combat** [Validé] : l’eau, la boue, les marécages et les sables mouvants interdisent les ruées, roulades et téléportations du héros, des alliés et des ennemis, même volants. Les ruées s’arrêtent au bord. Une téléportation dont le trajet traverse ces terrains échoue au départ. Un pont sec reste praticable.
+  - **Forêt.** La V1 ralentit les acteurs au sol et favorise la discrétion. L’ancienne liste citait Charge, Éclair, Frappe dans le dos, Flèche de recul et les bonds, plongeons ou charges ennemis. Pour chaque compétence, identifier la nature du mouvement selon D45. Les anciennes consignes distinguaient les ruées et une roulade possible en forêt. D45 interdit désormais les deux et traite à part les véritables téléportations. Le réglage historique du ralentissement ordinaire est de −20 %.
+  - **Passages et terrains.** Le blocage commun des ruées et des téléportations dans l’eau, la boue, les marécages et les sables mouvants décrit encore le code. D45 le remplace comme cible. Les ponts secs restent praticables.
   - **Boue, marais et sables mouvants** [Validé le 28 novembre] : une créature au sol y marche au ralenti. Le héros ne peut ni rouler avec Espace ni utiliser une ruée. Les ennemis, y compris les loups, ne peuvent ni bondir ni charger. Une roulade ou un bond en cours s’arrête au contact du terrain. Le sort Sables mouvants crée ce même terrain pendant cinq secondes, y compris sous son lanceur et sur un chemin. Les créatures en vol survolent la zone. Le ralentissement actuel du marais est de 55 % pour le héros et de 60 % pour les alliés et les ennemis. Toute future zone naturelle de sables mouvants suit cette règle.
 - **Forces et faiblesses des éléments** [Validé] : feu bat glace et plante, eau bat feu, foudre bat terre. [Proposition] Pour compléter : eau bat terre, foudre bat eau, glace bat air et plante, terre bat glace, air bat plante. Contre un élément que tu bats : ×1,5 (« efficace ! ») ; contre un élément qui te bat : ×0,6 ; même élément : ×0,5 (« résiste »). Éléments des ennemis : sorciers et Ignar feu, Vesna glace, Morwen eau, golems et brutes terre, griffon air. Les flèches et la mêlée sont neutres.
 - **Le feu brûle** : brûlure de 2 s, Brûlure FE4, le héros n'est pas blessé. [Validé] **Seuls les sorts de feu** enflamment forêts et maisons. Le feu gagne les bois en contact à vitesse de marche (200) et dure 10 à 12 s ; ensuite les arbres carbonisés **restent dans la sauvegarde** et ne cachent ni ne ralentissent plus.
 - **Forêt et vision** [Validé] : un ennemi à l'orée garde toute sa vue ; le héros en forêt est moins détectable. Les ennemis au fond d'un bois sont **masqués** (bestiaire compris) jusqu'au soupçon ou à la détection.
 - **Brouillard** [Validé] : clair, percé par le héros proche et par les flammes, indépendant de la torche.
-- **Commandes** [Validé] : ZQSD ; souris pour viser ; **clic gauche attaque de base** ; **1, 2, 3, 4** les quatre capacités ; **I inventaire** (torches et potions) ; **Maj discrétion** ; **Espace** esquive ; **M** carte ; Échap pause. E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. **Plus de A + molette** : on change d'arme chez l'armurier d'un village (voir Combat de base).
+- **Commandes et inventaire.** Les affectations de référence figurent en D48. E regroupe les quatre onglets du personnage. Les étoiles se dépensent uniquement près d’une source. L’armurier du village assure le changement d’arme.
   - Après l’essai du déplacement au clic droit et de l’attaque sur Espace, le déplacement au clavier ZQSD est confirmé pour la V1. L’essai souris est clos.
-  - [Proposition] **F** interagir (parler, source, coffre, armurier) et faire avancer un dialogue ; **T** dépense des étoiles, **seulement auprès d'une source** [Validé].
+  - F permet notamment de parler, d’interagir avec une source, un coffre ou un armurier et de faire avancer un dialogue. T ouvre la dépense des étoiles près d’une source.
   - [Hypothèse prise] La torche est permanente : on l'allume et l'éteint dans l'inventaire.
-- **Esquive universelle** : roulade courte dans la direction du déplacement, intouchable 0,3 s, recharge 1 s, avec une traînée de fumée.
-- **Suivi de caméra** [Proposition dans le plan du sol, en vue verticale selon B13] : elle suit le héros avec une légère avance vers le curseur ; des flèches au bord de l'écran montrent les ennemis qui te chassent hors champ. L'ancienne vue d'ensemble (V) et la mini-carte sont remplacées par la carte M.
+- **Esquive universelle.** La roulade courte, dirigée par le mouvement et accompagnée de poussière, reste commune aux classes. La protection systématique de 0,3 s appartient à la V1 actuelle. Pour la cible, voir D43, E60 et E70.
+- **Suivi de caméra** [Proposition de cadrage dans le plan du sol, sous réserve du suivi et de la visée définis en D47] : elle suit le héros avec une légère avance vers le curseur ; des flèches au bord de l'écran montrent les ennemis qui te chassent hors champ. L'ancienne vue d'ensemble (V) et la mini-carte sont remplacées par la carte M.
 - Les **sons** décrits auparavant ne sont pas dans le code actuel.
 
 ## Ennemis : peu nombreux, coriaces, imprévisibles
@@ -147,8 +483,8 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
   - [Proposition] Valeurs (normale, discrète, tout près) : Éteint 260/105/45, archère 340/130/50, loup 440/210/80, brute 220/90/45, boss environ 420/200/75. Un « ? » au-dessus de la tête montre qu'il te soupçonne (environ 0,5 s avant de te repérer). Les rochers coupent la vue, sauf tout près.
 - **Discrétion (Maj)** [Validé] : tu avances plus lentement (−45 %) et les ennemis te repèrent de moins loin.
 - **Indicateur « caché »** [Validé] : un petit œil barré au-dessus du héros quand il est caché. [Proposition] Il s'affiche en forêt, en discrétion (Maj) et quand tu es invisible.
-- **Cible et poursuite [Validé].** Dès qu’il subit des dégâts, l’ennemi prend le héros pour cible. Quand il perd le héros de vue derrière un obstacle, un ennemi doté du trait « prudent » recule s’il est sérieusement blessé. Dans les autres cas, il cherche le héros à la dernière position où il l’a vu. Si le héros devient invisible (Ombre du Voleur, Élixir d’ombre), l’ennemi cherche à l’endroit de sa disparition puis retourne à son poste.
-- **Coup sur un ennemi qui ne t'a pas vu** [Validé, remplace la mise à mort d'un coup] : un tir chargé au maximum sur un ennemi qui ne t'a pas vu fait des **dégâts fixes : 100 à l'arc, 140 au bâton** (« tir parfait »). [Proposition] En mêlée, un coup en discrétion (Maj) fait ×2,5 ; tout autre premier coup fait ×2 (surprise).
+- **Cible et poursuite [Validé].** Dans les règles V1, un ennemi touché peut engager la poursuite ou passer en recherche si le brouillard ou l’invisibilité lui masque le héros. Pour les tirs depuis une cachette, D42 précise la recherche de l’origine du tir ou la poursuite selon la créature, la distance et les obstacles. Quand il perd le héros de vue derrière un obstacle, un ennemi doté du trait « prudent » recule s’il est sérieusement blessé. Dans les autres cas, il cherche le héros à la dernière position où il l’a vu. Si le héros devient invisible (Ombre du Voleur, Élixir d’ombre), l’ennemi cherche à l’endroit de sa disparition puis retourne à son poste.
+- **Surprise générique [Remplacé par E67].** Les 100 dégâts à l’arc, 140 au bâton et les multiplicateurs de premier coup appartiennent aux anciennes consignes. La discrétion conserve ses avantages de placement et de détection.
 - **Pas de schéma évident** [Validé]. [Proposition] Comment c'est fait :
   - chaque ennemi a plusieurs coups et en choisit un au hasard pondéré, en évitant de répéter le même ; il peut aussi ne rien faire ;
   - le temps de préparation de chaque coup est tiré au hasard ; les combos ont 2 à 4 coups, avec des pauses irrégulières ;
@@ -156,9 +492,9 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
   - **visée** sur ta position future avec une avance variable (parfois pile sur toi, parfois là où tu vas) ;
   - il **attend parfois la fin de ton esquive** avant de frapper ;
   - il se déplace autour de toi (approche, contournement, pas de côté, recul) sans rythme fixe ;
-  - au plus **deux ennemis ordinaires attaquent en même temps** (les boss ne comptent pas).
+  - la V1 limite actuellement les attaquants ordinaires simultanés à deux, hors boss. E71 prévoit le réexamen de ce plafond selon la rencontre.
   - Les coups restent lisibles dans l'animation (arme levée, arc tendu, élan, fissures au sol, ombres des rochers), sans zone rouge.
-  - **Coups esquivables, même au corps à corps** [Validé : trop durs à éviter quand on n'est pas archer]. [Proposition] Préparation d'au moins 0,3 à 0,4 s pour chaque coup (0,7 s pour un coup lourd), coups des combos espacés de 0,3 à 0,55 s, riposte après une garde en 0,3 s ; un **anneau orange puis rouge** entoure l'ennemi qui prépare un coup ; esquive rechargée en **1 s** (au lieu de 1,4 s).
+  - **Coups esquivables, même au corps à corps** [Validé : trop durs à éviter quand on n'est pas archer]. [Proposition] Préparation d'au moins 0,3 à 0,4 s pour chaque coup (0,7 s pour un coup lourd), coups des combos espacés de 0,3 à 0,55 s, riposte après une garde en 0,3 s ; un **anneau orange puis rouge** entoure l'ennemi qui prépare un coup ; l’ancienne proposition de recharge à 1 s reste un repère historique. D43 et E60 laissent ouverts les réglages de la future roulade.
 - [Proposition] Les ennemis :
   - **Éteint** (épée) : coup rapide, combo, coup lourd qui étourdit, garde qui pare de face puis riposte.
   - **Lancier éteint** : garde ses distances, transperce en ligne, bondit, balaie autour de lui quand tu es trop près.
@@ -191,8 +527,8 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Tir ami [Validé] et réputation [Idée pour plus tard]
 - Tu peux blesser et tuer les villageois. Les effets sur la réputation restent une piste reportée, tout comme la réaction de Katniss sous le seuil de 25. Le lien entre honneur et réputation reste ouvert.
-- [Idée pour plus tard] Réputation de 0 à 100, départ à 50 ; −2 par coup (au plus une fois par seconde et par villageois), −15 par villageois tué. Un villageois blessé par toi te fuit 4 s. Un villageois tué ne revient pas. Pour l'instant, seuls les attaques de base et les projectiles touchent les villageois, pas les sorts de zone.
-- [Hypothèse prise] Les **armuriers ne peuvent pas être blessés** (ils arrêtent le tir et protestent, sans perte de réputation) : sinon, en tuer un priverait le village de tout changement d'arme pour le reste de la partie.
+- [Idée pour plus tard] Réputation de 0 à 100, départ à 50 ; −2 par coup (au plus une fois par seconde et par villageois), −15 par villageois tué. Un villageois blessé par toi te fuit 4 s. Un villageois tué ne revient pas. Le traitement actuel des villageois couvre les attaques de base et les projectiles. E73 l’étend aux sorts et attaques de zone.
+- [Validé en E73 pour le moment] Les **armuriers ne peuvent pas être blessés** (ils arrêtent le tir et protestent, sans perte de réputation) : sinon, en tuer un priverait le village de tout changement d'arme pour le reste de la partie.
 
 ## Mode test [Validé]
 - Les essais Godot démarrent dans une partie modérateur qui conserve le gameplay de la V1. La nouveauté se teste avec les règles ordinaires du jeu.
@@ -234,19 +570,19 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Combat de base
 - **Attaque de base au clic gauche** [Validé], plus d'attaque automatique.
-  - **Arc et magie** : maintenir le clic. Le cône de visée couvre **toute la portée du tir dès le début** [Validé] et se resserre jusqu'à une ligne parfaite ; si tu continues, la charge augmente jusqu'à un tir puissant. La vitesse d'attaque fait se resserrer le cône plus vite [Validé]. Pendant la charge, **l'archer est ralenti de 30 %** et **le magicien de 75 %** [Validé, remplace 50 %].
-  - [Proposition] Cône de ±32°, ligne en 0,6 s (arc) ou 1,1 s (bâton), puis 0,8 s (arc) ou 1,3 s (bâton) jusqu'au tir puissant. Dégâts : ×0,85 en tir lâché tout de suite, ×1,35 une fois la ligne atteinte, ×2,4 au maximum. **Le tir puissant ne traverse pas** : il s'arrête au premier ennemi [Validé]. Portée 550 à l'arc, **420 au bâton** [Validé : le bâton porte moins loin que l'arc], un peu plus au maximum de la charge (+12 %).
-  - **Tir puissant** [Validé] : il s'arrête au premier ennemi ; sur un ennemi qui ne t'a pas vu, il fait 100 (arc) ou 140 (bâton).
-  - **Vitesse des armes** [Validé] : arc 0,25 s ; bâton 0,7 s (plus lent que l'arc) ; **épée lente qui repousse les ennemis** (remplace 0,6 s) ; **dagues très rapides et qui font beaucoup de dégâts**. [Proposition] Épée 0,9 s, dagues 0,25 s.
+  - **Charge.** La V1 actuelle fait d’abord converger le cône de visée, puis renforce le tir. La vitesse d’attaque accélère la convergence. La charge laisse actuellement 70 % de la vitesse de déplacement à l’arc et 25 % au bâton. Ces ralentissements sont provisoires (E52). La refonte de l’arc est définie en E53.
+  - **Anciens repères de réglage.** Le cône de ±32°, les temps de visée de 0,6 s (arc) ou 1,1 s (bâton), puis 0,8 s ou 1,3 s pour le tir puissant, et les coefficients de dégâts ×0,85, ×1,35 et ×2,4 étaient des propositions de comparaison. Les anciennes références de conception étaient de 550 pour l’arc et 420 pour le bâton, avec un gain maximal de 12 %. Voir E53–E54 pour les paramètres à tester et la mémoire technique pour les formules exécutées.
+  - **Tir puissant.** L’arrêt au premier ennemi reste la décision historique validée sur la pénétration du tir. Le bonus fixe contre une cible qui n’a pas vu le héros est abandonné (E67).
+  - **Vitesse des armes** [Rythmes distincts validés, chiffres provisoires selon E53] : arc 0,25 s ; bâton 0,7 s (plus lent que l'arc) ; **épée lente qui repousse les ennemis** (remplace 0,6 s) ; **dagues très rapides et qui font beaucoup de dégâts**. [Proposition] Épée 0,9 s, dagues 0,25 s.
   - **Les coups du combattant touchent tous les ennemis devant lui et les repoussent** [Validé]. [Proposition] Recul de 90, sauf les boss.
   - **Attaques de base plus fortes pour toutes les armes** [Validé]. [Proposition] Épée ×2,4 par coup, dagues ×1,6 par coup. Sur la durée, les dagues font environ 40 % de dégâts en plus que l'épée, sans recul.
 - **Armes principales** [Validé] : l'arc (Archer), l'épée (Combattant) et les dagues (Voleur). Si tu prends aussi de la magie, tu gardes ton arme, et chaque coup ajoute des **dégâts magiques de ton élément** en plus des dégâts physiques. [Proposition] Ces dégâts magiques valent 45 % du coup : brûlure si c'est du feu, avec les forces et faiblesses des éléments.
-- **Quatre armes seulement** [Validé] : **épée** (Combattant), **arc** (Archer), **bâton** (Magicien ou Druide : le bâton du druide en fait partie) et **dagues** (Voleur). Plus de grande épée, de fouet ni de fioles comme arme. **Le bâton tire comme l'arc** [Validé] (même charge, même cône, même tir puissant), mais **plus lentement**, et ses boules font des **dégâts magiques** et **50 à 60 % de dégâts de plus qu'une flèche** [Validé ; réglé à +55 %]. [Validé : bâton un peu plus lent, arc un peu plus rapide] Visée en 1,1 s (arc 0,6 s), tir puissant après 1,3 s de plus (arc 0,8 s), 0,7 s entre deux tirs (arc 0,25 s). **Le bâton s'obtient dès la classe Magicien** [Validé], sans attendre un élément ; sans élément, il fait moins de dégâts [Validé ; proposition : +10 % au lieu de +55 % par rapport à l'arc]. Pour un druide sans magie, son élément est la plante. La hache de départ est abandonnée.
-- **Changer d'arme** [Validé le 27 novembre, remplace « maintenir A + molette », qui remplaçait la touche R] : on ne change d'arme **que chez l'armurier d'un village** (Brom au Hameau de Brune, Hilde à Bourg-Lanterne, repérés par ⚒). F près de lui ouvre l'armurerie : les quatre armes, avec « Équipée », « Prendre » ou « Pas apprise ». Ailleurs, l'arme ne change pas ; appuyer sur A rappelle d'aller voir l'armurier.
+- **Quatre armes seulement** [Validé] : **épée** (Combattant), **arc** (Archer), **bâton** (Magicien ou Druide : le bâton du druide en fait partie) et **dagues** (Voleur). Plus de grande épée, de fouet ni de fioles comme arme. **Le bâton partage le principe de charge**. La consigne antérieure utilisait le même cône et le même tir puissant avec un rythme plus lent au bâton. Les boules du bâton font des **dégâts magiques** et **50 à 60 % de dégâts de plus qu'une flèche** [référence d’équilibrage antérieure de +55 %]. [Rythmes antérieurs, charge du bâton à approfondir séparément en E53] Visée en 1,1 s (arc 0,6 s), tir puissant après 1,3 s de plus (arc 0,8 s), 0,7 s entre deux tirs (arc 0,25 s). **Le bâton s'obtient dès la classe Magicien** [Validé], sans attendre un élément ; sans élément, il fait moins de dégâts [Validé ; proposition : +10 % au lieu de +55 % par rapport à l'arc]. Pour un druide sans magie, son élément est la plante. La hache de départ est abandonnée.
+- **Changer d'arme** [Validé le 27 novembre, remplace « maintenir A + molette », qui remplaçait la touche R] : on ne change d'arme **que chez l'armurier d'un village** (Brom au Hameau de Brune, Hilde à Bourg-Lanterne, repérés par ⚒). F près de lui ouvre l'armurerie : les quatre armes, avec « Équipée », « Prendre » ou « Pas apprise ». L’arme reste équipée ailleurs. L’ancien rappel envisagé sur A ne fixe aucune nouvelle attribution (D48).
   - [Hypothèse prise] Ta toute première arme se prend seule quand tu apprends ta première classe. Ensuite, apprendre une nouvelle classe ne change plus ton arme : un message t'envoie chez l'armurier.
-- **4 emplacements** pour les capacités actives [Validé], touches 1 à 4, chacune avec un temps de recharge.
+- **4 emplacements** pour les capacités actives [Validé], touches 1 à 4 à titre provisoire (D48), chacune avec un temps de recharge.
 - **Visée des compétences** [Validé] : maintenir la touche affiche la zone, la trajectoire ou la cible sous la souris ; **relâcher la touche lance** ; **clic droit annule** (comme dans League of Legends). [Proposition] Les compétences sans cible (renforcements, sorts autour de soi) partent tout de suite.
-- **Portée des tirs du héros** [Validé, remplace 760] : attaque de base à distance 550 (au départ du prototype : 400) ; projectiles des sorts environ 1,7 fois plus loin ; sorts de zone lançables 1,45 fois plus loin.
+- **Portée des tirs du héros** [Repères antérieurs, à rééquilibrer selon E54] : attaque de base à distance 550 (au départ du prototype : 400) ; projectiles des sorts environ 1,7 fois plus loin ; sorts de zone lançables 1,45 fois plus loin.
 - **Sorts canalisés** : inchangés (Pluie mortelle 0,7 s, Météore 0,6 s, Séisme 0,5 s, Prison de glace 0,4 s, Annihilation 1 s).
 - **Sacoche de potions** (Alchimiste) : 3 emplacements, 4 avec Sacoche élargie. [Validé] Deux potions secrètes, préparables seulement avec leur plan trouvé dans un coffre : [Proposition] **Élixir d'ombre** et **Tonique des étoiles**.
 - Principe : surtout des **passifs** ; capacités actives rares (environ 20 % des nœuds). **Légendaires secrets** affichés « ??? ». **Compétences à exclusion** inchangées.
@@ -256,7 +592,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 **[Validé]** La V1 adopte un style médiéval-fantastique semi-réaliste et stylisé, en vue verticale à 90°, avec une forte sensation de volume 3D. La silhouette humaine, les vêtements, les gestes et l’arme permettent de reconnaître les rôles. Les « ronds armés » sont une ancienne convention remplacée. [Charte et références B11 à B22](REFERENCES-VISUELLES.md)
 
 - Les **non-humains ont leur vraie silhouette** (loup, troll pour la brute et le golem de cristal, griffon, oiseau pour les chauves-souris…).
-- [Proposition] Le **héros** garde la cape rouge, sans couronne. Il prend l'arme de sa classe principale, et une seconde s'il développe une deuxième classe.
+- [Proposition] Le **héros** porte la cape carmin dans l’étude actuelle. Les couleurs par classe (C27) restent en discussion. Le costume sans couronne reste proposé. Il prend l'arme de sa classe principale, et une seconde s'il développe une deuxième classe.
 - [Proposition] La proposition de boss à taille humaine, avec couronne, aura et barre de vie nommée, s’apprécie selon la nature de chaque boss et les proportions définies en B14.
 - Les armuriers tiennent un marteau, avec ⚒ au-dessus de la tête.
 
@@ -300,7 +636,7 @@ Les descriptions et coûts de cette section documentent la v12. Pour les compét
 
 ## Questions ouvertes
 - **Zones cachées** [Plus tard] : où les placer sur les bords, et quels boss cachés.
-- **Multijoueur** [Plus tard, piste notée le 27 novembre] : coopération à 2 joueurs en ligne (l'hôte fait tourner le monde, l'ami le rejoint), à envisager seulement quand le jeu solo sera stable ; d'ici là, le jeu en équipe passe par les compagnons (`COMP`, `makeAllies`). Pistes : pas de pause partagée (un dialogue, l'arbre ou l'armurerie ne bloquent que celui qui les ouvre), étoiles et niveaux propres à chacun, ennemis à environ +60 % de PV, sauvegarde de l'hôte inchangée. À trancher : discrétion à deux, focus permanent et limite de deux attaquants, cercle du duel de Varek, partage des coffres, de la réputation et du mode de difficulté (ancienne mention Facile/Difficile remplacée en A10).
+- **Multijoueur** [Plus tard, piste notée le 27 novembre] : coopération à 2 joueurs en ligne (l'hôte fait tourner le monde, l'ami le rejoint), à envisager seulement quand le jeu solo sera stable ; d'ici là, le jeu en équipe passe par les compagnons (`COMP`, `makeAllies`). Pistes : pas de pause partagée (un dialogue, l'arbre ou l'armurerie ne bloquent que celui qui les ouvre), étoiles et niveaux propres à chacun, ennemis à environ +60 % de PV, sauvegarde de l'hôte inchangée. À trancher : discrétion à deux, focus permanent et adaptation du nombre d’attaquants en coopération (voir E71), cercle du duel de Varek, partage des coffres, de la réputation et du mode de difficulté (ancienne mention Facile/Difficile remplacée en A10).
 - Les ennemis doivent-ils réapparaître pour permettre de gagner davantage d’XP ?
 - Les ennemis qui te chassent doivent-ils te suivre dans la zone voisine ?
 - Avec seulement deux sources (Hameau, Bourg-Lanterne), faut-il ajouter une source plus loin (par exemple la cabane de la Côte, ou près de la Caldeira) pour ne pas obliger à de longs allers-retours en fin de partie ?
@@ -333,4 +669,4 @@ La maquette de l’arbre et les prototypes historiques du monde ouvert et de la 
 
 **[Validé]** Le loup, le troll et l’archer servent de profils de travail. L’apparence, les comportements, les capacités et le répertoire d’attaques se règlent séparément. Les fiches créées en modérateur restent des essais jusqu’à leur intégration explicite dans le monde.
 
-**[Proposition]** À Brune, comparer deux loups puis trois : celui de front occupe la cible, les autres cherchent ses flancs et les survivants redistribuent les rôles. Comparer ensuite un troll et un archer près du pont du Gué. Les choix observés et leurs causes se consultent en pause. Le plafond V1 reste de deux attaques ordinaires simultanées. Les seuils, répertoires et pondérations des profils restent expérimentaux.
+**[Proposition]** À Brune, comparer deux loups puis trois : celui de front occupe la cible, les autres cherchent ses flancs et les survivants redistribuent les rôles. Comparer ensuite un troll et un archer près du pont du Gué. Les choix observés et leurs causes se consultent en pause. La version actuelle de l’atelier limite à deux les ennemis ordinaires qui attaquent simultanément. La cible pour les rencontres futures est définie en E71. Les seuils, répertoires et pondérations des profils restent expérimentaux.
