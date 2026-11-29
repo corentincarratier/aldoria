@@ -149,6 +149,8 @@ Les [références artistiques](REFERENCES-VISUELLES.md#b21-galerie-et-référenc
 
 Le [test nº 5](essais/brune-carmine/README.md) compose une scène Godot 3D en Compatibility dans un projet temporaire à partir des sources V1. La V1 reste la source des positions, obstacles, attaques et zones de dégâts. L’adaptateur de la cour convertit les coordonnées du sol V1 sur le plan XZ et partage le lacet, le point de suivi et l’inclinaison entre projection des commandes et rendu. La sauvegarde utilise `user://aldoria_brune_camera_3d.json`. La comparaison des angles relève encore d’un essai du concepteur. Le test utilise une copie des prises de Carmine sans translation horizontale de l’os Root. Le contrôle Playwright échantillonne cette pose juste avant le rendu, y compris au raccord des cycles de marche et de course.
 
+Le [test nº 8](essais/paves-camera/README.md) réutilise la scène caméra et les mécanismes V1 sur un plan pavé prolongé au-delà de la zone de déplacement. Son export démarre à 65° et utilise `user://aldoria_paves_camera.json`. Le dallage utilise un seul matériau et l’ombre de contact évite une passe d’ombres dynamique.
+
 ## Sommaire du code Godot
 
 La [scène de départ](godot/aldoria/jeu.tscn) utilise [jeu.gd](godot/aldoria/jeu.gd) pour charger les régions, assembler l’interface et cadencer la simulation. Pour travailler sur le jeu officiel, pars des modules de [la V1 Godot](godot/aldoria/v1/). Le fichier `aldoria.html` à la racine contient le prototype HTML historique.

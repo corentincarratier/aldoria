@@ -5,6 +5,8 @@ const CARMINE = preload("res://carmine-anime/Carmine-anime.tscn")
 const ECHELLE := 0.01
 const DISTANCE := 19.0
 
+@export var paves_seuls := false
+
 var decor: Node3D
 var camera_3d: Camera3D
 var avatar: Node3D
@@ -16,6 +18,7 @@ var racine := -1
 
 func _ready() -> void:
 	decor = DECOR.new()
+	decor.paves_seuls = paves_seuls
 	add_child(decor)
 	camera_3d = Camera3D.new()
 	camera_3d.projection = Camera3D.PROJECTION_ORTHOGONAL

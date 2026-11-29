@@ -2,7 +2,10 @@
 const orbite = (() => {
   const hauteur = 920;
   const vitesse = 0.006;
-  let lacet = 0, angle = 70, sensibilite = 1;
+  const angleInitial = /*ANGLE_INITIAL*/70;
+  const pavesSeuls = /*PAVES_SEULS*/false;
+  let lacet = 0, angle = angleInitial, sensibilite = 1;
+  let calqueUtilise = false;
   let centre = null, precedentX = null, images = 0;
   const solPeint=new Image();
   solPeint.src='/*SOL_COUR*/';
@@ -50,6 +53,10 @@ const orbite = (() => {
   }
 
   function dessiner(c) {
+    const calqueNecessaire=G.mapOpen||G.skillAim||G.p.chan||G.TG.length||
+      G.Z.length||G.P.length||G.E.length||G.F.length;
+    if(pavesSeuls&&!calqueNecessaire&&!calqueUtilise)return;
+    calqueUtilise=!!calqueNecessaire;
     c.clearRect(0,0,G.vw,G.vh);
     if(G.mapOpen){drawMap(c);return}
     if(!centre)return;
@@ -159,7 +166,7 @@ const orbite = (() => {
   function reglages() {
     return `<details id="camera-options"><summary>Caméra orthographique</summary>
       <fieldset><legend>Inclinaison</legend>
-      ${[90,80,70,60].map(a=>`<label><input type="radio" name="inclinaison" value="${a}" ${angle===a?'checked':''}>${a}°</label>`).join('')}
+      ${(pavesSeuls?[90,80,70,65,60]:[90,80,70,60]).map(a=>`<label><input type="radio" name="inclinaison" value="${a}" ${angle===a?'checked':''}>${a}°</label>`).join('')}
       </fieldset><label>Sensibilité <input aria-label="Sensibilité de rotation" type="range" min=".25" max="2.5" step=".05" value="${sensibilite}"></label>
       <button type="button" id="camera-reset">Réinitialiser la caméra</button>
       <p class="help">Maintiens le clic droit et déplace la souris horizontalement.</p></details>`;
@@ -180,8 +187,8 @@ const orbite = (() => {
     });
     $('#modal').addEventListener('click',e=>{
       if(e.target.id!=='camera-reset')return;
-      lacet=0;angle=70;sensibilite=1;precedentX=null;dessiner(cx);
-      $('#camera-options [value="70"]').checked=true;
+      lacet=0;angle=angleInitial;sensibilite=1;precedentX=null;dessiner(cx);
+      $(`#camera-options [value="${angleInitial}"]`).checked=true;
       $('#camera-options input[type="range"]').value=sensibilite;
     });
   }

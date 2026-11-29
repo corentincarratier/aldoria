@@ -1,9 +1,9 @@
 extends Node3D
 
-const FOURNIL = preload("res://camera-3d/fournil.glb")
-const HALLE = preload("res://camera-3d/halle.glb")
 const SOL = preload("res://camera-3d/cour.webp")
-const HERBE = preload("res://camera-3d/herbe.webp")
+
+var paves_seuls := false
+var ombre: MeshInstance3D
 
 var materiaux: Dictionary = {}
 var occultants: Array[Dictionary] = []
@@ -25,12 +25,16 @@ func _ready() -> void:
 	soleil.rotation_degrees = Vector3(-51, -36, 0)
 	soleil.light_color = Color("#fff0d8")
 	soleil.light_energy = 0.58
-	soleil.shadow_enabled = true
+	soleil.shadow_enabled = not paves_seuls
 	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	soleil.directional_shadow_max_distance = 34.0
 	soleil.directional_shadow_fade_start = 0.83
 	soleil.shadow_blur = 3.0
 	add_child(soleil)
+
+	if paves_seuls:
+		installer_dallage()
+		return
 
 	var plan := PlaneMesh.new()
 	plan.size = Vector2(16, 11)
@@ -41,15 +45,17 @@ func _ready() -> void:
 	var fond := PlaneMesh.new()
 	fond.size = Vector2(70,70)
 	var herbe := surface("#d7cbaf")
-	herbe.albedo_texture = HERBE
+	herbe.albedo_texture = load("res://camera-3d/herbe.webp")
 	herbe.uv1_scale = Vector3(23,23,1)
 	herbe.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	maillage(self,fond,Vector3(8,-.012,5.5),herbe)
 
-	batiment(FOURNIL, Vector3(14.41, -.03, 1.55), .39, 0.0)
-	batiment(HALLE, Vector3(14.88, -.04, 9.94), .38, 0.0)
-	batiment(FOURNIL, Vector3(5.60,-.03,1.26), .25, PI*.5)
-	batiment(FOURNIL, Vector3(2.32,-.03,9.57), .22, -PI*.5)
+	var fournil: PackedScene = load("res://camera-3d/fournil.glb")
+	var halle: PackedScene = load("res://camera-3d/halle.glb")
+	batiment(fournil, Vector3(14.41, -.03, 1.55), .39, 0.0)
+	batiment(halle, Vector3(14.88, -.04, 9.94), .38, 0.0)
+	batiment(fournil, Vector3(5.60,-.03,1.26), .25, PI*.5)
+	batiment(fournil, Vector3(2.32,-.03,9.57), .22, -PI*.5)
 	fontaine(Vector3(1.75, 0, 1.94))
 	for p in [Vector2(190,715),Vector2(490,226),Vector2(1150,140),Vector2(1325,970),
 		Vector2(100,440),Vector2(363,922),Vector2(1362,226),Vector2(1465,868),
@@ -63,6 +69,33 @@ func _ready() -> void:
 		for i in range(4):
 			caillou(self, Vector3(p.x*.01+i*.09,.11,p.y*.01 + sin(i*5.0)*.14),
 				Vector3(.25,.2 + .028*i,.24), ["#697a38","#778949","#838e49","#526330"][i])
+
+func installer_dallage() -> void:
+	# Cinq largeurs de terrain remplissent la vue au-delà des limites jouables.
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(80,55)
+	var pierre := StandardMaterial3D.new()
+	pierre.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pierre.albedo_texture = load("res://camera-3d/paves-miroir.webp")
+	pierre.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	pierre.uv1_scale = Vector3(2.5,2.5,1)
+	maillage(self,plan,Vector3(8,0,5.5),pierre)
+	# Une ombre de contact sur le plan évite une passe d’ombres dynamique.
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(0.13,0.11,0.10,0.42),Color(0.13,0.11,0.10,0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(.5,.5)
+	texture.fill_to = Vector2(.5,0)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = texture
+	var contact := PlaneMesh.new()
+	contact.size = Vector2(.77,.62)
+	ombre = maillage(self,contact,Vector3.ZERO,mat)
+
 
 func surface(teinte: String) -> StandardMaterial3D:
 	if not materiaux.has(teinte):
@@ -184,6 +217,9 @@ func inscrire_occultant(node: Node3D) -> void:
 	occultants.append({"meshs":meshs,"box":bounds,"opacite":1.0,"fondus":[]})
 
 func image(camera: Camera3D, hero: Vector3, dt: float, temps: float) -> void:
+	if ombre:
+		ombre.position = hero + Vector3(.08,.006,.06)
+		return
 	var regard := hero + Vector3.UP*.58
 	var depart := camera.project_ray_origin(camera.unproject_position(regard))
 	for objet in occultants:

@@ -87,7 +87,7 @@ def wash(rng, spacing):
     return np.asarray(image, dtype=np.float32)/255-.5
 
 
-def stonework(material, x, y, rng, brush):
+def stonework(material, x, y, rng, brush, parvis=True):
     """Échantillonner des blocs peints complets, leur chanfrein et leur patine.
 
     Les coordonnées de la carrière sont rapportées à 510 unités. Une assise
@@ -101,7 +101,7 @@ def stonework(material, x, y, rng, brush):
     # À la sortie du parvis commence le chantier rectiligne de la place.
     dx, dy = x-98, (y-99)*1.05
     radial = np.hypot(dx, dy)
-    apron = radial < 84
+    apron = (radial < 84) if parvis else False
     u = np.where(apron, np.arctan2(dy, dx)*77, u)
     v = np.where(apron, radial+82+brush*.46, v)
     rows = [int(v.min())-3]

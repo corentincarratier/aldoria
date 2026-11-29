@@ -7,6 +7,7 @@ const catalogueAteliers = [
   {id:'graphique', label:'Atelier graphique', etudes:[
     {id:'heros-carmin', label:'L’aventurier carmin', url:'../essais/heros-carmin/'},
     {id:'carmine-3d', label:'Carmine — études en 3D', url:'../essais/heros-carmin/nouvelle-generation/'},
-    {id:'brune-bibliotheque', label:'Version test nº 5 — Cour de Brune : caméra 3D rotative', url:'../essais/brune-carmine/'}
+    {id:'brune-bibliotheque', label:'Version test nº 5 — Cour de Brune : caméra 3D rotative', url:'../essais/brune-carmine/'},
+    {id:'paves-camera', label:'Version test nº 8 — Terrain pavé à 65°', url:'../essais/paves-camera/'}
   ]}
 ];
