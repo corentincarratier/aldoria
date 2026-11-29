@@ -1,4 +1,4 @@
-"""Génère les rendus zénithaux V1. Les distances sont en unités du studio carmin."""
+"""Génère les rendus zénithaux de l’atelier. Les distances sont en unités du studio carmin."""
 from pathlib import Path
 
 import numpy as np
@@ -32,7 +32,7 @@ class Surface:
         horizontal = "wrap" if self.periodic else "nearest"
         return gaussian_filter(field, radius * SCALE, mode=("nearest", horizontal))
 
-    def render(self, name, color, height, alpha, relief=1):
+    def render(self, name, color, height, alpha, relief=1, *, version=1):
         dy, dx = np.gradient(self.blur(height, 0.19), 1 / SCALE)
         if self.periodic:
             dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * (SCALE / 2)
@@ -45,11 +45,27 @@ class Surface:
         shade = 0.54 + 0.60 * light - occlusion
         # Prolonge la couleur sous le contour transparent pour le filtrage 2D.
         rgba = np.dstack((np.clip(color * shade[..., None], 0, 255), alpha * 255)).astype(np.uint8)
-        Image.fromarray(rgba).save(OUT / f"{name}-v1.webp", lossless=True, method=6)
+        Image.fromarray(rgba).save(OUT / f"{name}-v{version}.webp", lossless=True, method=6)
 
 
 def rgb(base, variation):
     return np.array(base) + variation[..., None] * np.array([1, 0.85, 0.68])
+
+
+def scatter_pebbles(s, color, height, grit, count, exposure=1):
+    x, y = s.x, s.y
+    for _ in range(count):
+        cx, cy = s.rng.uniform(0, s.width), s.rng.uniform(16, 100)
+        rx = s.rng.uniform(0.42, 1.50) * s.rng.choice([1, 1.55], p=[0.87, 0.13])
+        ry = rx * s.rng.uniform(0.42, 0.94)
+        a = s.rng.uniform(0, np.pi)
+        dx, dy = (x - cx + s.width / 2) % s.width - s.width / 2, y - cy
+        d = np.hypot((dx * np.cos(a) + dy * np.sin(a)) / rx,
+                     (dy * np.cos(a) - dx * np.sin(a)) / ry)
+        pebble = smooth(1.08, 0.34, d + grit * 0.14) * exposure
+        height += (0.16 + rx * 0.30) * pebble
+        tint = np.array(s.rng.choice([[157, 136, 106], [173, 149, 116], [104, 95, 79]]))
+        color += (rgb(tint, 7 * grit) - color) * pebble[..., None]
 
 
 def sentier():
@@ -68,19 +84,38 @@ def sentier():
     tone = 12 * broad + 7 * grain + 4 * grit + 12 * packed - 4 * ruts
     color = rgb([130, 100, 67], tone)
     color += smooth(-4, 13, 12 - edge)[..., None] * np.array([-9, -2, 2])
-    for _ in range(136):
-        cx, cy = s.rng.uniform(0, s.width), s.rng.uniform(16, 100)
-        rx = s.rng.uniform(0.42, 1.50) * s.rng.choice([1, 1.55], p=[0.87, 0.13])
-        ry = rx * s.rng.uniform(0.42, 0.94)
-        a = s.rng.uniform(0, np.pi)
-        dx, dy = (x - cx + s.width / 2) % s.width - s.width / 2, y - cy
-        d = np.hypot((dx * np.cos(a) + dy * np.sin(a)) / rx,
-                     (dy * np.cos(a) - dx * np.sin(a)) / ry)
-        pebble = smooth(1.08, 0.34, d + grit * 0.14)
-        height += (0.16 + rx * 0.30) * pebble
-        tint = np.array(s.rng.choice([[157, 136, 106], [173, 149, 116], [104, 95, 79]]))
-        color += (rgb(tint, 7 * grit) - color) * pebble[..., None]
+    scatter_pebbles(s, color, height, grit, 136)
     s.render("sentier-terre", color, height, alpha)
+
+
+def sentier_v2():
+    s = Surface(176, 116, 729, periodic=True)
+    x, y = s.x, s.y
+    broad, clods, grain, grit = (s.noise(size) for size in (22, 7.4, 2.9, 0.68))
+    angle = x * (2 * np.pi / s.width)
+    center = 57 + 5.3 * np.sin(angle - 0.4) + 2.1 * np.sin(2 * angle + 0.8)
+    offset = y - center
+    # La largeur et la découpe des deux rives varient indépendamment.
+    north = 32 + 4.9 * np.sin(3 * angle + 0.4) + 2.2 * np.cos(6 * angle - 0.3)
+    south = 32 + 6.7 * np.cos(2 * angle - 0.8) + 3.1 * np.sin(5 * angle + 0.6)
+    edge = np.minimum(north + offset, south - offset) + 7.8 * broad + 7.0 * clods + 2.4 * grain
+    alpha = smooth(-4.9, 3.7, edge)
+    compact_width = 19 + 1.6 * np.sin(2 * angle) + 1.5 * broad
+    packed = smooth(-5.8, 6.8, compact_width - abs(offset + 2.7 * broad + 1.5 * clods))
+    # Des irrégularités allongées dans le sens des pas modulent la bande tassée.
+    sweep = s.noise(19) * 0.8 + s.noise(6.1) * 0.2
+    wear = np.exp(-((offset + 3.9 + 2.7 * np.sin(angle * 2 + .7)) / 8.9) ** 2) * packed
+    loose = 1 - packed
+    height = 0.49 * broad + (0.28 * clods + 0.38 * grain + 0.115 * grit) * loose
+    height += 0.065 * grain * packed + 0.037 * grit * packed - 0.63 * packed - 0.28 * wear
+    height += 0.76 * smooth(-2, 12, edge)
+    shoulder = rgb([125, 95, 66], 11 * broad + 13 * clods + 9 * grain + 5 * grit)
+    worn = rgb([151, 116, 81], 9 * broad + 5 * sweep + 3.2 * grain + 2 * grit + 6 * wear)
+    color = shoulder * loose[..., None] + worn * packed[..., None]
+    crumble = smooth(2, -5, edge) * smooth(-0.6, 0.65, clods)
+    color += crumble[..., None] * np.array([-8, -4, 1])
+    scatter_pebbles(s, color, height, grit, 170, 0.19 + 0.81 * loose)
+    s.render("sentier-terre", color, height, alpha, version=2)
 
 
 def paves():
@@ -176,5 +211,6 @@ def toiture():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     sentier()
+    sentier_v2()
     paves()
     toiture()

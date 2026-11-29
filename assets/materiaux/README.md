@@ -1,6 +1,6 @@
 # Matériaux d’Aldoria · Études V1
 
-Le [catalogue](catalogue.json) est la source des fiches de l’[atelier](../../essais/materiaux/). L’identifiant du matériau reste stable. Une révision ajoute une entrée numérotée dans `versions` et un nouveau fichier de texture. Une validation explicite s’applique à une seule version. Les trois études V1 portent le statut « Non validé ».
+Le [catalogue](catalogue.json) est la source des fiches de l’[atelier](../../essais/materiaux/). L’identifiant du matériau reste stable. Une révision ajoute une entrée numérotée dans `versions` et un nouveau fichier de texture. Une validation explicite s’applique à une seule version. Les trois études V1 et le sentier V2 portent le statut « Non validé ».
 
 Chaque version décrit son **apparence** et son emprise en unités du studio carmin. Les champs **propriétés physiques** et **états temporaires** appartiennent au matériau et sont encore vides. Cette séparation suit [H121](../../decisions-conception.md#h121-bibliothèque-de-matériaux-et-environnement) et laisse au monde et aux sorts des identifiants communs lorsqu’ils exploiteront ces données.
 
@@ -9,6 +9,7 @@ Chaque version décrit son **apparence** et son emprise en unités du studio car
 Avec Python 3 et les paquets NumPy, SciPy et Pillow, lancer depuis le dépôt `python3 assets/materiaux/sources/generer.py`. Utiliser les mêmes graines pour retoucher la composition V1 et changer le suffixe de sortie pour une nouvelle version. Le script reconstruit les couleurs, les hauteurs et le masque avant de calculer l’ombre locale et la lumière diffuse de nord-ouest. Les scènes utilisent une projection verticale à 90°.
 
 - **Sentier de terre.** Une bande compacte atténue le grain et le relief. Les nuances et les bords suivent des champs de bruit à plusieurs échelles. Les cailloux émergent du champ de hauteur. Les champs sont périodiques sur la longueur.
+- **Sentier V2.** La bande plus lisse, légèrement en creux et plus claire, a moins de cailloux. Les deux rives varient indépendamment et concentrent les mottes. L’emprise et le raccord longitudinal sont les mêmes qu’en V1.
 - **Route pavée.** Des cellules de Voronoï déformées donnent à chaque pierre un contour, un biseau, une pente et une teinte. Des empreintes irrégulières creusent certains pavés. La distribution des centres et le relief se raccordent dans le sens de la route.
 - **Pan de toiture.** Les tuiles sont profilées et composées de l’égout vers le haut du pan. Les ombres courtes et le bord inférieur épaissi font lire le recouvrement. Le pan est une pièce isolée.
 

@@ -19,6 +19,11 @@
         "description": "La terre brun ocre se tasse sur la bande de passage. Des cailloux affleurent parmi les grains, et les bordures s’effilochent sur le terrain.",
         "references": ["carmin", "AI8", "TE8"],
         "apparence": {"texture": "textures/sentier-terre-v1.webp", "dimensions": [176, 116], "repetition": "horizontale", "eclairage": "nord-ouest précalculé"}
+      }, {
+        "numero": 2, "statut": "Non validé",
+        "description": "Un ruban ocre plus lisse et légèrement creusé suit les pas. Les cailloux et les mottes se concentrent sur les bords, avec des avancées et des retraits différents de chaque côté.",
+        "references": ["carmin", "AI8", "TE8"],
+        "apparence": {"texture": "textures/sentier-terre-v2.webp", "dimensions": [176, 116], "repetition": "horizontale", "eclairage": "nord-ouest précalculé"}
       }]
     },
     {

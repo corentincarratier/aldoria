@@ -85,31 +85,31 @@ function preview(material, appearance, scale, mode, repeat) {
   }
   field.append(strip);
   figure.append(field);
-  if (mode === 'stage') {
-    figure.tabIndex = 0;
-    figure.setAttribute('aria-label', `${material.nom} · ${label}`);
-  }
+  if (mode === 'stage') figure.tabIndex = 0;
   return figure;
 }
 
-function card(material, version, catalogue, comparison) {
+function card(material, version, catalogue, mode) {
   const {apparence: appearance, statut, numero, description, references} = version;
   const category = catalogue.categories.find(item => item.id === material.categorie);
   const article = element('article', '', 'sample');
   const header = element('header');
   const label = element('div');
   const title = element('h3');
-  if (comparison) title.append(link(material.nom, `?matiere=${material.id}`));
-  else title.textContent = material.nom;
-  label.append(title, element('p', `${category.nom} · V${numero} · ${appearance.dimensions.join(' × ')} u`, 'metadata'));
+  if (mode === 'board') title.append(link(material.nom, `?matiere=${material.id}`));
+  else title.textContent = mode === 'versions' ? `Version ${numero}` : material.nom;
+  const identity = mode === 'versions' ? category.nom : `${category.nom} · V${numero}`;
+  label.append(title, element('p', `${identity} · ${appearance.dimensions.join(' × ')} u`, 'metadata'));
   header.append(label, element('span', statut, 'status'));
   article.append(header);
-  if (comparison) {
+  if (mode === 'board') {
     article.append(preview(material, appearance, 2, 'large', false));
     article.append(preview(material, appearance, 1, 'game', false));
   } else {
-    article.append(preview(material, appearance, Number(zoom.value), 'stage',
-      Boolean(appearance.repetition && repeatToggle.checked)));
+    const stage = preview(material, appearance, Number(zoom.value), 'stage',
+      Boolean(appearance.repetition && repeatToggle.checked));
+    stage.setAttribute('aria-label', `${material.nom}, V${numero} · ${stage.querySelector('figcaption').textContent}`);
+    article.append(stage);
   }
   const footer = element('footer');
   const sources = element('p', 'Références ', 'references');
@@ -144,31 +144,39 @@ async function start() {
   const catalogue = await read(new URL('catalogue.json', directory), 'json');
   const params = new URLSearchParams(location.search);
   const selection = catalogue.materiaux.find(item => item.id === params.get('matiere'));
-  const comparison = !selection;
+  const overview = !selection;
   const availableBackdrops = backgrounds.filter(([name]) => ['Vert naturel', 'Gris clair', 'Anthracite', 'Beige', 'Bleu ardoise'].includes(name));
   for (const [name, color] of availableBackdrops) background.add(new Option(name, color));
   background.value = availableBackdrops.find(([name]) => name === 'Vert naturel')[1];
   background.onchange = () => studies.style.setProperty('--backdrop', background.value);
   background.onchange();
   makeNavigation(catalogue, selection);
-  studies.classList.toggle('comparison', comparison);
+  studies.classList.toggle('comparison', overview);
   if (selection) {
-    if (['1', '2', '4'].includes(params.get('zoom'))) zoom.value = params.get('zoom');
+    const canCompare = selection.versions.length > 1;
+    const requested = selection.versions.find(version => String(version.numero) === params.get('version'));
+    const compareFirst = canCompare && !requested;
+    const initialZoom = params.get('zoom');
+    zoom.value = ['1', '2', '4'].includes(initialZoom) ? initialZoom : compareFirst ? '1' : '2';
     byId('titre-vue').textContent = selection.nom;
     byId('zoom-control').hidden = false;
-    byId('version-control').hidden = selection.versions.length < 2;
+    byId('version-control').hidden = !canCompare;
+    if (canCompare) versionChoice.add(new Option('Côte à côte', 'compare'));
     for (const version of selection.versions) versionChoice.add(new Option(`V${version.numero}`, version.numero));
-    versionChoice.value = selection.versions.find(v => String(v.numero) === params.get('version'))?.numero
-      ?? selection.versions.at(-1).numero;
+    versionChoice.value = compareFirst ? 'compare' : (requested ?? selection.versions.at(-1)).numero;
   }
   function render() {
-    if (comparison) {
+    const paired = versionChoice.value === 'compare';
+    studies.classList.toggle('versions', paired);
+    if (overview) {
       studies.replaceChildren(...catalogue.materiaux.map(material =>
-        card(material, material.versions.at(-1), catalogue, true)));
+        card(material, material.versions.at(-1), catalogue, 'board')));
     } else {
-      const version = selection.versions.find(item => String(item.numero) === versionChoice.value);
-      byId('repeat-control').hidden = !version.apparence.repetition;
-      studies.replaceChildren(card(selection, version, catalogue, false));
+      const versions = paired ? selection.versions :
+        selection.versions.filter(item => String(item.numero) === versionChoice.value);
+      byId('repeat-control').hidden = !versions.some(version => version.apparence.repetition);
+      studies.replaceChildren(...versions.map(version =>
+        card(selection, version, catalogue, paired ? 'versions' : 'detail')));
     }
     studies.setAttribute('aria-busy', 'false');
     drawHeroes();
