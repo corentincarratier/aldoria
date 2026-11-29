@@ -1,5 +1,16 @@
 # L’aventurier carmin
 
+## Études du héros en volume
+
+Dans le [lecteur du héros](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#etudes), **Avant / après** lance les deux prises sur une horloge commune. La plus courte conserve sa pose d’arrivée. Le comparatif des roulades parcourt ainsi 44 unités de chaque côté, et la nouvelle prise achève son redressement à 0,58 s. Pour les sorts et les contrôles ajoutés, la légende de gauche identifie le lancer ou l’impact générique qui existait dans le studio. Le réglage **Comparer les fonds** rejoue une pose identique sur neuf couleurs.
+
+Le pli ivoire est une finition du patron court. Les deux bandes du revers suivent les triangles de l’étoffe depuis la couture en nuque. La [planche du col](apercus/pli-ivoire.webp) isole cette finition sur le costume précédent. Le lecteur permet ensuite de l’essayer avec le visage approfondi et les études de matières. Les fermaux et les teintures utilisent les pièces du même corps. La classe et la couleur sont des choix de présentation.
+
+Le geste en volume se compose autour de la locomotion. Les pas conservent leurs cibles dans le monde. Les prises d’arme utilisent les poignets du squelette et l’arc reçoit une tension de 0 à 1. La cadence d’étude s’applique aux cycles de marche ou de course. Les six lanceurs ont chacun une partition de poses et peuvent se jouer sur place, en marchant ou en courant. Une couche d’impact agit sur la pose en cours. Le recul, la projection, le gel et l’effondrement disposent de leur propre trajectoire. Leurs repères temporels servent à la présentation dans cet atelier.
+
+Pour retrouver une pose, les liens reconnaissent `etude=1`, `animation`, `col=plie`, `duo=1`, `t` (secondes), `zoom`, `rate`, `face` et `travel` (degrés), `style`, `charge` (0–100), `pace`, `gait` et `impact`. Au repos ou en course, `weapon` accepte aussi les dagues et le bâton. [Matières](../../assets/heros-carmin/materiaux.js) · [Mouvements équipés](../../assets/heros-carmin/gestes-armes.js) · [Gestes du lanceur et réactions](../../assets/heros-carmin/etudes-gestes.js)
+
+
 Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à ×4, cape et ombre visibles. **Zoom ×1 · Jeu** reprend l’échelle de la V1 pour les dimensions de la fenêtre. [Ouvrir l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site)
 
 ## Script de la cape en mouvement

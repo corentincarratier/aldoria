@@ -232,6 +232,8 @@ function clearBody(p,i,state,relief,center,right,behind,up) {
       if(shift>0)for(let k=0;k<3;k++)p[k]+=shift*behind[k];
     } else clearPlane(p,back);
   }
+  if(!yoke&&relief.headBack)relief.headBack(p);
+  if(relief.arms)relief.arms(p);
   if(relief.sidePlane)clearSide(p,relief.sidePlane);
   if(p[2]<.22) {
     p[2]=.22;
@@ -377,7 +379,28 @@ export function stepDrape(state,body,dt) {
   return state;
 }
 
-export function drapeFaces(state,face,{yokeOnly=false}={}) {
+// Le biais descend davantage au milieu du dos. Chaque bande reste sur les deux
+// triangles du patron, même lorsque la course plisse leur diagonale commune.
+function foldedEdge(tri,a,b,c,d,col,leftColor,rightColor) {
+  const drop=side=>.15+.52*(1-Math.abs(side));
+  const mix=(p,q,t)=>p.map((v,k)=>v+(q[k]-v)*t);
+  function edge(fraction) {
+    const left=fraction*drop(SELVAGE[col]),right=fraction*drop(SELVAGE[col+1]);
+    return [mix(a,c,left),mix(b,c,right/(1+right-left)),mix(b,d,right)];
+  }
+  function strip([l,m,r],[ll,mm,rr],first,second) {
+    if(l!==m)tri(l,m,ll,first);
+    if(ll!==mm)tri(m,mm,ll,first);
+    if(m!==r)tri(m,r,mm,second);
+    if(mm!==rr)tri(r,rr,mm,second);
+  }
+  const lip=edge(.72),underside=edge(1);
+  strip([a,b,b],lip,'#e6d5b9','#e6d5b9');
+  strip(lip,underside,'#af997e','#af997e');
+  strip(underside,[c,c,d],leftColor,rightColor);
+}
+
+export function drapeFaces(state,face,{yokeOnly=false,foldedCollar=false}={}) {
   const points=state.points;
   if(!points.length) return;
   const tri=(a,b,c,color)=>face(a,b,c,color,'cape');
@@ -387,18 +410,20 @@ export function drapeFaces(state,face,{yokeOnly=false}={}) {
   for(let r=0;r<YOKE_RADIUS.length-1;r++)for(let col=0;col<YOKE_WIDTH-1;col++) {
     const i=r*YOKE_WIDTH+col;
     const a=points[i],b=points[i+1],c=points[i+YOKE_WIDTH],d=points[i+YOKE_WIDTH+1];
-    const color=carmin[r][Math.min(4,Math.floor(col*5/(YOKE_WIDTH-1)))];
+    const color=foldedCollar?['#b09a81','#c6b29a','#e4d1b3'][r]:carmin[r][Math.min(4,Math.floor(col*5/(YOKE_WIDTH-1)))];
     tri(a,b,c,color);tri(b,d,c,color);
   }
-  for(const [a,b,c] of bridge)tri(points[a],points[b],points[c],'#983c4f');
+  for(const [a,b,c] of bridge)tri(points[a],points[b],points[c],foldedCollar?'#d9c5a5':'#983c4f');
   if(yokeOnly)return;
   for(let row=0;row<ROW.length-1;row++) {
     for(let col=0;col<WIDTH-1;col++) {
       const i=BACK+row*WIDTH+col;
       const a=points[i],b=points[i+1],c=points[i+WIDTH],d=points[i+WIDTH+1];
       const outside=row===0 ? ['#94394b','#b54d59','#cc6269','#b04b56','#a44252','#993f51','#873749'][col] : PANELS[col];
-      tri(a,b,c,crossZ(a,b,c)<0 ? LINING[col] : outside);
-      tri(b,d,c,crossZ(b,d,c)<0 ? LINING[col] : outside);
+      const leftColor=crossZ(a,b,c)<0?LINING[col]:outside;
+      const rightColor=crossZ(b,d,c)<0?LINING[col]:outside;
+      if(foldedCollar&&row===0)foldedEdge(tri,a,b,c,d,col,leftColor,rightColor);
+      else {tri(a,b,c,leftColor);tri(b,d,c,rightColor);}
       // Chaque point de broderie appartient à un triangle du tissu et suit son pli.
       const at=(s,t)=>{
           const p=s+t<=1

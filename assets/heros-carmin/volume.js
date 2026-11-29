@@ -1,5 +1,7 @@
 // Projection orthographique du maillage habillé et projection oblique du même maillage au sol.
-import {presentationBody,weaponClips} from './gestes-armes.js';
+import {weaponClips} from './gestes-armes.js';
+import {studyBody} from './etudes-gestes.js';
+import {capeMaterial} from './materiaux.js';
 import {accessoryFaces} from './accessoires.js';
 import {createDrape,stepDrape,drapeFaces} from './drape.js';
 import {costumeFaces} from './costume-volume.js';
@@ -12,16 +14,16 @@ function rgb(hex) {
   }
   return tint.get(hex);
 }
-function history(id,travel,weapon) {
+function history(id,travel,weapon,pose) {
   let tick=id==='walk'||id==='run'||weaponClips[id]?.moving?-60:0;
   const cloth=createDrape(),frames=[];
-  stepDrape(cloth,presentationBody(id,tick/HZ,travel,weapon),0);
+  stepDrape(cloth,studyBody(id,tick/HZ,travel,weapon,pose),0);
   const save=()=>{if(tick>=0)frames[tick]=cloth.points.map(p=>p.slice());};
   save();
   return n=>{
     while(tick<n) {
       tick++;
-      stepDrape(cloth,presentationBody(id,tick/HZ,travel,weapon),1/HZ);
+      stepDrape(cloth,studyBody(id,tick/HZ,travel,weapon,pose),1/HZ);
       save();
     }
     return {points:frames[n]};
@@ -33,22 +35,26 @@ export function makeVolumeRenderer(parts) {
   const histories=new Map();
   let image,depth;
   function render(ctx,{id='idle',time=0,x=0,y=0,scale=1,face=0,travel=0,cape=true,shadow=true,
-    centered=false, inspect=false, measure=false, only=null,weapon='none'}={}) {
-    const tick=Math.round(Math.max(0,time)*HZ), key=id+'/'+travel+'/'+weapon;
+    centered=false, inspect=false, measure=false, only=null,weapon='none',foldedCollar=false,refined=false,
+    pace=1,charge=1,aim,style='fighter',impact='',impactAt,impactTime,gait}={}) {
+    const pose={refined,pace,charge,aim,impact,impactAt,impactTime,gait};
+    const tick=Math.round(Math.max(0,time)*HZ);
+    const key=JSON.stringify([id,travel,weapon,refined,pace,charge,aim,impact,impactAt,impactTime,gait]);
     if(!histories.has(key)) {
       if(histories.size>=6)histories.delete(histories.keys().next().value);
-      histories.set(key,history(id,travel,weapon));
+      histories.set(key,history(id,travel,weapon,pose));
     }
-    const cloth=histories.get(key)(tick), body=presentationBody(id,tick/HZ,travel,weapon);
+    const cloth=histories.get(key)(tick), body=studyBody(id,tick/HZ,travel,weapon,pose);
     const co=Math.cos(face),si=Math.sin(face), root=body.root;
     const orient=p=>[(p[0]-root[0])*co-(p[1]-root[1])*si,(p[0]-root[0])*si+(p[1]-root[1])*co,p[2]];
     const faces=[];
     function collect(a,b,c,color,part,uv) {
       if(!only||only.includes(part))faces.push({a:orient(a),b:orient(b),c:orient(c),color:rgb(color),part,uv});
     }
-    costumeFaces(body,collect);
+    const wardrobe={refined,style};
+    costumeFaces(body,collect,wardrobe);
     if(body.prop)accessoryFaces(body,collect);
-    if(cape)drapeFaces(cloth,collect);
+    if(cape)drapeFaces(cloth,(a,b,c,color,part)=>collect(a,b,c,capeMaterial(color,wardrobe),part),{foldedCollar});
     const res=Math.min(12,Math.max(2,scale*1.35));
     const projectShadow=p=>[p[0]+p[2]*.14,p[1]+p[2]*.63,0];
     let x0=0,y0=0,x1=0,y1=0;

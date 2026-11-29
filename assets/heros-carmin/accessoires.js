@@ -134,11 +134,53 @@ function arrow(prop,face) {
   }
   quad(face,p(.42,0,.20),p(.83,0,1.01),p(3.81,0,.79),p(4.87,0,.16),'#ceb1a0','fleche');
 }
+// Les proportions, l’acier courbe et le bois fourchu reprennent les accessoires
+// du patron en pièces. Leur origine reste le milieu de la paume.
+function dagger(p,face,part) {
+  band(p,face,part,-2.48,2.65,.88,.82,wrap);
+  band(p,face,part,-2.82,-2.28,1.04,.86,brass);
+  const guard=[[-3,3.24,.34],[-1.35,2.9,.46],[0,2.97,.54],[1.58,3.23,.45],[2.95,3.85,.28]]
+    .map(([u,s,w])=>lateralRing(p,s,u,w,.42));
+  for(let i=1;i<guard.length;i++)join(face,part,guard[i-1],guard[i],brass);
+  const sections=[[3.15,-.06,1.50,.47],[6.4,-.22,1.56,.50],[10.2,.02,1.03,.32],
+    [12.3,.65,.51,.18]].map(([s,u,w,h])=>[p(s,u-w),p(s,u,h),p(s,u+w),p(s,u,-h)]);
+  for(let i=1;i<sections.length;i++)join(face,part,sections[i-1],sections[i],steel);
+  const last=sections.at(-1);
+  for(let j=0;j<4;j++)face(last[j],last[(j+1)%4],p(13.8,1.44),steel[j],part);
+}
+function staff(p,face) {
+  const part='baton',timber=['#a7835b','#876347','#593e32','#95704d'];
+  const ring=(s,u,w,h)=>[p(s,u-w),p(s,u,h),p(s,u+w),p(s,u,-h)];
+  const sections=[[-14.2,-.55,.71,.73],[-7.9,-.31,.89,.92],[0,0,.93,.94],
+    [7.4,-.10,1.05,1],[14.1,.19,.9,.94],[20.8,-.33,1.07,.94],[23.0,-.29,1.31,1.05]]
+    .map(row=>ring(...row));
+  cap(face,part,sections[0],timber[2]);
+  for(let i=1;i<sections.length;i++)join(face,part,sections[i-1],sections[i],timber);
+  const crown=sections.at(-1);
+  for(const side of [-1,1]) {
+    const middle=ring(24.9,side*1.62,1.0,.9),end=ring(side<0?28.1:26.6,side*2.55,.43,.49);
+    join(face,part,crown,middle,timber);join(face,part,middle,end,timber);cap(face,part,end,timber[0]);
+  }
+  band(p,face,part,18.4,19.0,1.25,1.06,brass);
+  band(p,face,part,-2.4,2.2,1.08,.98,wrap);
+  const gem=['#94b8b2','#628a89','#435f68','#74999b'];
+  const bead=ring(25.4,.05,1.45,1.35);
+  for(let i=0;i<4;i++){
+    face(bead[i],bead[(i+1)%4],p(27.4,.04),gem[i],part);
+    face(bead[(i+1)%4],bead[i],p(23.4,0),gem[(i+1)%4],part);
+  }
+}
+
 export function accessoryFaces(body,face) {
   const prop=body.prop;
   if(!prop)return;
   const p=at(prop.grip,prop.axis,prop.span);
   if(prop.kind==='sword')sword(p,face);
+  if(prop.kind==='daggers') {
+    dagger(p,face,'dagueD');
+    dagger(at(prop.other.grip,prop.other.axis,prop.other.span),face,'dagueG');
+  }
+  if(prop.kind==='staff')staff(p,face);
   if(prop.kind==='bow') {
     bow(prop,p,face);
     arrow(prop,face);
