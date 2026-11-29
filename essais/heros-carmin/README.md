@@ -6,9 +6,28 @@ Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à �
 
 **Repos et marche.** Garde la main d’épée près de la cuisse. Relève un peu la pointe pour laisser voir davantage d’acier depuis la caméra du jeu. Raccorde ce port détendu à la montée du grand slash et à la descente qui suit son retour haut.
 
-**Départ et course.** Garde la couture de nuque et prolonge-la sur le cuir de l’épaule gauche et le lin de l’épaule droite. Dans la foulée, chaque épaule emporte son bord de cape au moment précis où elle avance ou recule. Le haut du dos reçoit cette traction. Le pli gagne ensuite le milieu de l’étoffe, puis l’ourlet. Au repos, laisse frémir le bord libre. [Suivre les épaules en course](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=run&weapon=sword&face=0&zoom=4&rate=0.5#lecteur)
+**Départ et course.** Ouvre le col de chaque côté de la nuque, juste sous les cheveux. Donne de la largeur aux premiers plis sur le haut du dos. Laisse la manche glisser sous l’étoffe quand une épaule avance. L’ourlet reçoit l’impulsion après le haut du pan. [Voir l’attache au repos](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=idle&face=0&zoom=4&t=0#lecteur) · [Adapter le patron à un autre porteur](guide-capes.html)
 
 **Demi-tour et freinage.** Garde les attaches sur le costume. Le bord extérieur poursuit sa course pendant que le bord intérieur se replie. Quand les bottes s’arrêtent, laisse l’ourlet dépasser le corps, revenir et se poser sur le dos. Montre le trajet entier à caméra fixe et à taille de jeu, puis rejoue-le agrandi à mi-vitesse. [Voir le film et le trajet dans l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#cape-vive)
+
+## Adapter le patron
+
+Le [guide de confection](guide-capes.html) présente la coupe, les sources et les gestes qui servent à la vérifier. Dans le code, créer un état de tissu par instance du personnage. `createDrape()` utilise les mesures du héros. Un autre porteur fournit ses dimensions, exprimées dans le repère local du haut du dos, et sa fonction de contact.
+
+| Mesure du patron | Héros | Gabarit large de l’essai |
+| --- | ---: | ---: |
+| Demi-angle de l’attache arrière, `neckArcDegrees` | 84° | 60° |
+| Largeur entre les extrémités de l’attache, `neckWidth` | 7,10 | 8,10 |
+| Profondeur postérieure du col, `neckDepth` | 3,00 | 4,00 |
+| Hauteur du col, `neckHeight` | 2,15 | 3,00 |
+| Largeur du haut du pan, `upperWidth` | 15,80 | 26,00 |
+| Largeur nominale de l’ourlet, `hemWidth` | 17,50 | 21,00 |
+| Longueur libre, `length` | 23,50 | 32,00 |
+| Profondeur du dos, `backDepth` | 5,30 | 6,00 |
+
+Pour un autre personnage, définir son relief dans `contacts(pose)`. La fonction `upperHeight(x, y)` donne la hauteur locale de la surface porteuse sous le col. La fonction `backClearance(side, u)` indique l’espace occupé par le dos selon la position latérale et la distance vers l’ourlet. Le champ facultatif `rearDepth(x, z)` décrit le relief d’une bosse ou d’un baudrier au dos. Une armure peut ajouter des plans de contact. La pose fournit l’origine et l’orientation du haut du dos via `point(x, y, z)`, avec l’axe Y dirigé vers l’arrière et Z vers le haut. Le mouvement du porteur fournit l’horloge, la position, la vitesse et la phase de locomotion.
+
+Initialiser le tissu avec la pose de départ et un pas nul. Puis appeler `stepDrape(tissu, pose, 1 / 120)` à chaque pas de simulation. `drapeFaces(tissu, dessinerTriangle)` émet les faces colorées dans le monde. Les dimensions changent la coupe et les longueurs de repos des mailles. Le second gabarit exerce le même calcul sur un buste de confection animé, dépourvu de bras. [Exemple complet et contrôles](verifier-volume.mjs) · [Solveur et patron](../../assets/heros-carmin/drape.js)
 
 ## Repos équipés et grand slash
 

@@ -2,6 +2,7 @@
 const TAU = Math.PI * 2;
 const linen = '#cabc9f', linenDark = '#a29682', leather = '#895d45';
 const hide = '#694738', umber = '#493735', brass = '#c5a36b';
+const neckRim=[2.15,3.65,3.0];
 const skin = '#c6906d', skinLight = '#deae85', hair = '#4f3934';
 
 function mesh(part) {
@@ -74,7 +75,7 @@ function bodyMesh() {
   for(let i=1;i<strap.length;i++) patch(m,[...strap[i-1],strap[i][1],strap[i][0]],'#80553f');
   patch(m,[[6.89,-2.05,1.02],[8.62,-1.55,.66],[8.65,-.87,.80],[6.9,-1.32,1.18]],brass);
   // Les deux lèvres de l'encolure encadrent le cou sous les cheveux.
-  loft(m,[[.65,4.7,3.8],[1.6,4.18,3.47],[2.15,3.65,3.0]],['#79344a','#a04350'],12);
+  loft(m,[[.65,4.7,3.8],[1.6,4.18,3.47],neckRim],['#79344a','#a04350'],12);
   loft(m,[[1.5,3.08,2.86],[4.2,3.04,2.98]],['#b67d60']);
   return m;
 }
@@ -315,51 +316,81 @@ export const pauldronBackPlane=tangentToArmor([.43,.89,-.19]);
 export const pauldronCollarPlane=tangentToArmor([.49,.40,.78]);
 // Hauteur du plastron et du baudrier sous le biais. Les triangles supérieurs
 // sont indexés dans le patron, puis consultés dans le repère actuel du thorax.
-const chestBins=new Map();
-const chestCell=(x,y)=>Math.floor(x)+32*Math.floor(y);
-for(const [a,b,c] of chest.faces) {
-  const p=chest.points[a],q=chest.points[b],r=chest.points[c];
-  const n=cross(sub(q,p),sub(r,p));
-  if(n[2]<=1e-6||Math.max(p[2],q[2],r[2])<-.5)continue;
-  const facet={p,q,r,n};
-  for(let y=Math.floor(Math.min(p[1],q[1],r[1]));y<=Math.floor(Math.max(p[1],q[1],r[1]));y++)
-    for(let x=Math.floor(Math.min(p[0],q[0],r[0]));x<=Math.floor(Math.max(p[0],q[0],r[0]));x++) {
-      const key=chestCell(x,y);
-      if(!chestBins.has(key))chestBins.set(key,[]);
-      chestBins.get(key).push(facet);
-    }
-}
-const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
-export function upperTorsoHeight(x,y) {
-  const faces=chestBins.get(chestCell(x,y));
-  let height=-Infinity;
-  if(faces)for(const {p,q,r,n} of faces) {
-    if(edge(p,q,x,y)<-1e-6||edge(q,r,x,y)<-1e-6||edge(r,p,x,y)<-1e-6)continue;
-    height=Math.max(height,p[2]-((x-p[0])*n[0]+(y-p[1])*n[1])/n[2]);
+function surfaceHeight(piece,axisU,axisV,heightAxis) {
+  const bins=new Map(),key=(u,v)=>Math.floor(u)+64*Math.floor(v);
+  for(const [a,b,c,color] of piece.faces) {
+    if(color==='#b67d60')continue; // Le cou est protégé par le contour de l'encolure.
+    const [p,q,r]=[a,b,c].map(i=>piece.points[i]);
+    const n=cross(sub(q,p),sub(r,p));
+    if(n[heightAxis]<=1e-6)continue;
+    const facet={p,q,r,n};
+    for(let v=Math.floor(Math.min(p[axisV],q[axisV],r[axisV]));v<=Math.floor(Math.max(p[axisV],q[axisV],r[axisV]));v++)
+      for(let u=Math.floor(Math.min(p[axisU],q[axisU],r[axisU]));u<=Math.floor(Math.max(p[axisU],q[axisU],r[axisU]));u++) {
+        const cell=key(u,v);
+        if(!bins.has(cell))bins.set(cell,[]);
+        bins.get(cell).push(facet);
+      }
   }
-  return height;
+  const edge=(a,b,u,v)=>(b[axisU]-a[axisU])*(v-a[axisV])-(b[axisV]-a[axisV])*(u-a[axisU]);
+  return (u,v)=>{
+    const faces=bins.get(key(u,v));
+    let height=-Infinity;
+    if(faces)for(const {p,q,r,n} of faces) {
+      if(edge(p,q,u,v)<-1e-6||edge(q,r,u,v)<-1e-6||edge(r,p,u,v)<-1e-6)continue;
+      height=Math.max(height,p[heightAxis]-((u-p[axisU])*n[axisU]+(v-p[axisV])*n[axisV])/n[heightAxis]);
+    }
+    return height;
+  };
 }
-// Le fil parcourt quatre arêtes consécutives de chaque pièce dessinée. La
-// coque suit le thorax et la calotte droite suit le véritable os de la manche.
-const shellStitches=[11,0,1,2,3].map(i=>armor.points[6*12+i]);
-const linenStitches=[2,1,0,7,6].map(i=>limbs[1].sleeve.points[7*8+i]);
-export function shoulderSeams(body) {
-  const {right,front}=torsoAxes(body),sleeve=rightSleevePoint(body,right,front);
-  return {left:shellStitches.map(v=>body.point(...v)),right:linenStitches.map(v=>sleeve(...v))};
+export const upperTorsoHeight=surfaceHeight(chest,0,1,2);
+const backSurface=surfaceHeight(chest,2,0,1),beltSurface=surfaceHeight(pelvis,2,0,1);
+export function neckArc(degrees) {
+  const step=degrees/30,segment=Math.floor(step),blend=step-segment;
+  const a=segment*Math.PI/6,b=a+Math.PI/6;
+  return [Math.sin(a)*(1-blend)+Math.sin(b)*blend,Math.cos(a)*(1-blend)+Math.cos(b)*blend];
 }
-// Chaque segment est une arête d'appui de la coque. Un plan traversant
-// cette arête sépare le tissu de la coque et du losange forgé à l'avant.
-const stitchPlanes=shellStitches.slice(1).map((end,i)=>{
-  const start=shellStitches[i],[x,y]=sub(end,start);
-  const normal=unit([y,-x,1.3*Math.hypot(x,y)]);
-  return {normal,start};
+// Seule la lèvre postérieure de l'encolure porte le vêtement.
+export const carminNape=Object.freeze({
+  neckArcDegrees:84,neckWidth:2*neckRim[1]*neckArc(84)[0],neckDepth:neckRim[2],neckHeight:neckRim[0]
 });
-export function pauldronSeamPlanes(body) {
-  const origin=body.point(0,0,0);
-  return stitchPlanes.map(({normal,start})=>{
-    const axis=sub(body.point(...normal),origin);
-    return {normal:axis,offset:dot(body.point(...start),axis)};
-  });
+// Le lin constitue un obstacle convexe qui passe librement sous le tissu.
+// Son plan d'appui glisse entre la face interne et le revers selon la foulée.
+function beltContact(body) {
+  const center=body.hipPoint(0,0,0);
+  const [right,behind,up]=[[1,0,0],[0,1,0],[0,0,1]].map(v=>sub(body.hipPoint(...v),center));
+  // La trame passe par-dessus le biseau arrière de la ceinture. Ce plan
+  // oblique commun empêche une maille tendue de traverser son angle supérieur.
+  const slope=1.9,n=behind.map((v,j)=>v+slope*up[j]),squared=dot(n,n);
+  return p=>{
+    const h=sub(p,center),x=dot(h,right),z=dot(h,up);
+    if(Math.abs(x)>=9||z<=-3||z>=6)return;
+    const support=beltSurface(2.42,x*.90)+.70+slope*2.74;
+    const gap=support-dot(h,n);
+    if(gap<=0)return;
+    for(let j=0;j<3;j++)p[j]+=n[j]*gap/squared;
+    if(p[2]<.22) {
+      const height=.22-p[2],slide=-n[2]*height/Math.max(.14,n[0]**2+n[1]**2);
+      p[0]+=n[0]*slide;p[1]+=n[1]*slide;p[2]=.22;
+    }
+  };
+}
+export function carminCapeContacts(body) {
+  const {right,front}=torsoAxes(body),arm=body.arms[1];
+  const sleeve=rightSleevePoint(body,right,front);
+  const towards=dot(sub(arm.joint,arm.base),front);
+  const local=unit([-.89,Math.max(.18,Math.min(.87,.48+towards*.047)),.06]);
+  const origin=body.point(0,0,0),normal=sub(body.point(...local),origin);
+  const axisOrigin=sleeve(0,0,0);
+  const axis=[[1,0,0],[0,1,0],[0,0,1]].map(p=>dot(sub(sleeve(...p),axisOrigin),normal));
+  let support=-Infinity;
+  for(const vertex of limbs[1].sleeve.points)support=Math.max(support,dot(vertex,axis));
+  const lowerBack=body.roll==null?null:beltContact(body);
+  return {lowerBack,upperHeight:(x,y)=>Math.max(upperTorsoHeight(x,y),upperTorsoHeight(x*.89,y*.77))+.39,
+    backClearance:(side,u)=>1.7+2.72*(1-side*side)+1.55*Math.sin(Math.PI*u*.88),
+    rearDepth:(x,z)=>Math.max(backSurface(z,x),backSurface(z*.92,x*.89),
+      body.roll==null?-Infinity:backSurface(z-.95,x*.89))+.66,
+    collarPlane:pauldronCollarPlane(body),backPlane:pauldronBackPlane(body),
+    sidePlane:{normal,offset:dot(axisOrigin,normal)+support+.15,from:arm.base,to:arm.joint,radius:5.55}};
 }
 export function pauldronFaces(body,face) {
   drawPiece(armor,body.point,face);

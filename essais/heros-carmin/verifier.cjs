@@ -77,7 +77,7 @@ async function verify() {
       });
       assert(await film.evaluate(v=>v.duration>3 && v.videoWidth>0));
       if(section==='cape-vive') {
-        const comparison=page.getByRole('link',{name:'Comparer les épaules avant et après'});
+        const comparison=page.getByRole('link',{name:'Comparer les deux largeurs'});
         const cue=new URL(await comparison.getAttribute('href'),url);
         assert.equal(cue.hash,'#t=24');
         assert(await film.evaluate((video,clip)=>video.currentSrc===clip && video.duration>=30-1/60,cue.href.split('#')[0]));
@@ -85,7 +85,8 @@ async function verify() {
     }
     const studies=[
       ['Trajet à taille de jeu','cape-study','sword','1','1'],
-      ['Suivre les épaules en course','run','sword','4','.5'],
+      ['Voir l’attache au repos','idle','none','4','1'],
+      ['Suivre le col en course','run','sword','4','.5'],
       ['Demi-tour et freinage au ralenti','cape-study','sword','1','.5'],
       ['Pendant la marche','walk','sword','1','1'],
       ['Frappe à taille de jeu','sword','sword','1','1'],
@@ -99,7 +100,7 @@ async function verify() {
       await page.waitForSelector('[data-ready="true"]');
       for(const [control,value] of [['action',id],['weapon',gear],['zoom',zoom],['rate',rate]])
         assert.equal(await page.locator('#'+control).inputValue(),value,label+' '+control);
-      if(label==='Suivre les épaules en course')assert.equal(await page.locator('#face').inputValue(),'0');
+      if(label==='Suivre le col en course')assert.equal(await page.locator('#face').inputValue(),'0');
       if(id==='cape-study'){
         await seek(940);
         assert.equal(await page.locator('#phase').textContent(),'Repos');
@@ -111,6 +112,19 @@ async function verify() {
         assert.equal(await page.locator('#play').getAttribute('aria-label'),'Lecture');
       }
     }
+    await page.getByRole('link',{name:'Guide des capes',exact:true}).click();
+    assert.equal(await page.locator('h1').textContent(),'Confectionner une cape');
+    assert(await page.locator('#porteurs tbody tr').count()===3);
+    const figures=page.locator('figure img');
+    assert.equal(await figures.count(),2);
+    assert(await figures.evaluateAll(async imgs=>{
+      await Promise.all(imgs.map(img=>img.decode()));
+      return imgs.every(img=>img.naturalWidth>0);
+    }));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.getByRole('link',{name:'Col au repos',exact:true}).click();
+    await page.waitForSelector('[data-ready="true"]');
+    assert.equal(await page.locator('#action').inputValue(),'idle');
     assert.deepEqual(errors,[]);
     console.log(clips.length+' séquences, 8 visées, 8 directions de pas et 9 fonds synchronisés.');
   } finally {await browser.close();}
