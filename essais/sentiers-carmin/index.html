@@ -38,6 +38,7 @@ async function chargerSentiers() {
   }));
 }
 
+window.boueSentiersActive = new URLSearchParams(location.search).get('boue') === '1';
 const base = document.querySelector('meta[name="aldoria-runtime"]')?.content;
 lancerCarmin({pack:'sentiers.pck', preparer:chargerSentiers, base, viseEnMouvement:true});
 </script>

@@ -155,9 +155,12 @@ async function start() {
   if (selection) {
     if (selection.id === 'sentier-terre') {
       const play = link('Jouer sur les deux sentiers', '../sentiers-carmin/');
-      play.className = 'play-link';
-      play.target = '_top';
-      byId('titre-vue').after(play);
+      const mud = link('Comparer la boue', '../sentiers-carmin/?boue=1');
+      for (const action of [play, mud]) {
+        action.className = 'play-link';
+        action.target = '_top';
+      }
+      byId('titre-vue').after(play, mud);
     }
     const canCompare = selection.versions.length > 1;
     const requested = selection.versions.find(version => String(version.numero) === params.get('version'));

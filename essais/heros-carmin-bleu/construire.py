@@ -21,7 +21,11 @@ with TemporaryDirectory() as tmp:
         if source.suffix in {".gd", ".tscn"}:
             content = source.read_text()
             if sentiers and source.name == "bleu.gd":
-                content = content.replace("aldoria_carmin_bleu", "aldoria_carmin_sentiers")
+                content = content.replace(
+                    '"user://aldoria_carmin_bleu.json"',
+                    '"user://aldoria_carmin_boue.json" if JavaScriptBridge.eval("window.boueSentiersActive") '
+                    'else "user://aldoria_carmin_sentiers.json"',
+                )
                 content = content.replace("Le plateau bleu", "L’essai des sentiers")
             (stage / source.name).write_text(content)
     project = (v1 / "project.godot").read_text().replace("res://jeu.tscn", "res://bleu.tscn").replace("aldoria-v1-godot", "aldoria-carmin-bleu")
@@ -40,9 +44,10 @@ with TemporaryDirectory() as tmp:
     controls = (here / "commandes.html").read_text()
     css = (here / "commandes.css").read_text()
     if sentiers:
-        script = "\n".join([script, (essai / "scenario.js").read_text(), (essai / "mannequins.js").read_text()])
-        controls = controls.replace("Au nord, F pour rejoindre le hameau", "V1 au nord · V2 au sud")
-        controls = controls.replace("</span>", '</span><a href="../materiaux/?matiere=sentier-terre" target="_top">Atelier</a>')
+        scenario = [(essai / f"{nom}.js").read_text() for nom in ("boue", "scenario", "mannequins")]
+        script = "\n".join([script, *scenario])
+        controls = controls.replace("Au nord, F pour rejoindre le hameau", '<span id="repere-sentiers">V1 au nord · V2 au sud</span>')
+        controls = controls.replace("</span>\n</div>", '</span><a href="../materiaux/?matiere=sentier-terre" target="_top">Atelier</a>\n</div>')
         css += "\n.outils-carmin a{color:#f6e4b5;font-size:14px;padding:4px}"
     for token, value in [
         ("/*ALDORIA_GAME*/", script + "\n/*ALDORIA_GAME*/"),

@@ -4,6 +4,8 @@ const regionSentiers = 'carmin';
 const departSentiers = {x:768, y:pistesCarmin[0].y};
 const cibleSentiers = 843;
 const motifsSentiers = new Map();
+const boueActive = window.parent.boueSentiersActive;
+if (boueActive) document.getElementById('repere-sentiers').prepend('Boue à gauche · ');
 
 window.aldoriaEssai = {
   monde(zones) {
@@ -20,7 +22,11 @@ window.aldoriaEssai = {
     s.spawn = {z:regionSentiers,...departSentiers};
     s.owned.add('C1'); s.owned.add('R1'); s.weapon = 'C';
   },
-  terrain(z) { return z.id === regionSentiers; },
+  terrain(z,t) {
+    if (z.id !== regionSentiers) return false;
+    if (boueActive) t.marsh.push(...pistesCarmin.flatMap(terrainBoueSentier));
+    return true;
+  },
   rencontre(z) {
     return z.id === regionSentiers ? pistesCarmin.map(({numero,y}) =>
       ({t:'eteint',x:cibleSentiers,y,idx:numero,face:Math.PI,mannequinSentier:true})) : null;
@@ -29,7 +35,8 @@ window.aldoriaEssai = {
     if (z.id !== regionSentiers) return false;
     c.save();
     c.fillStyle = z.theme[0]; c.fillRect(0,0,WW,WH);
-    for (const {numero,image,y,dimensions:[w,h]} of pistesCarmin) {
+    for (const piste of pistesCarmin) {
+      const {numero,image,y,dimensions:[w,h]} = piste;
       const top = y-h/2;
       if (!motifsSentiers.has(image)) {
         const motif = c.createPattern(image,'repeat-x');
@@ -38,6 +45,7 @@ window.aldoriaEssai = {
       }
       c.fillStyle = motifsSentiers.get(image);
       c.fillRect(0,top,WW,h);
+      if (boueActive) dessinerBoueSentier(c,piste);
       for (const x of [240,768,1296]) etiquetteSentier(c,x,y-h/2-10,'Sentier V'+numero);
     }
     c.restore();
