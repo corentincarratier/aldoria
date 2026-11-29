@@ -1,5 +1,11 @@
 # Vérification de l’atelier
 
+## Coutures sur les deux épaules
+
+Sur la version précédente, les points du bord de cape dérivaient jusqu’à 4,91 unités sur le cuir gauche et 7,14 sur le lin droit pendant la course à l’épée. Dans le demi-tour, ces écarts atteignaient 10,26 et 7,03 unités. Le contrôle suit désormais cinq points de matière sur chaque épaule, repérés dans les triangles du costume réellement dessinés. À chaque pas de 1/120 s, il compare le bord de cape à ces points ainsi que leur déplacement depuis l’image précédente. L’écart reste inférieur à 0,000001 unité. Le milieu et l’ourlet conservent leur inertie pendant le pivot et le freinage. [Vérificateur des volumes](verifier-volume.mjs)
+
+À taille de jeu, le contact visible entre le carmin et la manche droite passe de 60 à 72 images sur les 72 instants du cycle échantillonnés à 120 Hz, à mains nues et à l’épée. Dans la vue de dos, les coutures avancent en sens opposés pendant 67 de ces pas. À 0,50 s dans la boucle de course, la manche de lin progresse vers l’avant, avec le tissu carmin continu depuis la nuque jusqu’à sa couture. Le film juxtapose l’ancienne et la nouvelle version à partir de 24 s, d’abord à mains nues puis avec l’épée. [Comparaison en course](apercus/cape-en-mouvement.mp4#t=24) · [Même foulée dans le lecteur](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=run&weapon=sword&face=0&zoom=4&t=0.50#lecteur)
+
 ## Port de l’épée et trajet de la cape
 
 Au repos, la projection de la garde à la pointe passe de 8,84 à 12,89 pixels à l’échelle du jeu. Sur un cycle de marche, elle passe de 9,20–11,05 à 13,04–14,72 pixels. La poignée conserve sa position au repos. En marche avant, la main s’écarte de 2,8 unités pour dégager le tibia. Un pas latéral du côté armé fait passer la garde devant le genou. Sur la frappe sur place, l’axe et la prise concordent avec la version précédente entre 0,25 et 1,25 s, retour haut compris. La piste des appuis est commune au trajet à mains nues jusqu’au freinage. Le test contrôle les deux bottes posées, la vitesse nulle et l’épée en main durant le repos final. [Contrôle du corps](verifier-volume.mjs) · [Trajet à l’épée](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=cape-study&zoom=1#lecteur)

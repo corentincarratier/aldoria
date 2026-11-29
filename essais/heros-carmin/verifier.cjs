@@ -76,9 +76,16 @@ async function verify() {
         video.pause();
       });
       assert(await film.evaluate(v=>v.duration>3 && v.videoWidth>0));
+      if(section==='cape-vive') {
+        const comparison=page.getByRole('link',{name:'Comparer les épaules avant et après'});
+        const cue=new URL(await comparison.getAttribute('href'),url);
+        assert.equal(cue.hash,'#t=24');
+        assert(await film.evaluate((video,clip)=>video.currentSrc===clip && video.duration>=30-1/60,cue.href.split('#')[0]));
+      }
     }
     const studies=[
       ['Trajet à taille de jeu','cape-study','sword','1','1'],
+      ['Suivre les épaules en course','run','sword','4','.5'],
       ['Demi-tour et freinage au ralenti','cape-study','sword','1','.5'],
       ['Pendant la marche','walk','sword','1','1'],
       ['Frappe à taille de jeu','sword','sword','1','1'],
@@ -92,6 +99,7 @@ async function verify() {
       await page.waitForSelector('[data-ready="true"]');
       for(const [control,value] of [['action',id],['weapon',gear],['zoom',zoom],['rate',rate]])
         assert.equal(await page.locator('#'+control).inputValue(),value,label+' '+control);
+      if(label==='Suivre les épaules en course')assert.equal(await page.locator('#face').inputValue(),'0');
       if(id==='cape-study'){
         await seek(940);
         assert.equal(await page.locator('#phase').textContent(),'Repos');

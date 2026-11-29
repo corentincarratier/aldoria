@@ -6,7 +6,7 @@ Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à �
 
 **Repos et marche.** Garde la main d’épée près de la cuisse. Relève un peu la pointe pour laisser voir davantage d’acier depuis la caméra du jeu. Raccorde ce port détendu à la montée du grand slash et à la descente qui suit son retour haut.
 
-**Départ et course.** Suspends une seule étoffe à dix coutures réparties sur l’encolure. Au repos, laisse frémir le bord libre. À la première foulée, les épaules tendent le haut de la cape. Fais naître un pli près d’une épaule, puis laisse-le gagner le milieu du dos et l’ourlet avec du retard.
+**Départ et course.** Garde la couture de nuque et prolonge-la sur le cuir de l’épaule gauche et le lin de l’épaule droite. Dans la foulée, chaque épaule emporte son bord de cape au moment précis où elle avance ou recule. Le haut du dos reçoit cette traction. Le pli gagne ensuite le milieu de l’étoffe, puis l’ourlet. Au repos, laisse frémir le bord libre. [Suivre les épaules en course](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?animation=run&weapon=sword&face=0&zoom=4&rate=0.5#lecteur)
 
 **Demi-tour et freinage.** Garde les attaches sur le costume. Le bord extérieur poursuit sa course pendant que le bord intérieur se replie. Quand les bottes s’arrêtent, laisse l’ourlet dépasser le corps, revenir et se poser sur le dos. Montre le trajet entier à caméra fixe et à taille de jeu, puis rejoue-le agrandi à mi-vitesse. [Voir le film et le trajet dans l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/#cape-vive)
 
