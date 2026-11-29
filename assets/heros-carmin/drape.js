@@ -1,26 +1,23 @@
-// Patron dans le repère du thorax. La trame horizontale se déploie depuis
-// la nuque et le cuir des épaules. Les points mobiles vivent dans le monde.
-import {pauldronBackPlane,pauldronCollarPlane,pauldronSeamPlanes,shoulderSeams,upperTorsoHeight} from './costume-volume.js';
+// Coupe dans le repère du haut du dos (+y vers l'arrière, +z vers la tête).
+// La nuque porte le vêtement ; le reste de l'étoffe se déplace dans le monde.
+import {carminNape,carminCapeContacts,neckArc} from './costume-volume.js';
 
 const ROW = [0, .13, .31, .53, .73, .89, 1];
 const SELVAGE = [-1, -.78, -.47, -.21, .06, .39, .68, 1];
 const CREASE = [-.44, -.65, .84, .68, -.62, .52, .37, -.50];
 const HEM = [-4.7, -.62, 1.25, 1.5, -.65, .37, -.7, -4.8];
 const WIDTH = SELVAGE.length;
-// Le col suit la nuque en fer à cheval. Dix points de couture prennent le bord
-// intérieur, les trois rangées suivantes portent l'ampleur de l'empiècement.
+// Dix points cousus sur l'arc postérieur. Les trois rangs suivants s'évasent sur le dos.
 const YOKE_WIDTH=19, YOKE_RADIUS=[0,.28,.63,1];
 const BACK=YOKE_WIDTH*YOKE_RADIUS.length;
 export const collarAnchorIndices=Object.freeze(Array.from({length:10},(_,i)=>i*2));
 // Deux plis de l'empiècement, à mi-chemin entre la couture et la lisière.
 export const collarFoldIndices=Object.freeze([YOKE_WIDTH*2+4,YOKE_WIDTH*2+14]);
 const rim=c=>BACK-YOKE_WIDTH+c;
-export const shoulderAnchorIndices=Object.freeze([
-  Object.freeze([0,1,2,3,4].map(rim)),Object.freeze([14,15,16,17,18].map(rim))
-]);
-const contacts=new Set([...collarAnchorIndices,...shoulderAnchorIndices.flat()]);
-const pinned=i=>contacts.has(i);
-const LENGTH = 23.5;
+// Les intercalaires restent sur l'arête entre deux points de couture.
+const pinned=i=>i<YOKE_WIDTH;
+const carminCut=Object.freeze({...carminNape,neckRadius:carminNape.neckWidth/(2*neckArc(carminNape.neckArcDegrees)[0]),upperWidth:15.8,hemWidth:17.5,length:23.5,backDepth:5.3,
+  contacts:carminCapeContacts});
 const TAU = Math.PI * 2;
 const PANELS = ['#86364a','#aa4554','#b34c59','#a24152','#a34151','#ab4755','#963e50'];
 const LINING = ['#502e40','#633348','#733b50','#63384c','#6a374c','#522f42','#633448'];
@@ -44,7 +41,7 @@ function breath(body,air,delay) {
   const quiet=1-clamp((air.strength+Math.abs(air.turn))/.14,0,1);
   return quiet*Math.sin((body.time-delay)*TAU/2.65);
 }
-function patron(body,row,col,air=stillAir) {
+function patron(cut,body,row,col,air=stillAir) {
   const u=ROW[row], side=SELVAGE[col], edge=Math.abs(side);
   const tuck=body.roll==null?0:smooth(Math.sin(Math.PI*clamp(body.roll,0,1)));
   const str=air.strength*(1-tuck),running=air.run*(1-tuck);
@@ -52,138 +49,112 @@ function patron(body,row,col,air=stillAir) {
   const wave=foldPulse(air,side)*(1-tuck);
   const flare=.29*str+.76*running;
   const tilt=(.097+flare*(.63+.37*Math.max(0,windY))+.24*wave)*(1-.85*tuck);
-  const reach=(LENGTH+HEM[col]*u)*u;
+  const reach=cut.length*(1+HEM[col]/23.5*u)*u;
   const sail=reach*Math.sin(tilt);
   const spread=Math.sin(Math.PI*u*.83);
-  const half=8.65+spread*(1.2+3.15*running)-1.9*u**3;
-  const fan=(1-u)*(.32+.68*edge**1.2)+u;
+  const half=.5*(cut.upperWidth+(cut.hemWidth-cut.upperWidth)*Math.sin(u*Math.PI/2))
+    *(1+(.11+.28*running)*spread);
+  const fan=.9+.1*edge;
   const fold=CREASE[col]*(.45+1.12*spread)*(1+.32*wave+.23*side*windX);
   const transverse=clamp(windX*1.23,-.94,.94);
-  const returning=(1.95+.46*spread)*Math.min(u/.24,1)*Math.max(0,-side)**2.25*(1-.72*running);
+  const returning=(.75+.25*spread)*Math.min(u/.24,1)*Math.max(0,-side)**2.25*(1-.72*running);
   const flex=Math.sin(Math.PI*(.06+.48*u));
   const yaw=air.turn*(1-tuck);
-  const across=side*fan*half,twist=air.twist*(1-tuck);
+  const taper=1-.30*(1-.74*running)*edge**2*smooth(clamp((u-.54)/.46,0,1));
+  const across=side*fan*half*taper,twist=air.twist*(1-tuck);
   const resting=breath(body,air,.12+.22*u);
   const x=.09*u*resting+across*Math.cos(twist)-1.1*u*u+.85*spread*(1-edge)+returning+tuck*u*u*2.4
     +sail*transverse+flex*(2.7*wave+2.4*yaw)+u*wave*(1.22+side*.77);
-  const y=2.05+(.12+.20*u)*resting+across*Math.sin(twist)+3.08*(1-side*side)+3.5*Math.max(-side,0)**3*(1-u)**2
-    +(3.55-.86*str)*Math.sin(Math.min(u/.38,1)*Math.PI/2)
-    +sail*Math.sqrt(1-transverse**2)+fold*Math.cos(tilt)-1.85*(u*edge)**3
-    +.34*u*Math.sin(side*5.5)+1.8*(1-u)**3+flex*(1.53*wave+1.32*side*yaw)
+  const y=cut.neckDepth+cut.backDepth*(.70+.22*(1-edge*edge))+(.12+.20*u)*resting
+    +across*Math.sin(twist)+(2.55-.86*str)*Math.sin(Math.min(u/.38,1)*Math.PI/2)
+    +sail*Math.sqrt(1-transverse**2)+fold*Math.cos(tilt)-.92*(u*edge)**3
+    +.34*u*Math.sin(side*5.5)+flex*(1.53*wave+1.32*side*yaw)
     +air.brake*(1-tuck)*spread*(2.1+side);
-  const z=1.55+(.11+.18*u)*resting-.92*side*side-reach*Math.cos(tilt)+fold*Math.sin(tilt)-1.48*(1-u)**4
+  const z=cut.neckHeight-2.95+(.11+.18*u)*resting-.48*side*side-reach*Math.cos(tilt)+fold*Math.sin(tilt)
     +flex*wave*(2.0+.58*side)+spread*(side*yaw*1.6+str*(1-edge)*1.23);
   return [x,y,z];
 }
 
-// Le bord intérieur longe le cou. De part et d’autre, la grande pièce s’évase
-// sur les clavicules avant de se rabattre derrière les épaules.
-// L'encoche à gauche épouse le cuir puis s'évase sur son bord arrière.
-const leftLobe=[[-6.40,-3.45,2.5],[-7.04,-2.12,2.38],[-7.85,.18,2.07],[-8.58,2.93,1.68],
-  [-9.64,4.74,1.15],[-9.60,5.77,.76],[-7.82,6.96,.72],[-5.27,7.89,.85],[-2.66,8.38,.84]];
-function yokePattern(body,r,c,air=stillAir) {
-  const u=YOKE_RADIUS[r], t=(c-9)/9, theta=t*2.14;
-  const sa=Math.sin(theta), ca=Math.cos(theta);
-  const inner=[4.1*sa,.15+3.28*ca,2.08+.30*ca];
-  const outer=leftLobe[c]??[10.54*sa,.38+7.9*ca,.48+.48*ca];
-  const x=inner[0]+u*(outer[0]-inner[0]);
-  const y=inner[1]+u*(outer[1]-inner[1]);
-  const arch=Math.sin(Math.PI*u);
-  const side=Math.sin(theta),pulse=foldPulse(air,side),resting=breath(body,air,.12*u)*u;
-  const crease=Math.cos(2.6*theta+.27); // Revers plus étroit à l'épaule de cuir.
-  const strain=air.turn*side+.63*air.brake*(.52+side)+.48*air.across*side;
-  return [x+arch*(.23*crease+1.04*strain)+u*(.68*pulse+.92*air.across),
-    y+.14*resting+u*(1.24*strain+.79*pulse+.46*air.strength),
-    inner[2]+.12*resting+u*(outer[2]-inner[2])+arch*(.72+.68*crease+1.14*strain)+
-      u*(.72*pulse+air.brake*.76)-.53*u**3];
-}
-
-const seams=[], bridge=[];
-const rest={speed:0,run:0,roll:null,phase:0};
-const restShape=[];
-for(let r=0;r<YOKE_RADIUS.length;r++)for(let c=0;c<YOKE_WIDTH;c++)
-  restShape.push(yokePattern(rest,r,c));
-for(let r=0;r<ROW.length;r++)for(let c=0;c<WIDTH;c++)restShape.push(patron(rest,r,c));
-function seam(a,b,stretch) {
-  seams.push([a,b,distance(restShape[a],restShape[b])*stretch]);
-}
-function weave(offset,width,height) {
-  for(let r=0;r<height;r++)for(let c=0;c<width;c++) {
-    const b=offset+r*width+c;
-    for(const [dr,dc,stretch] of [[1,0,1.09],[0,-1,1.21],[1,-1,1.15],[1,1,1.15]]) {
-      const rr=r-dr,cc=c+dc;
-      if(rr>=0&&cc>=0&&cc<width)seam(offset+rr*width+cc,b,stretch);
-    }
+// Le fil suit le contour facetté de l'encolure jusqu'à l'angle du patron.
+function nape(cut,c) {
+  const half=(YOKE_WIDTH-1)/2,j=Math.abs(c-half),arc=cut.neckArcDegrees;
+  let first=0,start=0,angle=0;
+  // Une couture change de direction exactement sur une arête du col.
+  for(let end=Math.min(30,arc);;end=Math.min(end+30,arc)) {
+    const last=Math.round(half*end/arc);
+    if(j<=last) {angle=start+(end-start)*(j-first)/(last-first||1);break;}
+    first=last;start=end;
   }
+  const [x,y]=neckArc(Math.sign(c-half)*angle);
+  return [cut.neckRadius*x,cut.neckDepth*y,cut.neckHeight];
 }
-const leftJoin=5, rightJoin=15;
-const upperJoin=i=>i>=rim(leftJoin)&&i<=rim(rightJoin);
-// Le biais du col est entraîné par son côté. L'influence décroît vers
-// le milieu du dos et le bas du pan, où les plis gardent toute leur inertie.
-const binding=restShape.map((_,i)=>{
-  const yoke=i<BACK,row=yoke?Math.floor(i/YOKE_WIDTH):Math.floor((i-BACK)/WIDTH);
-  const c=yoke?i%YOKE_WIDTH:(i-BACK)%WIDTH;
-  const side=yoke?(c<9?0:1):(SELVAGE[c]<0?0:1);
-  const slot=yoke?clamp(side?c-14:c,0,4):(side?0:4);
-  const reach=yoke?Math.max(0,side?14-c:c-4):0;
-  const weight=yoke?YOKE_RADIUS[row]**1.18*(1-smooth(clamp(reach/5,0,1))):
-    (.11+.62*Math.abs(SELVAGE[c])**1.5)*(1-ROW[row])**3;
-  return {side,slot,weight};
-});
-const patternFrame={point:(x,y,z)=>[x,y,z+45],arms:[null,{base:[10,0,44.35],joint:[10,0,34.15]}]};
-const restSources=shoulderAnchorIndices.map(indices=>indices.map(i=>restShape[i].slice()));
-function shoulderFrame(body) {
-  const {left,right}=shoulderSeams(body),a=delta(right[4],right[0]),b=delta(right[2],right[0]);
-  const n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-  const length=Math.hypot(...n),normal=n.map(v=>v/length);
-  const points=[left,right],offsets=points.map((line,s)=>line.map((p,j)=>delta(p,body.point(...restSources[s][j]))));
-  return {points,offsets,left:pauldronSeamPlanes(body),right:{normal,offset:dot(normal,right[0])}};
+function neckEdges(cut) {
+  return Array.from({length:YOKE_WIDTH-1},(_,i)=>{
+    const a=nape(cut,i),b=nape(cut,i+1),dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+    const x=-dy/length,y=dx/length;
+    return {x,y,offset:a[0]*x+a[1]*y};
+  });
 }
-function fitShoulders(p,i,frame) {
-  const {side,slot,weight}=binding[i],move=frame.offsets[side][slot];
-  for(let k=0;k<3;k++)p[k]+=weight*move[k];
+function yokePattern(cut,body,r,c,air=stillAir) {
+  const u=YOKE_RADIUS[r],side=(c-9)/9,edge=Math.abs(side),start=nape(cut,c);
+  const arch=Math.sin(Math.PI*u),wave=foldPulse(air,side),resting=breath(body,air,.12*u);
+  const tension=air.turn*side+.45*air.brake*(.38+side)+.27*air.across*side;
+  const flare=u*(.50+.50*u),endX=.5*cut.upperWidth*side;
+  const endY=cut.neckDepth+cut.backDepth*(.70+.22*(1-edge*edge));
+  return [start[0]+(endX-start[0])*flare+u*u*(.66*wave+.78*air.across),
+    start[1]+(endY-start[1])*u+u*u*(.65*tension+.73*wave+.14*resting),
+    start[2]-(2.05+.35*edge)*u+arch*(.44+.21*Math.cos(side*6.2)+.50*tension)
+      +u*u*(.46*wave+.14*resting+air.brake*.50)];
 }
-function clearTorso(p,center,right,behind,up) {
-  const d=delta(p,center),x=dot(d,right),y=dot(d,behind);
-  // Le biais franchit les angles du plastron entre deux points du patron.
-  // Sa courbure s'appuie un peu au-delà de l'arête, même au sommet de la foulée.
-  const support=Math.max(upperTorsoHeight(x,y),upperTorsoHeight(x*.89,y*.77));
-  const lift=support+.64-dot(d,up);
-  if(lift>0)for(let k=0;k<3;k++)p[k]+=lift*up[k];
-}
-function shoulderClearance(p,i,frame) {
-  if(i<2*YOKE_WIDTH||i>=BACK||pinned(i))return;
-  const c=i%YOKE_WIDTH;
-  if(c<=5) {
-    for(let j=Math.max(0,c-1);j<=Math.min(3,c);j++)clearPlane(p,frame.left[j]);
-    if(c===5)clearPlane(p,frame.left[3]);
-  } else if(c>=13)clearPlane(p,frame.right);
-}
-const backRest=pauldronBackPlane(patternFrame), innerRest=pauldronCollarPlane(patternFrame),mountRest=shoulderFrame(patternFrame);
-restShape.forEach((p,i)=>{
-  p[2]+=45;
-  fitShoulders(p,i,mountRest);
-  if(shoulderAnchorIndices.some(line=>line.includes(i)))return;
-  clearArmor(p,i,backRest,innerRest,[0,0,1],[0,1,0]);
-  shoulderClearance(p,i,mountRest);
-});
-weave(0,YOKE_WIDTH,YOKE_RADIUS.length);
-weave(BACK,WIDTH,ROW.length);
-// Toutes les mailles de l'arc arrière rejoignent le grand pan. Les deux pointes
-// de l'encolure devant les épaules gardent une lisière libre.
+const leftJoin=0,rightJoin=YOKE_WIDTH-1;
+const bridge=[];
 let high=leftJoin,low=0;
 while(high<rightJoin||low<WIDTH-1) {
-  seam(rim(high),BACK+low,1.10);
-  if((high-leftJoin+1)/(rightJoin-leftJoin)<=(low+1)/(WIDTH-1)&&high<rightJoin) {
+  if((high+1)/rightJoin<=(low+1)/(WIDTH-1)&&high<rightJoin) {
     bridge.push([rim(high),rim(high+1),BACK+low]);high++;
   } else {
     bridge.push([rim(high),BACK+low+1,BACK+low]);low++;
   }
 }
-seam(rim(high),BACK+low,1.10);
+const edges=[];
+function weave(offset,width,height) {
+  for(let r=0;r<height;r++)for(let c=0;c<width;c++) {
+    const b=offset+r*width+c;
+    for(const [dr,dc,stretch] of [[1,0,1.09],[0,-1,1.21],[1,-1,1.15],[1,1,1.15]]) {
+      const rr=r-dr,cc=c+dc;
+      if(rr>=0&&cc>=0&&cc<width)edges.push([offset+rr*width+cc,b,stretch]);
+    }
+  }
+}
+weave(0,YOKE_WIDTH,YOKE_RADIUS.length);
+weave(BACK,WIDTH,ROW.length);
+for(const [a,b,c] of bridge) {
+  if(b>=BACK)edges.push([a,b,1.10]);
+  edges.push([a,c,1.10]);
+}
+edges.push([rim(rightJoin),BACK+WIDTH-1,1.10]);
 
-export function createDrape() {
-  return {points:[],previous:[],shoulder:null,right:null,root:null,history:[],clock:0,quiet:0};
+function restSeams(cut) {
+  const rest={roll:null},points=[];
+  for(let r=0;r<YOKE_RADIUS.length;r++)for(let c=0;c<YOKE_WIDTH;c++)
+    points.push(yokePattern(cut,rest,r,c));
+  for(let r=0;r<ROW.length;r++)for(let c=0;c<WIDTH;c++)points.push(patron(cut,rest,r,c));
+  return edges.map(([a,b,stretch])=>[a,b,distance(points[a],points[b])*stretch]);
+}
+const carminSeams=restSeams(carminCut);
+export function createDrape(options) {
+  const cut=options?{...carminCut,...options}:carminCut;
+  if(options) {
+    for(const key of ['neckWidth','neckDepth','upperWidth','hemWidth','length','backDepth']) {
+      if(!Number.isFinite(cut[key])||cut[key]<=0)throw new RangeError(key+' doit être une mesure positive.');
+    }
+    if(!Number.isFinite(cut.neckHeight)||!Number.isFinite(cut.neckArcDegrees)||
+      cut.neckArcDegrees<=0||cut.neckArcDegrees>90)throw new RangeError('Mesures de nuque invalides.');
+    if(typeof cut.contacts!=='function')throw new TypeError('Le porteur doit fournir ses surfaces de contact.');
+    cut.neckRadius=cut.neckWidth/(2*neckArc(cut.neckArcDegrees)[0]);
+  }
+  return {cut,neckEdges:neckEdges(cut),seams:options?restSeams(cut):carminSeams,points:[],previous:[],
+    shoulder:null,right:null,root:null,history:[],clock:0,quiet:0};
 }
 
 function separate(point,normal,offset) {
@@ -199,46 +170,99 @@ function clearPlane(p,plane) {
   const n=plane.normal,h=n[0]*n[0]+n[1]*n[1];
   if(h>1e-8){p[0]+=d*n[0]/h;p[1]+=d*n[1]/h;}
 }
-function clearArmor(p,i,back,inner,up,behind) {
-  if(i>=BACK){clearPlane(p,back);return;}
-  // Sur le col taillé, conserver la largeur de patron quand la coque soulève
-  // l'étoffe. Le bord en contact avec le pan arrière passe autour de sa lèvre.
-  const innerGap=inner.offset-dot(p,inner.normal);
-  if(innerGap>0) {
-    const lift=innerGap/dot(up,inner.normal);
-    for(let k=0;k<3;k++)p[k]+=lift*up[k];
+// Chaque porteur fournit son relief ; seuls les contacts normaux déplacent le
+// tissu. Aucun point du patron ne recopie la transformation d'une épaule.
+function clearSide(p,plane) {
+  const gap=plane.offset-dot(p,plane.normal);
+  if(gap<=0)return;
+  if(!plane.from){clearPlane(p,plane);return;}
+  // Le support fini de la manche se termine en arrondi. Choisir la sortie
+  // la plus proche permet au pli de glisser autour du bras pendant le pivot.
+  const axis=delta(plane.to,plane.from),d=delta(p,plane.from);
+  const k=clamp(dot(axis,d)/dot(axis,axis),0,1),radial=d.map((v,j)=>v-k*axis[j]);
+  const distance=Math.hypot(...radial),depth=plane.radius-distance;
+  if(depth<=0)return;
+  if(gap<=depth||distance<1e-6){clearPlane(p,plane);return;}
+  for(let j=0;j<3;j++)p[j]+=radial[j]*depth/distance;
+}
+function clearBody(p,i,state,relief,center,right,behind,up) {
+  const cut=state.cut,yoke=i<BACK,atJoin=yoke && i>=rim(0);
+  const d=delta(p,center),x=dot(d,right),y=dot(d,behind),z=dot(d,up);
+  if(yoke) {
+    if(i>=YOKE_WIDTH && i<2*YOKE_WIDTH) {
+      const c=i%YOKE_WIDTH;
+      for(let j=Math.max(0,c-1);j<=Math.min(c,YOKE_WIDTH-2);j++) {
+        const edge=state.neckEdges[j],d=delta(p,center);
+        const push=edge.offset+.12-dot(d,right)*edge.x-dot(d,behind)*edge.y;
+        if(push>0)for(let k=0;k<3;k++)p[k]+=push*(edge.x*right[k]+edge.y*behind[k]);
+      }
+    }
+    // La rangée libre sort vers l'arrière du cou, même si la tête plonge.
+    const neckX=Math.abs(x)/cut.neckRadius;
+    if(neckX<1) {
+      const push=cut.neckDepth*Math.sqrt(1-neckX*neckX)+.09-y;
+      if(push>0)for(let k=0;k<3;k++)p[k]+=push*behind[k];
+    }
+    const landing=relief.upperHeight(x,dot(delta(p,center),behind))+.25;
+    const lip=i<2*YOKE_WIDTH?cut.neckHeight+.12:-Infinity;
+    const lift=Math.max(landing,lip)-z;
+    if(lift>0)for(let k=0;k<3;k++)p[k]+=lift*up[k];
   }
-  if(upperJoin(i)){
-    const backGap=back.offset-dot(p,back.normal);
-    if(backGap>0) {
-      const shift=backGap/dot(behind,back.normal);
-      for(let k=0;k<3;k++)p[k]+=shift*behind[k];
+  if((!yoke||atJoin)&&relief.rearDepth) {
+    const push=relief.rearDepth(x,z)-dot(delta(p,center),behind);
+    if(push>0) {
+      for(let k=0;k<3;k++)p[k]+=push*behind[k];
+      // Quand le dos touche terre, la maille continue sa course sur le sol.
+      // Le déplacement tangent conserve le dégagement entre les deux surfaces.
+      if(i<BACK+WIDTH && p[2]<.22 && behind[2]<-.35) {
+        const h=behind[0]**2+behind[1]**2;
+        const slip=(.22-p[2])*(-behind[2])/Math.max(.12,h);
+        p[0]+=slip*behind[0];p[1]+=slip*behind[1];p[2]=.22;
+      }
     }
   }
-  if(p[2]<.22){
-    clearPlane(p,inner);
-    if(upperJoin(i))clearPlane(p,back);
+  const inner=relief.collarPlane,back=relief.backPlane;
+  if(yoke&&inner) {
+    const lift=(inner.offset-dot(p,inner.normal))/dot(up,inner.normal);
+    if(lift>0)for(let k=0;k<3;k++)p[k]+=lift*up[k];
   }
+  if((!yoke||atJoin)&&back) {
+    if(yoke) {
+      const shift=(back.offset-dot(p,back.normal))/dot(behind,back.normal);
+      if(shift>0)for(let k=0;k<3;k++)p[k]+=shift*behind[k];
+    } else clearPlane(p,back);
+  }
+  if(relief.sidePlane)clearSide(p,relief.sidePlane);
+  if(p[2]<.22) {
+    p[2]=.22;
+    if(yoke&&inner)clearPlane(p,inner);
+    if((!yoke||atJoin)&&back)clearPlane(p,back);
+  }
+  if(atJoin&&inner&&back&&p[2]<=.221) {
+    for(let pass=0;pass<3;pass++){clearPlane(p,inner);clearPlane(p,back);}
+  }
+  if(!yoke&&relief.lowerBack)relief.lowerBack(p);
 }
 // Le vent apparent est la vitesse du terrain relative au costume. La direction
 // est mémorisée dans le monde : au pivot le bas reçoit encore le vent de l'aller.
 function pressure(state,body,center,right,behind,dt,reset) {
-  const root=body.root,old=state.history.at(-1);
-  let vx=-behind[0]*body.speed,vy=-behind[1]*body.speed,rotation=0,braking=0;
+  const root=body.root??center,old=state.history.at(-1);
+  const pace=body.speed??0;
+  let vx=-behind[0]*pace,vy=-behind[1]*pace,rotation=0,braking=0;
   if(!reset && dt>0) {
     vx=(root[0]-state.root[0])/dt;vy=(root[1]-state.root[1])/dt;
     // Le balancement du thorax déplace aussi l'air quand le bassin reste sur place.
     vx+=.36*((center[0]-state.shoulder[0])/dt-vx);
     vy+=.36*((center[1]-state.shoulder[1])/dt-vy);
     rotation=clamp(dot(delta(right,state.right),behind)/dt*.24,-1.25,1.25);
-    braking=clamp((old.speed-body.speed)/dt/135,0,1);
+    braking=clamp((old.speed-pace)/dt/135,0,1);
   }
   const k=reset?1:1-Math.exp(-dt*22);
   const damp=(a,b)=>a+(b-a)*k;
   const speed=Math.hypot(vx,vy);
   const target={time:state.clock,wx:-vx/88,wy:-vy/88,rx:right[0],ry:right[1],
-    str:clamp(speed/88,0,1.25),run:body.run,beat:body.phase*TAU,
-    turn:rotation,brake:braking,speed:body.speed};
+    str:clamp(speed/88,0,1.25),run:body.run??0,beat:(body.phase??0)*TAU,
+    turn:rotation,brake:braking,speed:pace};
   if(!reset && old) {
     for(const key of ['wx','wy','str','turn','brake'])target[key]=damp(old[key],target[key]);
   }
@@ -264,31 +288,25 @@ function airAt(state,delay,right,behind) {
 export function stepDrape(state,body,dt) {
   const center=body.point(0,0,0),right=delta(body.point(1,0,0),center);
   const behind=delta(body.point(0,1,0),center),up=delta(body.point(0,0,1),center);
-  const back=pauldronBackPlane(body),inner=pauldronCollarPlane(body);
+  const {cut,seams}=state,relief=cut.contacts(body);
   const reset=!state.shoulder||distance(center,state.shoulder)>55;
   state.clock=reset?0:state.clock+dt;
-  const carried=reset?[0,0,0]:delta(body.root,state.root);
+  const carried=reset?[0,0,0]:delta(body.root??center,state.root);
   pressure(state,body,center,right,behind,dt,reset);
   const tuck=body.roll==null?0:smooth(Math.sin(Math.PI*clamp(body.roll,0,1)));
-  const shoulders=shoulderFrame(body);
+
   const goals=[];
   for(let r=0;r<YOKE_RADIUS.length;r++) {
     const air=airAt(state,.022*YOKE_RADIUS[r],right,behind);
-    for(let c=0;c<YOKE_WIDTH;c++)goals.push(body.point(...yokePattern(body,r,c,air)));
+    for(let c=0;c<YOKE_WIDTH;c++)goals.push(body.point(...yokePattern(cut,body,r,c,air)));
   }
   for(let r=0;r<ROW.length;r++) {
     const air=airAt(state,.023+.205*ROW[r],right,behind);
-    for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(body,r,c,air)));
+    for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(cut,body,r,c,air)));
   }
-  goals.forEach((p,i)=>{
-    fitShoulders(p,i,shoulders);
-    if(i<BACK&&!pinned(i))clearTorso(p,center,right,behind,up);
-    clearArmor(p,i,back,inner,up,behind);
-    shoulderClearance(p,i,shoulders);
-  });
-  shoulderAnchorIndices.forEach((line,s)=>line.forEach((i,j)=>{goals[i]=shoulders.points[s][j]}));
-  const last=state.mounts??shoulders.points,older=state.previousMounts??last;
-  state.mounts=shoulders.points;state.previousMounts=reset?shoulders.points:last;
+  goals.forEach((p,i)=>{if(!pinned(i))clearBody(p,i,state,relief,center,right,behind,up);});
+  const anchors=goals.slice(0,YOKE_WIDTH),last=state.anchors??anchors,older=state.previousAnchors??last;
+  state.anchors=anchors;state.previousAnchors=reset?anchors:last;
   if(reset) {
     state.points=goals;state.previous=goals.map(p=>[...p]);return state;
   }
@@ -297,20 +315,21 @@ export function stepDrape(state,body,dt) {
   const activity=clamp(gust.str+.54*Math.abs(gust.turn),0,1);
   if(activity<.065)state.quiet+=dt;else state.quiet=0;
   const settle=smooth(clamp((state.quiet-.12)/.37,0,1));
-  const carriedFraction=.93-.30*body.run;
+  const carriedFraction=.93-.30*(body.run??0);
   for(let i=0;i<now.length;i++) {
     if(pinned(i)) {now[i]=goals[i];previous[i]=[...goals[i]];continue;}
     if(dt<=0)continue;
     const yoke=i<BACK, row=yoke?Math.floor(i/YOKE_WIDTH):Math.floor((i-BACK)/WIDTH);
     const u=yoke?YOKE_RADIUS[row]:ROW[row];
     // Le patron exerce surtout un rappel de courbure par rapport au rang voisin.
-    // Les deux emmanchures et le bord de nuque se déplacent dans cette image.
+    // La part entraînée par le cou décroît du biais vers le panneau libre.
     const parent=yoke?Math.max(0,row-1)*YOKE_WIDTH+i%YOKE_WIDTH:
       row>0?i-WIDTH:rim(leftJoin+Math.round((i-BACK)%WIDTH*(rightJoin-leftJoin)/(WIDTH-1)));
     const stiffness=yoke?205+130*(1-u):106-49*u+175*tuck+115*settle;
     const coupling=yoke?.38*u:.44+.26*u;
-    const {side,slot,weight}=binding[i];
-    const anchor=shoulders.points[side][slot],before=last[side][slot],prior=older[side][slot];
+    const slot=yoke?i%YOKE_WIDTH:Math.round((i-BACK)%WIDTH*(YOKE_WIDTH-1)/(WIDTH-1));
+    const weight=yoke?.90*(1-u)**2+.10:.10*(1-u)**3;
+    const anchor=anchors[slot],before=last[slot],prior=older[slot];
     const memory=Math.exp(-(12.3-5.0*activity+3.0*(1-u)+7*tuck+4*settle)*dt);
     for(let k=0;k<3;k++) {
       const p=now[i][k];
@@ -350,11 +369,9 @@ export function stepDrape(state,body,dt) {
       if(pinned(i))continue;
       if(i>=BACK) {
         const j=i-BACK,col=j%WIDTH,u=ROW[Math.floor(j/WIDTH)];
-        separate(now[i],behind,origin+1.4+2.45*(1-SELVAGE[col]**2)+1.6*Math.sin(Math.PI*u*.88));
+        separate(now[i],behind,origin+relief.backClearance(SELVAGE[col],u));
       }
-      if(i<BACK)clearTorso(now[i],center,right,behind,up);
-      clearArmor(now[i],i,back,inner,up,behind);
-      shoulderClearance(now[i],i,shoulders);
+      clearBody(now[i],i,state,relief,center,right,behind,up);
     }
   }
   return state;
@@ -364,11 +381,13 @@ export function drapeFaces(state,face,{yokeOnly=false}={}) {
   const points=state.points;
   if(!points.length) return;
   const tri=(a,b,c,color)=>face(a,b,c,color,'cape');
-  const carmin=['#af4655','#c0535d','#b44957','#983d50','#ad4557'];
+  const carmin=[['#973a4b','#ae4655','#bd515b','#aa4351','#963b4b'],
+    ['#a34252','#b34a56','#bc505b','#ae4855','#983e50'],
+    ['#a34252','#a94554','#b34b57','#a64453','#963d4e']];
   for(let r=0;r<YOKE_RADIUS.length-1;r++)for(let col=0;col<YOKE_WIDTH-1;col++) {
     const i=r*YOKE_WIDTH+col;
     const a=points[i],b=points[i+1],c=points[i+YOKE_WIDTH],d=points[i+YOKE_WIDTH+1];
-    const color=carmin[Math.floor(col/2+r*.47)%carmin.length];
+    const color=carmin[r][Math.min(4,Math.floor(col*5/(YOKE_WIDTH-1)))];
     tri(a,b,c,color);tri(b,d,c,color);
   }
   for(const [a,b,c] of bridge)tri(points[a],points[b],points[c],'#983c4f');

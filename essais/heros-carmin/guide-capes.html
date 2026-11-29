@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confectionner une cape · Atelier artistique d’Aldoria</title>
+  <link rel="stylesheet" href="studio.css">
+  <style>
+    main.guide{max-width:1120px;padding-bottom:4rem}
+    .guide p,.guide li,.guide td,.guide th{line-height:1.55}
+    .guide p{max-width:76ch}
+    .guide h1{margin:.55em 0 .35em}
+    .guide h2{margin:0 0 .6em;font-size:clamp(1.55rem,3vw,2.1rem)}
+    .guide section{border-top:1px solid var(--rule);margin-top:2rem;padding-top:1.45rem}
+    .guide a{color:var(--wine)}
+    .guide figure{max-width:850px;margin:1.1rem 0 .4rem;background:transparent}
+    .guide figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px}
+    .guide figcaption{background:transparent;padding:.5rem 0}
+    .guide ol{padding-left:1.5rem;max-width:78ch}.guide li{padding:0 0 .55rem .2rem}
+    .guide table{border-collapse:collapse;width:100%;max-width:88ch}
+    .guide td,.guide th{border-bottom:1px solid var(--rule);padding:.65rem .75rem .65rem 0;text-align:left;vertical-align:top}
+    .guide th:first-child{width:25%}.guide th[scope=row]{font-weight:600}
+    .guide code{font-size:.93em;overflow-wrap:anywhere}.guide nav{display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:1rem}
+  </style>
+</head>
+<body>
+<header class="masthead"><div class="brand"><b>ALDORIA</b></div><span class="division"></span><a href="./">Atelier artistique</a></header>
+<main class="guide">
+  <h1>Confectionner une cape</h1>
+  <p>Quand le héros avance un bras, on doit pouvoir suivre le tissu depuis le bas de sa nuque jusqu’à l’ourlet. L’arc du col indique où porte le poids. La largeur du pan et le temps qu’il met à retomber donnent son caractère à la cape.</p>
+  <figure><a href="apercus/cape-en-mouvement.mp4?v=nuque-elargie#t=24"><img src="apercus/cape-en-mouvement.webp?v=nuque-elargie" width="1054" height="586" alt="Vue de dos du héros dans la même pose avec le premier col de nuque, puis avec l’encolure élargie."></a>
+    <figcaption><a href="apercus/cape-en-mouvement.mp4?v=nuque-elargie#t=24">Comparer le col précédent et le col élargi</a></figcaption>
+  </figure>
+  <nav aria-label="Sommaire du guide"><a href="#confection">Construire le patron</a><a href="#porteurs">Changer de porteur</a><a href="#controle">Vérifier en mouvement</a></nav>
+  <section id="confection">
+    <h2>Du col à l’ourlet</h2>
+    <ol>
+      <li><strong>Dessiner d’abord la pose de repos.</strong> En vue de dos, repérer la jonction entre le cou et le haut du dos. Tracer un arc le long de la tunique, sous les cheveux. Écarter légèrement les bords du tissu à la naissance du dos pour donner de la largeur à la cape dès sa sortie sous les mèches. Faire partir les deux bords de cet arc et les écarter à mesure que le patron descend. À taille de jeu, les extrémités des épaules doivent encore se lire.</li>
+      <li><strong>Donner au col un repère anatomique.</strong> Placer les attaches sur la base du cou, dans le repère du haut du buste. Vérifier deux gestes isolés. Une inclinaison du buste emporte le col immédiatement. Un mouvement de bras laisse la ligne du col en place et peut soulever le tissu au contact de l’épaule.</li>
+      <li><strong>Libérer progressivement le pan.</strong> Près du col, garder les plis courts. Plus bas, donner du jeu à l’étoffe pour qu’un pli traverse le dos. Le guide technique d’Epic montre ce principe avec une carte qui règle, sommet par sommet, la liberté du tissu par rapport à sa pose animée. <a href="https://dev.epicgames.com/documentation/en-us/fortnite/configure-the-clothing-asset-parameters-in-unreal-editor-for-fortnite">Démonstration d’Epic Games</a></li>
+      <li><strong>Ajuster le contact depuis l’intérieur du vêtement.</strong> Vérifier le relief du dos et de l’armure sous la cape. Une marge trop grande laisse voir du jour, une marge trop petite laisse ressortir le costume. Sur <em>Marvel’s Spider-Man</em>, Sophie Brennan décrit comment l’équipe plaçait la surface simulée sur la face intérieure des vêtements épais et utilisait des formes de collision arrondies. <a href="https://media.gdcvault.com/gdc2019/presentations/Brennan_Sophie_Realtime_Cloth_Solutions.pdf">Présentation d’Insomniac à la GDC</a></li>
+      <li><strong>Donner du poids au freinage.</strong> Régler d’abord le tombé à l’arrêt, puis regarder ce que fait l’ourlet une fois les pieds posés. Raccourcir le rebond si la cape fouette le dos. Slow Rush Games montre le réglage de la résistance de l’air et de l’amortissement sur sa propre cape. <a href="https://www.slowrush.dev/news/simulating-cloth-capes/">Journal de développement de Slow Rush Games</a></li>
+    </ol>
+  </section>
+  <section id="porteurs">
+    <h2>Reprendre le patron sur un autre corps</h2>
+    <figure><img src="apercus/patrons-nuque.webp" width="1120" height="405" alt="Deux coupes en volume à la même échelle. Le second col est plus large et son pan descend plus bas. Dix points ocre marquent l’attache de chaque cape.">
+      <figcaption>À gauche, la cape du héros. À droite, sa coupe adaptée à un dos plus large. Les deux tissus sont rendus à la même échelle. Les points ocre suivent la couture au pied de la nuque.</figcaption>
+    </figure>
+    <p>Mesurer chaque porteur dans sa pose de repos. Commencer par la nuque et le dos, puis choisir une longueur qui laisse lire les appuis et les gestes importants pour le joueur.</p>
+    <table><thead><tr><th scope="col">Porteur</th><th scope="col">Ce qu’il faut ajuster</th><th scope="col">Pose révélatrice</th></tr></thead><tbody>
+      <tr><th scope="row">Héros brun</th><td>Arc sous les cheveux et largeur du haut du dos. Le bord latéral peut effleurer la coque gauche.</td><td>Une foulée de dos, les deux bras dans des positions opposées.</td></tr>
+      <tr><th scope="row">Monstre voûté</th><td>Prendre la jonction entre la nuque inclinée et le garrot comme origine. Donner au dos son épaisseur réelle. Vérifier le passage du pan de part et d’autre d’une bosse.</td><td>Passage de la station courbée au redressement.</td></tr>
+      <tr><th scope="row">Boss en armure</th><td>Mesurer séparément le cou, l’envergure du dos et la longueur libre. Ajuster les appuis aux plaques saillantes et dégager le bras qui annonce le geste.</td><td>Rotation du buste, bras levé, puis arrêt du corps.</td></tr>
+    </tbody></table>
+    <p>Les deux dernières lignes proposent des situations pour les futures créatures. Le guide technique du dépôt rassemble les réglages du patron et l’essai sur un second gabarit. <a href="https://github.com/corentincarratier/aldoria/blob/main/essais/heros-carmin/README.md#adapter-le-patron">Paramètres et exemple de réemploi</a></p>
+  </section>
+  <section id="controle">
+    <h2>Juger la cape à la caméra du jeu</h2>
+    <p><strong>Au repos,</strong> chercher la naissance du pan juste sous les cheveux. <strong>En course,</strong> suivre le côté de l’armure pendant qu’un bras avance. <strong>Au demi-tour,</strong> observer le bord extérieur qui poursuit sa course. <strong>Au freinage,</strong> laisser les pieds servir de repère pour voir le moment où l’ourlet finit de retomber.</p>
+    <p>Rejouer le trajet à taille de jeu pour juger la silhouette, puis en gros plan pour examiner un éventuel jour ou une traversée. Pour plusieurs créatures à l’écran, mesurer le temps d’une scène de groupe sur le PC cible avant de fixer le nombre de capes animées simultanément.</p>
+    <nav aria-label="Essayer dans l’atelier"><a href="./?animation=idle&amp;face=0&amp;zoom=4&amp;t=0#lecteur">Col au repos</a><a href="./?animation=cape-study&amp;zoom=1#lecteur">Trajet à taille de jeu</a><a href="./?animation=cape-study&amp;zoom=1&amp;t=4.75#lecteur">Arrêt dans le virage</a></nav>
+  </section>
+</main>
+</body>
+</html>
