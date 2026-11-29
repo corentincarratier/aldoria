@@ -1,39 +1,30 @@
-# Cour de Brune — Bibliothèque graphique
+# Version test nº 5 — Cour de Brune : caméra 3D rotative
 
-L’étude se lance depuis l’Atelier graphique ou le catalogue des versions test. Carmine commence à l’épée. Les boutons Épée et Arc sélectionnent l’arme et les emplacements 1 et 2 proposent Séisme et Tornade. Le menu Pause donne accès aux outils de modération habituels.
+L’essai se lance directement en mode modérateur. La caméra orthographique suit Carmine à 70°. Maintenir le clic droit et déplacer la souris horizontalement fait pivoter la vue. Elle garde son orientation au relâchement. Dans **Pause → Caméra orthographique**, comparer 90°, 80°, 70° et 60°, régler la sensibilité ou réinitialiser la vue.
 
-## Ressources de la cour
+- **ZQSD** ou les flèches déplacent Carmine par rapport à l’écran. **Espace** déclenche la roulade.
+- **Clic gauche** utilise l’épée.
+- **1** sélectionne Séisme, **2** Boule de feu et **3** Tornade. Maintenir la touche ou le bouton du sort pour viser, puis relâcher pour lancer.
+- Trois mannequins permettent de comparer les touches sous différents angles. **Pause → Remettre les zones à zéro** les replace.
 
-La cour reprend le village médiéval et la maison au toit bleu retenus par le concepteur. Au nord-est, le four rond et la cheminée en briques marquent le fournil. Au sud-est, les poteaux de la halle dégagent la vue sur les étals et les sacs de grain. Le pavage entoure la fontaine à quatre lobes puis se redresse vers la place. Un passage de terre rejoint le potager. Au milieu de la cour, le sable remonte dans les joints le long du trajet des charrettes. [Vue de la cour tirée du jeu](../../references/cour-brune-carmine.webp)
+## Simulation et rendu
 
-La dernière reprise utilise les [matières présentes dans le projet](../../assets/brune-carmine/). Le masque `traces.webp` indique les passages les plus usés. Les blocs entiers de la planche de pavés conservent leurs arêtes et leur patine. La terre et les herbes passent entre les pierres en lisière. Le panneau du Hameau reste attaché au portail du scénario.
+Le paquet temporaire injecte les adaptations de l’essai dans une copie de la V1. Les combats, les portées, les collisions et les trajectoires restent calculés dans le repère de la cour. La caméra Godot et la visée sur le plan du sol utilisent la même base orthographique. Les façades et les arbres deviennent progressivement translucides quand ils recouvrent Carmine. Les obstacles au sol conservent leurs collisions.
 
-La planche de fontaines fournie par le concepteur a guidé les proportions de la vasque et le choix du jet. Le [dessin de la fontaine](fontaine.py) associe la pierre de Brune au mascaron en bronze et à l'eau de la source de la V1. Pour recalculer le sprite de référence, lancer `python3 essais/brune-carmine/fontaine.py`. L'export recalcule la boucle du jet, les deux retombées et les ondes, tout en gardant la pierre dans la couche fixe. [Capture animée en jeu](../../references/fontaine-brune-en-jeu.webp)
+La scène reprend le modèle animé de [Carmine](../../assets/carmine-anime/), les modèles [Blender du fournil et de la halle](../../assets/brune-carmine/batiments.blend) et les pavés peints de la cour. À l’export, les bâtiments conservent leur géométrie et les couleurs de chaque matériau. La fontaine à quatre lobes, les arbres et les lanternes sont en volume. Le potager et ses bordures proviennent du sol peint.
 
-À la vitesse du jeu, le joueur doit distinguer les plaques du Séisme sur le chemin et suivre la Tornade devant le potager. Riot décrit comment l'équipe réserve les contrastes les plus marqués aux actions importantes. Cette méthode a guidé les essais de la cour avec les deux sorts de référence. [Riot Games, *Clarity in League*](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)
+Le dessin validé des plaques de Séisme échantillonne ce même sol. La Boule de feu carmin et l’entonnoir sombre de Tornade reprennent leurs dessins d’atelier, ancrés aux positions calculées par la V1. Le cercle au sol matérialise la portée de Tornade sous chaque angle. Ce choix reprend la méthode de Riot Games qui compare les contours visibles d’une compétence et sa zone d’effet. [La clarté dans League](https://www.leagueoflegends.com/fr-fr/news/dev/clarity-in-league/)
 
-Le traitement des raccords et la teinte de terre au pied des murs suivent deux études de première main. [Méthodes de terrain retenues pour Brune](../../METHODES-DEVELOPPEMENT.md#raccorder-la-pierre-la-terre-et-les-maisons)
+## Reconstruire et vérifier
 
-## Modèles des bâtiments
-
-Le [fichier Blender des deux bâtiments](../../assets/brune-carmine/batiments.blend) contient une scène par modèle. Chaque scène conserve ses pièces de charpente, ses tuiles en relief, ses matériaux, sa lumière et sa caméra orthographique. Le four du boulanger s’ouvre sur le chemin. La toile du côté ouest de la halle abrite les sacs à la pesée. [Les deux approches avec Carmine](../../references/batiments-brune-en-jeu.webp)
-
-Pour retoucher un bâtiment dans Blender 4.2, sélectionner sa scène, modifier le modèle et lancer le rendu avec F12. Enregistrer le résultat au format WebP RGBA dans `assets/brune-carmine/maison.webp` ou `halle.webp`, puis reconstruire le paquet avec la commande ci-dessous. Si les volumes ou la caméra changent, recalculer aussi les assises depuis la racine du dépôt. Le script lance des rayons contre les maillages depuis le niveau de terre commun aux deux scènes. Un modèle de remplacement peut fournir son propre fichier `assise-maison.png` ou `assise-halle.png` à côté du WebP. Les obstacles relèvent du scénario de Brune.
-
-```sh
-blender -b assets/brune-carmine/batiments.blend --python essais/brune-carmine/assises.py
-```
-
-Riot explique comment une silhouette se reconnaît d’abord à un trait dominant. Pour ces deux lieux, le premier essai en mouvement a porté sur le grand pignon du fournil et le double niveau du toit de la halle. Les couleurs et les petits objets viennent ensuite. [Riot Games, *Clarity in League*](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)
-
-## Export de l’étude
-
-Installer Pillow et NumPy, puis utiliser Godot 4.4.1 et son modèle Web sans fils d’exécution.
+Depuis la racine du dépôt, utiliser Python avec Pillow et NumPy, Blender, puis Godot 4.4.1 avec ses modèles d’export Web sans fils d’exécution.
 
 ```sh
-GODOT=/chemin/vers/godot python3 essais/brune-carmine/construire.py
+GODOT=/chemin/vers/godot BLENDER=/chemin/vers/blender python3 essais/brune-carmine/camera-3d/construire.py
+python3 -m http.server 8785
+node essais/brune-carmine/verifier.cjs http://127.0.0.1:8785/
 ```
 
-L’option `--graphismes` permet de fournir un dossier de WebP de remplacement portant les mêmes noms. Les textures de régions sous `sols/`, les planches d’acteurs et de décor dans `v1/planches.json` et les planches de gardes et de cristaux sous `art/` sont également remplaçables. Conserver les repères et les cases d’atlas des ressources d’origine. Le script réalise exclusivement le paquet de cette étude.
+Le test utilise Playwright. Définir `CHROME` pour utiliser une installation locale de Chrome, `WEBKIT=1` pour utiliser WebKit et `ALDORIA_CAPTURES` pour enregistrer les captures dans un dossier existant.
 
-Le test navigateur `verifier.cjs` utilise le module Playwright. Servir la racine du dépôt par HTTP et passer l’adresse de cette racine en argument. Définir `WEBKIT=1` pour le parcours WebKit.
+La version 2D précédente reste récupérable au [commit ad868b6](https://github.com/corentincarratier/aldoria/tree/ad868b65c1e600c4e0bfc5cedc462e4d26155b47/essais/brune-carmine). L’essai 3D enregistre sa partie dans `user://aldoria_brune_camera_3d.json`.
