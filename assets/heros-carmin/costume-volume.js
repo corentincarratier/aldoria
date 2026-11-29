@@ -1,3 +1,5 @@
+import {classStudy,costumeMaterial} from './materiaux.js';
+
 // Patron rigide du costume. Chaque pièce est construite une fois dans le repère de son os.
 const TAU = Math.PI * 2;
 const linen = '#cabc9f', linenDark = '#a29682', leather = '#895d45';
@@ -93,36 +95,162 @@ function pelvisMesh() {
   return m;
 }
 
-function headMesh() {
+// Altitude d'une petite surface dessinée sur une coque déjà construite.
+// Sert au placement au repos des paupières et des crêtes de cheveux.
+function outerSurface(m,firstFace,u,v,depth,sign) {
+  const triangles=m.faces.slice(firstFace).map(([a,b,c])=>[m.points[a],m.points[b],m.points[c]]);
+  return (x,y)=>{
+    let result=-Infinity;
+    for(const [a,b,c] of triangles) {
+      const bx=b[u]-a[u],by=b[v]-a[v],cx=c[u]-a[u],cy=c[v]-a[v],det=bx*cy-by*cx;
+      if(Math.abs(det)<1e-8)continue;
+      const dx=x-a[u],dy=y-a[v],s=(dx*cy-dy*cx)/det,t=(bx*dy-by*dx)/det;
+      if(s>=-1e-7&&t>=-1e-7&&s+t<=1.000001)result=Math.max(result,sign*(a[depth]+s*(b[depth]-a[depth])+t*(c[depth]-a[depth])));
+    }
+    return sign*result;
+  };
+}
+function portrait(m,front) {
+  const painted=(points,color,depth)=>patch(m,points.map(([x,z])=>[x,front(x,z)-depth,z]),color);
+  for(const side of [-1,1]) {
+    const paint=(points,color,depth)=>painted(points.map(([x,z])=>[side*x,z+(side<0?.08:0)]),color,depth);
+    // L'arcade se resserre au nez et se relève au-dessus de la pommette.
+    const strip=(rows,color,depth)=>{
+      for(let i=1;i<rows.length;i++){
+        const [x,z,low]=rows[i-1],[u,w,bottom]=rows[i];
+        paint([[x,z],[u,w],[u,bottom],[x,low]],color,depth);
+      }
+    };
+    strip([[1.04,-.99,-1.12],[1.47,-.64,-1.07],[2.47,-.48,-.91],[3.26,-.48,-.79],
+      [4.03,-.63,-.86],[4.53,-.92,-1.00]],'#654b3f',.23);
+    strip([[1.26,-1.76,-1.92],[1.86,-1.49,-2.08],[2.61,-1.32,-2.16],[3.32,-1.38,-2.08],
+      [3.88,-1.49,-1.87],[4.10,-1.63,-1.68]],'#aa816c',.20);
+    strip([[1.43,-1.77,-1.84],[1.95,-1.56,-1.99],[2.62,-1.48,-2.04],[3.26,-1.49,-1.99],
+      [3.78,-1.59,-1.83],[3.99,-1.67,-1.68]],'#d5bea3',.27);
+    paint([[2.53,-1.49],[2.99,-1.48],[3.15,-1.68],[3.09,-1.95],[2.89,-2.04],[2.58,-1.99],
+      [2.44,-1.80]],'#604e3c',.35);
+    strip([[1.28,-1.75,-1.83],[1.88,-1.46,-1.59],[2.53,-1.34,-1.50],[3.17,-1.36,-1.51],
+      [3.83,-1.49,-1.61],[4.07,-1.63,-1.70]],'#6b5145',.39);
+    paint([[2.86,-1.55],[3.02,-1.54],[2.97,-1.69],[2.83,-1.69]],'#dac2a2',.40);
+  }
+  const tip=[-.03,-8.38,-2.97],root=[0,front(0,-.67)-.08,-.67];
+  const wing=(side)=>[side*1.17,front(side*1.17,-3.32)-.29,-3.32];
+  patch(m,[root,[-.45,-7.50,-2.30],tip,wing(-1)],'#c58f6e');
+  patch(m,[root,wing(1),tip,[.36,-7.55,-2.34]],'#dbab87');
+  patch(m,[wing(-1),tip,[0,-7.22,-3.43]],'#a9745c');
+  patch(m,[[0,-7.22,-3.43],tip,wing(1)],'#bb8668');
+  painted([[-1.49,-4.50],[-.48,-4.28],[.05,-4.41],[.12,-4.57],[-.53,-4.50]],'#ac7864',.30);
+  painted([[.05,-4.41],[.48,-4.30],[1.45,-4.54],[.47,-4.55],[.12,-4.57]],'#a67765',.30);
+  painted([[-1.49,-4.50],[-.51,-4.49],[.12,-4.55],[.47,-4.54],[1.45,-4.54],[.46,-4.65],[-.55,-4.64]],'#976958',.32);
+  painted([[-1.15,-4.59],[.10,-4.64],[1.19,-4.60],[.57,-4.89],[-.40,-4.92]],'#c79278',.30);
+}
+function hairRidge(m,height,route,bright,shade) {
+  const rows=route.map(([x,y,width],i)=>{
+    const a=route[Math.max(0,i-1)],b=route[Math.min(route.length-1,i+1)];
+    const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);
+    const at=(offset,rise)=>{
+      const u=x-offset*dy/l,v=y+offset*dx/l;
+      return [u,v,height(u,v)+rise];
+    };
+    return [at(-width,.025),at(0,.035+.28*width),at(width,.025)];
+  });
+  for(let i=1;i<rows.length;i++)for(let j=0;j<2;j++)
+    patch(m,[rows[i-1][j],rows[i][j],rows[i][j+1],rows[i-1][j+1]],j?bright:shade);
+}
+function headMesh(refined=false) {
   const m=mesh('tete');
-  loft(m,[[-7.3,2.75,3.25,0,-1.4],[-5.85,4.68,4.32,0,-1.36],
+  if(refined) {
+    loft(m,[[-7.24,2.47,3.0,0,-1.53],[-6.36,3.78,3.79,0,-1.44],[-5.18,4.87,4.70,0,-1.16],
+      [-3.24,5.90,5.89,0,-.61],[-2.26,6.56,6.51,0,-.40],[-.28,6.79,7.02,0,-.15],
+      [2.5,7.0,7.1],[5.0,6.2,6.3]],['#ae7b61','#bd896b','#c99675','#d09e7d','#d5a583','#d9a988','#c99b79'],18);
+  } else loft(m,[[-7.3,2.75,3.25,0,-1.4],[-5.85,4.68,4.32,0,-1.36],
     [-3.25,6.12,5.9,0,-.52],[-.35,6.9,7.15,0,-.15],[2.5,7.0,7.1],[5.0,6.2,6.3]],
     ['#ab745a',skin,skin,skinLight,'#c99b79'],14);
+  const front=refined?outerSurface(m,0,0,2,1,-1):null;
   for(const s of [-1,1]) {
     loft(m,[[-3.08,.42,.55,6.68*s,.1],[-1.92,1.1,1.78,6.91*s,.14],
       [-.25,1.4,2.04,6.92*s,.07],[.95,.77,1.55,6.94*s,.0]],
       ['#b37c60',skin,'#e3b990']);
+    if(refined) {
+      patch(m,[[s*8.03,-.61,-.25],[s*8.16,-.01,-.41],[s*7.89,.80,-1.31],[s*7.81,-.10,-1.65]],'#b78269');
+      continue;
+    }
     // Sourcils et pupilles sont visibles quand la tête bascule en avant.
     patch(m,[[s*1.35,-6.82,-1.37],[s*4.32,-5.75,-1.17],[s*4.5,-5.78,-.53],[s*1.44,-6.98,-.8]],'#5e4339');
     patch(m,[[s*1.64,-6.79,-1.88],[s*3.95,-6.01,-1.65],[s*3.02,-6.45,-2.16]],'#57413c');
   }
-  const noseTip=[0,-8.47,-2.8];
-  patch(m,[[-1.25,-6.65,-3.05],noseTip,[0,-7.19,-.42]],'#c38e6c');
-  patch(m,[[0,-7.19,-.42],noseTip,[1.35,-6.65,-3.0]],'#e3b18a');
-  patch(m,[[-1.25,-6.65,-3.05],[1.35,-6.65,-3.0],noseTip],'#a66e54');
-  patch(m,[[-1.62,-6.17,-4.52],[1.58,-6.17,-4.51],[.18,-6.32,-4.93]],'#a06c58');
-
+  if(refined)portrait(m,front);
+  else {
+    const noseTip=[0,-8.47,-2.8];
+    patch(m,[[-1.25,-6.65,-3.05],noseTip,[0,-7.19,-.42]],'#c38e6c');
+    patch(m,[[0,-7.19,-.42],noseTip,[1.35,-6.65,-3.0]],'#e3b18a');
+    patch(m,[[-1.25,-6.65,-3.05],[1.35,-6.65,-3.0],noseTip],'#a66e54');
+    patch(m,[[-1.62,-6.17,-4.52],[1.58,-6.17,-4.51],[.18,-6.32,-4.93]],'#a06c58');
+  }
+  const hairStart=m.faces.length;
   // La ligne d'implantation descend sur la nuque, dégage les tempes et se brise en mèches.
   const n=24;
   const fringe=Array.from({length:n},(_,i)=>{
     const a=TAU*i/n, sn=Math.sin(a), cs=Math.cos(a);
     const point=i%3===0 ? -.92 : .32;
+    if(refined) {
+      const wave=.46*Math.cos(3*a+.4)-.30*Math.sin(5*a-.12);
+      const bang=Math.max(-sn,0)**2*(.55-2.05*Math.exp(-((cs-.47)**2)/.055));
+      return [(7.2+.13*wave)*cs,.45+(7.6+.16*wave)*sn,-.76-3.2*sn+point*.62+wave+bang];
+    }
     return [7.2*cs, .45+7.6*sn, -.75-3.2*sn+point];
   });
   const temple=fringe.map(([x,y,z])=>[x*1.045,y*1.025,z+1.03]);
   const crown=[oval(n,7.63,7.95,3.42,0,.34),oval(n,6.33,6.56,5.84,-.22,.43),
     oval(n,3.83,3.88,7.34,-.39,.68),oval(n,1.12,1.14,7.9,-.54,.83)];
   shell(m,[fringe,temple,...crown],['#4a3634','#5d4137',hair,hair,hair],{textureFrom:1,top:hair});
+  if(refined) {
+    const cap=outerSurface(m,hairStart,0,1,2,1);
+    hairRidge(m,cap,[[-2.95,1.1,.04],[-1.84,.09,.34],[.08,-1.32,.42],[2.15,-3.25,.36],[3.3,-5.40,.23],[3.12,-6.42,.035]],'#856246','#604635');
+    hairRidge(m,cap,[[-2.48,2.14,.035],[-.77,1.75,.26],[1.2,.86,.40],[3.78,-.58,.40],[5.48,-2.36,.27],[6.06,-3.34,.045]],'#7b5942','#664a38');
+    hairRidge(m,cap,[[-3.48,1.12,.03],[-4.46,-.10,.24],[-5.6,-1.85,.29],[-6.22,-3.16,.04]],'#78563e','#554035');
+    // Une pointe courte s'écarte du mouvement principal à la tempe droite.
+    patch(m,[[2.35,-6.72,3.16],[4.91,-5.87,2.72],[4.07,-6.72,-.16],[3.74,-7.06,1.44]],'#614636');
+    patch(m,[[2.35,-6.72,3.16],[3.74,-7.06,1.44],[4.07,-6.72,-.16],[2.86,-7.13,1.36]],'#76543c');
+  }
+  return m;
+}
+// Le fermail et les points sellier partagent la pente réelle du baudrier.
+// On échantillonne ses triangles une seule fois à la confection de chaque étude.
+function classTrim(style,front) {
+  const m=mesh('torse'),palette=classStudy(style);
+  const at=(x,z,offset)=>[x,front(x,z)-offset,z];
+  const clasp=(outline,center,metal,shade)=>{
+    const edge=outline.map(([x,z])=>at(5.17+x,-3.42+z,.16));
+    const crown=at(5.17+center[0],-3.42+center[1],.50);
+    for(let i=0;i<edge.length;i++)patch(m,[edge[i],edge[(i+1)%edge.length],crown],i%3===0?shade:metal);
+  };
+  const stud=(x,z,r,color,depth)=>{
+    const outline=[[0,r],[.83*r,.4*r],[.83*r,-.5*r],[0,-r],[-.83*r,-.5*r],[-.83*r,.4*r]];
+    patch(m,outline.map(([u,v])=>at(x+u,z+v,depth)),color);
+  };
+  if(style==='fighter') {
+    clasp([[-1.31,.47],[.96,1.11],[1.22,.63],[-1.09,-.12]],[0,.51],palette.metal,'#886d49');
+    clasp([[-1.20,-.26],[1.12,.41],[1.33,-.15],[-.97,-.89]],[.05,-.22],palette.metal,'#8f724f');
+  } else if(style==='druid') {
+    clasp([[-1.10,-1.30],[-1.03,-.23],[-.68,.66],[.22,1.22],[1.26,1.64],[1.06,.51],
+      [.73,-.53],[-.04,-1.06]],[-.17,-.06],palette.stone,'#536b4d');
+    clasp([[-.87,-1.18],[-.63,-1.32],[.95,1.21]],[-.01,.01],palette.metal,'#947950');
+  } else if(style==='archer') {
+    clasp([[-.81,-1.63],[-1.07,-.26],[-.65,.75],[.17,1.21],[1.09,1.60],[.76,.32],
+      [.19,.14],[.46,-.16],[-.23,-.74],[-.67,-.96]],[-.36,-.18],palette.metal,'#756d62');
+    clasp([[-.88,-1.57],[-.73,-1.74],[.74,1.06]],[-.13,-.22],palette.stone,'#837487');
+  } else {
+    const perimeter=[[0,1.53],[1.28,.08],[0,-1.51],[-1.26,.10]];
+    const outside=perimeter.map(([x,z])=>at(5.17+x,-3.42+z,.25));
+    const inside=perimeter.map(([x,z])=>at(5.17+x*.64,-3.42+z*.64,.35));
+    for(let i=0;i<4;i++)patch(m,[outside[i],outside[(i+1)%4],inside[(i+1)%4],inside[i]],i%2?palette.metal:'#967e59');
+    stud(5.17,-3.39,.36,palette.stone,.36);
+  }
+  // Les petits points clairs apparaissent aux bords où le cuir prend la lumière.
+  for(const [x,z] of [[-.43,-8.63],[.53,-7.78],[1.52,-6.82],[2.49,-5.86],[3.37,-4.88]]) {
+    patch(m,[at(x,z,.08),at(x+.15,z-.04,.08),at(x+.53,z+.34,.08),at(x+.37,z+.38,.08)],'#ae8d6b');
+  }
   return m;
 }
 function sleeve(side) {
@@ -244,7 +372,9 @@ function boot(side) {
   return m;
 }
 
-const chest=bodyMesh(), pelvis=pelvisMesh(), head=headMesh(), armor=pauldronMesh(), armhole=armholeMesh();
+const chest=bodyMesh(), pelvis=pelvisMesh(), head=headMesh(), portraitHead=headMesh(true), armor=pauldronMesh(), armhole=armholeMesh();
+const chestFront=outerSurface(chest,0,0,2,1,-1);
+const trims=Object.fromEntries(['fighter','druid','archer','mage'].map(style=>[style,classTrim(style,chestFront)]));
 const limbs=[-1,1].map(s=>({sleeve:sleeve(s),bracer:bracer(s),hand:hand(s),wrap:grippingHand(s,false),pinch:grippingHand(s,true),
   thigh:thigh(s),shin:shin(s),boot:boot(s)}));
 
@@ -274,10 +404,16 @@ function torsoAxes(body) {
   const origin=body.point(0,0,0);
   return {right:unit(sub(body.point(1,0,0),origin)),front:unit(sub(body.point(0,-1,0),origin))};
 }
-function visitCostume(body, visit) {
+function leftSleeveMount(body,arm,right,front) {
+  const socket=body.point(-10.25,0,-6.15),toward=sub(arm.joint,socket);
+  const x=dot(toward,right),y=-dot(toward,front),span=Math.max(2.6,Math.hypot(x,y));
+  return body.point(-10.25+1.72*x/span,1.72*y/span,-6.15);
+}
+function visitCostume(body,visit,options=body.studyOptions) {
   visit(pelvis,body.hipPoint);
   visit(chest,body.point);
-  visit(head,body.headPoint);
+  if(options?.refined)visit(Object.hasOwn(trims,options.style)?trims[options.style]:trims.fighter,body.point);
+  visit(options?.refined?portraitHead:head,body.headPoint);
   const {right,front}=torsoAxes(body);
   for(let i=0;i<2;i++) {
     const art=limbs[i], arm=body.arms[i], leg=body.legs[i];
@@ -285,11 +421,7 @@ function visitCostume(body, visit) {
     visit(art.shin,bonePoint(leg.joint,leg.ankle,right,front));
     visit(art.boot,leg.bootPoint);
     if(i===0) {
-      const socket=body.point(-10.25,0,-6.15);
-      const toward=sub(arm.joint,socket);
-      const outward=[dot(toward,right),-dot(toward,front)];
-      const span=Math.max(2.6,Math.hypot(...outward));
-      const mount=body.point(-10.25+1.72*outward[0]/span,1.72*outward[1]/span,-6.15);
+      const mount=leftSleeveMount(body,arm,right,front);
       const fit=Math.hypot(...sub(arm.joint,mount))/10.2;
       const fabric=bonePoint(mount,arm.joint,right,front);
       visit(art.sleeve,(x,y,z)=>fabric(x,y,z*fit));
@@ -344,6 +476,10 @@ function surfaceHeight(piece,axisU,axisV,heightAxis) {
 }
 export const upperTorsoHeight=surfaceHeight(chest,0,1,2);
 const backSurface=surfaceHeight(chest,2,0,1),beltSurface=surfaceHeight(pelvis,2,0,1);
+const hairSurface=surfaceHeight(portraitHead,2,0,1);
+// Une maille voisine du bord inférieur d'une mèche porte aussi la diagonale
+// qui remonte derrière sa voisine. Réserver cette épaisseur jusqu'à son bord.
+const headRear=(h,x)=>Math.max(hairSurface(h,x),hairSurface(h+1.5,x));
 export function neckArc(degrees) {
   const step=degrees/30,segment=Math.floor(step),blend=step-segment;
   const a=segment*Math.PI/6,b=a+Math.PI/6;
@@ -374,6 +510,40 @@ function beltContact(body) {
     }
   };
 }
+// Volumes d'appui du lin et du brassard. La marge tient compte de la corde
+// d'une maille de plusieurs unités au voisinage d'un coude arrondi.
+function garmentCapsule(from,to,radius) {
+  const axis=sub(to,from),squared=dot(axis,axis),limit=radius*radius;
+  const lo=from.map((v,i)=>Math.min(v,to[i])-radius),hi=from.map((v,i)=>Math.max(v,to[i])+radius);
+  return p=>{
+    if(p[0]<lo[0]||p[0]>hi[0]||p[1]<lo[1]||p[1]>hi[1]||p[2]<lo[2]||p[2]>hi[2])return;
+    const x=p[0]-from[0],y=p[1]-from[1],z=p[2]-from[2];
+    const t=Math.min(1,Math.max(0,(x*axis[0]+y*axis[1]+z*axis[2])/squared));
+    const dx=x-t*axis[0],dy=y-t*axis[1],dz=z-t*axis[2],rr=dx*dx+dy*dy+dz*dz;
+    if(rr>=limit||rr<1e-10)return;
+    const k=radius/Math.sqrt(rr)-1;
+    p[0]+=k*dx;p[1]+=k*dy;p[2]+=k*dz;
+  };
+}
+function armContacts(body,right,front) {
+  const left=body.arms[0],mount=leftSleeveMount(body,left,right,front);
+  const sleeve=garmentCapsule(mount,left.joint,4.0),bracer=garmentCapsule(left.joint,left.wrist,3.85);
+  return p=>{sleeve(p);bracer(p);};
+}
+// Appui dorsal fini, consulté dans le repère de la pièce qui se déplace.
+// La marge évite qu'une diagonale de la trame pénètre le relief convexe.
+function rearContact(point,surface,bottom,top,margin) {
+  const o=point(0,0,0);
+  const [right,behind,up]=[[1,0,0],[0,1,0],[0,0,1]].map(v=>sub(point(...v),o));
+  return p=>{
+    const d=sub(p,o),z=dot(d,up);
+    if(z>top+1.2||z<bottom-1.85)return;
+    const x=dot(d,right),h=Math.max(bottom,Math.min(top,z));
+    const limit=Math.max(surface(h,x),surface(h,x*.93)) + margin;
+    const depth=limit-dot(d,behind);
+    if(depth>0)for(let k=0;k<3;k++)p[k]+=behind[k]*depth;
+  };
+}
 export function carminCapeContacts(body) {
   const {right,front}=torsoAxes(body),arm=body.arms[1];
   const sleeve=rightSleevePoint(body,right,front);
@@ -384,8 +554,10 @@ export function carminCapeContacts(body) {
   const axis=[[1,0,0],[0,1,0],[0,0,1]].map(p=>dot(sub(sleeve(...p),axisOrigin),normal));
   let support=-Infinity;
   for(const vertex of limbs[1].sleeve.points)support=Math.max(support,dot(vertex,axis));
-  const lowerBack=body.roll==null?null:beltContact(body);
-  return {lowerBack,upperHeight:(x,y)=>Math.max(upperTorsoHeight(x,y),upperTorsoHeight(x*.89,y*.77))+.39,
+  const lowerBack=body.roll!=null?beltContact(body):body.studyOptions?.refined?rearContact(body.hipPoint,beltSurface,-4.65,2.66,.64):null;
+  const headBack=body.studyOptions?.refined?rearContact(body.headPoint,headRear,-7.1,7.75,.72):null;
+  const arms=body.studyOptions?.refined&&body.roll==null?armContacts(body,right,front):null;
+  return {lowerBack,headBack,arms,upperHeight:(x,y)=>Math.max(upperTorsoHeight(x,y),upperTorsoHeight(x*.89,y*.77))+.39,
     backClearance:(side,u)=>1.7+2.72*(1-side*side)+1.55*Math.sin(Math.PI*u*.88),
     rearDepth:(x,z)=>Math.max(backSurface(z,x),backSurface(z*.92,x*.89),
       body.roll==null?-Infinity:backSurface(z-.95,x*.89))+.66,
@@ -396,8 +568,9 @@ export function pauldronFaces(body,face) {
   drawPiece(armor,body.point,face);
 }
 
-export function costumeFaces(body,face) {
-  visitCostume(body,(piece,point)=>drawPiece(piece,point,face));
+export function costumeFaces(body,face,options=body.studyOptions) {
+  const emit=options?.refined?(a,b,c,color,part,uv)=>face(a,b,c,costumeMaterial(color,part,options),part,uv):face;
+  visitCostume(body,(piece,point)=>drawPiece(piece,point,emit),options);
 }
 
 // Le sol et le dessin consultent les mêmes sommets aux mêmes articulations.

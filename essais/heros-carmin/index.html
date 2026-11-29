@@ -10,10 +10,10 @@
 <header class="masthead"><div class="brand"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#8d3748" d="M14 1 27 25l-9-3-4 9-4-9-9 3z"/><path fill="#e3b5a3" d="m14 7 1 11-5 3z"/></svg><b>ALDORIA</b></div><span class="division"></span><a href="../../ateliers/" target="_top">Espace concepteur</a><a class="notes" href="https://github.com/corentincarratier/aldoria/blob/main/essais/heros-carmin/README.md">Dossier artistique <span aria-hidden="true">↗</span></a></header>
 <main>
   <div class="intro"><div><p class="type">Étude de personnage</p><h1>L’aventurier carmin</h1></div><p class="view-note"><i></i> Vue zénithale</p></div>
-  <nav class="study-nav" aria-label="Études du héros"><a href="#cape-vive">La cape en mouvement</a><a href="guide-capes.html">Guide des capes</a><a href="#frappe">Le grand slash</a><a href="#ports">Études de ports d’armes</a><a href="#mouvements">Mouvements et roulades</a></nav>
+  <nav class="study-nav" aria-label="Études du héros"><a href="#etudes">Études du héros</a><a href="#cape-vive">La cape en mouvement</a><a href="guide-capes.html">Guide des capes</a><a href="#frappe">Le grand slash</a><a href="#ports">Études de ports d’armes</a><a href="#mouvements">Mouvements et roulades</a></nav>
   <div class="workspace" id="lecteur">
     <section class="viewer" aria-label="Présentation du personnage">
-      <div class="viewbar"><div class="segmented" aria-label="Mode de présentation"><button id="single" aria-pressed="true">Vue seule</button><button id="compare" aria-pressed="false">Comparer les fonds</button></div>
+      <div class="viewbar"><div class="segmented" aria-label="Mode de présentation"><button id="single" aria-pressed="true">Vue seule</button><button id="versions" aria-pressed="false">Avant / après</button><button id="compare" aria-pressed="false">Comparer les fonds</button></div>
         <label class="zoom-label">Zoom <select id="zoom" aria-label="Zoom du studio"><option value="1">×1 · Jeu</option><option value="2">×2</option><option value="4" selected>×4</option><option value="8">×8</option></select></label></div>
       <div id="stage" role="img" aria-label="Aventurier animé sur fond blanc"></div>
       <p id="error" role="alert" hidden></p>
@@ -24,15 +24,53 @@
       </div>
     </section>
     <aside><h2>Présentation</h2>
+      <fieldset class="pane"><legend>Étude du héros</legend>
+        <label class="check"><input type="checkbox" id="refined"> Activer les nouvelles poses et matières</label>
+        <div id="adjustments" class="adjustments">
+          <label>Étoffe et accessoires<select id="style"><option value="fighter">Combattant · carmin</option><option value="druid">Druide · vert mousse</option><option value="archer">Archer · prune</option><option value="mage">Magicien · ardoise</option></select></label>
+          <label id="pace-control">Allure du cycle<select id="pace"><option value=".75">Lente · 75 %</option><option value="1" selected>Naturelle · 100 %</option><option value="1.25">Rapide · 125 %</option></select></label>
+          <label id="gait-control">Déplacement du lanceur<select id="gait"><option value="">Propre au geste</option><option value="idle">Sur place</option><option value="walk">En marchant</option><option value="run">En courant</option></select></label>
+          <div id="charge-control"><label class="rangeLabel" for="charge">Tension de l’arc <output id="charge-value">100 %</output></label><input id="charge" type="range" min="0" max="100" value="100"></div>
+          <label id="impact-control">Impact pendant le geste<select id="impact"><option value="">Aucun</option><option value="light">Léger</option><option value="heavy">Lourd</option></select></label>
+        </div>
+      </fieldset>
       <fieldset class="pane"><legend>Fond uni</legend><div id="swatches"></div><label class="custom"><input type="color" id="custom" value="#ffffff"><span id="colorName">Blanc</span><output id="colorCode">#FFFFFF</output></label></fieldset>
       <fieldset class="pane"><legend>Orientation</legend><label class="rangeLabel" for="face">Visée <output id="faceValue">30°</output></label><input type="range" id="face" min="0" max="360" value="30">
       <label class="rangeLabel" for="travel">Direction du pas <output id="travelValue">0°</output></label><input type="range" id="travel" min="-180" max="180" value="0" title="Angle du déplacement par rapport à la visée">
       <label class="check"><input type="checkbox" id="auto"> Rotation automatique</label></fieldset>
       <fieldset class="pane"><legend>Équipement</legend><label class="sr" for="weapon">Arme en main</label><select id="weapon"><option value="sword">Épée</option><option value="bow">Arc</option><option value="staff">Bâton</option><option value="dagger">Dagues</option><option value="spear">Lance</option><option value="none" selected>Mains nues</option></select>
       <label class="check"><input type="checkbox" id="shield"> Bouclier secondaire</label></fieldset>
-      <div class="shadow-row"><label class="check"><input type="checkbox" id="cape" checked> Cape carmin</label><label class="check"><input type="checkbox" id="shadow" checked> Ombre portée</label><label id="ground-control" class="check" hidden><input type="checkbox" id="ground" checked> Repères d’appui au sol</label></div>
+      <div class="shadow-row"><label class="check"><input type="checkbox" id="cape" checked> Cape</label><label class="check" id="col-control"><input type="checkbox" id="col"> Pli ivoire à la nuque</label><label class="check"><input type="checkbox" id="shadow" checked> Ombre portée</label><label id="ground-control" class="check" hidden><input type="checkbox" id="ground" checked> Repères d’appui au sol</label></div>
     </aside>
   </div>
+  <section id="etudes" class="study-prints" aria-labelledby="etudes-title">
+    <h2 id="etudes-title">Études du héros</h2>
+    <div class="study-index">
+      <div><h3>Silhouette et tissu</h3>
+        <a href="?etude=1&amp;animation=idle&amp;col=plie&amp;face=0&amp;zoom=4&amp;duo=1#lecteur">Comparer le repos et le pli ivoire</a>
+        <a href="?etude=1&amp;animation=cape-study&amp;col=plie&amp;zoom=1#lecteur">Courir, pivoter, freiner</a>
+        <a href="?etude=1&amp;animation=run&amp;style=druid&amp;zoom=2#lecteur">Essayer les étoffes de classe</a>
+      </div><div><h3>Appuis et armes</h3>
+        <a href="?etude=1&amp;animation=roll&amp;duo=1&amp;face=90&amp;zoom=1#lecteur">Comparer les deux roulades</a>
+        <a href="?etude=1&amp;animation=take&amp;zoom=1#lecteur">Du premier pas à la sortie de roulade</a>
+        <a href="?etude=1&amp;animation=sword-walk&amp;col=plie&amp;zoom=1#lecteur">Grand slash en marchant</a>
+        <a href="?etude=1&amp;animation=strafe&amp;charge=35&amp;zoom=1#lecteur">Doser la tension de l’arc</a>
+        <a href="?etude=1&amp;animation=daggers-walk&amp;zoom=1#lecteur">Dagues en déplacement</a>
+        <a href="?etude=1&amp;animation=staff-walk&amp;zoom=1#lecteur">Libération au bâton</a>
+      </div><div><h3>Magie et réactions</h3>
+        <a href="?etude=1&amp;animation=spell-quake&amp;zoom=2#lecteur">Explorer les six gestes de magie</a>
+        <a href="?etude=1&amp;animation=spell-wave&amp;gait=walk&amp;impact=light&amp;zoom=1#lecteur">Impact pendant la Vague</a>
+        <a href="?etude=1&amp;animation=launch&amp;zoom=1#lecteur">Voir la projection et la réception</a>
+        <a href="?etude=1&amp;animation=death&amp;rate=0.5&amp;zoom=2#lecteur">Examiner la chute au ralenti</a>
+      </div>
+    </div>
+    <div class="film-grid etude-media">
+      <figure><figcaption>Course, roulade, frappe et tir <span>Deux versions, même instant et même échelle</span></figcaption><video controls playsinline preload="none" poster="apercus/hero-etudes.webp" aria-label="Ancienne version et nouvelle étude, à vitesse normale puis au ralenti"><source src="apercus/hero-etudes.mp4" type="video/mp4"></video><a href="apercus/hero-etudes.mp4">Voir la prise complète</a><a href="apercus/hero-etudes.mp4#t=6.133">Aller au ralenti</a></figure>
+      <figure><figcaption>Le pli ivoire à la nuque <span>Repos et course de dos</span></figcaption><a href="apercus/pli-ivoire.webp" class="plate"><img src="apercus/pli-ivoire.webp" width="790" height="550" loading="lazy" alt="Même cape au repos et en course, avec le col carmin à gauche et son pli ivoire à droite."></a></figure>
+      <figure><figcaption>Visage et étoffes <span>Vues d’examen du maillage et des garnitures</span></figcaption><a class="plate" href="apercus/portrait-etoffes.webp"><img loading="lazy" src="apercus/portrait-etoffes.webp" width="1352" height="838" alt="Le visage avant et après, puis les quatre études de tenue de face et de dos."></a></figure>
+      <figure><figcaption>Gestes de magie <span>Trois poses par sort depuis la caméra du jeu</span></figcaption><a class="plate" href="apercus/gestes-magie.webp"><img loading="lazy" src="apercus/gestes-magie.webp" width="960" height="508" alt="Trois instants de Séisme, Vague, Boule de feu, Prison de glace, Tornade et Faille temporelle."></a></figure>
+    </div>
+  </section>
   <section id="cape-vive" class="study-prints" aria-labelledby="cape-title">
     <h2 id="cape-title">La cape en mouvement</h2>
     <div class="slash-layout">
@@ -41,6 +79,7 @@
       </div>
       <div class="slash-links">
         <h3>Dans le lecteur</h3>
+        <a href="?animation=idle&amp;col=plie&amp;face=0&amp;zoom=4&amp;t=0#lecteur">Voir le pli ivoire à la nuque</a>
         <a href="?animation=cape-study&amp;zoom=1#lecteur">Trajet à taille de jeu</a>
         <a href="?animation=idle&amp;face=0&amp;zoom=4&amp;t=0#lecteur">Voir l’attache au repos</a>
         <a href="?animation=run&amp;weapon=sword&amp;face=0&amp;zoom=4&amp;rate=0.5#lecteur">Suivre le col en course</a>

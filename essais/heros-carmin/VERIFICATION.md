@@ -1,5 +1,20 @@
 # Vérification de l’atelier
 
+## Pli de nuque et études du héros
+
+Le contrôle du pli utilise le costume court précédent. Sur 180 combinaisons de pose, angle, échelle et ombre, tous les pixels extérieurs au col et à son bord anticrénelé restent identiques. Le contour extérieur reste identique lui aussi. À taille de jeu, le revers modifie 51 à 53 pixels au repos et 75 à 94 en course dans les vues mesurées. [Planche au repos et en course](apercus/pli-ivoire.webp)
+
+La roulade de référence dure 0,70 s. La prise rapide conserve ses 44 unités, passe sur l’épaule à 0,209 s, sur le dos à 0,278 s, puis sur la botte à 0,372 s. La réception et le redressement se terminent à 0,58 s. Dans la prise continue, le marcheur repart à 7,13 s. Les vitesses d’étude gardent une distance de 44,16 unités par cycle de marche et de 52,80 par cycle de course. Le vérificateur mesure la position des semelles dans le repère du sol. [Contrôles du corps et des tenues](verifier-etude-corps.mjs)
+
+Les prises comparent une faible tension, une tension intermédiaire et la pleine allonge. Le lâcher et le départ du projectile restent synchronisés avec les doigts. Les quatorze gestes de magie, d’impact et de contrôle sont échantillonnés à 120 Hz. Les contrôles suivent les appuis et la hauteur de réception, la direction de la poussée de Vague et de la libération de Boule de feu, la tenue de la pose gelée ainsi que le maintien au sol du corps effondré. [Gestes et réactions](verifier-etudes-gestes.mjs)
+
+Le test des gestes armés couvre 13 392 poses, trois cadences et quatre orientations. Sur ses appuis, la dérive maximale mesurée est de 1,60 × 10⁻¹⁴ unité. Un balayage géométrique supplémentaire a couvert 28 136 poses à 120 Hz sous huit directions, dont les tirs à 0, 25 et 100 % de tension. Aucune intersection transversale de plus de 0,045 unité avec le costume ou la cape n’a été détectée pour les armes examinées. Les contacts voulus avec la main porteuse sont exclus. La prise courte aux dagues peut démarrer avec un pied déjà orienté vers une cible arrière. [Prises, cordes et appuis](verifier-etude-armes.mjs)
+
+Le contrôle croise les triangles du tissu avec ceux du torse, de l’épaulière, des bras, des jambes et des équipements sur 2 357 poses, dont des attaques de côté, un tir vers l’arrière et des impacts superposés. Le tissu est simulé à 120 Hz et échantillonné à 30 images/s. Les contacts repérés avec le bras gauche pendant le slash latéral et avec le bassin à la fin du tir arrière ont été corrigés. Le contrôle dense du tissu pendant le tir couvre également 1 012 positions à 120 Hz. [Contrôle des contacts](verifier-contacts-etudes.mjs)
+
+Dans Chromium, le lecteur a été parcouru sur écran de bureau et à 390 pixels de large. Le contrôle reproduit les arrêts, l’échelle, les neuf fonds, les quatre costumes, le réglage de tension et les deux niveaux d’impact sur un lancer en marche. Les deux versions se calent sur la même horloge jusque dans le dernier appui. Les planches obliques servent à examiner le visage et les garnitures. Le film et le lecteur de mouvement utilisent la caméra verticale. [Parcours du lecteur](verifier-lecteur-etudes.cjs) · [Film comparé](apercus/hero-etudes.mp4)
+
+
 ## Cape portée au pied de la nuque
 
 L’ouverture mesurée entre les deux bouts de la couture passe de 6,322 à 7,104 unités. Les deux rangées suivantes passent de 7,483 à 8,663 et de 9,648 à 11,569 unités. À la naissance du grand pan, la largeur passe de 12,80 à 15,80, soit un gain de 23 %. L’ampleur nominale de l’ourlet reste de 17,50 unités. Dans la vue de dos à taille de jeu, la largeur visible juste sous les cheveux passe de 13,5 à 16,5 pixels au repos. En course, la médiane passe de 11 à 13 pixels à mains nues et à l’épée.
