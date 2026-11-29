@@ -1,5 +1,7 @@
 # Historique
 
+La [version test 6](essais/sentiers-carmin/) permet de courir et de combattre à l’épée ou à l’arc sur les sentiers V1 et V2. Chaque bande dispose d’un mannequin.
+
 La [version test 5](essais/heros-carmin-bleu/) ouvre le plateau bleu avec le héros carmin, son épée et son arc. Le [film du pli](essais/heros-carmin/#couture) compare les dix attaches précédentes à la nouvelle couture à six points sur le même départ, le même virage et le même freinage.
 
 L’[atelier du héros carmin](essais/heros-carmin/#etudes) compare le pli ivoire à la nuque, le repos, les études de classe et deux rythmes de roulade. Le lecteur propose la tension variable de l’arc, les dagues, le bâton, six gestes de magie et huit réactions corporelles. Une prise à caméra fixe montre la course, la roulade, la frappe et le tir.

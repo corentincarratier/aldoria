@@ -153,6 +153,12 @@ async function start() {
   makeNavigation(catalogue, selection);
   studies.classList.toggle('comparison', overview);
   if (selection) {
+    if (selection.id === 'sentier-terre') {
+      const play = link('Jouer sur les deux sentiers', '../sentiers-carmin/');
+      play.className = 'play-link';
+      play.target = '_top';
+      byId('titre-vue').after(play);
+    }
     const canCompare = selection.versions.length > 1;
     const requested = selection.versions.find(version => String(version.numero) === params.get('version'));
     const compareFirst = canCompare && !requested;

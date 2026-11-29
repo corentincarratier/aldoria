@@ -6,6 +6,8 @@ L’[atelier des matériaux et textures](essais/materiaux/) lit le [catalogue co
 
 La [fiche du sentier](essais/materiaux/?matiere=sentier-terre) ouvre côte à côte les versions présentes dans le catalogue, au zoom ×1 par défaut. Le sélecteur permet d’isoler une version, et les commandes de zoom, de fond, de répétition et de repère carmin s’appliquent aux deux aperçus. Le paramètre `version` permet de lier directement une version.
 
+La [version test 6](essais/sentiers-carmin/) charge le moteur et le monde de la V1 et partage le lanceur, le héros et les commandes du plateau bleu. Son complément utilise les deux textures du catalogue à leur échelle nominale, dans une même zone avec deux mannequins passifs. Il démarre en modérateur et utilise `user://aldoria_carmin_sentiers.json`. Pour reconstruire le complément Web après une évolution de la V1, lancer `GODOT=/chemin/vers/godot python3 essais/heros-carmin-bleu/construire.py --sentiers` avec Godot 4.4.1.
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.

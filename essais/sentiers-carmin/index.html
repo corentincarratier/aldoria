@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../godot-v1/index.png">
+<title>Aldoria · Les deux sentiers</title>
+<style>
+html,body{height:100%;margin:0;background:#2c3c30;color:#fff;font:16px/1.5 system-ui,sans-serif}
+#canvas{position:fixed;inset:0;width:100%;height:100%;opacity:0}
+#chargement{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:1rem}
+#chargement[hidden]{display:none}h1{font:400 2rem Georgia,serif;margin:0}p{margin:.5rem 0}a{color:#f6e4b5}
+</style>
+</head>
+<body>
+<canvas id="canvas" width="96" height="96" tabindex="-1" aria-label="Jeu Aldoria"></canvas>
+<div role="status" id="chargement">
+  <h1>Les deux sentiers</h1>
+  <p id="etat">Chargement du héros et du monde d’Aldoria…</p>
+  <a href="../materiaux/?matiere=sentier-terre">Retour à l’atelier</a>
+</div>
+<script src="../godot-v1/index.js"></script>
+<script type="module">
+import {lancerCarmin} from '../heros-carmin-bleu/lancer.js';
+
+async function chargerSentiers() {
+  const root = new URL('../../assets/materiaux/', location.href);
+  const response = await fetch(new URL('catalogue.json', root));
+  if (!response.ok) throw new Error('Le catalogue des sentiers est indisponible.');
+  const {materiaux} = await response.json();
+  const sentier = materiaux.find(({id}) => id === 'sentier-terre');
+  window.sentiersCarmin = await Promise.all([1, 2].map(async (numero, i) => {
+    const {apparence} = sentier.versions.find(version => version.numero === numero);
+    const image = new Image();
+    image.src = new URL(apparence.texture, root);
+    await image.decode();
+    return {numero, image, y:456 + i * 154, dimensions:apparence.dimensions};
+  }));
+}
+
+const base = document.querySelector('meta[name="aldoria-runtime"]')?.content;
+lancerCarmin({pack:'sentiers.pck', preparer:chargerSentiers, base});
+</script>
+</body>
+</html>
