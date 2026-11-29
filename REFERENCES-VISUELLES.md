@@ -1,36 +1,150 @@
 # Références visuelles d’Aldoria V1
 
-## Où piocher
+Cette charte développe les points B11 à B22 de la révision. Elle accompagne [l’identité et les six piliers du jeu](decisions-conception.md#partie-a--identité-et-ambition-du-jeu). Les statuts distinguent la décision du concepteur, les réalisations observables dans le dépôt et les travaux prévus.
 
-| Collection | Usage dans Aldoria |
+## B11. Style graphique général
+
+**Conception** — Validé. **Développement** — En cours dans les ateliers. L’application à tout le monde reste à développer.
+
+**Médiéval-fantastique semi-réaliste et stylisé, avec une forte sensation de profondeur tridimensionnelle.** Un humain se reconnaît à son anatomie, sa silhouette et ses vêtements détaillés. Les créatures ont des proportions crédibles, les matériaux sont reconnaissables, les environnements naturels et la lumière cohérente. Les animations rendent les gestes crédibles. Les régions peuvent exprimer des ambiances fantastiques très différentes.
+
+L’ancienne consigne des « ronds armés » est **remplacée**. Écarter le pixel art, le cartoon excessivement enfantin, le photoréalisme, les décors plats, les formes géométriques artificielles et les éléments dont le traitement rompt l’unité de la scène.
+
+## B12. Volume et rendu vu du dessus
+
+**Conception** — Validé. **Développement** — En test sur le corps et le costume en volume du studio carmin. À développer à l’échelle du monde.
+
+La profondeur doit se percevoir en mouvement comme à l’arrêt sur les personnages, les monstres, les vêtements, les armes, les bâtiments, les arbres, les rochers, les reliefs et les effets magiques. Une façade ou une illustration plate ne suffit pas. Privilégier un véritable modèle 3D lorsqu’il apporte un bénéfice visuel ou technique. Une ressource rendue en 2D convient si elle conserve un volume convaincant et améliore les performances. Le résultat à l’échelle du jeu guide ce choix. Le gameplay en vue du dessus et la structure 2D de la V1 permettent ce travail sans prescrire de réécriture du moteur.
+
+## B13. Caméra
+
+**Conception** — Validé pour la caméra de référence. **Développement** — Intégré dans la vue de référence de la cour.
+
+La caméra regarde le sol à **90°**, strictement à la verticale. Dans la cour, le puits se voit en cercle et le geste de l’archer se lit dans ses épaules et ses mains. [Cour de la source](essais/godot-brune/?atelier=1)
+
+Une caméra légèrement inclinée reste **en réserve** pour un éventuel atelier indépendant. **Développement** — À développer uniquement si ce chantier expérimental est retenu ultérieurement. Il n’est pas prioritaire.
+
+## B14. Proportions et échelle commune
+
+**Conception** — Validé. **Développement** — En cours à partir du nouveau héros.
+
+Le nouveau héros donne l’échelle. Construire progressivement autour de lui des proportions anatomiques communes au villageois, à l’archer, au guerrier et au magicien. À la verticale, silhouette, arme, accessoires et vêtements doivent permettre de reconnaître chacun. Un loup doit évoquer un véritable loup, un troll paraître naturellement imposant. Un dragon peut être gigantesque si son anatomie reste cohérente.
+
+## B15. Anatomie, mouvement et architecture
+
+**Conception** — Validé. **Développement** — En test pour les gestes du héros en atelier. Les contrôles sur les créatures et le bâti restent à étendre.
+
+- **Corps et mouvement.** Les humains et les créatures présentent une anatomie détaillée et plausible. À la course, le pied prend appui au sol sans glisser. Le buste et les appuis accompagnent la frappe. Une arme lourde donne à sentir son poids et son attaque se distingue d’une attaque légère.
+- **Lecture des actions.** À la vitesse du combat, on doit reconnaître un estoc, l’armement puis le lâcher d’une flèche et la boule de feu elle-même.
+- **Architecture.** Une maison doit sembler construite, utilisable et habitée. Ses matériaux correspondent à leur fonction.
+- **Fantastique.** Les règles de mouvement et de construction laissent toute leur place aux dragons gigantesques, aux créatures extraordinaires, aux pouvoirs divins et aux magies qui déforment le temps.
+
+## B16. Palettes des biomes
+
+**Conception** — Validé. **Développement** — Intégré à la documentation. L’application cohérente aux biomes reste à développer.
+
+| Biome | Couleurs de référence initiales |
 | --- | --- |
-| [Game UI Database](https://www.gameuidatabase.com/) | Comparer des captures de HUD, de menus et d’inventaires. Observer la hiérarchie et la lisibilité en combat. Utiliser ces captures comme inspiration. |
-| [Game-icons.net](https://game-icons.net/) | Chercher des silhouettes pour les compétences et l’équipement. Essayer les icônes à leur taille réelle dans le HUD. Pour chaque icône intégrée, conserver la source, l’auteur et la licence, et indiquer les adaptations dans les crédits. |
-| [Kenney · Tiny Town](https://kenney.nl/assets/tiny-town) et [Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) | Essayer des décors 2D pour le Hameau de Brune et les intérieurs. Les deux packs sont proposés sous CC0. |
+| Hameau de Brune | `#8A7253`, `#B6A68A`, `#6C8153`, `#B9AE91`, `#743B36` |
+| Forêt | `#263E2E`, `#46623B`, `#6F8247`, `#968362`, `#473B2F` |
+| Marécage | `#303D35`, `#56634E`, `#7F8460`, `#4A625E`, `#665640` |
+| Désert | `#B58C52`, `#D2AE6F`, `#E5C996`, `#9E5E3F`, `#79523D` |
+| Montagnes enneigées | `#E5E9EC`, `#BBCAD3`, `#8396A7`, `#4A5C71`, `#686B73` |
+| Volcan | `#25272A`, `#454044`, `#843D31`, `#D06A2D`, `#E9AD53` |
+| Ville royale et château | `#484B56`, `#898A8D`, `#C2B49A`, `#8E343A`, `#BD9B56` |
 
-## Lors d’une modification visuelle
+Ces palettes donnent à chaque biome une ambiance dans la direction commune. Elles restent ouvertes à d’autres couleurs. Certaines régions doivent être chaleureuses et magnifiques, d’autres inquiétantes ou dangereuses. Éviter d’assombrir, griser ou désaturer systématiquement le monde.
 
-Partir de la scène actuelle d’Aldoria. Si une référence aide à résoudre la demande, choisir un exemple précis et essayer le détail retenu dans le jeu. Montrer le résultat à l’échelle de jeu. Pour une recharge circulaire, par exemple, montrer la compétence disponible et la même compétence à mi-recharge.
+## B17. Bibliothèque commune de matériaux
 
-## Références retenues
+**Conception** — Validé, chantier prioritaire. **Développement** — À développer.
 
-Après validation du joueur, ajouter ici une entrée indiquant l’élément concerné, le lien vers l’exemple ou la capture dans le dépôt, et le détail à conserver. Privilégier une capture d’Aldoria quand elle illustre le choix final. Les règles de jeu figurent dans [les décisions de conception](decisions-conception.md).
+Commencer par inventorier les ressources d’Aldoria et repérer celles à conserver, adapter ou améliorer. La bibliothèque devra couvrir pierre, pavés, terre, herbe, sable, boue, neige, bois, métal, cuir, tissus et textiles, eau et lave. Un même matériau doit conserver son identité sur les personnages, bâtiments, décors et régions où il peut être réutilisé.
 
-- Combat V1 — [essai validé des animations](essais/animations.html). Conserver la silhouette des projectiles, les ramifications de la foudre et le sens du balayage de mêlée.
-- Chemins enneigés — [variante 2, « Terre fragmentée »](references/terre-fragmentee.svg). Préserver les bords irréguliers et espacer les plaques de terre à mesure qu’elles diminuent.
-- Monde V1 — [essai des décors validé](essais/decors.html). Les routes rejoignent les ponts dans leur axe. Au Hameau, le pavage entoure la source et laisse place à la terre dans les ruelles. La cabane du marais a un plancher sur pilotis et un escalier.
-- Sortilèges — garder les sept crêtes de la [version 2 officielle de Prison de glace, « Glace qui fend le sol »](essais/sortileges.html?scene=GL6&variante=sillage), les plaques disjointes de [Séisme](essais/sortileges.html?sort=TE8) et le sable qui s’affaisse dans [Sables mouvants](essais/sortileges.html?sort=TE10) comme références. À vitesse de combat, la silhouette et le mouvement de la matière doivent faire comprendre le trajet et l’effet sur la cible.
+Donner aux chemins l’usure du passage, aux bâtiments des traces d’habitation et aux objets des traces d’usage. Éviter les raccords visibles, la répétition mécanique des textures, les angles excessivement géométriques et les surfaces uniformes.
 
-- Hameau de Brune — [place jouable](essais/place-brune.html). Cet essai explore les décors illustrés du village.
+## B18. Lumières et ombres
 
-- Caméra de la refonte — [cour de la source](essais/godot-brune/?atelier=1). La vue entièrement verticale a été retenue. Le puits se lit comme un cercle et le geste de l’archer se lit dans ses épaules et ses mains.
+**Conception** — Validé. **Développement** — En cours pour les rendus existants. L’harmonisation du monde reste à développer.
 
-- Personnages de la cour — [variante C, Textile](essais/godot-brune/?atelier=1). Le héros porte une cape carmin doublée de prune, à ourlet brodé. Courte et attachée aux épaules, elle retombe au repos et accuse un retard en virage. Les gardes partagent ses proportions et son traitement du tissu. [Voir la marche, le virage et la prison en mouvement.](references/brune-appuis.webp)
+Ancrer les personnages au sol et révéler le volume des arbres, maisons et rochers. La direction des ombres doit correspondre aux sources lumineuses. Privilégier une lumière naturelle et des ombres douces dans les zones ordinaires. Adapter le contraste aux grottes, aux régions dangereuses et aux ambiances particulières. Les flammes et les effets magiques lumineux peuvent éclairer les alentours lorsque les performances le permettent. Dans chaque ambiance, le joueur doit pouvoir identifier une menace à temps.
 
-## Accueils au clair de lune
+## B19. Effets visuels et lisibilité
+
+**Conception** — Validé pour la hiérarchie et la fidélité des effets. **Développement** — En cours, avec des effets de référence déjà présents en atelier ou en jeu.
+
+| Action | Intensité recherchée |
+| --- | --- |
+| Attaque ordinaire | Lisible, satisfaisante et maîtrisée |
+| Sort courant | Modérée |
+| Sort puissant | Importante |
+| Attaque majeure de boss | Très importante |
+| Compétence légendaire | Exceptionnelle |
+
+Un effet spectaculaire doit rester compréhensible immédiatement. L’apparence du sort épouse exactement sa zone d’effet réelle. Le mouvement indique la trajectoire, la distance et l’instant de l’impact selon les règles du combat. Limiter les particules qui masquent un personnage ou un danger. Conserver les effets déjà validés. La piste d’une nouvelle mécanique d’attaque coordonnée est **abandonnée pour cette révision**.
+
+Riot décrit comment la forme visible annonce la zone touchée et comment une action décisive attire davantage l’attention. Pour Prison de glace, comparer une cible juste à l’intérieur de la couronne et une autre juste à l’extérieur permet de juger si le joueur peut prévoir laquelle sera rabattue. [Riot Games, La clarté dans League](https://www.leagueoflegends.com/fr-fr/news/dev/clarity-in-league/) · [Méthode de vérification](METHODES-DEVELOPPEMENT.md)
+
+## B20. Scène de référence pour le monde
+
+**Conception** — Validé. **Développement** — À développer.
+
+Réunir dans une future scène le nouveau héros, un villageois, un archer et un loup, près d’une maison, avec des pavés, de la terre, de l’herbe et des arbres. Examiner ensemble proportions, matériaux, perspective, lumières, ombres et niveau de détail. Présenter cette scène au concepteur et obtenir sa validation avant de généraliser la direction artistique à la carte entière.
+
+## B21. Galerie et références artistiques
+
+**Conception** — Validé pour la galerie et ses six références centrales. **Développement** — À développer pour la galerie. Les sources disponibles et les variantes en discussion sont recensées ci-dessous.
+
+La future galerie officielle est prioritaire. L’enrichir progressivement dans les catégories personnages, créatures, armes, vêtements, textiles, matériaux, textures, bâtiments, végétation, sols, effets magiques et interfaces. Après validation, consigner l’élément, sa version identifiable, son lien et le détail à conserver. Privilégier les captures d’Aldoria lorsqu’elles montrent le choix retenu.
+
+### Six références centrales désignées par le concepteur
+
+Le nouveau héros guide proportions, anatomie, vêtements, niveau de détail et animations. Les cinq sorts guident la représentation des matières, du mouvement, de la magie et des interactions environnementales. La désignation artistique et le champ `official` du catalogue d’atelier répondent à deux questions distinctes. [Catalogue des variantes](essais/variantes-sortileges.js) · [Compétences de la V1](godot/aldoria/v1/competences.js)
+
+| Référence | Source identifiable et portée de la validation |
+| --- | --- |
+| Nouveau héros | L’Aventurier carmin, étude `heros-carmin`. Le corps en volume, ses appuis, ses gestes et son costume servent de références. Les ports d’arme et les prises comparées restent en atelier. La révision exacte à figer pour la préproduction attend la validation du concepteur. [Studio](essais/heros-carmin/) · [Comparaison avec le héros actuellement jouable](essais/heros-carmin/apercus/comparaison-v1.png) |
+| Séisme | `TE8`. Conserver les plaques de sol disjointes et leurs flancs visibles. L’atelier sert la version 1 `originale` par défaut, sans variante déclarée officielle. La version exacte à figer reste à confirmer. [Scène Séisme](essais/sortileges.html?scene=TE8&variante=originale) |
+| Tornade | `AI8`, version 1 `originale`, **officielle**. L’entonnoir historique de poussière sombre et dense jusqu’au sommet utilise le dessin `funnel`. [Scène Tornade](essais/sortileges.html?scene=AI8&variante=originale) |
+| Prison de glace | `GL6`, version 2 `sillage`, **officielle**, « Glace qui fend le sol ». Conserver les sept crêtes, leur mouvement de rabattement et le gel. La version 1 « Pic d’origine » a été rejetée. [Scène Prison de glace](essais/sortileges.html?scene=GL6&variante=sillage) |
+| Vague | `EW1` désigne la Vague actuelle dans la V1. L’ancien atelier montre le croissant d’eau sous `EA3`, version 1 `originale` par défaut. Dans la V1, `EA3` désigne désormais **Lame aqueuse**. Le relevé montre la lèvre claire qui avance sur le revers sombre. Le choix du rendu exact pour la galerie reste à confirmer. [Scène historique](essais/sortileges.html?scene=EA3&variante=originale) · [Relevé des sorts](essais/heros-carmin/RECHERCHE.md) |
+| Faille temporelle | La référence est désignée. Son identifiant et sa version restent à confirmer avec le concepteur. Le dépôt identifie séparément **Faille spatiale** (`SP`), **Ralentir le temps** (`TM2`) et **Arrêt du temps** (`TM4`). Aucun de ces identifiants ne peut être attribué à « Faille temporelle » sur la seule ressemblance du nom ou de l’effet. |
+
+### Références antérieures et usages conservés
+
+- **Combat V1.** Conserver les silhouettes des projectiles, les ramifications de la foudre et le sens du balayage de mêlée. Pour une retouche, présenter l’action à taille et vitesse de jeu. Pour une recharge circulaire, montrer la compétence disponible puis à mi-recharge. [Essai des animations (archive)](https://github.com/corentincarratier/aldoria/blob/0e8d20072f3a86562d2bb19a2b74d999bd3926d9/essais/animations.html)
+- **Sols et bâtiments.** La variante 2 « Terre fragmentée » garde ses bords irréguliers et ses plaques de terre de plus en plus espacées sur la neige. L’alignement route-pont, le pavage autour de la source, la terre des ruelles et le plancher sur pilotis avec escalier de la cabane restent des repères d’agencement. La place illustrée de Brune demeure une étude de décor. Les illustrations plates ne fixent plus le rendu final. [Terre fragmentée](references/terre-fragmentee.svg) · [Essai des décors (archive)](https://github.com/corentincarratier/aldoria/blob/0e8d20072f3a86562d2bb19a2b74d999bd3926d9/essais/decors.html) · [Place de Brune (archive)](https://github.com/corentincarratier/aldoria/blob/0e8d20072f3a86562d2bb19a2b74d999bd3926d9/essais/place-brune.html)
+- **Effet complémentaire.** L’affaissement du sable reste un repère pour le mouvement de la matière. [Sables mouvants](essais/sortileges.html?sort=TE10)
+- **Textiles de la cour.** La variante C « Textile » reste le témoin du costume de la cour, de sa cape carmin doublée de prune à ourlet brodé et du retard du tissu dans les virages. Dans cette étude, la cape courte attachée aux épaules retombe au repos, et les gardes reprennent les proportions et le traitement du tissu du héros de la cour. Le nouveau héros sert désormais de référence générale pour les proportions et les animations. [Cour et gardes](essais/godot-brune/?atelier=1) · [Appuis et virage](references/brune-appuis.webp)
+- **Interfaces.** Game UI Database reste une source d’étude des HUD, menus et inventaires. Pour les silhouettes d’icônes, vérifier le rendu à la taille du HUD et conserver source, auteur, licence et adaptations dans les crédits. [Game UI Database](https://www.gameuidatabase.com/) · [Game-icons.net](https://game-icons.net/)
+- **Anciennes pistes écartées.** Les packs pixel art Kenney Tiny Town et Tiny Dungeon sortent des références artistiques actives. Les ressources utilisées, les ateliers et l’historique restent accessibles. Les variantes en discussion restent disponibles pendant la comparaison.
+
+### Accueils au clair de lune
 
 La référence choisie montre deux menus sur la gauche devant la même citadelle lointaine. Le cadrage proposé en 16:9 reprend la lune dorée, les fenêtres du château, la maison et les sapins. Les crêtes ardoise restent en retrait et l’or désigne l’action prioritaire. Gwenaël Massé emploie des couleurs voisines pour étager un paysage extérieur et réserve des contrastes plus francs aux éléments que le joueur doit lire. Ce principe guide la séparation entre les reliefs et les commandes d’Aldoria. [Texte de Gwenaël Massé sur Dead Cells](https://www.gamedeveloper.com/production/art-design-deep-dive-giving-back-colors-to-cryptic-worlds-in-i-dead-cells-i-)
 
 Le [paysage commun](godot/aldoria/v1/accueil/paysage.webp) est une adaptation réalisée avec ImageGen à partir de la capture préférée du concepteur. Les commandes et les étoiles filantes sont dessinées par le navigateur. Le concepteur a validé le rendu des deux accueils pour la publication de la V1.
 
 Captures du navigateur en 1920 × 1080. [Accueil public](references/accueils/menu-public.png) · [Espace concepteur](references/accueils/espace-concepteur.png) · [Réglages](references/accueils/reglages.png)
+
+## B22. Charte de création, comparaison et validation
+
+**Conception** — Validé. **Développement** — Intégré aux instructions du projet. La conformité de chaque création s’évalue lors de son propre chantier. [Consignes permanentes](AGENTS.md#continuité-et-validation-des-créations)
+
+**Continuité et réutilisation.** Avant toute création, rechercher ce qui existe déjà dans Aldoria. Examiner modèles, textures, matériaux, textiles, animations, effets visuels, personnages, créatures, bâtiments et interfaces. Appliquer la même démarche aux composants techniques, fonctions du code et systèmes de gameplay. Réutiliser ou adapter ce qui répond au besoin. Créer à partir des références validées uniquement lorsque l’existant ne suffit pas.
+
+1. Respecter la direction artistique validée.
+2. Respecter les proportions et la perspective communes.
+3. Travailler à l’échelle réelle du jeu.
+4. Présenter la création isolément sur différents fonds lorsque c’est pertinent.
+5. L’évaluer aussi dans une scène représentative du jeu.
+6. Pour une création animée, vérifier sa lecture en mouvement et en combat.
+7. Respecter les collisions et les mécaniques existantes.
+8. Préserver les performances.
+9. Obtenir l’autorisation du concepteur avant de remplacer une création validée.
+10. Conserver les variantes pendant leur comparaison.
+11. Respecter les licences des ressources utilisées.
+12. Attendre la validation du concepteur avant l’intégration en préproduction.
+13. Attendre sa validation finale avant publication.
+
+Le retrait d’une référence de la sélection active conserve les ressources utilisées, le fonctionnement des ateliers et l’historique du dépôt.

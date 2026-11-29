@@ -26,7 +26,13 @@ Pour les règles, l’interface, le combat et les pistes à explorer, consulte [
 
 Les versions de référence partagées sont sur GitHub. Si une conversation Claude a déjà modifié sa copie, compare les deux versions, puis reporte uniquement les passages concernés sur ta branche. Une fois la fusion faite, utilise le document de `main` pour actualiser la copie du projet Claude si tu y as accès. Si d’autres entrées y ont changé entre-temps, intègre-les avant de la remplacer.
 
-Pour une tâche de design sur la V1, consulte les [références visuelles](REFERENCES-VISUELLES.md) et complète la sélection lorsqu’un exemple est validé.
+## Continuité et validation des créations
+
+Pour toute tâche, pars de [l’identité et des six piliers d’Aldoria](decisions-conception.md#partie-a--identité-et-ambition-du-jeu). Pour la V1, applique la [charte artistique B11 à B22](REFERENCES-VISUELLES.md). La vue de référence est verticale à 90°. Le nouveau héros guide les proportions et les animations. Consulte les références et leurs variantes avant de choisir une apparence.
+
+Avant de créer une ressource ou d’écrire un système, cherche dans le dépôt les ressources, composants, fonctions et mécaniques qui répondent déjà au besoin. Réutilise-les ou adapte-les. Si une création est nécessaire, pars des références validées et applique les [règles de création et de comparaison](REFERENCES-VISUELLES.md#b22-charte-de-création-comparaison-et-validation).
+
+Compare les variantes dans l’atelier, à l’échelle du jeu, puis en situation représentative. Conserve les variantes en discussion et demande l’autorisation avant de remplacer une création validée. La première validation du concepteur ouvre la préproduction. Sa validation finale autorise la publication du paquet testé selon la procédure ci-dessous. Consigne séparément le statut de conception et l’état réel du développement.
 
 ## Concevoir et valider un sort dans l’atelier
 

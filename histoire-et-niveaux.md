@@ -1,10 +1,10 @@
 # Histoire et monde (v14 : monde ouvert)
 
-**Progression du 28 novembre 2026.** Les anciens niveaux recommandés sont remplacés par les paliers 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50 et 55 pour le combat secret. Château du Roi : niveau 50. Gorvan est le duelliste final, le roi prend la fuite et le Dévoreur est facultatif.
+**Progression du 28 novembre 2026.** Les anciens niveaux recommandés sont remplacés par les paliers 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50 et 55 pour le combat secret. Ces niveaux indiquent le danger. Une région reste accessible en dessous de son niveau recommandé si les chemins, le terrain et les capacités du héros le permettent. Château du Roi : niveau 50. Gorvan est le duelliste final, le roi prend la fuite et le Dévoreur est facultatif.
 
 > **Remplace la v13 (campagne en 10 étapes).** La campagne, l'histoire d'Elian et de Kael, et la carte de campagne ne sont plus applicables.
 > Légende : **[Validé]** = demandé par toi ; **[Proposition]** = ajouté par Claude, à valider ; **[Plus tard]** = prévu mais pas encore fait.
-> Jouable : https://claude.ai/artifact/9fpeKCuUxD6YgjFk8AEHLm
+> [Jouer à la V1 officielle](https://corentincarratier.github.io/aldoria/)
 
 ## Le héros, demi-dieu [Validé le 27 novembre]
 
@@ -61,7 +61,7 @@ Haut de la carte en haut. [Hypothèse prise] Le Hameau est au centre de la rang�
 - Une **rivière** va du bas vers le haut. Elle n'est **pas tout droite** : tracé discontinu, irrégulier. Elle passe **aux deux tiers de la zone** : les deux premiers tiers sont de la **plaine** avec le petit bois, le dernier tiers est un **marais**, et la rivière les sépare. Un **pont** passe au-dessus de la rivière, du côté plaine au côté marais.
 - **Étape 3, le marais** (la zone à gauche) : entièrement un **marais**, avec une **cabane de sorcière**. **Aucun ennemi.** Un petit bois à côté de la cabane, sans danger. Le marais **ralentit le joueur sur toute la zone**.
 - On peut s'approcher de la cabane et **faire du bruit** (appeler, crier). Si le joueur le fait, **la sorcière sort** et demande : « Qu'est-ce que vous voulez ? » Choix :
-  - **« Qui êtes-vous ? »** : elle répond, avec **plusieurs dialogues**. Bien menés, ils permettent de **se battre**, de **passer son chemin**, ou d'obtenir qu'elle donne un **objet important** : le **collier du phénix**, qui **ressuscite avec 100 % des PV** en cas de mort. **Usage unique, il ne se recharge pas.**
+  - **« Qui êtes-vous ? »** : elle répond, avec **plusieurs dialogues**. Bien menés, ils permettent de **se battre**, de **passer son chemin**, ou d'obtenir qu'elle donne un **objet important** : le **collier du phénix**, qui **ressuscite avec 100 % des PV** en cas de mort. **Usage unique, il ne se recharge pas.** Son interaction avec le futur mode Hardcore reste en discussion. [Décision A10](decisions-conception.md#a10-rejouabilité-et-difficultés)
   - **« Je vais vous tuer, comme tous les autres. »** : la sorcière **attaque automatiquement**. Si le joueur perd, il meurt. S'il quitte la zone puis revient, la sorcière est **définitivement un boss ennemi** : pour passer, il est **obligé de la combattre**. La sorcière est **puissante**. Elle **ne bouge pas** : elle lance des **projectiles** et des **bouteilles**, pendant que le marais ralentit le joueur.
   - **« Excusez-moi, désolé du dérangement. »** : on passe son chemin. Un **passage vers le haut** mène à une **étape 4**.
 
@@ -141,4 +141,4 @@ Le lien éventuel entre honneur et réputation reste à décider.
 - [Proposition] **F** : parler, ouvrir, se reposer, faire avancer un dialogue, ouvrir l'armurerie. **T** : dépense des étoiles, **seulement auprès d'une source** [Validé].
 - Détail des règles de combat et de discrétion : voir « decisions-conception ».
 
-Prototype jouable : https://claude.ai/artifact/9fpeKCuUxD6YgjFk8AEHLm
+Prototype historique : https://claude.ai/artifact/9fpeKCuUxD6YgjFk8AEHLm
