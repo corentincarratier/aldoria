@@ -77,7 +77,7 @@ const starCount=()=>S.pts;
 const budget=()=>S.test?99999:S.pts+S.bonus;
 const spent=()=>[...S.owned].reduce((s,i)=>s+(S.legacySkillCosts?.includes(i)?COST[B[i].t]:cost(B[i])),0);
 const has=id=>S.owned.has(id);
-const bagCap=()=>has('AL1')?(has('AL6')?4:3):0;
+const bagCap=()=>!settings.alchemy&&has('AL1')?(has('AL6')?4:3):0;
 const show=id=>{for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id)};
 const updBar=()=>{};
 
@@ -1471,7 +1471,7 @@ function spawnVillagers(z){G.V=[];(z.npcs||[]).forEach((n,i)=>{if(n.honorLt&&!(s
   if(z.smith)G.V.push({...z.smith,smith:1,i:G.V.length,hx:z.smith.x,hy:z.smith.y,hp:70,hpMax:70,r:15,face:Math.PI/2,wander:0})}
 /* tir ami : le héros peut blesser et tuer les villageois ; sa réputation baisse */
 function repChange(d){S.rep=Math.max(0,Math.min(100,(S.rep??50)+d))}
-function hurtV(v,d,byHero){if(v.hp<=0)return;if(v.dialogueOnly){if(byHero){dismissWitch(v);witchHostile()}return}if(settings.dialogues&&byHero&&v.id==='katniss'){katnissHostile(v);return}if(G.conversation?.npc===v&&d>0)endConversation();if(v.smith){if(settings.dialogues&&byHero&&npcAggression[v.id]){reactToDialogueAggression(v);return}if(byHero&&!(v.repT>G.t)){v.repT=G.t+2;bubble(v,['Range ça, tu veux ?','Pas sur l\'armurier !'][ri(2)])}return}v.hp-=d;fx('txt',v.x,v.y-v.r-6,'-'+Math.round(d),signals.healthLost);
+function hurtV(v,d,byHero){if(v.hp<=0)return;if(settings.freeConversation&&G.conversation?.npc===v&&d>0)endConversation();if(v.dialogueOnly){if(byHero){dismissWitch(v);witchHostile()}return}if(settings.dialogues&&byHero&&v.id==='katniss'){katnissHostile(v);return}if(G.conversation?.npc===v&&d>0)endConversation();if(v.smith){if(settings.dialogues&&byHero&&npcAggression[v.id]){reactToDialogueAggression(v);return}if(byHero&&!(v.repT>G.t)){v.repT=G.t+2;bubble(v,['Range ça, tu veux ?','Pas sur l\'armurier !'][ri(2)])}return}v.hp-=d;fx('txt',v.x,v.y-v.r-6,'-'+Math.round(d),signals.healthLost);
   if(byHero){v.fear=4;if(!(v.repT>G.t)){v.repT=G.t+1;repChange(-2)}if(v.hp>0){if(settings.dialogues&&npcAggression[v.id])reactToDialogueAggression(v);else bubble(v,['Hé ! Attention !','Arrête !','Pourquoi ?!'][ri(3)])}}
   if(v.hp<=0){v.hp=0;fx('die',v.x,v.y,v.r,signals.villager);
     if(byHero){repChange(-15);S.npcDead=S.npcDead||[];if(!S.npcDead.includes(v.id))S.npcDead.push(v.id);queueSay([[`Tu as tué ${v.n}. Ta réputation baisse.`,3]])}
@@ -1654,10 +1654,12 @@ function killE(e){if(e.dummy){e.hp=e.hpMax;return}G.kills++;e.hp=0;if(!e.summone
     if(ally!==e&&ally.hp>0&&ally.stages?.length&&allies(ally,e))ally.alliesLost=(ally.alliesLost||0)+1;
   }
   if(!e.summoned&&e.idx!==undefined){const st=S.zs[G.zid]||(S.zs[G.zid]={dead:[],hp:{}});if(!st.dead.includes(e.idx))st.dead.push(e.idx);delete st.hp[e.idx]}
+  const dropped=settings.alchemy&&recordCreatureLoot(alchemyInventory(S),G.zid,e);
   if(e.t==='morwen')for(const o of G.E)if(o.t==='clone')o.hp=0;
   if(!e.summoned&&!G.E.some(o=>o!==e&&o.hp>0&&o.state==='hunt'))G.finishSlow=0.26;
   const xp=Math.round((e.d.xp||0)*(e.d.boss?1:1+TUNING.enemy_xp_per_tier*(encounterTier(G.l)-1)));
   gainXp(xp);
+  if(dropped)saveNow();
   if(G.duel?.actors.includes(e)&&!G.duel.result){
     G.duel.xp+=xp;
     if(G.duel.actors.every(actor=>actor.hp<=0)){
@@ -1668,7 +1670,7 @@ function killE(e){if(e.dummy){e.hp=e.hpMax;return}G.kills++;e.hp=0;if(!e.summone
   if(e.state!=='hunt')for(const o of G.E)if(o!==e&&o.hp>0&&o.state!=='hunt'&&o.state!=='raid'&&dist(o,e)<480){o.alert=1;o.sus=Math.max(o.sus,0.25);o.lookTo=Math.atan2(e.y-o.y,e.x-o.x);if(o.state==='idle')o.state='sus';fx('txt',o.x,o.y-o.r-16,'?',signals.suspicion,0.8)}fx('die',e.x,e.y,e.r,e.t);
   for(let i=0;i<6;i++){const a=AldoriaVisual.random()*6.28,v=60+AldoriaVisual.random()*120;G.F.push({type:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:e.t,t:0,dur:0.5})}
   if(has('FE10')&&e.dot.some(d=>d.el==='feu'&&d.t>0))for(const o of G.E)if(o!==e&&dist(o,e)<90)hitE(o,1.2,'feu',{dot:true});
-  if(has('AL8')){const i=G.bagUsed.findIndex(u=>u);if(i>=0&&Math.random()<0.05){G.bagUsed[i]=false;say('Transmutation : une potion se remplit')}}
+  if(!settings.alchemy&&has('AL8')){const i=G.bagUsed.findIndex(u=>u);if(i>=0&&Math.random()<0.05){G.bagUsed[i]=false;say('Transmutation : une potion se remplit')}}
   if(e.d.boss)say(`${e.d.n} est vaincu !`,3);
   if(e.d.boss&&BOSSTALK[e.t])setTimeout(()=>G&&talk(BOSSTALK[e.t].death),600);
 }
@@ -2063,7 +2065,7 @@ function enterZone(zid,pos,first){
   if(settings.dialogues&&!first&&zid==='2,6'&&G.zid!==zid)dialogueMemory().returned=true;
   const z=ZD[zid];G.zid=zid;G.l=z;S.zone=zid;G.msgT=0;
   const newZone=!S.visited[zid];S.visited[zid]=1;
-  G.E=[];G.P=[];G.Z=[];G.TG=[];G.W=[];G.fires=[];G.fireCd=new Map();G.burnt=new Set();G.tmp=[];G.fogT=0;G.totalFog=0;G.illusion=null;G.portal=null;G.castEffects=[];G.bub=[];
+  G.E=[];G.P=[];G.Z=[];G.TG=[];G.W=[];G.fires=[];G.fireCd=new Map();G.burnt=new Set();G.tmp=[];G.fogT=0;G.totalFog=0;G.illusion=null;G.portal=null;G.castEffects=[];G.bub=[];G.nextAmbientSpeech=null;
   spawnVillagers(z);
   const st=S.zs[zid]||{dead:[],hp:{}};
   const roster=zoneFoes(z),leaders=new Set();
@@ -2118,6 +2120,11 @@ function checkCleared(){
    COMMANDES
    ===================================================================== */
 const travelKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']);
+if(settings.alchemy){travelKeys.delete('KeyA');travelKeys.add('KeyQ');travelKeys.add('KeyZ')}
+function travelCode(event){
+  const letter=event.key?.toLowerCase();
+  return settings.alchemy&&/^[azqsdw]$/.test(letter)?'Key'+letter.toUpperCase():event.code;
+}
 function worldMapLayout(vw,vh){
   const ar=WW/WH,cw=Math.min(vw*0.9/COLS,(vh*0.8/ROWS)*ar),ch=cw/ar,ox=(vw-cw*COLS)/2,oy=(vh-ch*ROWS)/2+6;
   return {cw,ch,ox,oy};
@@ -2162,22 +2169,30 @@ addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   if(G.conversation&&conversationInput(e))return;
   if(G.dlg){if(!e.repeat&&['KeyF','Space','Enter','NumpadEnter'].includes(e.code))nextDlg();if(e.code==='Escape')nextDlg(true);return}
-  if(G.mapOpen){if(!e.repeat&&(isMapKey(e)||e.code==='Escape'))setWorldMap(false);else if(travelKeys.has(e.code))keys.add(e.code);return}
-  keys.add(e.code);
+  const code=travelCode(e);
+  if(G.mapOpen){if(!e.repeat&&(isMapKey(e)||e.code==='Escape'))setWorldMap(false);else if(travelKeys.has(code))keys.add(code);return}
+  keys.add(code);
   if(G.paused||G.over){if(e.code==='Escape'&&G.paused&&!$('#modal').hidden&&G.pauseMenu)togglePause();return}
-  const d=e.code.match(/^(?:Digit|Numpad)([1-4])$/);if(d&&!e.repeat){touchMode=false;beginAim(+d[1]-1,e.code)}
+  if(settings.alchemy&&code==='KeyA'){if(!e.repeat){G.alchemyAim=null;G.skillAim=null;G.alchemyBelt=!G.alchemyBelt;buildHud()}return}
+  const d=e.code.match(/^(?:Digit|Numpad)([1-4])$/);if(d&&!e.repeat){touchMode=false;if(G.alchemyBelt)alchemyBeginThrow(+d[1]-1,e.code);else beginAim(+d[1]-1,e.code)}
   if(['Escape','KeyE','KeyF','KeyT'].includes(e.code))G.skillAim=null;
-  if(e.code==='KeyE'&&!e.repeat){openInv();if(G.invOpen)completeBromExercise('inventaire')}
+  if(e.code==='KeyE'&&!e.repeat){if(settings.alchemy)openAlchemyMenu();else openInv();if(G.invOpen)completeBromExercise('inventaire')}
   if(e.code==='KeyR'&&!e.repeat&&!(G.p.parryReady>G.t)&&!G.p.stun&&!G.p.roll){G.p.parryUntil=G.t+0.19;G.p.parryReady=G.t+1.15;fx('ring',G.p.x,G.p.y,34,signals.parry,0.2)}
   if(e.code==='Space'&&!e.repeat)roll();
   if(e.code==='KeyF'&&!e.repeat)interact();
   if(isMapKey(e)&&!e.repeat){setWorldMap(true);completeBromExercise('carte');playCue('menu')}
   if(e.code==='KeyT'&&!e.repeat){openTree();if($('#scr-tree').classList.contains('on'))completeBromExercise('etoiles')}
   if(e.code==='Escape')togglePause()});
-addEventListener('keyup',e=>{keys.delete(e.code);finishAim(e.code)});
-addEventListener('blur',()=>{keys.clear();if(G){G.skillAim=null;G.mdown=false;G.chg=null}});
+addEventListener('keyup',e=>{keys.delete(travelCode(e));if(settings.alchemy)alchemyReleaseThrow(e.code);finishAim(e.code)});
+addEventListener('blur',()=>{keys.clear();if(G){G.skillAim=null;G.alchemyAim=null;G.mdown=false;G.chg=null}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false}if(joy&&e.pointerId===joy.id){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y}});
-cv.addEventListener('pointerdown',e=>{if(G?.conversation||settings.dialogues&&G?.dlg)return;if(G&&G.mapOpen&&e.pointerType==='mouse'){if(!S.test||e.button===0)useWorldMapPoint(e);return}if(e.pointerType!=='mouse'){touchMode=true;if(!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)}}else{mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false;if(e.button===0&&G&&!G.dlg&&!G.paused){
+cv.addEventListener('pointerdown',e=>{if(G?.conversation){
+  if(!settings.freeConversation)return;
+  if(e.pointerType==='mouse'){
+    if(e.button!==0)return;
+    endConversation();
+  }
+}if(settings.dialogues&&G?.dlg)return;if(G&&G.mapOpen&&e.pointerType==='mouse'){if(!S.test||e.button===0)useWorldMapPoint(e);return}if(e.pointerType!=='mouse'){touchMode=true;if(!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)}}else{mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false;if(e.button===0&&G&&!G.dlg&&!G.paused){
   const aim=G.skillAim;
   if(aim&&AB[aim.id]?.k==='target'){finishAim(aim.owner);return}
   if(G.illusion&&![...keys].some(key=>/^(?:Digit|Numpad)[1-4]$/.test(key))){
@@ -2189,7 +2204,7 @@ addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0&&G){G.
 addEventListener('pointermove',updateAimPointer);
 addEventListener('pointerup',e=>{if(e.button===0){updateAimPointer(e);finishAim(e.pointerId)}});
 addEventListener('pointercancel',e=>{if(G?.skillAim?.owner===e.pointerId)G.skillAim=null});
-addEventListener('pointerdown',e=>{if(e.button===2&&G?.skillAim){G.skillAim=null;e.preventDefault()}},true);
+addEventListener('pointerdown',e=>{if(e.button===2&&(G?.skillAim||G?.alchemyAim)){G.skillAim=null;G.alchemyAim=null;e.preventDefault()}},true);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){const tap=e.type==='pointerup'&&!joy.dragged&&Math.hypot(e.clientX-joy.x,e.clientY-joy.y)<8;joy=null;if(G?.mapOpen&&tap)useWorldMapPoint(e)}};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
@@ -2223,7 +2238,7 @@ function updateDodgeMeter(remaining){
   dodgeFill.parentElement.setAttribute("aria-valuenow",Math.round(fraction*100));
 }
 function roll(){const p=G.p;if(p.rollCd>0||p.stun>0||p.chan||p.root>0)return;if(movementBlockedAt(G.l,p.x,p.y)){say('Impossible d’esquiver sur ce terrain.',1.2);return}
-  let mx=0,my=0;if(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp'))my--;if(keys.has('KeyS')||keys.has('ArrowDown'))my++;if(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft'))mx--;if(keys.has('KeyD')||keys.has('ArrowRight'))mx++;
+  let mx=0,my=0;if(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp'))my--;if(keys.has('KeyS')||keys.has('ArrowDown'))my++;if(!settings.alchemy&&keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft'))mx--;if(keys.has('KeyD')||keys.has('ArrowRight'))mx++;
   if(joy){mx=joy.dx;my=joy.dy}let a=Math.hypot(mx,my)>0.1?Math.atan2(my,mx):p.face;
   perceiveCombat('retreat',a);
   p.perfectRoll=false;p.roll={a,t:0.22};p.rollT=0.3;p.inv=Math.max(p.inv,0.3);p.rollCd=DODGE_RECHARGE;updateDodgeMeter(p.rollCd);for(let q=0;q<6;q++)G.F.push({type:'smk',x:p.x,y:p.y+10,vx:(AldoriaVisual.random()-0.5)*60,vy:(AldoriaVisual.random()-0.5)*30,col:signals.dust,s:5,t:0,dur:0.45})}
@@ -2293,18 +2308,19 @@ document.addEventListener('click',event=>{
   if(button.dataset.skill)sel=button.dataset.skill;
   openJournal(button.dataset.tab||'Arbre');
 });
-function closeInv(){if(!G||!G.invOpen)return;if(G.journal){G.journal=null;$('#readNav')?.remove();$('#scr-tree').classList.remove('reading');show('scr-game');resize()}G.invOpen=false;G.armOpen=false;closeModal();G.paused=false;last=performance.now();window.aldoriaHost.clockActive = true}
+function closeInv(){if(!G||!G.invOpen)return;if(settings.alchemy)closeAlchemyMenu();if(G.journal){G.journal=null;$('#readNav')?.remove();$('#scr-tree').classList.remove('reading');show('scr-game');resize()}G.invOpen=false;G.armOpen=false;closeModal();G.paused=false;last=performance.now();window.aldoriaHost.clockActive = true}
 
 /* armurier (un par village) : le seul endroit où l'on change d'arme */
 const WFROM={C:'Combattant',R:'Archer',S:'Magicien ou Druide',V:'Voleur',L:'Lancier'};
-function openArmory(v){if(!G||G.dlg||G.over)return;completeBromExercise('armurerie');v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);G.paused=true;G.invOpen=true;G.armOpen=true;keys.clear();G.mdown=false;G.chg=null;
+function openArmory(v,weaponsOnly=false){if(!G||G.dlg||G.over)return;completeBromExercise('armurerie');v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);G.paused=true;G.invOpen=true;G.armOpen=true;keys.clear();G.mdown=false;G.chg=null;
+  if(settings.alchemy&&!weaponsOnly){openAlchemyMenu('forge');G.alchemyMenu.smith=v;return}
   const av=weaponsAvail(),cur=weaponClass();
   const rows=WLIST.map(w=>{const ok=av.includes(w),eq=cur===w;return `<li><b>⚔</b><span style="flex:1">${WNAME[w]} <span class="help">(${WFROM[w]})</span></span><button data-m="arm-${w}" ${eq||!ok?'disabled':''}>${eq?'Équipée':ok?'Prendre':'Pas apprise'}</button></li>`}).join('');
   modal(`<h2>${v.n}</h2><p>« ${av.length>1?'Laquelle tu veux aujourd\'hui ?':'Apprends une autre voie dans l\'Arbre aux Étoiles, et je t\'aurai l\'arme qui va avec.'} »</p><p class="help">Arme actuelle : <b>${WNAME[cur]}</b>. On ne change d'arme que chez l'armurier d'un village.</p><ul>${rows}</ul><div class="row"><button class="primary" data-m="inv-close">Fermer (F)</button></div>`)}
 
 /* interactions : villageois, source, coffres */
 function interactables(){
-  const z=G.l,p=G.p,out=[];
+  const z=G.l,p=G.p,out=settings.alchemy?alchemyInteractables():[];
   for(const v of G.V||[])if(v.hp>0&&!(G.l.raid&&S.raid.st==='on'))out.push({x:v.x,y:v.y,r:72,label:settings.dialogues&&hasConversation(v)?`Parler à ${v.n}`:v.smith?`Changer d'arme avec ${v.n}`:`Parler à ${v.n}`,go:()=>v.smith&&!(settings.dialogues&&hasConversation(v))?openArmory(v):talkTo(v)});
   for(const pt of z.portals||[])out.push({x:pt.x,y:pt.y,r:90,label:pt.label,go:()=>usePortal(pt)});
   for(const c1 of z.caves||[])out.push({x:c1.x,y:c1.y,r:90,label:'Entrer dans la grotte',go:()=>usePortal({to:c1.to,at:c1.at||{x:200,y:930}})});
@@ -2313,8 +2329,8 @@ function interactables(){
   if(z.chest&&!S.opened[z.chest.id]&&dist(p,z.chest)<105&&los(p,z.chest))out.push({x:z.chest.x,y:z.chest.y,r:70,label:'Ouvrir le coffre',go:()=>openChest(z.chest)});
   return out.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<o.r)}
 function interact(){const o=interactables()[0];if(o)o.go()}
-function rest(){const p=G.p,s=G.st;p.hp=s.hpMax;p.arm=s.arm;p.marm=s.marm;p.dot=[];G.bagUsed=G.bag.map(()=>false);S.spawn={z:G.zid,x:G.l.fountain.x,y:G.l.fountain.y};
-  fx('ring',p.x,p.y,60,signals.fountain);fx('ring',p.x,p.y,100,GOLD);say('Tu te reposes à la source : PV, défenses et potions rechargés. Tu reviendras ici si tu tombes.',3.2);saveNow()}
+function rest(){const p=G.p,s=G.st;p.hp=s.hpMax;p.arm=s.arm;p.marm=s.marm;p.dot=[];if(!settings.alchemy)G.bagUsed=G.bag.map(()=>false);S.spawn={z:G.zid,x:G.l.fountain.x,y:G.l.fountain.y};
+  fx('ring',p.x,p.y,60,signals.fountain);fx('ring',p.x,p.y,100,GOLD);say(settings.alchemy?'Tu te reposes à la source : PV et défenses restaurés.':'Tu te reposes à la source : PV, défenses et potions rechargés. Tu reviendras ici si tu tombes.',3.2);saveNow()}
 function usePortal(pt){if(!G||G.over)return;enterZone(pt.to,{x:pt.at.x,y:pt.at.y})}
 function witchResume(){closeModal();if(G){G.paused=false;last=performance.now();window.aldoriaHost.clockActive = true}}
 function callWitch(){if(settings.dialogues){callWesternWitch();return}keys.clear();G.mdown=false;G.chg=null;G.paused=true;
@@ -2330,7 +2346,7 @@ function witchTalk(m){
   if(m==='kill'||m==='fight'){witchHostile();return}
   if(m==='end')witchResume()}
 function witchHostile(){const z=G.l;S.witch='hostile';delete z._foes;const e=spawnE('sorciere',z.witch.x,z.witch.y,{idx:0,idle:'post'});witchResume();say('La sorcière attaque !',2.5);persist()}
-function openChest(ch){S.opened[ch.id]=1;const g=ch.gift;let t='';
+function openChest(ch){if(settings.alchemy){if(!alchemyChest(ch))say('Le sac est plein.',2);return}S.opened[ch.id]=1;const g=ch.gift;let t='';
   if(g.star){S.pts+=g.star;t=`Coffre caché : +${g.star} étoile${g.star>1?'s':''} !`}
   if(g.item==='celeste'){S.items.celeste=1;t='Coffre caché : l\'épée céleste ! Elle portera plus loin et lancera une onde (effet à venir).'}
   if(g.item==='torch'){S.items.torch=1;t='Coffre caché : une torche ! Les grottes seront moins noires.'}
@@ -2524,11 +2540,12 @@ function finishWorkshopDuel(result,xp){
 }
 
 function togglePause(){if(!G||G.over||G.conversation)return;G.paused=!G.paused;G.pauseMenu=G.paused;
-  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div>${S.test?'<label><input id="showFrameRate" type="checkbox" '+(showFrameRate?'checked':'')+'> Afficher les FPS</label>':''}</details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button>${settings.dialogues?'<button data-m="dialogue-tools">Tester les dialogues</button>':''}</div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
+  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div>${S.test?'<label><input id="showFrameRate" type="checkbox" '+(showFrameRate?'checked':'')+'> Afficher les FPS</label>':''}</details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button>${settings.dialogues?'<button data-m="dialogue-tools">Tester les dialogues</button>':''}${settings.alchemy?'<button data-m="alchemy-tools">Tester les potions</button>':''}</div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
   else{closeModal();last=performance.now();window.aldoriaHost.clockActive = true}}
 function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;refreshGraphics()}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m.startsWith('alchemy-')){alchemyModeratorAction(m.slice(8));return}
   if(m==='dialogue-tools'){dialogueModerator();return}
   if(m.startsWith('dialogue-')){dialogueModeratorAction(m.slice(9));return}
   if(m==='workshop'&&workshop){openWorkshop();return}
@@ -2559,7 +2576,25 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
   if(m==='t-heal'){const st=G.st;G.p.hp=st.hpMax;G.p.arm=st.arm;G.p.marm=st.marm;G.bagUsed=G.bag.map(()=>false);G.cds=[0,0,0,0];closeModal();G.paused=false;togglePause();return}
   if(m==='t-reset'){S.zs={};S.cleared={};S.opened={};S.burnt={};S.raid={st:'todo',wave:0,dead:[]};S.npcDead=[];S.seals=0;S.witch=null;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}enterZone(G.zid,{x:G.p.x,y:G.p.y});closeModal();G.paused=false;togglePause();return}
   if(m==='inv-close'){closeInv();return}
-  if(m.startsWith('arm-')){const w=m.slice(4);closeInv();setWeapon(w);return}
+  if(m==='forge-weapons'&&G.alchemyMenu?.smith){const smith=G.alchemyMenu.smith;closeAlchemyMenu();openArmory(smith,true);return}
+  if(m.startsWith('arm-')){
+    const w=m.slice(4);
+    if(!G.armOpen||!weaponsAvail().includes(w)||w===weaponClass())return;
+    if(settings.alchemy&&!alchemySwapWeapon(w)){
+      if(!$('#alchemy-armory-status')){
+        const notice=document.createElement('p');
+        notice.id='alchemy-armory-status';
+        notice.role='status';
+        notice.textContent='Libère neuf cases contiguës pour ranger ton arme.';
+        $('#mbox').append(notice);
+      }
+      return;
+    }
+    closeInv();
+    setWeapon(w);
+    if(settings.alchemy)saveNow();
+    return;
+  }
   if(m==='inv-torch'){S.items.torchOn=S.items.torchOn===false;closeInv();say(S.items.torchOn?'Tu allumes ta torche.':'Tu éteins ta torche.',1.5);return}
   if(m.startsWith('inv-pot-')){const i=+m.slice(8);closeInv();usePotion(i);return}
   if(m==='new-facile'||m==='new-difficile'){closeModal();newGame(m.slice(4));return}
@@ -2607,6 +2642,7 @@ function present(){
     nextPaint+=period;
   }else nextPaint=0;
   draw();
+  if(settings.alchemy&&!G.mapOpen)drawAlchemyOverlay();
   if(G.conversation)placeConversation();
   if(!frameMeter.hidden){
     const end=performance.now();
@@ -2630,7 +2666,7 @@ function loop(now){
 function walkingInput(p,s){
   // déplacement
   let mx=0,my=0;
-  if(keys.has('KeyW')||keys.has('ArrowUp'))my--;if(keys.has('KeyS')||keys.has('ArrowDown'))my++;if(keys.has('KeyA')||keys.has('ArrowLeft'))mx--;if(keys.has('KeyD')||keys.has('ArrowRight'))mx++;
+  if(keys.has('KeyW')||settings.alchemy&&keys.has('KeyZ')||keys.has('ArrowUp'))my--;if(keys.has('KeyS')||keys.has('ArrowDown'))my++;if(!settings.alchemy&&keys.has('KeyA')||settings.alchemy&&keys.has('KeyQ')||keys.has('ArrowLeft'))mx--;if(keys.has('KeyD')||keys.has('ArrowRight'))mx++;
   if(joy){const l=Math.hypot(joy.dx,joy.dy);if(l>8){joy.dragged=true;mx=joy.dx/Math.max(l,50);my=joy.dy/Math.max(l,50)}}
   const ml=Math.hypot(mx,my);
   const current=riverCurrent(G.l,p);p.inWater=!!current;
@@ -2673,6 +2709,7 @@ function update(dt){
   const motion=walkingInput(p,s),{mx,my,ml}=motion;
   if(G.totalFog>0)G.totalFog=Math.max(0,G.totalFog-dt);
   updateSpellEffects(dt);
+  if(settings.alchemy)updateAlchemyCombat(dt);
   if(p.chan){p.chan.t-=dt;p.face=Math.atan2(p.chan.ap.y-p.y,p.chan.ap.x-p.x);if(p.stun>0){p.chan=null;say('Canalisation interrompue !',1)}else if(p.chan.t<=0){const ch=p.chan;p.chan=null;cast(ch.i,ch.ap,ch.target)}}
   advanceRecoil(p,dt);
   if(p.roll)advanceRoll(p,dt);
@@ -2694,6 +2731,7 @@ function update(dt){
   if(!G.conversation&&!G.dlg)basicAttack(dt);
   if(G.bromExercise&&!G.conversation)updateBromExercise();
   else updateConversation();
+  if(settings.freeConversation)updateAmbientSpeech();
   if(p.buffs.spin){const b=p.buffs.spin;b.t-=dt;b.tick-=dt;if(b.tick<=0){b.tick=0.3;for(const e of G.E)if(dist(e,p)<b.a.r+e.r)hitE(e,b.a.dmg,b.a.el);fx('ring',p.x,p.y,b.a.r,signals.damage,0.25)}if(b.t<=0)delete p.buffs.spin}
   G.auraT=(G.auraT||0)-dt;if(G.auraT<=0){G.auraT=0.5;
     if(has('FE5')){const r=has('FE7')?95:75,dm=has('FE7')?0.45:0.3;for(const e of G.E)if(e.state==='hunt'&&dist(e,p)<r+e.r)hitE(e,dm,'feu',{dot:true})}
@@ -2715,7 +2753,7 @@ function update(dt){
         vx:(AldoriaVisual.random()-.5)*40,vy:(AldoriaVisual.random()-.5)*40,col:signals.dust,s:5,t:0,dur:.4});
     }
     if(e.grab){advanceGrab(e,dt);continue}
-    if(gf)continue;
+    if(gf||e.alchemyMorph>G.t)continue;
     const edt=worldDt;
     if(e.state==='hunt'){
       if(e.stages?.length)e.combatTime=(e.combatTime||0)+edt;
@@ -2942,7 +2980,7 @@ function hud(){
   $('#stTxt').textContent=weaponName()+(magEl()?'+'+magEl():'')+(p.sneak?' · discret':'')+(effects.length?' · '+effects.join(', '):'');
   $('#repTxt').hidden=settings.dialogues&&!S.test;
   $('#repTxt').textContent=`Réputation ${Math.round(S.rep)}`+(S.test?' · MODE TEST':'')+(G.god?' · invincible':'');
-  G.slots.forEach((id,i)=>{if(!id)return;const slot=$('#cd'+i).parentElement;if(slot){const was=slot.dataset.cooling==='1';slot.dataset.cooling=G.cds[i]>0?'1':'0';if(was&&!G.cds[i])slot.dataset.readyUntil=G.t+0.6;slot.classList.toggle('ready-flash',Number(slot.dataset.readyUntil)>G.t)}const a=abil(id),max=a.cd*(1-s.cdr/100),cd=G.cds[i];$('#cd'+i).style.setProperty('--angle',Math.min(1,cd/Math.max(0.001,max))*360+'deg');$('#cdt'+i).textContent=cd>0?Math.ceil(cd):''});
+  if(!G.alchemyBelt)G.slots.forEach((id,i)=>{if(!id)return;const slot=$('#cd'+i).parentElement;if(slot){const was=slot.dataset.cooling==='1';slot.dataset.cooling=G.cds[i]>0?'1':'0';if(was&&!G.cds[i])slot.dataset.readyUntil=G.t+0.6;slot.classList.toggle('ready-flash',Number(slot.dataset.readyUntil)>G.t)}const a=abil(id),max=a.cd*(1-s.cdr/100),cd=G.cds[i];$('#cd'+i).style.setProperty('--angle',Math.min(1,cd/Math.max(0.001,max))*360+'deg');$('#cdt'+i).textContent=cd>0?Math.ceil(cd):''});
   const m=$('#msg');m.hidden=G.msgT<=0;if(G.msgT>0)m.textContent=G.msg;
   const it=interactables()[0],h=$('#hint');h.hidden=!it||G.mapOpen||!!G.conversation;if(it)h.innerHTML=`<kbd>F</kbd>${it.label}`}
 
@@ -2953,6 +2991,10 @@ window.__aldoria={get G(){return G},S,ET,ZD,MV,has,heroStats,cast,elMult,heroPro
 const COMP={Y1:{n:'Loup',hp:80,dmg:6,spd:170,r:12},YO1:{n:'Ours',hp:260,dmg:9,spd:120,r:18,taunt:1},YO2:{n:'Sanglier',hp:160,dmg:10,spd:150,r:15},YO4:{n:'Troll',hp:400,dmg:14,spd:100,r:20,regen:0.02},YB1:{n:'Oiseau tonnerre',hp:120,dmg:7,spd:200,r:13,rng:260,mag:1,fly:1},YB2:{n:'Griffon',hp:180,dmg:11,spd:210,r:16,fly:1},YB3:{n:'Wyverne',hp:220,dmg:8,spd:170,r:18,rng:240,fly:1},YD:{n:'Dragon',hp:600,dmg:22,spd:170,r:26,rng:300,mag:1,fly:1,boom:70},YH:{n:'Hræsvelg',hp:500,dmg:14,spd:190,r:26,rng:280,mag:1,fly:1,boom:90}};
 function makeAllies(){for(const id of Object.keys(COMP))if(has(id)){const c={...COMP[id]};if(id==='Y1'){if(has('Y9'))c.dmg*=1.25;if(has('YF')){c.n='Fenrir';c.hp=700;c.dmg=26;c.r=24}}if(has('Y3'))c.hp*=1.3;if(has('Y7'))c.hp*=1.15;G.A.push({id,c,x:G.p.x+(Math.random()-0.5)*60,y:G.p.y+(Math.random()-0.5)*60,hp:c.hp,hpMax:c.hp,atkT:0,dead:0})}}
 function buildHud(){
+  if(settings.alchemy&&G.alchemyBelt){
+    $("#hudSk").innerHTML=alchemyInventory(S).belt.map((item,i)=>`<button type="button" class="sk" data-alchemy-belt="${i}" ${item?"":"disabled"}><kbd>${i+1}</kbd><span>${item?alchemyRecipes[item.type-1].name:"Vide"}</span></button>`).join("");
+    return;
+  }
   const sk=G.slots.map((id,i)=>`<button class="sk" title="${id?B[id].d:'Emplacement libre'}" style="--skill-rim:${id?COL[B[id].c]:'#738189'}" data-sk="${i}" ${id?'':'disabled'}><kbd>${i+1}</kbd><span>${id?B[id].name:'Vide'}</span><span class="cd" id="cd${i}"></span><span class="cdt" id="cdt${i}"></span></button>`).join('');
   const pt='';
   $('#hudSk').innerHTML=sk+pt;

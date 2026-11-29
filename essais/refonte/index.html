@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aldoria · Version test 9 · Refonte d’Aldoria</title>
+  <style>
+    html,body{height:100%;margin:0;background:#171515;color:#f1e5ce;font:16px/1.5 system-ui,sans-serif}
+    #canvas{position:fixed;inset:0;width:100%;height:100%;opacity:0}
+    #chargement{position:fixed;inset:0;display:grid;place-content:center;padding:1rem;text-align:center}
+    #chargement[hidden]{display:none}h1{font-size:1.4rem}a{color:#f0ce91}
+  </style>
+  <script src="../godot-v1/index.js"></script>
+  <script type="module" src="lancer.js"></script>
+</head>
+<body>
+  <canvas id="canvas" width="96" height="96" tabindex="-1" aria-label="Jeu Aldoria"></canvas>
+  <div id="chargement" role="status">
+    <h1>Version test 9 · Refonte d’Aldoria</h1>
+    <p id="etat">Chargement du monde d’Aldoria…</p>
+    <a href="../">Versions de test</a>
+  </div>
+</body>
+</html>

@@ -20,6 +20,16 @@ const RAW=[
 ['D14','Enfant de la forêt','D','Tronc','p',13,765,'D12',"Dans la forêt : tu n'es plus ralenti, tu régénères 2 % de tes PV par seconde et tu infliges +15 % de dégâts."],
 ['D11','Cœur de la forêt','D','Tronc','k',0,640,'D8',"Tant que tu restes immobile, tu régénères 3 % de tes PV par seconde."],
 
+...(window.aldoriaSettings?.alchemy?[
+["ALA1","Initiation alchimique","H","Alchimiste","e",347,485,"&VI1 ~M1","Puissance des préparations +25 %."],
+["ALA2","Distillation","H","Alchimiste","p",-9,880,"ALA1","Puissance des préparations +25 % supplémentaires."],
+["ALA3","Concentration","H","Alchimiste","p",9,880,"ALA1","Durée des effets +50 %."],
+["ALA4","Diffusion","H","Alchimiste","p",-12,1000,"ALA2","Rayon +30 %."],
+["ALA5","Lancer maîtrisé","H","Alchimiste","p",12,1000,"ALA3","Portée de lancer +30 %."],
+["ALA6","Réaction amplifiée","H","Alchimiste","p",-6,1110,"ALA4","Renforce les réactions élémentaires des potions."],
+["ALA7","Alchimiste supérieur","H","Alchimiste","p",6,1110,"ALA5","Puissance des préparations +50 % supplémentaires."],
+["ALA8","Pierre philosophale","H","Alchimiste","l",0,1220,"&ALA6 ALA7","Vous avez atteint les limites connues de l’alchimie. Certaines mixtures autrefois impossibles sont désormais à votre portée."]
+]:[
 ["AL1","Alchimiste","H","Alchimiste","e",347,485,"&VI1 ~M1","Débloque la sacoche de potions : 3 potions à usage unique par combat, en plus de tes 3 capacités. Une fois bue ou lancée, une potion est perdue jusqu'au combat suivant."],
 ["AL2","Fiole explosive","H","Alchimiste","o",-9,880,"AL1","Potion à lancer : explose et enflamme le sol pendant 3 s."],
 ["AL3","Potion de soin","H","Alchimiste","o",9,880,"AL1","Potion à boire : soigne 40 % de tes PV."],
@@ -28,7 +38,8 @@ const RAW=[
 ["AL5","Potion purifiante","H","Alchimiste","o",12,1000,"AL3","Potion à lancer : détruit instantanément les morts-vivants touchés et blesse les autres ennemis."],
 ["AL7","Distillation","H","Alchimiste","p",-6,1110,"AL4 AL6","Tes potions sont 50 % plus efficaces."],
 ["AL8","Transmutation","H","Alchimiste","p",6,1110,"AL5 AL6","Chaque ennemi tué a 5 % de chance de remplir un emplacement de potion vide."],
-["AL9","Pierre philosophale","H","Alchimiste","k",0,1220,"AL7 AL8","La première potion utilisée dans chaque niveau n'est pas consommée."],
+["AL9","Pierre philosophale","H","Alchimiste","k",0,1220,"AL7 AL8","La première potion utilisée dans chaque niveau n'est pas consommée."]
+]),
 ["C1","Combattant","C","Tronc","e",62,130,"root","+20 PV max, +15 % de dégâts de mêlée et +15 % de défense."],
 ['C2','Grand slash','C','Tronc','a',62,240,'C1',"Un coup en arc devant toi qui touche tous les ennemis proches. Recharge 6 s."],
 ['C3','Lame affûtée','C','Tronc','p',82,230,'C1',"+10 % de dégâts de mêlée."],

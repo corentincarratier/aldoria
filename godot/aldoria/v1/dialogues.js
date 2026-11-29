@@ -14,9 +14,11 @@ function endConversation(){
 
 function conversationLine(speaker,text,choices=[],advance=endConversation){
   const c=G.conversation;
-  Object.assign(c,{speaker,choices,advance});
+  const free=settings.freeConversation;
+  const duration=Math.max(1.6,Math.min(8,0.6+text.length/24));
+  Object.assign(c,{speaker,choices,advance,advanceAt:free&&!choices.length?G.t+duration:null});
   $('#conversation-text').textContent=text;
-  $('#conversation-cue').hidden=choices.length>0;
+  $('#conversation-cue').hidden=choices.length>0||!!free;
   const list=$('#conversation-choices');
   list.replaceChildren(...choices.map(([label],i)=>{
     const button=document.createElement('button');
@@ -25,6 +27,15 @@ function conversationLine(speaker,text,choices=[],advance=endConversation){
     button.onclick=()=>selectConversationChoice(i);
     return button;
   }));
+  if(free){
+    const exit=document.createElement('button');
+    exit.type='button';
+    exit.className='conversation-exit';
+    exit.textContent='Quitter le dialogue';
+    exit.onclick=endConversation;
+    list.append(exit);
+    $('#conversation').classList.add('free-conversation');
+  }
   $('#conversation').hidden=false;
   $('#hint').hidden=true;
   placeConversation();
@@ -43,12 +54,20 @@ function selectConversationChoice(index){
 function conversationInput(e){
   const c=G.conversation;
   if(!c)return false;
+  if(settings.freeConversation&&travelKeys.has(e.code)){
+    keys.add(e.code);
+    return true;
+  }
+  if(settings.freeConversation&&e.code==='Space'){
+    endConversation();
+    return false;
+  }
   e.preventDefault();
   if(e.repeat)return true;
   const digit=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
   if(digit)selectConversationChoice(Number(digit[1])-1);
-  if(e.code==='Escape'&&!c.required)endConversation();
-  if(e.code==='KeyF'&&!c.choices.length)c.advance();
+  if(e.code==='Escape'&&(!c.required||settings.freeConversation))endConversation();
+  if(e.code==='KeyF'&&!c.choices.length&&!settings.freeConversation)c.advance();
   return true;
 }
 
@@ -59,7 +78,14 @@ function placeConversation(){
   const x=c.speaker.x*G.sc+G.ox,y=(c.speaker.y-32)*G.sc+G.oy;
   const maxY=Math.min(panel.clientHeight,$('#conversation-choices').firstChild?$('#conversation-choices').offsetTop:Infinity)-box.offsetHeight-12;
   box.style.left=Math.max(8,Math.min(x-box.offsetWidth/2,panel.clientWidth-box.offsetWidth-8))+'px';
-  box.style.top=Math.max(8,Math.min(y-box.offsetHeight,maxY))+'px';
+  const above=y-box.offsetHeight-(settings.freeConversation?10:0);
+  const below=settings.freeConversation&&above<8&&y+48<=maxY;
+  box.style.top=Math.max(8,Math.min(below?y+48:above,maxY))+'px';
+  if(settings.freeConversation){
+    box.classList.toggle('below-speaker',below);
+    const left=parseFloat(box.style.left);
+    box.style.setProperty('--speaker-x',Math.max(12,Math.min(box.offsetWidth-12,x-left))+'px');
+  }
 }
 
 function nextOldManJoke(){
@@ -86,11 +112,11 @@ function nextOldManJoke(){
 }
 
 function beginConversation(v){
-  keys.clear();
-  joy=null;
+  if(!settings.freeConversation){keys.clear();joy=null}
   G.mdown=false;
   G.chg=null;
   G.skillAim=null;
+  if(settings.freeConversation)G.bub=G.bub.filter(b=>!b.ambient);
   G.conversation={npc:v,origin:{x:G.p.x,y:G.p.y},curious:0,hintAt:8+Math.floor(Math.random()*5)};
 }
 
@@ -163,16 +189,42 @@ function testConversation(v){
   return true;
 }
 
+const ambientLines={
+  brom:["Il reste un fer à reprendre pour la charrette.","Le foyer tire bien ce matin."],
+  'vieux-fou':["J'avais posé ma tasse sur cette pierre. À moins que ce ne soit l'autre.","Les pierres du vieux chemin gardent mieux les secrets que moi."]
+};
+
+function updateAmbientSpeech(){
+  if(G.conversation||G.dlg)return;
+  G.nextAmbientSpeech??=G.t+12;
+  if(G.t<G.nextAmbientSpeech)return;
+  G.nextAmbientSpeech=G.t+18+Math.random()*18;
+  if(G.bub.length||G.E.some(e=>e.hp>0&&e.state==='hunt'&&dist(e,G.p)<180))return;
+  const nearby=G.V.filter(v=>ambientLines[v.id]&&v.hp>0&&!v.fear&&dist(v,G.p)<220);
+  if(!nearby.length)return;
+  const speaker=nearby[Math.floor(Math.random()*nearby.length)];
+  const lines=ambientLines[speaker.id];
+  const i=speaker.lastAmbientLine===undefined?Math.floor(Math.random()*lines.length):(speaker.lastAmbientLine+1)%lines.length;
+  speaker.lastAmbientLine=i;
+  bubble(speaker,lines[i]);
+  G.bub.at(-1).ambient=true;
+}
+
 function updateConversation(){
   const c=G.conversation;
   if(!c)return;
   const p=G.p,v=c.npc;
-  if(v.hp<=0||dist(p,c.origin)>12||dist(p,v)>(c.range??88)||p.stun>0||
+  if(v.hp<=0||(!settings.freeConversation&&dist(p,c.origin)>12)||dist(p,v)>(c.range??(settings.freeConversation?120:88))||p.stun>0||
     G.E.some(e=>e.hp>0&&e.state==='hunt'&&dist(e,p)<100)){
     endConversation();
     return;
   }
-  p.face=Math.atan2(v.y-p.y,v.x-p.x);
+  if(!settings.freeConversation)p.face=Math.atan2(v.y-p.y,v.x-p.x);
+  if(c.advanceAt!=null&&G.t>=c.advanceAt){
+    c.advanceAt=null;
+    c.advance();
+    if(G.conversation!==c)return;
+  }
   v.face=Math.atan2(p.y-v.y,p.x-v.x);
 }
 
@@ -373,19 +425,32 @@ function westernWitchOutcome(v,route){
   }else conversationLine(v,"Bon, tu m'as divertie quelques instants. Mais j'ai une potion sur le feu. Évite de mourir devant ma maison, je déteste nettoyer.",[],finish);
 }
 
+const witchOffences=[
+  [0,0,1,-1], [0,1,1,1], [0,1,0,-1],
+  [3,0,1,-1], [1,1,-1,1], [0,0,-1,-1]
+];
+
+function witchPatienceCost(route){
+  return route.reduce((cost,answer,step)=>Math.max(0,cost+witchOffences[step][answer-1]),0);
+}
+
 function westernWitchStep(v,route){
   const step=route.length;
   const [opening,...answers]=dialogueSorciere.nodes['sorciere.'+(step+1)];
   const choices=[];
   for(let i=0;i<answers.length;i+=2){
-    choices.push([answers[i],answers[i+1],()=>{
-      if(step===3&&i===0){dismissWitch(v);witchHostile();return}
-      const next=[...route,i/2+1];
+    const next=[...route,i/2+1];
+    const provoked=step===3&&i===0;
+    const lostPatience=settings.freeConversation&&!provoked&&witchPatienceCost(next)>=3;
+    const reply=lostPatience?"Je t’ai laissé parler assez longtemps. Maintenant, sors de mon marais.":answers[i+1];
+    choices.push([answers[i],reply,()=>{
+      if(provoked||lostPatience){dismissWitch(v);witchHostile();return}
       if(next.length===witchInterest.length)westernWitchOutcome(v,next);
       else westernWitchStep(v,next);
     },step===3&&i===0]);
   }
-  conversationLine(v,opening,choices);
+  const warning=settings.freeConversation&&witchPatienceCost(route)===2?" Ne m’oblige pas à me répéter.":"";
+  conversationLine(v,opening+warning,choices);
 }
 
 function callWesternWitch(){
@@ -534,7 +599,7 @@ function dialogueModerator(){
     '<button data-m="dialogue-katniss">Katniss · rencontre</button>'+
     '<button data-m="dialogue-reset">Réinitialiser les états narratifs</button></div>'+
     '<div class="row"><button data-m="dialogue-return">Retour à Brune</button><button data-m="dialogue-brom">Exercices de Brom</button><button data-m="dialogue-katniss-hostile">Katniss hostile</button></div>'+
-    '<details><summary>Issues de la Sorcière</summary>'+Object.keys(witchTestRoutes).map(name=>'<button data-m="dialogue-witch-'+name+'">'+name+'</button>').join('')+'</details>'+
+    '<details><summary>Issues de la Sorcière</summary>'+Object.keys(witchRoutesForProfile()).map(name=>'<button data-m="dialogue-witch-'+name+'">'+name+'</button>').join('')+'</details>'+
     '<details><summary>Configurations contre Gorvan</summary>'+Array.from({length:8},(_,mask)=>'<button data-m="dialogue-final-'+mask+'">'+([mask&1?'Katniss':'',mask&2?'Sorcière':'',mask&4?'Dragon':''].filter(Boolean).join(' + ')||'Aaron seul')+'</button>').join('')+'</details>'+
     '<p>État narratif courant</p><pre id="dialogue-test-state"></pre><button data-m="resume">Reprendre</button>');
   $('#dialogue-test-state').textContent=JSON.stringify({dialogues:S.dialogues??{},victories:S.cleared,villagers:S.npcDead},null,2);
@@ -899,6 +964,11 @@ const witchTestRoutes = {
   combat:[1], départ:[3,1,2,2,3,1,1], potion:[3,4,1,2,3,1,1],
   collier:[3,4,1,1,4,3,3], alliance:[3,4,1,3,4,3,4]
 };
+function witchRoutesForProfile(){
+  return settings.freeConversation
+    ? {...witchTestRoutes, impatience:[3,3,4,2], insistance:[3,2,3,2,3]}
+    : witchTestRoutes;
+}
 function stageWitchTest(name){
   const z=Object.values(ZD).find(zone=>zone.witch);
   if(!z)return;
@@ -912,7 +982,7 @@ function stageWitchTest(name){
   resumeDialogueTest();
   enterZone(z.id,{x:z.witch.x,y:z.witch.y+60});
   callWesternWitch();
-  say('Parcours à saisir : '+witchTestRoutes[name].join(' → '),10);
+  say('Parcours à saisir : '+witchRoutesForProfile()[name].join(' → '),10);
 }
 function stageFinalTest(mask){
   const z=Object.values(ZD).find(zone=>zone.foes?.some(([enemy])=>enemy==='maitre'));

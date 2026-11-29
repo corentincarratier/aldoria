@@ -1,5 +1,9 @@
 # Décisions de conception
 
+## Refonte des conversations — profil test 9
+
+Le déplacement, le déroulement automatique des répliques et la sortie explicite remplacent la progression par F et l’interruption au premier déplacement mineur pour les échanges interactifs du profil. La Sorcière de l’Ouest conserve sa cabane au Marais des Brumes et ses issues existantes. Le seuil d’agacement et les durées de lecture sont provisoires et demandent un essai en jeu.
+
 ## Partie A — Identité et ambition du jeu
 
 Les points A1 à A10 et [B11 à B22](REFERENCES-VISUELLES.md) ouvrent la révision des 500 décisions. Pour chaque point, la **conception** indique le choix du concepteur (validé, en discussion, en réserve, abandonné ou remplacé). Le **développement** indique l’état du travail concerné (à développer, en cours, en test, intégré, intégré et vérifié). Pour un principe éditorial, « intégré à la documentation » décrit uniquement son inscription dans les références. Pour le jeu, le périmètre figure à côté du statut.
