@@ -878,6 +878,8 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Atelier des sortilèges
 
+**Boule de feu (FE2) — Officiel dans l’atelier.** Le 29 novembre 2026, le concepteur retient la version 2 « Cœur doré et flammes carmin » (`carmin`). Son projectile au cœur doré, aux flammes carmin facettées et aux braises carrées devient la référence et se lance par défaut. La version 1 « Originale » est retirée du sélecteur.
+
 **Séisme (TE8).** Le concepteur a définitivement retenu la version 1 `originale`. Le catalogue de l’atelier affiche encore cette version par défaut comme « Non validé ». [Identification du rendu et suivi de la synchronisation en G99](#g99-animations-et-références-officielles)
 
 **Tornade (AI8) — Officiel.** Le concepteur valide explicitement l’entonnoir historique de poussière sombre et dense jusqu’au sommet (dessin `funnel` de `f7c35c4`). Il se lance par défaut. Les autres propositions sont rejetées.
