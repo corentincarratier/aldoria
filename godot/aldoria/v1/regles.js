@@ -1479,7 +1479,7 @@ function hurtV(v,d,byHero){if(v.hp<=0)return;if(settings.freeConversation&&G.con
     persist()}}
 function updVillagers(dt){
   const raidOn=G.l.raid&&S.raid.st==='on';
-  for(const v of G.V){if(v.hp<=0||G.conversation?.npc===v)continue;if(v.smith){if(dist(v,G.p)<200)v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);continue}let th=null,td=170;
+  for(const v of G.V){if(v.hp<=0||v.dialogueOnly||!settings.freeConversation&&G.conversation?.npc===v)continue;if(v.smith){if(dist(v,G.p)<200)v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);continue}let th=null,td=170;
     if(raidOn)for(const e of G.E){if(e.hp<=0)continue;const d=dist(e,v);if(d<td){td=d;th=e}}
     if(v.fear>0){v.fear-=dt;if(dist(v,G.p)<260)th=G.p}
     let tx,ty,sp;
@@ -2158,13 +2158,14 @@ function useWorldMapPoint(e){
 }
 function setWorldMap(open){
   G.mapOpen=open;$('#scr-game').classList.toggle('map-open',open);
+  if(settings.alchemy)renderMapNavigation(open);
   for(const code of keys)if(!travelKeys.has(code))keys.delete(code);
   joy=null;G.skillAim=null;G.chg=null;G.mdown=false;
 }
 addEventListener('keydown',e=>{
   if(e.target.closest?.('.graphics, #showFrameRate')&&e.code!=='Escape')return;
   if(workshop&&e.target.closest?.('#balance-form'))return;
-  if(G&&G.invOpen){if(G.journal&&isMapKey(e)&&!e.repeat){closeInv();setWorldMap(true);return}if((e.code==='KeyE'||e.code==='Escape'||(G.armOpen&&e.code==='KeyF'))&&!e.repeat)closeInv();return}
+  if(G&&G.invOpen){if((G.journal||G.alchemyMenu)&&isMapKey(e)&&!e.repeat){closeInv();setWorldMap(true);return}if((e.code==='KeyE'||e.code==='Escape'||(G.armOpen&&e.code==='KeyF'))&&!e.repeat)closeInv();return}
   if(!G||!$('#scr-game').classList.contains('on')){if(e.code==='Escape'&&$('#scr-tree').classList.contains('on')&&G)closeTree();return}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   if(G.conversation&&conversationInput(e))return;

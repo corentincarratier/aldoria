@@ -376,9 +376,29 @@ function retrievePreparation(inventory,area,slot){
   return true;
 }
 
+const adventureTabs=[['bag','Inventaire'],['bestiary','Bestiaire'],['map','Carte'],['achievements','Succès']];
+function adventureNavigation(current){
+  return adventureTabs.map(([tab,label])=>`<button data-alchemy="${tab}" aria-current="${tab===current?'page':'false'}">${label}</button>`).join('');
+}
+function renderMapNavigation(open){
+  $('#adventure-map-nav')?.remove();
+  if(!open)return;
+  const nav=document.createElement('nav');
+  nav.id='adventure-map-nav';
+  nav.className='parchment row';
+  nav.setAttribute('aria-label','Carnet d’aventurier');
+  nav.innerHTML=adventureNavigation('map');
+  nav.onclick=event=>{
+    const tab=event.target.closest('[data-alchemy]')?.dataset.alchemy;
+    if(!tab||tab==='map')return;
+    setWorldMap(false);
+    openAlchemyMenu(tab);
+  };
+  $('#scr-game').append(nav);
+}
 function openAlchemyMenu(tab='bag'){
   if(!G||G.dlg||G.over)return;
-  G.mapOpen=false;
+  if(G.mapOpen)setWorldMap(false);
   G.skillAim=null;
   G.paused=true;
   G.invOpen=true;
@@ -414,7 +434,7 @@ function renderAlchemyMenu(){
   const resultHere=inventory.result?.kind===(forge?'armor':'potion');
   const nav=house
     ? (forge?'<button data-m="forge-weapons">Armes du forgeron</button>':'<button data-alchemy="table">Préparation</button><button data-alchemy="reserve">Réserve</button>')
-    : '<button data-alchemy="bag">Inventaire</button><button data-alchemy="bestiary">Bestiaire</button><button data-alchemy="map">Carte</button><button data-alchemy="achievements">Succès</button>';
+    : adventureNavigation(menu.tab);
   const page=menu.tab==='bestiary'
     ? bestiaryContents()+Object.keys(ET).filter(type=>!S.seen[type]).map(()=>'<span class="unknown-creature" aria-label="Créature inconnue">?</span>').join('')
     : menu.tab==='achievements'

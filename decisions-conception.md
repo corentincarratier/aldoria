@@ -2,6 +2,8 @@
 
 ## Refonte des conversations — profil test 9
 
+Réglages provisoires du test 9. Les anciennes recettes à deux ingrédients demandent un second exemplaire du premier ingrédient. La mousse et la Tradescantia réapparaissent après 15 minutes de jeu et le soufre après 25 minutes. Le golem donne un métal. La recette de l’armure métallique ordinaire et les visuels des tenues restent à valider. Les quatre rares hérités sont conservés en attendant l’arbitrage et les anciens cadeaux de torche et d’épée céleste restent à relocaliser.
+
 Le déplacement, le déroulement automatique des répliques et la sortie explicite remplacent la progression par F et l’interruption au premier déplacement mineur pour les échanges interactifs du profil. La Sorcière de l’Ouest conserve sa cabane au Marais des Brumes et ses issues existantes. Le seuil d’agacement et les durées de lecture sont provisoires et demandent un essai en jeu.
 
 ## Partie A — Identité et ambition du jeu

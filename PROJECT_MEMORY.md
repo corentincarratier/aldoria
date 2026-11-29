@@ -2,6 +2,8 @@
 
 ### Refonte test 9 en développement
 
+La base de la PR 158 est intégrée au profil. Le sac 4 × 3 est transposé en 3 × 4. Une préparation et son résultat sont persistés dans S.alchemy. Le butin est identifié par région et créature. Les récoltes suivent le temps de jeu sauvegardé.
+
 La branche `codex/refonte-test9` part de `02dbd12`. Le profil Godot `--refonte-test9` active les dialogues libres et utilise `user://aldoria_refonte_test9.json`. Le constructeur Web est dans `essais/refonte/construire.cjs`. L’entrée sera ajoutée au catalogue après génération et vérification du paquet.
 
 La conversation conserve une seule échéance dans son état. La fermeture retire cet état avant le nettoyage du personnage temporaire. Le réglage provisoire est de 120 unités pour les interlocuteurs ordinaires et de 235 pour l’appel devant la cabane. Les interruptions sur impact joueur passent aussi par `absorb`, avant le calcul de la part absorbée.

@@ -302,3 +302,5 @@ html,body,#scr-game{background:transparent}
 .parchment .alchemy-progress{width:min(100%,16rem);accent-color:#755031}
 .parchment .unknown-creature{display:inline-block;margin:.25rem;padding:.3rem .6rem;border:1px solid #ab8557}
 @media(max-width:620px){.parchment .adventure-layout{grid-template-columns:1fr}.parchment .alchemy-grid{max-width:20rem}}
+
+#adventure-map-nav{position:absolute;z-index:6;top:.5rem;left:50%;transform:translateX(-50%);padding:.38rem;max-width:calc(100% - 1rem);justify-content:center}
