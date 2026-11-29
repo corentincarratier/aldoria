@@ -148,3 +148,91 @@ Captures du navigateur en 1920 × 1080. [Accueil public](references/accueils/men
 13. Attendre sa validation finale avant publication.
 
 Le retrait d’une référence de la sélection active conserve les ressources utilisées, le fonctionnement des ateliers et l’historique du dépôt.
+
+## Partie C — Personnage principal
+
+B14 et B21 désignent l’Aventurier carmin comme modèle de travail pour les proportions, le vêtement et les animations. C23 précise à quel moment une version de ce modèle fera référence pour tout le jeu. Les mentions « en test » ci-dessous désignent les prises observables dans l’atelier. Leur présence dans le studio ne vaut pas validation définitive ni intégration jouable. [Studio carmin](essais/heros-carmin/README.md) · [Relevé des prises](essais/heros-carmin/VERIFICATION.md) · [Commandes et déplacements](decisions-conception.md#partie-d--commandes-et-déplacements)
+
+### C23. Apparence physique
+
+**Conception** — Validé pour le choix du modèle de travail. Validation définitive en attente. **Développement** — En test dans le studio carmin. B21 désigne le héros comme guide artistique. La révision du modèle qui fera autorité pour le jeu reste à approuver.
+
+Le nouveau héros carmin deviendra la référence artistique centrale d’Aldoria lorsqu’il aura été définitivement validé. Conserver une apparence humaine, une anatomie crédible et des proportions naturelles.
+
+### C24. Visage, cheveux et silhouette
+
+**Conception** — Validé pour l’approfondissement du modèle. Traits définitifs en discussion. **Développement** — En test pour la silhouette et les cheveux du modèle actuel. À développer pour fixer le visage et la coiffure officiels.
+
+Définir progressivement un visage officiel, une coiffure reconnaissable et une silhouette identifiable. Approfondir le modèle existant.
+
+### C25. Tenue et vêtements
+
+**Conception** — Validé. **Développement** — En test sur le costume du studio, notamment le cuir, le lin et les coutures de la cape.
+
+Conserver une tenue médiévale-fantastique crédible, avec des matériaux, plis, coutures et attaches reconnaissables.
+
+### C26. Cape et tissu
+
+**Conception** — Validé. **Développement** — En test sur le drapé du studio. Les prises permettent de comparer le départ, la course, le pivot et le freinage.
+
+Conserver et approfondir la physique du tissu. La cape accompagne les mouvements, les pivots, la course, les attaques et les arrêts avec une inertie naturelle.
+
+### C27. Personnalisation
+
+**Conception** — Validé pour le héros prédéfini. Apparences de classe en discussion. **Développement** — Intégré pour le héros prédéfini. À développer pour les déclinaisons qui seront retenues.
+
+Le héros est prédéfini. Aucun éditeur complet de personnage n’est prévu. La personnalisation visuelle pourra dépendre des classes et spécialisations. Exemples en discussion : cape rouge pour le Combattant, verte pour le Druide, légèrement violette pour l’Archer. Les couleurs définitives et les règles concernant les builds hybrides restent à définir.
+
+### C28. Repos
+
+**Conception** — Validé pour le repos. Posture de combat distincte en réserve. **Développement** — En test pour les repos équipés. Les ports d’arme restent en comparaison.
+
+Respiration légère, changements subtils d’appui, mouvements naturels des vêtements et positions adaptées aux armes. La posture de combat distincte est reportée.
+
+### C29. Marche
+
+**Conception** — Validé. **Développement** — En test dans le studio, où les pieds prennent appui dans le repère du sol.
+
+Animation anatomiquement crédible. Appuis réels et absence de glissement des pieds.
+
+### C30. Course
+
+**Conception** — Validé. **Développement** — En test pour la locomotion, les appuis et le drapé du héros carmin.
+
+Foulées naturelles, inclinaison du corps, mouvement des bras et de la cape. Animation adaptable à la vitesse réelle.
+
+### C31. Roulade
+
+**Conception** — Validé pour le geste et la réactivité. Durée en discussion. **Développement** — En test pour le geste sur l’épaule dans le studio. Le minutage de la prise d’atelier ne fixe pas celui du jeu.
+
+Roulade rapide, réactive et anatomiquement identifiable. Le corps se regroupe, roule sur l’épaule et retrouve rapidement ses appuis. La durée exacte sera validée par les tests de gameplay.
+
+### C32. Attaques
+
+**Conception** — Validé. **Développement** — En test pour les prises à l’épée et à l’arc en déplacement. À développer pour couvrir chaque arme et raccorder les gestes du nouveau héros aux impacts du jeu.
+
+Animations propres à chaque arme, avec préparation, contact et récupération synchronisés avec les règles du combat. Conserver la possibilité d’attaquer en mouvement.
+
+### C33. Sorts
+
+**Conception** — Validé. **Développement** — En test pour une prise de sort en atelier. À développer pour les gestes du nouveau héros propres à chaque sort et leur synchronisation en jeu.
+
+Le corps du héros accompagne la magie. Prévoir des gestes adaptés au sort : frappe du sol pour Séisme, projection pour Vague, canalisation et libération pour le feu. Ne pas introduire systématiquement d’immobilisation, de délai supplémentaire ou de complexité inutile.
+
+### C34. Dégâts et mort
+
+**Conception** — Validé. **Développement** — En test pour la pose d’impact du studio. À développer pour la gamme complète des réactions du héros carmin. Les règles V1 traitent déjà les dégâts, les projections et plusieurs contrôles.
+
+Prévoir des réactions corporelles adaptées aux dégâts, projections, étourdissements, gels et morts. Une attaque ordinaire ne doit pas automatiquement interrompre les déplacements, les attaques chargées ou les incantations du héros ou des monstres.
+
+### C35. Évolution visuelle
+
+**Conception** — Validé pour l’apparence humaine à tous les niveaux. Déclinaisons en discussion. **Développement** — Intégré pour le principe dans la documentation. À développer pour les variantes de classe ou d’équipement retenues.
+
+Le héros conserve une apparence humaine pendant toute l’aventure. Pas de transformation physique divine liée au niveau. Les changements visuels peuvent être liés aux classes, aux spécialisations et aux équipements.
+
+### C36. Armes et équipements
+
+**Conception** — Validé pour les prises et les matières. Évolution et seuils en discussion. **Développement** — En test pour les prises et les armes du studio. À développer pour une éventuelle progression visuelle de l’équipement.
+
+Dimensions crédibles, matériaux cohérents et prises anatomiques. Les armes doivent faire partie du corps animé. Une évolution visuelle de certains équipements selon la spécialisation est envisageable, par exemple un bâton plus élaboré en progressant dans la branche Magicien. Les seuils restent à définir.

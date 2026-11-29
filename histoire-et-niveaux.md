@@ -16,7 +16,7 @@
 
 ## Monde de référence
 
-La grille comporte 5 colonnes et 7 rangées, soit 35 zones, auxquelles s’ajoutent les cellules et lieux secrets. L’ancienne carte de 15 zones et ses paliers 1–12 sont obsolètes.
+La grille actuelle comporte 5 colonnes et 7 rangées, soit 35 zones principales, auxquelles s’ajoutent les lieux secrets. Elle sert de base évolutive. Le nombre final de régions reste ouvert. L’ancienne carte de 15 zones et ses paliers 1–12 sont obsolètes. La refonte des transitions précède la généralisation des décors. [Ordre des sept étapes en D46](decisions-conception.md#d46-régions-et-transitions)
 
 ### Étape 1 : Hameau de Brune [Validé, jouable]
 - Village de départ, sans ennemis : la source (et l'Arbre aux Étoiles), Brom l'armurier sous l'auvent de sa forge (on lui parle avec F), et cinq villageois (Mère Ilda, Joran, Pia, et deux nouveaux : **Gaspard**, qui explique les trois routes, et **Lise**, qui parle des bois et du feu).
@@ -26,7 +26,7 @@ La grille comporte 5 colonnes et 7 rangées, soit 35 zones, auxquelles s’ajout
 - **Bords variés** au lieu d'une rangée de cailloux : falaise et bois épais au nord, bois et amas de rochers pointus à l'ouest, bois et falaise à l'est, **la mer et une plage au sud**, dont le rivage s'arrondit vers le village. [Validé] Pas de palissade. Les bords ne sont jamais des lignes droites : la lisière des bois est irrégulière, et la falaise s'abaisse en éboulis avant la route au lieu d'être coupée net.
 
 ### Carte entière et noms [Validé le 27 novembre]
-- La carte entière est un **rectangle plus haut que large**, pour une plus belle carte. [Validé le 28 novembre] **5 cases de large sur 7 de haut : 35 zones.** Ce choix remplace le 4 × 5 et le 4 × 6 envisagés. Les étapes sont des **paliers** de difficulté ; un même palier peut compter plusieurs zones.
+- La carte actuelle est un **rectangle plus haut que large**, pour une plus belle carte. [Validé le 28 novembre] **5 cases de large sur 7 de haut : 35 zones.** Ce choix remplace le 4 × 5 et le 4 × 6 envisagés. Les étapes sont des **paliers** de difficulté ; un même palier peut compter plusieurs zones.
 - Les zones n'ont pas de nom propre. Seuls les **lieux qui s'étendent sur plusieurs zones** en ont un, et ils apparaissent sur la carte (M) : par exemple la forêt qu'on voit à l'étape 2 et dans la zone du dessus. [Hypothèse prise] « Le bois des sols » entendu comme le **Bois de Saule**. La clairière de l'étape 2 peut avoir son propre nom.
 
 ### Plan de la carte par biome [Validé le 28 novembre, à compléter]
@@ -52,14 +52,14 @@ Haut de la carte en haut. [Hypothèse prise] Le Hameau est au centre de la rang�
 ### Étape 2, côté est : de la route à la plage [Validé le 27 novembre, pas encore jouable]
 - Depuis le Hameau, on part vers l'est : la route continue puis **tourne vers le nord**. Une forêt occupe le nord de la zone, une plaine environ un tiers de la zone, avec quelques arbres et une clairière.
 - Un passage part vers l'est. Vers l'extrême est de la zone, **un peu de sable** prévient le joueur que la suite est une plage.
-- **Étape 3, la plage :** on y découvre un **camp de pirates** qu'on peut combattre. Des dunes ; **le sable ralentit** [Proposition : même principe que le marais, en plus léger]. Un petit passage montagneux sur le côté de la plage permet de rejoindre le boss secret à pied.
+- **Étape 3, la plage :** on y découvre un **camp de pirates** qu'on peut combattre. Des dunes ; **le sable ralentit légèrement** et interdit les roulades et les ruées selon D45. Un petit passage montagneux sur le côté de la plage permet de rejoindre le boss secret à pied.
 - **Étape 3, la forêt :** si, à l'étape 2, on prend le nord au lieu de l'est, on arrive dans une **forêt dense**, avec la route au milieu et des **ennemis dissimulés dans les bois** (règle actuelle des forêts).
-- Le boss secret côtier occupe une étape à part. L’eau, la boue, les marécages et les sables mouvants interdisent le dash et la téléportation.
+- Le boss secret côtier occupe une étape à part. Les restrictions du terrain s’appliquent aux roulades et aux ruées physiques. Une véritable téléportation peut les ignorer si le sort le permet et que sa destination est valide. La traversée des murs solides reste ouverte. [Matrice D45](decisions-conception.md#d45-terrains)
 
 ### Étape 2, côté ouest : plaine, rivière et marais [Validé le 27 novembre, pas encore jouable]
 - Depuis le Hameau, on part vers l'ouest : une **grande plaine** avec un **petit bois** et la route qui continue. **Des chiens sont dans le bois** : ils attaquent si on s'approche.
 - Une **rivière** va du bas vers le haut. Elle n'est **pas tout droite** : tracé discontinu, irrégulier. Elle passe **aux deux tiers de la zone** : les deux premiers tiers sont de la **plaine** avec le petit bois, le dernier tiers est un **marais**, et la rivière les sépare. Un **pont** passe au-dessus de la rivière, du côté plaine au côté marais.
-- **Étape 3, le marais** (la zone à gauche) : entièrement un **marais**, avec une **cabane de sorcière**. **Aucun ennemi.** Un petit bois à côté de la cabane, sans danger. Le marais **ralentit le joueur sur toute la zone**.
+- **Étape 3, le marais** (la zone à gauche) : entièrement un **marais**, avec une **cabane de sorcière**. **Aucun ennemi.** Un petit bois à côté de la cabane, sans danger. Dans le plan historique de cette rencontre, le marais ralentit le joueur sur toute la zone. Pour la refonte des régions, D45 privilégie les portions de terrain qui permettent un choix de trajet ou de position.
 - On peut s'approcher de la cabane et **faire du bruit** (appeler, crier). Si le joueur le fait, **la sorcière sort** et demande : « Qu'est-ce que vous voulez ? » Choix :
   - **« Qui êtes-vous ? »** : elle répond, avec **plusieurs dialogues**. Bien menés, ils permettent de **se battre**, de **passer son chemin**, ou d'obtenir qu'elle donne un **objet important** : le **collier du phénix**, qui **ressuscite avec 100 % des PV** en cas de mort. **Usage unique, il ne se recharge pas.** Son interaction avec le futur mode Hardcore reste en discussion. [Décision A10](decisions-conception.md#a10-rejouabilité-et-difficultés)
   - **« Je vais vous tuer, comme tous les autres. »** : la sorcière **attaque automatiquement**. Si le joueur perd, il meurt. S'il quitte la zone puis revient, la sorcière est **définitivement un boss ennemi** : pour passer, il est **obligé de la combattre**. La sorcière est **puissante**. Elle **ne bouge pas** : elle lance des **projectiles** et des **bouteilles**, pendant que le marais ralentit le joueur.
@@ -82,7 +82,7 @@ Haut de la carte en haut. [Hypothèse prise] Le Hameau est au centre de la rang�
 - Le volcan et la lave semblent bloquer toute la zone du haut. Mais **entre deux pierres, très discrètement**, il y a juste la place pour que le personnage passe.
 - **Zone cachée** (coin haut gauche de la carte) : le sol se brise ; un **lac de lave** avec un **tout petit chemin**.
 - **Sur le côté droit** de cette zone, un **petit trou** (grotte) très difficile à trouver. En y tombant, on arrive dans une zone souterraine sous la zone cachée ; en allant à droite, on trouve la **salle du boss le plus dur du jeu**, **sous une montagne** qu'on ne peut pas atteindre en surface.
-- [Plus tard] **La lave tue** : si le joueur y entre, une petite animation le montre se noyer, brûler et mourir. Pas à faire maintenant.
+- **Lave (D45).** Elle inflige des dégâts extrêmement élevés. La proposition d’animation de mort dans la lave reste en réserve. Les possibilités de roulade ou de ruée restent à préciser.
 
 ### Villages, rivières et nord de la carte [Validé le 28 novembre, pas encore jouable]
 - **Trois villages**, tous avec des villageois : un **grand village** dans la case de fin de forêt et de début de montagne, un **village côté désert** deux cases plus à gauche, un **village plaine et désert** tout en haut, à côté de la ville du roi.
@@ -107,7 +107,7 @@ Le lien éventuel entre honneur et réputation reste à décider.
 
 ## Les villages : source, arbre et armurier [Validé le 27 novembre]
 - E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. T donne accès aux achats à la source. F permet de changer d’arme chez l’armurier.
-- Armuriers : **Brom** au Hameau de Brune, **Hilde** à Bourg-Lanterne. Ils tiennent un marteau et portent ⚒ au-dessus de la tête. Ils ne bougent pas et ne peuvent pas être blessés [Hypothèse prise].
+- Armuriers : **Brom** au Hameau de Brune, **Hilde** à Bourg-Lanterne. Ils tiennent un marteau et portent ⚒ au-dessus de la tête. Leur immobilité reste une hypothèse de conception. Leur immunité aux dégâts est validée pour le moment (E73).
 - Exemple : Le héros apprend l'Archer à la source du Hameau ; il garde son épée jusqu'à ce qu'il aille voir Brom, à quelques pas, et prenne l'arc.
 
 ## Bourg-Lanterne : la défense du village [Validé]
@@ -136,9 +136,9 @@ Le lien éventuel entre honneur et réputation reste à décider.
 - [Proposition] Les deux potions : **Élixir d'ombre** (invisible 4 s, les ennemis perdent ta trace) et **Tonique des étoiles** (recharge tes capacités et rend 25 % de tes PV). Elles demandent la sacoche d'alchimiste, qu'on remplit dans l'arbre, donc à une source.
 
 ## Commandes [Validé]
-- ZQSD se déplacer ; souris viser ; **clic gauche** attaquer (maintenir pour charger l'arc et la magie) ; **1 2 3 4** capacités ; **I** inventaire (torche, potions) ; **Maj** discrétion ; **Espace** esquiver ; **M** carte ; Échap pause. E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source.
-- **Changer d'arme** : chez l'armurier d'un village (F). Remplace « A maintenu + molette » ; A rappelle seulement d'aller voir l'armurier.
-- [Proposition] **F** : parler, ouvrir, se reposer, faire avancer un dialogue, ouvrir l'armurerie. **T** : dépense des étoiles, **seulement auprès d'une source** [Validé].
-- Détail des règles de combat et de discrétion : voir « decisions-conception ».
+- ZQSD se déplacer ; souris viser ; **clic gauche** attaquer (maintenir pour charger l'arc et la magie) ; **1 2 3 4** capacités ; **Maj** discrétion ; **Espace** esquiver ; **M** carte ; Échap pause. E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. Le clic droit annule la visée. Les touches 1 à 4 sont provisoires. I, ancien raccourci dédié à l’inventaire, est destiné au retrait. [Raccourcis D48](decisions-conception.md#d48-raccourcis)
+- **Changer d'arme** : chez l'armurier d'un village (F). L’ancien « A maintenu + molette » est abandonné. Une future fonction de A reste en discussion.
+- F sert à interagir et à faire avancer les dialogues. Les interactions proposées comprennent aussi ouvrir, se reposer et accéder à l’armurerie. T permet de dépenser les étoiles seulement auprès d’une source.
+- Pour le combat et la réaction des créatures aux tirs depuis une cachette, consulter [le système de combat](decisions-conception.md#partie-e--système-de-combat) et [la discrétion](decisions-conception.md#d42-discrétion).
 
 Le prototype de monde ouvert est répertorié dans les [archives des prototypes](archives/prototypes.md).
