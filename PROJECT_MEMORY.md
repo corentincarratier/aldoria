@@ -1,5 +1,9 @@
 # Mémoire technique
 
+## Atelier des matériaux
+
+L’[atelier des matériaux et textures](essais/materiaux/) lit le [catalogue commun](assets/materiaux/catalogue.json) via le portail du concepteur. Le matériau garde un identifiant stable et ses versions d’apparence numérotées. Les propriétés physiques et les états temporaires sont distincts selon H121. Les premiers rendus verticaux du sentier, du pavage et de la toiture utilisent des WebP RGBA générés hors jeu. La [recette](assets/materiaux/README.md) indique comment les régénérer. La comparaison à ×1 utilise le moteur de rendu du studio carmin au même rapport d’unités.
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.
