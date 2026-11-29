@@ -304,3 +304,18 @@ html,body,#scr-game{background:transparent}
 @media(max-width:620px){.parchment .adventure-layout{grid-template-columns:1fr}.parchment .alchemy-grid{max-width:20rem}}
 
 #adventure-map-nav{position:absolute;z-index:6;top:.5rem;left:50%;transform:translateX(-50%);padding:.38rem;max-width:calc(100% - 1rem);justify-content:center}
+#mbox:has(>.parchment){max-width:min(1020px,100%);max-height:calc(100svh - 32px);overflow:auto;padding:0;border-radius:5px;background:#ecd09b}
+.parchment .sheet{display:grid;grid-template-columns:1fr;gap:0;font-size:.83rem}
+.parchment .sheet div{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;padding:.18rem 0;border:0;border-bottom:1px solid #ab855744;border-radius:0}
+.parchment .sheet dd{color:#4a2d1d;font-size:inherit;white-space:nowrap;margin:0}
+.parchment .bestiary article{background:#f7e5bd;border-color:#ad8a57}
+.parchment .alchemy-grid.backpack,.parchment .alchemy-grid.belt{max-width:18rem}
+.parchment #heroPortrait{max-width:8rem}
+.parchment [aria-current=page]{background:#6d492c;color:#fff2d8}
+.parchment .station-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem}
+.parchment.station .adventure-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:.75rem}
+.parchment .crafting{border-left:1px solid #ab855777;padding-left:1rem}
+.parchment .equipment-slots{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.equipment-slots>div{padding:.4rem;border:1px solid #ab8557;font-size:.85rem}
+.parchment .equipment-slots button{padding:.15rem}
+@media(max-width:760px){.parchment .station-layout{grid-template-columns:1fr}.parchment .crafting{border-left:0;padding-left:0}}

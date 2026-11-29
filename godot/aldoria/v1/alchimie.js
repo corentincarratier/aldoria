@@ -191,7 +191,29 @@ function alchemyInventory(save){
     previous.forEach((item,index)=>{inventory.bag[(index%4)*3+Math.floor(index/4)]=item});
     inventory.bagLayout=2;
   }
+  inventory.artifacts??=[null,null];
+  if(save.items?.phoenix&&!inventory.artifacts.some(item=>item?.type==='phoenix')&&!inventory.bag.some(item=>item?.kind==='artifact'&&item.type==='phoenix')){
+    inventory.artifacts[0]={kind:'artifact',type:'phoenix',id:inventory.nextId++};
+  }
   return inventory;
+}
+
+function artifactSwap(inventory,index,item){
+  if(index!==0&&index!==1)return false;
+  const previous=inventory.artifacts[index];
+  if(!previous&&!item)return false;
+  const slot=item?inventory.bag.indexOf(item):inventory.bag.findIndex((_,cell)=>!alchemyItemAt(inventory,'bag',cell));
+  if(slot<0)return false;
+  inventory.bag[slot]=previous??null;
+  inventory.artifacts[index]=item??null;
+  return true;
+}
+
+function consumePhoenix(inventory){
+  const slot=inventory.artifacts.findIndex(item=>item?.type==='phoenix');
+  if(slot<0)return false;
+  inventory.artifacts[slot]=null;
+  return true;
 }
 
 function alchemyItemAt(inventory, area, slot){
@@ -293,6 +315,7 @@ function itemName(item){
   if(item.kind==='ingredient')return alchemyIngredients[item.type-1].name;
   if(item.kind==='potion')return alchemyRecipes[item.type-1].name;
   if(item.kind==='armor')return forgeById[item.type].name;
+  if(item.kind==='artifact')return 'Collier du phénix';
   if(item.kind==='plan')return 'Plan · '+alchemyRecipes[item.type-1].name;
   return WNAME[item.type];
 }
@@ -428,7 +451,7 @@ function renderAlchemyMenu(){
   const description=item?.kind==='ingredient'?alchemyIngredients[item.type-1].description:
     item?.kind==='potion'?`Puissance de la fiole · ${Math.round(item.quality.power*100)} %`:
     item?.kind==='plan'?draftPlanIngredients(alchemyRecipes[item.type-1]).map(type=>alchemyIngredients[type-1].name).join(' + '):
-    item?.kind==='weapon'?'Arme · 9 cases au sac':item?.kind==='armor'?'Tenue complète · 1 case':'';
+    item?.kind==='weapon'?'Arme · 9 cases au sac':item?.kind==='armor'?'Tenue complète · 1 case':item?.kind==='artifact'?'Relève Carmine une fois à sa mort lorsqu’il est équipé.':'';
   const selection=menu.ingredients.map(id=>[...inventory.bag,...inventory.reserve].find(entry=>entry?.id===id));
   const busy=!!inventory.preparation;
   const resultHere=inventory.result?.kind===(forge?'armor':'potion');
@@ -445,20 +468,20 @@ function renderAlchemyMenu(){
       ].map(([name,done])=>`<li>${done?'✦':'◇'} ${name} · ${done?'Débloqué':'À découvrir'}</li>`).join('')+'</ul>'
     : `<div class="adventure-layout">
       ${house?'':`<section><h3>Carmine</h3><canvas id="heroPortrait" width="280" height="280" aria-label="Portrait de Carmine"></canvas>
-        <p>Arme · ${WNAME[weaponClass()]}</p>
-        <p>Tenue · ${inventory.armor?itemName(inventory.armor):'Tenue de voyage'} ${inventory.armor?'<button data-alchemy="unequip">Retirer</button>':''}</p>
-        <p>Artefacts · ${S.items.phoenix?'Collier du phénix':'Libre'} · Libre</p>${profileContents()}</section>`}
+        <div class="equipment-slots"><div aria-label="Arme équipée">⚔ <span>Arme · ${WNAME[weaponClass()]}</span></div>
+        <div aria-label="Tenue équipée">♜ <span>Tenue · ${inventory.armor?itemName(inventory.armor):'Tenue de voyage'}</span> ${inventory.armor?'<button data-alchemy="unequip">Retirer</button>':''}</div>
+        ${inventory.artifacts.map((artifact,index)=>`<button data-alchemy="artifact-${index}" aria-label="Emplacement d’artefact ${index+1}">◇ ${artifact?itemName(artifact):'Libre'}</button>`).join('')}</div>${profileContents()}</section>`}
       <section><h3>Sac à dos</h3><div class="alchemy-grid backpack">${rows('bag')}</div>
         ${menu.tab==='reserve'?`<h3>Réserve</h3><div class="alchemy-grid">${rows('reserve')}${slot('reserve',inventory.reserve.length)}</div>`:
           `<h3>Ceinture</h3><div class="alchemy-grid belt">${rows('belt')}</div>`}</section>
       <section><h3>Objet sélectionné</h3>${item?`<p>${alchemyIcon(item)} ${itemName(item)}</p><p>${description}</p>${item.kind==='armor'?'<button data-alchemy="equip">Équiper</button>':''}`:'<p>Sélectionne une case du sac ou de la ceinture.</p>'}</section></div>`;
-  modal(`<div class="parchment"><nav class="row" aria-label="Carnet d’aventurier">${nav}</nav>
-    <h2>${forge?'Forge':house?'Maison de l’alchimiste':menu.tab==='bag'?'Inventaire':''}</h2>${page}
-    ${table?`<div class="alchemy-table">${[0,1,2].map(i=>`<button type="button" data-alchemy="ingredient-${i}" ${busy?'disabled':''}>${selection[i]?itemName(selection[i]):'❧'}</button>`).join('')}</div>
+  modal(`<div class="parchment ${table?'station':''}"><nav class="row" aria-label="Carnet d’aventurier">${nav}</nav>
+    <h2>${forge?'Forge':house?'Maison de l’alchimiste':menu.tab==='achievements'?'':menu.tab==='bestiary'?'Bestiaire':'Inventaire'}</h2><div class="${table?'station-layout':''}">${page}
+    ${table?`<section class="crafting"><h3>${forge?'Assembler une tenue':'Préparer une potion'}</h3><div class="alchemy-table">${[0,1,2].map(i=>`<button type="button" data-alchemy="ingredient-${i}" ${busy?'disabled':''}>${selection[i]?itemName(selection[i]):'❧'}</button>`).join('')}</div>
       <progress class="alchemy-progress" aria-label="Progression de la préparation" max="4500" value="0"></progress>
       <div><button class="alchemy-result" data-alchemy="retrieve" ${resultHere?'':'disabled'}>${resultHere?itemName(inventory.result):forge?'Tenue':'Fiole'}</button></div>
       <button class="primary" data-alchemy="brew" ${busy||inventory.result?'disabled':''}>Préparer</button>
-      ${busy?'<button data-alchemy="cancel">Annuler la préparation</button>':''}`:''}
+      ${busy?'<button data-alchemy="cancel">Annuler la préparation</button>':''}</section>`:''}</div>
     <p role="status" id="alchemy-status">${menu.message||''}</p><button data-m="inv-close">Fermer</button></div>`);
   if($('#heroPortrait'))drawJournalHero($('#heroPortrait'));
   const box=$('#mbox');
@@ -504,6 +527,9 @@ function renderAlchemyMenu(){
     }else if(action==='cancel'){
       if(!finishPreparation(inventory))delete inventory.preparation;
       saveNow();
+    }else if(action.startsWith('artifact-')){
+      const equipped=menu.selected?.item.kind==='artifact'?menu.selected.item:null;
+      if(artifactSwap(inventory,Number(action.at(-1)),equipped)){menu.selected=null;saveNow()}
     }else if(action==='equip'||action==='unequip'){
       if(armorSwap(inventory,action==='equip'?menu.selected?.item:null)){menu.selected=null;saveNow()}
       else menu.message='Il faut une case libre dans le sac.';
@@ -661,6 +687,7 @@ const alchemyCombat=[
 function alchemyIcon(item){
   if(item.kind==='weapon')return '⚔ ';
   if(item.kind==='armor')return '♜ ';
+  if(item.kind==='artifact')return '◇ ';
   if(item.kind==='plan')return '▤ ';
   const colors=['#71b4cb','#78ac58','#d4b44d','#cb843c','#ad625e','#a78064','#a6dbe8','#708f58','#9686ad','#9b6547','#70858a'];
   const color=item.kind==='potion'?alchemyCombat[item.type-1].color:colors[item.type-1];
@@ -784,17 +811,12 @@ function drawAlchemyOverlay(){
     if(!site.ingredient)continue;
     const {x,y,ingredient}=site;
     if(ingredient===1){
-      ellipse(x,y,40,25,'#645e48');
-      ellipse(x,y,36,21,'#416d77');
-      for(let i=0;i<3;i++){
-        const size=5+((G.t*11+i*10)%24);
-        ellipse(x,y,size,size*.45,'#b6d8cc77',false);
-      }
+      for(const [dx,dy] of [[0,0],[-6,-2],[5,2],[-3,4],[6,-3]])ellipse(x+dx,y+dy,5,2.5,'#a4aa9b');
     }else if(ingredient===2){
       for(let i=0;i<16;i++){
         const angle=i*2.4,distance=6*Math.sqrt(i);
         const left=x+Math.cos(angle)*distance, top=y+Math.sin(angle)*distance*.7;
-        for(const [dx,dy] of [[0,-2],[-2,1],[2,1]])ellipse(left+dx,top+dy,2.5,2,i%3?'#709f56':'#99b76a');
+        for(const [dx,dy] of [[0,-2],[-2,1],[2,1]])ellipse(left+dx,top+dy,2.5,2,i%3?'#d6daf4':'#99a5d0');
       }
     }else if(ingredient===3){
       for(const [dx,dy,r] of [[-14,2,9],[0,-6,13],[13,5,10]]){
@@ -899,11 +921,13 @@ function alchemySwapWeapon(type){
 }
 
 function alchemyModerator(){
+  if(!S.test)return;
   const action=(key,label)=>`<button data-m="alchemy-${key}">${label}</button>`;
   modal(`<h2>Tester l’alchimie</h2>
     <h3>Récolte</h3><div class="row">${alchemyIngredients.map((item,i)=>action('ingredient-'+(i+1),item.name)).join('')}</div>
     <h3>Lieux</h3><div class="row">${alchemySites.slice(0,5).map((site,i)=>action('site-'+(i+1),alchemyIngredients[site[3]-1].name)).join('')}${action('house','Maison de l’alchimiste')}</div>
     <h3>Plans et potions</h3><div class="row">${action('plans','Obtenir les onze plans')}${alchemyRecipes.map(recipe=>action('potion-'+recipe.id,recipe.name)).join('')}</div>
+    <h3>Forge et butin</h3><div class="row">${action('forge','Ouvrir la forge de Brom')}${['ours','sanglier','golem'].map(type=>action('loot-'+type,'Faire apparaître · '+ET[type].n)).join('')}</div>
     <h3>Maîtrise et inventaire</h3><div class="row">${action('master','Maître Alchimiste')}${action('reset','Réinitialiser la branche')}${action('fill','Remplir le sac')}${action('weapon','Déposer une arme de test')}</div>
     <div class="row"><button data-m="dialogue-tools">Tester les dialogues</button><button data-m="resume">Reprendre</button></div>`);
 }
@@ -914,6 +938,20 @@ function alchemyModeratorAction(action){
   const [kind,value]=action.split('-');
   const id=Number(value);
   if(action==='tools'){alchemyModerator();return}
+  if(action==='forge'){
+    resumeDialogueTest();enterZone('2,6',{x:800,y:760});
+    const smith=G.V.find(v=>v.id==='brom');
+    if(smith)openArmory(smith);
+    return;
+  }
+  if(kind==='loot'&&['ours','sanglier','golem'].includes(value)){
+    resumeDialogueTest();
+    let index=10000;
+    while(G.E.some(e=>e.idx===index)||Object.hasOwn(inventory.loot??{},G.zid+':'+index))index++;
+    const enemy=spawnE(value,G.p.x,G.p.y-100,{idx:index,idle:'post'});
+    enemy.state='hunt';
+    return;
+  }
   if(kind==='site'||kind==='house'){
     const place=kind==='house'?alchemyHouse:{region:alchemySites[id-1][0],x:alchemySites[id-1][1],y:alchemySites[id-1][2]};
     resumeDialogueTest();

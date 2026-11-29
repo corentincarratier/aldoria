@@ -1697,7 +1697,7 @@ function hurtP(amount,kind,src){
 function checkDeath(){
   const p=G.p,s=G.st;
   if(p.hp<=0&&!G.over){
-    if(S.items.phoenix){S.items.phoenix=0;p.hp=s.hpMax;p.arm=s.arm;p.marm=s.marm;p.inv=2.5;p.dot=[];say('Le collier du phénix se consume : tu te relèves avec tous tes PV !',3.5);fx('ring',p.x,p.y,90,signals.volcanicShock);fx('ring',p.x,p.y,140,GOLD);persist();return}
+    if(S.items.phoenix&&(!settings.alchemy||consumePhoenix(alchemyInventory(S)))){S.items.phoenix=0;p.hp=s.hpMax;p.arm=s.arm;p.marm=s.marm;p.inv=2.5;p.dot=[];say('Le collier du phénix se consume : tu te relèves avec tous tes PV !',3.5);fx('ring',p.x,p.y,90,signals.volcanicShock);fx('ring',p.x,p.y,140,GOLD);persist();return}
     if(has('P5')&&!p.usedRempart){p.usedRempart=true;p.hp=1;p.inv=2;say('Dernier rempart !');return}
     if(has('TM3')&&!p.usedRewind&&p.hist.length){p.usedRewind=true;const h=p.hist[0];p.x=h.x;p.y=h.y;p.hp=Math.max(h.hp,s.hpMax*0.2);p.inv=1;say('Retour en arrière !');return}
     p.hp=0;G.over=true;
@@ -2987,6 +2987,10 @@ function hud(){
 
 /* accès pour les tests */
 window.__aldoria={get G(){return G},S,ET,ZD,MV,has,heroStats,cast,elMult,heroProfile,inMarsh,update:dt=>update(dt),startWorld,newGame,enterZone,keys,passage,terrain,zoneFoes};
+if(settings.freeConversation&&settings.moderator){
+  Object.assign(window.__aldoria,{beginConversation,conversationLine,absorb,hurtV,openAlchemyMenu,
+    openArmory,alchemyInventory,alchemyCollect,renderAlchemyMenu});
+}
 
 
 const COMP={Y1:{n:'Loup',hp:80,dmg:6,spd:170,r:12},YO1:{n:'Ours',hp:260,dmg:9,spd:120,r:18,taunt:1},YO2:{n:'Sanglier',hp:160,dmg:10,spd:150,r:15},YO4:{n:'Troll',hp:400,dmg:14,spd:100,r:20,regen:0.02},YB1:{n:'Oiseau tonnerre',hp:120,dmg:7,spd:200,r:13,rng:260,mag:1,fly:1},YB2:{n:'Griffon',hp:180,dmg:11,spd:210,r:16,fly:1},YB3:{n:'Wyverne',hp:220,dmg:8,spd:170,r:18,rng:240,fly:1},YD:{n:'Dragon',hp:600,dmg:22,spd:170,r:26,rng:300,mag:1,fly:1,boom:70},YH:{n:'Hræsvelg',hp:500,dmg:14,spd:190,r:26,rng:280,mag:1,fly:1,boom:90}};
