@@ -159,6 +159,8 @@ Le [test nº 5](essais/brune-carmine/README.md) compose une scène Godot 3D en C
 
 Le [test nº 8](essais/paves-camera/README.md) réutilise la scène caméra et les mécanismes V1 sur un plan pavé prolongé au-delà de la zone de déplacement. Son export démarre à 65° et utilise `user://aldoria_paves_camera.json`. Le dallage utilise un seul matériau et l’ombre de contact évite une passe d’ombres dynamique.
 
+Le [test nº 11](essais/maquette-brune/) utilise la scène Godot éditable `godot/maquette-brune/hameau.tscn` sur un carré de 32 m. Les bâtiments et obstacles associent `BoxMesh` et `BoxShape3D`. Le repère X/Z du moteur convertit les coordonnées V1 de Brune pour conserver ses sorties. L’export charge le paquet V1 et délègue au corps 3D natif les collisions du héros à Brune. Les régions voisines reprennent la présentation V1. La sauvegarde Web utilise `user://aldoria_maquette_brune.json` et la taille orthographique dépend uniquement du zoom choisi. Les valeurs en mètres servent à comparer la disposition dans cet essai.
+
 ## Sommaire du code Godot
 
 La [scène de départ](godot/aldoria/jeu.tscn) utilise [jeu.gd](godot/aldoria/jeu.gd) pour charger les régions, assembler l’interface et cadencer la simulation. Pour travailler sur le jeu officiel, pars des modules de [la V1 Godot](godot/aldoria/v1/). Le fichier `aldoria.html` à la racine contient le prototype HTML historique.
