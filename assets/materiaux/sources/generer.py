@@ -140,7 +140,7 @@ def boue_sur_sentiers(sentiers):
     humide = smooth(-4.6, 26, bord)
     detrempe = smooth(5, 23, bord)
 
-    # Des sillons évasés et des creux de pas déforment la surface et repoussent les mottes.
+    # Les sillons lissent les creux et repoussent la terre meuble vers les bords.
     relief = np.zeros_like(x)
     compression = np.zeros_like(x)
     for cx, cy, longueur, largeur, phase in [(-11, -12, 53, 4.3, 0.4), (9, 13, 48, 5.4, 2.1),
@@ -150,26 +150,15 @@ def boue_sur_sentiers(sentiers):
         fin = smooth(1, .35, abs(x - cx) / longueur) * detrempe
         creux = smooth(1.3, .15, distance) * fin
         levre = np.exp(-((distance - 1.17 - .19 * grain) / .29) ** 2) * fin
-        relief += -1.5 * creux + (.79 + .52 * mottes) * levre
+        relief += -.97 * creux + (.60 + .42 * mottes) * levre
         compression = np.maximum(compression, creux)
-
-    for cx, cy, angle in [(-38, 4, .22), (-23, -3, -.21), (-4, 9, .39),
-                          (12, -6, -.19), (28, 8, .14), (38, -12, .32)]:
-        dx, dy = x - cx, y - cy
-        pas_x = dx * np.cos(angle) + dy * np.sin(angle)
-        pas_y = dy * np.cos(angle) - dx * np.sin(angle)
-        trace = np.minimum(np.hypot((pas_x - 2) / 4.8,pas_y / 3.2),
-                           np.hypot((pas_x + 4) / 2.7,pas_y / 2.6)) + .23 * grain
-        empreinte = smooth(1.2,.48,trace) * detrempe
-        rebord = np.exp(-((trace - 1.06) / .2) ** 2) * detrempe
-        relief += -1.18 * empreinte + .5 * rebord
-        compression = np.maximum(compression, empreinte)
 
     lumieres = smooth(.1, .58, mottes + .44 * grain) * detrempe
     relief += (1.05 * mottes + .56 * grain + .13 * grains_fins) * humide * (1 - .64 * compression)
     dy, dx = np.gradient(s.blur(relief, .35), 1 / SCALE)
     incidence = smooth(.06, .48, .42 * dx + .48 * dy)
-    luisance = incidence * (.45 * lumieres + .55 * compression)
+    satine = smooth(.08, .63, .40 + .6 * large + .37 * mottes) * detrempe
+    luisance = incidence * (.37 * lumieres + .43 * compression + .20 * satine) + .52 * satine
     sediment = rgb([128, 99, 67], 10 * large + 12 * mottes + 7 * grain)
 
     for numero, (sec, albedo, hauteur, masque) in enumerate(sentiers, start=1):
@@ -182,9 +171,9 @@ def boue_sur_sentiers(sentiers):
                          for channel in np.moveaxis(albedo, -1, 0)], axis=-1)
         deforme = map_coordinates(hauteur, coord, order=1, mode="grid-wrap") * couverture
         color = base * couverture[..., None] + sediment * (1 - couverture[..., None])
-        color *= (1 - .20 * humide - .08 * compression)[..., None]
-        color += (mottes * 6 * detrempe + luisance * 31)[..., None] * np.array([1, .94, .81])
-        height = deforme * (1 - .55 * compression) + relief
+        color *= (1 - .26 * humide - .10 * compression)[..., None]
+        color += (mottes * 5 * detrempe + luisance * 39)[..., None] * np.array([1, .94, .81])
+        height = deforme * (1 - .57 * compression) + relief
         nom, version = Path(boue["textures"][str(numero)]).stem.rsplit("-v", 1)
         s.render(nom, color, height, alpha, relief=.89, version=int(version))
 

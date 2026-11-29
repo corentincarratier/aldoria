@@ -17,8 +17,8 @@
       "etatsTemporaires": {
         "boue": {
           "textures": {
-            "1": "textures/sentier-v1-detrempe-v3.webp",
-            "2": "textures/sentier-v2-detrempe-v3.webp"
+            "1": "textures/sentier-v1-detrempe-v4.webp",
+            "2": "textures/sentier-v2-detrempe-v4.webp"
           },
           "placementEssai": {"x": 600, "decalageY": -3}
         }

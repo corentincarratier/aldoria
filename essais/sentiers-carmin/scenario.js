@@ -5,7 +5,7 @@ const departSentiers = {x:768, y:pistesCarmin[0].y};
 const cibleSentiers = 843;
 const motifsSentiers = new Map();
 const boueActive = window.parent.boueSentiersActive;
-const dessinerBoueSentier = boueActive ?
+const boueSentiers = boueActive ?
   creerBoueSentiers(pistesCarmin,window.parent.placementBoueSentiers,regionSentiers) : null;
 if (boueActive) document.getElementById('repere-sentiers').prepend('Boue à gauche · ');
 
@@ -29,7 +29,8 @@ window.aldoriaEssai = {
     return z.id === regionSentiers ? pistesCarmin.map(({numero,y}) =>
       ({t:'eteint',x:cibleSentiers,y,idx:numero,face:Math.PI,mannequinSentier:true})) : null;
   },
-  dessinerCour(c,z) {
+  appuisBoue(z) { return z.id === regionSentiers ? boueSentiers?.poserPied : undefined; },
+  dessinerCour(c,z,temps) {
     if (z.id !== regionSentiers) return false;
     c.save();
     c.fillStyle = z.theme[0]; c.fillRect(0,0,WW,WH);
@@ -42,7 +43,7 @@ window.aldoriaEssai = {
       }
       c.fillStyle = motifsSentiers.get(image);
       c.fillRect(0,top,WW,h);
-      dessinerBoueSentier?.(c,index);
+      boueSentiers?.dessiner(c,index,temps);
       for (const x of [240,768,1296]) etiquetteSentier(c,x,y-h/2-10,'Sentier V'+numero);
     }
     c.restore();

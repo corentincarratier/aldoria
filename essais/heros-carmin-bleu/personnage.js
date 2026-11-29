@@ -43,6 +43,20 @@ function worldBody(legs,top,x,y,bearing,speed,weapon) {
   }
   return body;
 }
+function enfoncerAppuis(frame,appui,t) {
+  frame.legs.forEach((jambe,index) => {
+    const profondeur=appui(index,jambe,t,frame.speed);
+    if (!profondeur) return;
+    const bootPoint=jambe.bootPoint;
+    jambe.bootPoint=(...coord) => {
+      const [x,y,z]=bootPoint(...coord);
+      return [x,y,z-profondeur];
+    };
+    jambe.ankle[2]-=profondeur;
+    jambe.joint[2]-=profondeur*.42;
+  });
+}
+
 function settings(s) {
   return {
     x:s.x,y:s.y,time:s.time,face:s.face??0,weapon:s.weapon==='bow'?'bow':'sword',
@@ -138,6 +152,7 @@ export async function createCarminHero({viseEnMouvement=false}={}) {
         const f=i/steps,t=s.time-dt*(1-f);
         const state=last?.roll>0&&s.roll>0?{...s,roll:mix(last.roll,s.roll,f)}:s;
         frame=sample(state,t,s.x-dx*(1-f),s.y-dy*(1-f),speed,travel,substep);
+        if (input.appui) enfoncerAppuis(frame,input.appui,t);
         stepDrape(cloth,frame,Math.min(substep,1/60));
         // La mémoire de vent couvre 0,36 s. Les entrées successives à la
         // même image (changement d’arme, clic) gardent aussi un plafond fixe.
