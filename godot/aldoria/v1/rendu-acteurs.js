@@ -284,7 +284,7 @@ function drawEnemy(c,e){
 
 function drawStudy(canvas,type){
   const ctx=canvas.getContext('2d'),look=lookOf(type);
-  function frame(now){if(!canvas.isConnected||G?.journal!=='Bestiaire')return;
+  function frame(now){if(!canvas.isConnected||G?.journal!=='Bestiaire'&&G?.alchemyMenu?.tab!=='bestiary')return;
     ctx.clearRect(0,0,240,160);const phase=now/350,pose={...look,walk:phase,swing:Math.max(0,Math.sin(phase)),glow:0.6,flut:Math.sin(phase)*3,edge:'#18212a'};
     if(!(BRUNE.animal(type)&&BRUNE.beast(ctx,type,120,85,36,.45,pose.swing,null,now/1000))){if(look.beast)ART.beast(ctx,look.beast,120,85,36,.45,pose);else ART.humanoid(ctx,120,85,36,.45,{...pose,paintBody:paintedCostume(type,pose.swing)})}
     requestAnimationFrame(frame)}

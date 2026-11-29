@@ -31,6 +31,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await frame.getByRole('button',{name:'Bestiaire',exact:true}).click();
     await frame.locator('.bestiary').waitFor();
     await frame.getByRole('button',{name:'Observer en mouvement'}).first().click();
+    await frame.locator('.bestiary canvas').waitFor();
+    await game.waitForFunction(()=>{const c=document.querySelector('.bestiary canvas');return c?.getContext('2d').getImageData(0,0,c.width,c.height).data.some((value,i)=>i%4===3&&value>0)});
     await capture('bestiaire');
     await frame.getByRole('button',{name:'Carte',exact:true}).click();
     await frame.locator('#scr-game.map-open').waitFor();
@@ -56,6 +58,8 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       __aldoria.openAlchemyMenu('table');
     });
     await frame.getByRole('heading',{name:'Maison de l’alchimiste',exact:true}).waitFor();
+    const slotRows=await frame.locator('.alchemy-table button').evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().top));
+    assert.equal(new Set(slotRows).size,1);
     await capture('alchimie');
     await frame.getByRole('button',{name:'Fermer',exact:true}).click();
     await game.evaluate(()=>{

@@ -270,12 +270,7 @@ html,body,#scr-game{background:transparent}
 .alchemy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem;margin-bottom:.6rem}
 .alchemy-grid button{min-height:2.75rem;overflow-wrap:anywhere;padding:.3rem}
 .alchemy-grid button[aria-pressed=true]{outline:2px solid #e6bd76}
-.alchemy-table{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:.4rem;align-items:center;text-align:center;margin:1rem 0}
-.alchemy-table button:nth-child(1){grid-area:1/2}
-.alchemy-table button:nth-child(2){grid-area:2/1}
-.alchemy-table button:nth-child(3){grid-area:2/3}
-.alchemy-table span{grid-area:2/2}
-.alchemy-table label{grid-area:3/1/4/4}
+.alchemy-table{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto;gap:.4rem;align-items:center;text-align:center;margin:1rem 0}
 .alchemy-icon{display:block;width:1rem;height:1rem;margin:0 auto .2rem;background:linear-gradient(140deg,#fff9,var(--item-color) 35%,#201717 140%);border:1px solid #efd7a367}
 .alchemy-icon.drop{border-radius:70% 15% 70% 70%;transform:rotate(-45deg)}
 .alchemy-icon.leaf{border-radius:80% 0 80% 0;transform:rotate(-12deg)}
