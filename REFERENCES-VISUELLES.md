@@ -171,6 +171,8 @@ B14 et B21 désignent l’Aventurier carmin comme modèle de travail pour les pr
 
 Le nouveau héros carmin deviendra la référence artistique centrale d’Aldoria lorsqu’il aura été définitivement validé. Conserver une apparence humaine, une anatomie crédible et des proportions naturelles.
 
+**Variante en discussion, prototype disponible.** L’[étude 3D de Carmine](essais/heros-carmin/nouvelle-generation/) compare un maillage humain habillé et animé dans Blender au patron de travail actuel, en vue verticale et sous des angles d’inspection. Le [dossier de fabrication](essais/heros-carmin/nouvelle-generation/methode.html) décrit les ressources réutilisables et le coût observé.
+
 ### C24. Visage, cheveux et silhouette
 
 **Conception** — Validé pour l’approfondissement du modèle. Traits définitifs en discussion. **Développement** — En test pour la silhouette et les cheveux du modèle actuel. À développer pour fixer le visage et la coiffure officiels.

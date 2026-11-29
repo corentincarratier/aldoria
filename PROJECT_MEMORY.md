@@ -221,4 +221,7 @@ Dans le studio carmin, la cape est cousue sur l’arc arrière de la tunique au 
 
 ## Poses composées dans l’atelier carmin
 
+L’[étude Carmine en 3D](essais/heros-carmin/nouvelle-generation/) possède sa scène Blender et sa ressource GLB sous `assets/carmine-3d/`. Les deux modèles lisent les timings de l’atelier. Le comparateur projette le patron historique et le maillage articulé dans la même scène orthographique. L’os Root conserve le déplacement. Les poids du drapé et les prises restent éditables. La [recette](assets/carmine-3d/sources/README.md) régénère le modèle, la course précalculée et les mesures. Cette étude reste une proposition artistique.
+
+
 Le lecteur, le film et la simulation de la cape échantillonnent le même corps. Les paramètres qui modifient la pose distinguent les historiques de tissu. La teinture et le biais d’encolure s’appliquent au dessin des triangles. Les gestes des armes, des sorts et des impacts peuvent se composer avec les pas du squelette. Les repères de phase et la charge de l’arc appartiennent à l’interface de présentation. [Études du héros](essais/heros-carmin/README.md#études-du-héros-en-volume)
