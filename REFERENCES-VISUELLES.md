@@ -105,7 +105,7 @@ La future galerie officielle est prioritaire. L’enrichir progressivement dans 
 
 **Conception de la source** — Le concepteur a demandé une fontaine et une place composée autour des usages du village. La planche de fontaines fournie sert d'inspiration. L'essai retient le bassin à quatre lobes, la vasque, le jet central et quelques nénuphars visibles sur le modèle en bas à droite.
 
-**Développement** — L'essai adapte le bronze de la source d'Aldoria et ses matières. Il relie le bassin au potager par une rigole et la place de terre battue à la halle par deux traces de roues. [Carmine auprès de la fontaine](references/fontaine-brune-en-jeu.webp) · [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
+**Développement** — L'essai adapte le bronze de la source d'Aldoria et ses matières. Le concepteur a demandé le retrait de la rigole et un ancrage des bâtiments dans la terre. Le potager se rejoint par un passage sec. Les dalles suivent la courbe du bassin et changent de direction devant le fournil. Le talus et sa maçonnerie prolongent le flanc du four. Le nouveau sol est en essai dans la version test 5. [Carmine auprès de la fontaine](references/fontaine-brune-en-jeu.webp) · [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
 
 **Bâtiments en essai** — Le concepteur demande des bâtiments propres à Brune, inspirés du village et de la maison bleue. Le fournil se reconnaît à son pignon étroit et au four rond qui déborde à gauche de la façade. La halle se reconnaît à sa galerie ouverte et à son toit à huit pans, surmonté d’un lanterneau. Les deux modèles sont à apprécier dans la cour jouable. [Vue à hauteur de jeu](references/batiments-brune-en-jeu.webp)
 

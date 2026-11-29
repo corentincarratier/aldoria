@@ -25,3 +25,9 @@ Pour *Specter of Torment*, Yacht Club Games a redessiné des salles autour des m
 ## Comment faire exister l’histoire dans les actions du joueur ?
 
 Pendant le développement de *80 Days*, l’équipe d’inkle s’est aperçue qu’elle passait elle-même les scènes affichées automatiquement à l’arrivée en ville. Rendre l’exploration facultative et permettre aux rencontres d’ouvrir des routes a changé l’intérêt de ces dialogues. Pour écrire une scène au Hameau, partir de ce que veut le villageois et de ce que le héros sait en arrivant. Écrire puis parcourir deux versions courtes du trajet, l’une où le joueur lui parle et l’autre où il poursuit sa route. Au prochain lieu, vérifier ce que chacun a pu apprendre et si le dialogue en tient compte. [Jon Ingold et Joseph Humfrey, retour sur le développement de 80 Days](https://www.gamedeveloper.com/business/postmortem-inkle-s-i-80-days-i-)
+
+## Raccorder la pierre, la terre et les maisons
+
+Dans *Factorio*, Posila décrit le travail de Wube sur un revêtement qui révélait la grille des tuiles. L’équipe a travaillé la matière continue et les transitions à des échelles différentes. À Brune, les blocs gardent leurs arêtes peintes tandis qu’un dépôt de sable traverse plusieurs assises et remplit leurs joints. [Posila, *Concrete rendering*](https://www.factorio.com/blog/post/fff-214)
+
+Pour *Hidden Pathway*, Antonin Pardon rapporte la couleur du terrain sur les parties basses des éléments et prolonge la mousse sur les rochers. Le fournil de Brune reprend cette continuité au pied du mur. Depuis la ruelle, vérifier où le sol rencontre la marche et où la terre s’accumule contre le four. [Antonin Pardon, création de *Hidden Pathway*](https://80.lv/articles/breakdown-how-to-create-a-peaceful-fantasy-nature-environment)
