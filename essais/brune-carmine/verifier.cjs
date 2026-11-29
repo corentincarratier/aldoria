@@ -1,0 +1,205 @@
+// NODE_PATH=... node essais/brune-carmine/verifier.cjs http://127.0.0.1:8000/
+const assert = require('node:assert/strict');
+const {chromium, webkit} = require('playwright');
+const {join} = require('node:path');
+
+const root = new URL(process.argv[2] || 'http://127.0.0.1:8000/');
+const url = new URL('essais/brune-carmine/', root);
+const options = process.env.CHROME ? {executablePath:process.env.CHROME} : {};
+const browserType = process.env.WEBKIT ? webkit : chromium;
+const out = process.env.ALDORIA_CAPTURES;
+const snapshot = (page, name) => out && page.screenshot({path:join(out, name + '.png')});
+
+async function gameFrame(page) {
+  await page.waitForFunction(() => document.querySelector('#aldoria-interface')?.contentWindow?.__aldoria?.G?.t > 0,
+    null, {timeout:90000});
+  return (await page.locator('#aldoria-interface').elementHandle()).contentFrame();
+}
+
+async function verify() {
+  const browser = await browserType.launch(options);
+  try {
+    const page = await browser.newPage({viewport:{width:1280,height:800}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', msg => { if (/SCRIPT ERROR|Parse Error|^ERROR:/.test(msg.text())) errors.push(msg.text()); });
+    await page.addInitScript(() => {
+      localStorage.setItem('aldoria-test','temoin');
+      for (const path of ['/essais/godot-v1/user://aldoria_officielle.json/aldoria-v2',
+        '/essais/preproduction/user://aldoria_preproduction.json/aldoria-test']) {
+        localStorage.setItem('aldoria-godot' + path, 'temoin');
+      }
+    });
+    await page.goto(url.href);
+    let game = await gameFrame(page).catch(async error => {
+      console.error(await page.locator('#etat').textContent(), errors);
+      throw error;
+    });
+    const controls = game.locator('#cv');
+    const hero = game => game.evaluate(() => parent.herosCarmin.inspect());
+    const state = await game.evaluate(() => {
+      const {G:g,S,ZD} = __aldoria;
+      return {zone:g.zid, slots:g.slots, weapon:S.weapon, moderator:S.test,
+        foes:g.E.map(e => e.t), regions:Object.keys(ZD).length};
+    });
+    assert.deepEqual(state, {zone:'cour-brune', slots:['TE8','AI8','R2','GL6'], weapon:'C',
+      moderator:true, foes:['garde','garde_lance'], regions:39});
+    await game.waitForFunction(() => parent.herosCarmin.inspect().frames > 3);
+    assert.equal((await hero(game)).anchors, 6);
+    await snapshot(page, 'cour');
+
+    await controls.focus();
+    await page.keyboard.down('ArrowRight');
+    await game.waitForFunction(() => parent.herosCarmin.inspect().action === 'run' && __aldoria.G.p.x > 660);
+    await page.keyboard.up('ArrowRight');
+    const cam = await game.evaluate(() => ({hero:__aldoria.G.p.x, camera:__aldoria.G.cam.x}));
+    assert.ok(cam.camera > 560 && Math.abs(cam.camera-cam.hero) < 130, JSON.stringify(cam));
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('ArrowLeft');
+    await game.waitForFunction(() => parent.herosCarmin.inspect().action === 'walk');
+    await page.keyboard.up('ArrowLeft');
+    await page.keyboard.up('Shift');
+    await game.waitForFunction(() => parent.herosCarmin.inspect().action === 'idle');
+    const before = await game.evaluate(() => __aldoria.G.p.x);
+    await page.keyboard.down('ArrowRight');
+    await page.keyboard.press('Space');
+    await game.waitForFunction(() => parent.herosCarmin.inspect().action === 'roll');
+    await page.keyboard.up('ArrowRight');
+    await game.waitForFunction(x => !__aldoria.G.p.roll && __aldoria.G.p.x > x+80, before);
+
+    // Positionner le héros à portée de la source, puis vérifier au clavier
+    // l'arrêt sur son obstacle et le blocage d'une roulade dans sa direction.
+    const limit = await game.evaluate(() => {
+      const {G:g,terrain} = __aldoria;
+      const rock = terrain(g.l).rocks[0];
+      g.p.x = rock.x+rock.r+g.p.r+55; g.p.y=rock.y; g.p.rollCd=0; g.god=true;
+      return rock.x+rock.r+g.p.r;
+    });
+    await page.keyboard.down('ArrowLeft');
+    await game.waitForFunction(x => __aldoria.G.p.x <= x+1, limit);
+    await page.keyboard.press('Space');
+    await game.waitForFunction(() => __aldoria.G.p.rollCd > 0 && !__aldoria.G.p.roll);
+    await page.keyboard.up('ArrowLeft');
+    assert.ok(Math.abs(await game.evaluate(() => __aldoria.G.p.x)-limit) < 2);
+    console.log('COUR, CAMÉRA, MARCHE, COURSE, ROULADE ET COLLISIONS OK');
+
+    const targets = (first, second) => game.evaluate(([first,second]) => {
+      const g=__aldoria.G;
+      g.p.x=650;g.p.y=670;g.p.hp=g.st.hpMax;g.p.stun=0;
+      g.p.rollCd=0;g.god=true;
+      for(const [i,e] of g.E.entries()) {
+        e.x=g.p.x+(i?second:first);e.y=g.p.y;e.hp=e.hpMax;
+        e.freeze=20;e.stun=0;e.guard=0;e.shield=0;e.face=0;
+      }
+      return g.E.map(e=>e.hp);
+    }, [first,second]);
+    const aim = async dx => {
+      const rect = await game.locator('#cv').boundingBox();
+      const point = await game.evaluate(dx => {
+        const g=__aldoria.G;
+        return {x:g.ox+(g.p.x+dx)*g.sc, y:g.oy+g.p.y*g.sc};
+      },dx);
+      await page.mouse.move(rect.x+point.x,rect.y+point.y);
+    };
+    const skill = async (key,id) => {
+      await page.keyboard.down(key);
+      await game.waitForFunction(id => __aldoria.G.skillAim?.id===id, id);
+      await page.keyboard.up(key);
+    };
+
+    const hpSword = (await targets(52,370))[0];
+    await page.waitForTimeout(350);
+    await aim(52);
+    await page.mouse.down();
+    await game.waitForFunction(hp => __aldoria.G.E[0].hp<hp &&
+      parent.herosCarmin.inspect().action==='sword', hpSword);
+    await page.mouse.up();
+    await snapshot(page, 'epee');
+
+    const hpBow = (await targets(275,410))[0];
+    await game.locator('#arme-arc').click();
+    await game.waitForFunction(() => __aldoria.S.weapon === 'R' && __aldoria.G.atkCd<=0);
+    await aim(275);
+    await page.mouse.down();
+    await game.waitForFunction(() => parent.herosCarmin.inspect().bowDraw>.8);
+    await snapshot(page, 'arc');
+    await aim(275);
+    await page.mouse.up();
+    await game.waitForFunction(() => __aldoria.G.P.some(p => p.arrow) &&
+      parent.herosCarmin.inspect().action==='release' && !parent.herosCarmin.inspect().arrowInHand);
+    await game.waitForFunction(hp => __aldoria.G.E[0].hp<hp, hpBow);
+    console.log('ÉPÉE, CHARGE, LÂCHER DE CORDE, VOL ET DÉGÂTS DE LA FLÈCHE OK');
+
+    const hpQuake = await targets(90,410);
+    await aim(90);
+    await skill('1','TE8');
+    await game.waitForFunction(() => __aldoria.G.p.chan?.i===0 &&
+      parent.herosCarmin.inspect().action==='spell-quake');
+    await game.waitForFunction(hp => {
+      const g=__aldoria.G;
+      return g.F.some(f => f.type==='seisme' && f.t>.25) && g.E[0].hp<hp && g.E[0].stun>0;
+    }, hpQuake[0]);
+    await snapshot(page, 'seisme');
+    assert.equal(await game.evaluate(() => __aldoria.G.E[1].hp), hpQuake[1]);
+
+    const hpTornado = (await targets(390,205))[1];
+    await aim(205);
+    await skill('2','AI8');
+    await game.waitForFunction(() => __aldoria.G.Z.some(z => z.tornado && z.x>660) &&
+      parent.herosCarmin.inspect().action==='spell-tornado');
+    await game.waitForFunction(() => __aldoria.G.Z.some(z => z.tornado && z.t>.5));
+    await snapshot(page, 'tornade');
+    await game.waitForFunction(hp => {
+      const e=__aldoria.G.E[1];
+      return e.hp<hp && e.slow.v===.6 && e.slow.t>0;
+    },hpTornado);
+    const firstTick = await game.evaluate(() => __aldoria.G.E[1].hp);
+    await game.waitForFunction(hp => __aldoria.G.E[1].hp<hp, firstTick);
+    console.log('SÉISME ET TORNADE, GESTES ET EFFETS DE COMBAT OK');
+
+    await page.keyboard.press('e');
+    await game.waitForFunction(() => __aldoria.G.journal==='Profil');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('m');
+    await game.waitForFunction(() => __aldoria.G.mapOpen);
+    await page.keyboard.press('m');
+    const cross = async zone => {
+      await game.evaluate(dest => {
+        const g=__aldoria.G, door=g.l.portals.find(p=>p.to===dest);
+        g.p.x=door.x;g.p.y=door.y;
+      },zone);
+      await page.keyboard.press('f');
+      await game.waitForFunction(dest => __aldoria.G.zid===dest,zone);
+    };
+    await cross('2,6');
+    await cross('cour-brune');
+    await page.keyboard.press('Escape');
+    await game.waitForFunction(() => __aldoria.G.pauseMenu);
+    await game.locator('[data-m="t-dummy"]').waitFor();
+    await page.reload();
+    game = await gameFrame(page);
+    assert.equal(await game.evaluate(() => __aldoria.S.weapon), 'R');
+    assert.equal(await game.evaluate(() => __aldoria.G.zid), 'cour-brune');
+    const saves = await page.evaluate(() => Object.entries(localStorage).filter(([key]) =>
+      key === 'aldoria-test' || key.includes('aldoria_officielle') ||
+      key.includes('aldoria_preproduction') || key.includes('aldoria_brune_carmine')));
+    assert.ok(saves.some(([key,value]) => key.endsWith('aldoria_brune_carmine.json/aldoria-test') &&
+      JSON.parse(value).zone === 'cour-brune'));
+    assert.equal(saves.filter(([,value]) => value==='temoin').length,3);
+    console.log('MENUS, MODÉRATION, ALLER-RETOUR HAMEAU ET SAUVEGARDE ISOLÉE OK');
+
+    const reused = await page.request.get(new URL('essais/',root).href);
+    assert.match(await reused.text(), /href="brune-carmine\/">Version test 5 — Cour de Brune : Carmine/);
+    await page.goto(new URL('ateliers/?atelier=graphique&etude=brune-bibliotheque',root).href);
+    assert.match(await page.locator('iframe').getAttribute('src'), /brune-carmine\/$/);
+    const study = page.frameLocator('iframe[title="Cour de Brune — Bibliothèque graphique"]');
+    await study.frameLocator('#aldoria-interface').locator('#arme-arc').waitFor({timeout:90000});
+    await page.locator('select').selectOption('heros-carmin');
+    await page.frameLocator('iframe[title="L’aventurier carmin"]').locator('#mouvements').waitFor({state:'attached'});
+    assert.deepEqual(errors, []);
+    console.log('CATALOGUE, ÉTUDE JOUABLE ET STUDIO CARMIN OK');
+  } finally {
+    await browser.close();
+  }
+}
+verify().catch(error => { console.error(error); process.exitCode = 1; });

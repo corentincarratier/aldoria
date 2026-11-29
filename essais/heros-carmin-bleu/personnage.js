@@ -3,6 +3,7 @@
 import {preparePieces} from '../../assets/heros-carmin/rendu.js';
 import {makeVolumeRenderer} from '../../assets/heros-carmin/volume.js';
 import {presentationBody} from '../../assets/heros-carmin/gestes-armes.js';
+import {studyBody} from '../../assets/heros-carmin/etudes-gestes.js';
 import {createDrape,stepDrape} from '../../assets/heros-carmin/drape.js';
 import {studyDuration} from '../../assets/heros-carmin/locomotion.js';
 import {clamp,mix,angleDiff} from '../../assets/heros-carmin/pose.js';
@@ -47,7 +48,7 @@ function settings(s) {
   return {
     x:s.x,y:s.y,time:s.time,face:s.face??0,weapon:s.weapon==='bow'?'bow':'sword',
     aiming:!!s.aiming,pull:clamp(s.pull??0),heavy:!!s.heavy,roll:clamp(s.roll??0),
-    swing:clamp(s.swing??0),strike:s.strike,shot:s.shot,paused:!!s.paused,sneak:!!s.sneak
+    swing:clamp(s.swing??0),strike:s.strike,shot:s.shot,cast:s.cast,paused:!!s.paused,sneak:!!s.sneak
   };
 }
 export async function createCarminHero() {
@@ -87,10 +88,11 @@ export async function createCarminHero() {
     const moving=speed>.65;
     const gait=moving?(s.sneak||speed<112?'walk':'run'):'idle';
     if(moving&&!rolling)phase=(phase+dt*speed/(gait==='run'?88*.60:46*.96))%1;
+    const casting=!rolling&&s.cast;
     const aimed=chargingNow||released||slashing;
-    const wanted=(rolling&&moving?travel:aimed?s.face:moving?travel:s.face)+Math.PI/2;
+    const wanted=(rolling&&moving?travel:casting?casting.face:aimed?s.face:moving?travel:s.face)+Math.PI/2;
     const turn=angleDiff(bearing,wanted);
-    if(!frame||dt===0||aimed)bearing=wanted;
+    if(!frame||dt===0||aimed||casting)bearing=wanted;
     else bearing+=clamp(turn,-dt*14,dt*14);
     const route=angleDiff(bearing,travel+Math.PI/2);
     const gaitTime=gait==='idle'?t%2.65:phase*(gait==='run'?.60:.96);
@@ -99,6 +101,9 @@ export async function createCarminHero() {
     if(rolling) {
       action='roll';
       legPose=pose=presentationBody('roll',(1-s.roll)*rollTime,route,'none',refined);
+    } else if(casting) {
+      action=casting.id;
+      pose=studyBody(casting.id,casting.age,route,s.weapon,{...refined,gait,locomotionTime:gaitTime});
     } else if(chargingNow||released) {
       action=chargingNow?'charge':'release';
       // Le bras rejoint la ligne de tir puis la tension suit la valeur V1,
@@ -116,7 +121,7 @@ export async function createCarminHero() {
         elapsed<.18?mix(.49,.80,elapsed/.18):mix(.80,1.60,(elapsed-.18)/.38);
       pose=presentationBody(action,clock,0,'sword',refined);
     }
-    return worldBody(moving?legPose:pose,pose,x,y,bearing,speed,s.weapon);
+    return worldBody(moving&&!casting?legPose:pose,pose,x,y,bearing,speed,s.weapon);
   }
   function draw(ctx,input) {
     const s=settings(input);
@@ -126,7 +131,7 @@ export async function createCarminHero() {
     observe(s);
     const dt=last?s.time-last.time:0;
     const change=!previous||previous.weapon!==s.weapon||previous.aiming!==s.aiming||previous.shot!==s.shot||
-      previous.strike!==s.strike||(!previous.swing&&s.swing>0)||!!previous.roll!==!!s.roll;
+      previous.cast?.id!==s.cast?.id||previous.strike!==s.strike||(!previous.swing&&s.swing>0)||!!previous.roll!==!!s.roll;
     if(!frame||!s.paused&&(change||dt>=1/40-1e-8)) {
       const dx=last?s.x-last.x:0,dy=last?s.y-last.y:0,hyp=Math.hypot(dx,dy);
       const speed=dt>0?hyp/dt:0,travel=hyp>0?Math.atan2(dy,dx):s.face;

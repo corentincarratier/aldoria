@@ -1,5 +1,7 @@
 # Mémoire technique
 
+La version test 5 assemble le projet partagé de Brune dans un paquet Web indépendant et utilise `user://aldoria_brune_carmine.json`. Le compositeur de la cour lit des matières, des masques et des sprites remplaçables indépendamment des obstacles et des rencontres. Le rendu de Carmine reçoit l’état V1 de l’arme, du déplacement et de l’incantation. Le rendu original de l’atelier peint les fractures du Séisme sur une copie du nouveau fond et répartit la Tornade devant et derrière les acteurs, sur la position réelle de la zone.
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.

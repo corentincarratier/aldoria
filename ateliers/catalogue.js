@@ -5,6 +5,7 @@ const catalogueAteliers = [
   {id:'monstres', label:'Atelier des monstres', url:'../essais/godot-brune/?monstres=1'},
   {id:'equilibrage', label:'Atelier d’équilibrage', url:'../essais/godot-brune/?equilibrage=1'},
   {id:'graphique', label:'Atelier graphique', etudes:[
-    {id:'heros-carmin', label:'L’aventurier carmin', url:'../essais/heros-carmin/'}
+    {id:'heros-carmin', label:'L’aventurier carmin', url:'../essais/heros-carmin/'},
+    {id:'brune-bibliotheque', label:'Cour de Brune — Bibliothèque graphique', url:'../essais/brune-carmine/'}
   ]}
 ];
