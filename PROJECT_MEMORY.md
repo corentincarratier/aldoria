@@ -221,6 +221,8 @@ Dans le studio carmin, la cape est cousue sur l’arc arrière de la tunique au 
 
 ## Poses composées dans l’atelier carmin
 
+La variante [Carmine animé](essais/heros-carmin/nouvelle-generation/?mode=anime) est reconstruite depuis la scène Blender du prototype dans `assets/carmine-anime/`. Le GLB emporte les huit prises communes, le drapé et trois allures avec l’arc à la hanche. Le lecteur Web et la scène Godot orientent en plus quatre clés de forme selon le vent et l’axe des épaules. Les deux couches sont restreintes pendant la roulade. La course précalculée conserve la grille de huit directions du prototype. Le comparateur charge les modèles visibles à la demande et conserve leurs poses sur une horloge commune. `comparaison=origine-anime` et `comparaison=detail-anime` ouvrent les nouvelles paires. Le lien historique `comparaison=1` ouvre toujours l’origine et le modèle détaillé.
+
 L’[étude Carmine en 3D](essais/heros-carmin/nouvelle-generation/) possède sa scène Blender et sa ressource GLB sous `assets/carmine-3d/`. Les deux modèles lisent les timings de l’atelier. Le comparateur projette le patron historique et le maillage articulé dans la même scène orthographique. L’os Root conserve le déplacement. Les poids du drapé et les prises restent éditables. La [recette](assets/carmine-3d/sources/README.md) régénère le modèle, la course précalculée et les mesures. Cette étude reste une proposition artistique.
 
 
