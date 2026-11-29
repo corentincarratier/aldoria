@@ -1,8 +1,8 @@
 # Historique
 
-### Version test nº 11 — Maquette jouable de Brune
+### Maquette jouable de Brune dans Godot
 
-Le hameau carré s’explore à pied entre des volumes simples, avec un quadrillage et des distances en mètres. Une caméra orthographique suit le personnage, pivote au clic droit et zoome à la molette. Les colliders Godot délimitent les maisons, la fontaine, la forge et le rivage. [Essai jouable](essais/maquette-brune/)
+Le hameau carré s’explore à pied entre des volumes simples, avec un quadrillage et des distances en mètres. La caméra orthographique tourne à l’inclinaison choisie et le zoom se règle à la molette. Les colliders Godot délimitent les maisons, la fontaine, la forge et le rivage. [Projet Godot](godot/maquette-brune/)
 
 ### Version test 9 — Dialogues, carnet et fabrication
 

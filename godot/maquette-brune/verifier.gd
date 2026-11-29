@@ -34,15 +34,31 @@ func verifier() -> void:
 	await physics_frame
 	assert(scene.camera.size<taille)
 	var zoom: float = scene.camera.size
+	await verifier_orbite(scene,65.0,zoom)
+	var dessus := InputEventKey.new()
+	dessus.physical_keycode = KEY_M
+	dessus.pressed = true
+	Input.parse_input_event(dessus)
+	await physics_frame
+	await physics_frame
+	await verifier_orbite(scene,90.0,zoom)
+	print("MAQUETTE_GODOT_OK")
+	quit()
+
+func verifier_orbite(scene: Node3D, degres: float, zoom: float) -> void:
+	var camera: Camera3D = scene.camera
+	var axe_avant := camera.basis.x
+	assert(is_equal_approx(camera.basis.z.y,sin(deg_to_rad(degres))))
 	var souris := InputEventMouseMotion.new()
 	souris.button_mask = MOUSE_BUTTON_MASK_RIGHT
-	souris.relative = Vector2(125,30)
+	souris.relative = Vector2(125,90)
 	Input.parse_input_event(souris)
 	await physics_frame
 	await physics_frame
-	assert(scene.camera.size == zoom and absf(scene.camera.rotation.y)>0.5)
-	print("MAQUETTE_GODOT_OK")
-	quit()
+	assert(camera.basis.x.distance_to(axe_avant)>0.5)
+	assert(is_equal_approx(camera.basis.z.y,sin(deg_to_rad(degres))))
+	assert(camera.size == zoom)
+	print("Orbite à %.0f°, inclinaison et zoom stables" % degres)
 
 func marcher(action: StringName,duree: int) -> void:
 	Input.action_press(action)
