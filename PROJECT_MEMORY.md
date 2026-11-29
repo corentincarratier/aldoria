@@ -6,7 +6,7 @@ L’[atelier des matériaux et textures](essais/materiaux/) lit le [catalogue co
 
 La [fiche du sentier](essais/materiaux/?matiere=sentier-terre) ouvre côte à côte les versions présentes dans le catalogue, au zoom ×1 par défaut. Le sélecteur permet d’isoler une version, et les commandes de zoom, de fond, de répétition et de repère carmin s’appliquent aux deux aperçus. Le paramètre `version` permet de lier directement une version.
 
-La [version test 6](essais/sentiers-carmin/) charge le moteur et le monde de la V1 et partage le lanceur, le héros et les commandes du plateau bleu. Son complément utilise les deux textures du catalogue à leur échelle nominale, dans une même zone avec deux mannequins passifs. Il démarre en modérateur et utilise `user://aldoria_carmin_sentiers.json`. Pour reconstruire le complément Web après une évolution de la V1, lancer `GODOT=/chemin/vers/godot python3 essais/heros-carmin-bleu/construire.py --sentiers` avec Godot 4.4.1.
+La [version test 6](essais/sentiers-carmin/) charge le moteur et le monde de la V1 et partage le lanceur, le héros et les commandes du plateau bleu. Son complément utilise les deux textures du catalogue à leur échelle nominale, dans une même zone avec deux mannequins passifs. Le modèle suit l’angle de visée aussi pendant la foulée. Ses pieds suivent la trajectoire du déplacement et la roulade garde son axe. Il démarre en modérateur et utilise `user://aldoria_carmin_sentiers.json`. Pour reconstruire le complément Web après une évolution de la V1, lancer `GODOT=/chemin/vers/godot python3 essais/heros-carmin-bleu/construire.py --sentiers` avec Godot 4.4.1.
 
 ## Accueils et versions jouables
 

@@ -1,6 +1,6 @@
 # Historique
 
-La [version test 6](essais/sentiers-carmin/) permet de courir et de combattre à l’épée ou à l’arc sur les sentiers V1 et V2. Chaque bande dispose d’un mannequin.
+La [version test 6](essais/sentiers-carmin/) permet de courir et de combattre à l’épée ou à l’arc sur les sentiers V1 et V2. Chaque bande dispose d’un mannequin. Le regard du héros suit le curseur pendant les déplacements.
 
 La [version test 5](essais/heros-carmin-bleu/) ouvre le plateau bleu avec le héros carmin, son épée et son arc. Le [film du pli](essais/heros-carmin/#couture) compare les dix attaches précédentes à la nouvelle couture à six points sur le même départ, le même virage et le même freinage.
 

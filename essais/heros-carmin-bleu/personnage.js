@@ -50,7 +50,7 @@ function settings(s) {
     swing:clamp(s.swing??0),strike:s.strike,shot:s.shot,paused:!!s.paused,sneak:!!s.sneak
   };
 }
-export async function createCarminHero() {
+export async function createCarminHero({viseEnMouvement=false}={}) {
   const response=await fetch(piecesURL);
   if(!response.ok)throw new Error('Planche du héros indisponible ('+response.status+').');
   const raster=makeVolumeRenderer(await preparePieces(await response.text()));
@@ -88,11 +88,13 @@ export async function createCarminHero() {
     const gait=moving?(s.sneak||speed<112?'walk':'run'):'idle';
     if(moving&&!rolling)phase=(phase+dt*speed/(gait==='run'?88*.60:46*.96))%1;
     const aimed=chargingNow||released||slashing;
-    const wanted=(rolling&&moving?travel:aimed?s.face:moving?travel:s.face)+Math.PI/2;
-    const turn=angleDiff(bearing,wanted);
+    const suitTrajet=moving&&(rolling||(!aimed&&!viseEnMouvement));
+    // Le modèle regarde vers −Y au repos, alors que le jeu mesure l’angle depuis +X.
+    const wanted=(suitTrajet?travel:s.face)+Math.PI/2;
+    const turn=angleDiff(wanted,bearing);
     if(!frame||dt===0||aimed)bearing=wanted;
     else bearing+=clamp(turn,-dt*14,dt*14);
-    const route=angleDiff(bearing,travel+Math.PI/2);
+    const route=angleDiff(travel+Math.PI/2,bearing);
     const gaitTime=gait==='idle'?t%2.65:phase*(gait==='run'?.60:.96);
     let legPose=presentationBody(gait,gaitTime,route,s.weapon,refined),pose=legPose;
     action=gait;
@@ -149,7 +151,9 @@ export async function createCarminHero() {
     ctx.drawImage(sprite,s.x-radius,s.y-radius,2*radius,2*radius);
   }
   function inspect() {
-    return {action,frames,distance:distanceWalked,phase,bearing,root:frame?.root.slice(),speed:frame?.speed,
+    const head=frame&&delta(frame.headPoint(0,-1,0),frame.headPoint(0,1,0));
+    const headDirection=head&&Math.atan2(head[1],head[0]);
+    return {action,frames,headDirection,distance:distanceWalked,phase,bearing,root:frame?.root.slice(),speed:frame?.speed,
       bowDraw:frame?.prop?.draw??0,arrowInHand:!!frame?.prop?.arrow,
       feet:frame?.legs.map(l=>({ankle:l.ankle.slice(),heel:l.bootPoint(0,2.8,-2.7),toe:l.bootPoint(0,-7.45,-2.7),contact:l.contact})),
       hem:cloth.points.at(-4)?.slice(),points:cloth.points.length,history:cloth.history.length,anchors:cloth.pinned.filter(Boolean).length};

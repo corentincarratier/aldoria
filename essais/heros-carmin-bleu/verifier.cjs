@@ -140,6 +140,20 @@ async function run() {
     assert(pixels.redCloth>8 && pixels.opaqueHero>50, 'Le héros carmin doit être dessiné à sa position de jeu.');
 
     const canvas = game.locator('#cv');
+    const canvasRect = await canvas.boundingBox();
+    for (const [dx,dy] of [[135,0],[0,135],[-135,4],[-135,-4],[0,-135]]) {
+      const cursor = await game.evaluate(({dx,dy}) => {
+        const g = __aldoria.G;
+        return {x:g.ox+g.p.x*g.sc+dx,y:g.oy+g.p.y*g.sc+dy};
+      },{dx,dy});
+      await page.mouse.move(canvasRect.x+cursor.x,canvasRect.y+cursor.y);
+      await game.waitForFunction(({x,y}) => {
+        const g = __aldoria.G;
+        const direction = Math.atan2(y-g.oy-g.p.y*g.sc,x-g.ox-g.p.x*g.sc);
+        const {headDirection,action} = parent.herosCarmin.inspect();
+        return action==='idle' && Math.cos(headDirection-direction)>.99;
+      },cursor,{timeout:3000});
+    }
     const start = await game.evaluate(() => __aldoria.G.p.x);
     await page.keyboard.down('ArrowRight');
     await game.waitForFunction(x => __aldoria.G.p.x > x+25 && parent.herosCarmin.inspect().action==='run', start, {timeout:5000});
