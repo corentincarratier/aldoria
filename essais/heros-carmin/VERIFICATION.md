@@ -1,5 +1,11 @@
 # Vérification de l’atelier
 
+## Cape à trois pans
+
+La planche réunit le repos à taille de jeu, les deux coupes agrandies sur la même foulée et le dos du héros en trois quarts. Dans cette dernière vue, les pans latéraux découvrent les bottes et les deux diagonales dorées rejoignent la pointe centrale. Le revers ivoire reste visible sous les cheveux quand la caméra revient à la verticale. [Planche des deux coupes](apercus/cape-trois-pans.webp) · [Film de la nouvelle coupe](apercus/cape-trois-pans.mp4)
+
+Le contrôle du patron coupe le maillage transversalement sous les fentes et vérifie que chaque pointe possède son propre bord. Les galons restent sur les facettes qui portent leur dessin. Sur douze prises à 120 Hz, le contrôle des 3 824 poses ne détecte aucun croisement entre les triangles rendus de la nouvelle cape et ceux du costume de la nuque aux bottes, mains comprises, avec une tolérance de 0,045 unité. La chevelure fait l’objet d’un contrôle distinct d’occultation du fil. La comparaison contre la version précédente de la cape courte a retrouvé les mêmes positions et couleurs sur 3 824 poses. Dans le lecteur, on peut figer une image, changer de coupe et revenir à la première en retrouvant les mêmes pixels. [Contrôle du volume](verifier-volume.mjs) · [Contrôle du lecteur](verifier.cjs)
+
 ## Cape portée au pied de la nuque
 
 L’ouverture mesurée entre les deux bouts de la couture passe de 6,322 à 7,104 unités. Les deux rangées suivantes passent de 7,483 à 8,663 et de 9,648 à 11,569 unités. À la naissance du grand pan, la largeur passe de 12,80 à 15,80, soit un gain de 23 %. L’ampleur nominale de l’ourlet reste de 17,50 unités. Dans la vue de dos à taille de jeu, la largeur visible juste sous les cheveux passe de 13,5 à 16,5 pixels au repos. En course, la médiane passe de 11 à 13 pixels à mains nues et à l’épée.

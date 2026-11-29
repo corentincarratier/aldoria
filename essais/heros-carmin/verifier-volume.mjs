@@ -346,4 +346,140 @@ for(let tick=0;tick<=120;tick++) {
     assert.equal(largeFaces.length,heroFaces);
   }
 }
-console.log('Prises, appuis, couture de nuque, glissement du costume sous la cape et inertie de l’ourlet vérifiés.');
+// Sur le patron aplati, retrouver la maille de tissu et les coordonnées
+// barycentriques qui portent chaque facette des pans et des ornements.
+function garmentFaces(state) {
+  const faces=[];
+  drapeFaces(state,(a,b,c,color)=>faces.push({triangle:[a,b,c],color}));
+  return faces;
+}
+function weightsXY(p,[a,b,c]) {
+  const u=subtract(b,a),v=subtract(c,a),d=subtract(p,a),det=u[0]*v[1]-u[1]*v[0];
+  if(Math.abs(det)<1e-9)return null;
+  const s=(d[0]*v[1]-d[1]*v[0])/det,t=(u[0]*d[1]-u[1]*d[0])/det;
+  return Math.min(s,t,1-s-t)>=-1e-7?[1-s-t,s,t]:null;
+}
+const flat=restCloth.points.map((_,i)=>i<76?[(i%19)/18,Math.floor(i/19),0]:
+  [((i-76)%8)/7,4+Math.floor((i-76)/8),0]);
+const vertex=new Map(flat.map((p,i)=>[p,i]));
+const backing=garmentFaces({points:flat}).map(f=>f.triangle).filter(t=>t.every(p=>vertex.has(p)));
+const divided={style:'trois-pans'},pieces=garmentFaces({...divided,points:flat});
+const links=pieces.map(({triangle})=>{
+  for(const face of backing) {
+    const coordinates=triangle.map(p=>weightsXY(p,face));
+    if(coordinates.every(Boolean))return {vertices:face.map(p=>vertex.get(p)),coordinates};
+  }
+  assert.fail('Facette du galon ou du pan en travers d’un pli du tissu');
+});
+const drawnPins=flat.slice(0,19).map(p=>{
+  const face=pieces.findIndex(({triangle})=>triangle.some(v=>distance(v,p)<1e-6));
+  assert(face>=0,'Point de nuque absent du col ivoire rendu');
+  return [face,pieces[face].triangle.findIndex(v=>distance(v,p)<1e-6)];
+});
+// Une coupe horizontale inclut le tissu et tous ses décors : les jours doivent
+// subsister aussi lorsque les liserés des pans se trouvent au même niveau.
+function cutAt(row) {
+  const intervals=[];
+  for(const {triangle} of pieces) {
+    const hits=[];
+    for(let j=0;j<3;j++) {
+      const p=triangle[j],q=triangle[(j+1)%3];
+      if((p[1]>row)===(q[1]>row))continue;
+      hits.push(p[0]+(row-p[1])*(q[0]-p[0])/(q[1]-p[1]));
+    }
+    if(hits.length===2)intervals.push(hits.sort((a,b)=>a-b));
+  }
+  const runs=[];
+  for(const [a,b] of intervals.sort((p,q)=>p[0]-q[0])) {
+    const last=runs.at(-1);
+    if(!last||a>last[1]+1e-6)runs.push([a,b]);
+    else last[1]=Math.max(last[1],b);
+  }
+  return runs;
+}
+assert.equal(cutAt(5.5).length,1,'Naissance des trois pans ouverte');
+for(const row of [7.2,7.8,8.4]) {
+  const runs=cutAt(row);
+  assert.equal(runs.length,3,'Fente bouchée par le tissu ou la broderie');
+  assert(runs[1][0]-runs[0][1]>.02&&runs[2][0]-runs[1][1]>.02);
+}
+// Repérer chacune des trois extrémités sur la coupe plane pour pouvoir
+// suivre le même point matériel une fois la cape déformée.
+const tips=[null,null,null];
+pieces.forEach(({triangle},face)=>triangle.forEach(([x,y],corner)=>{
+  const panel=x<.30?0:x>.70?2:1;
+  if(!tips[panel]||y>tips[panel].y)tips[panel]={face,corner,y};
+}));
+const bottom=cutAt(9.8);
+assert.equal(bottom.length,1);assert(bottom[0][0]<.5&&bottom[0][1]>.5);
+const colors=new Set(pieces.map(f=>f.color));
+assert(colors.has('#f0ddbd')&&colors.has('#d2a35e'),'Le col ivoire et les galons doivent être dessinés');
+
+function verifyDividedFrame(cloth,body,id,tick) {
+  const faces=garmentFaces(cloth);
+  assert.equal(faces.length,links.length);
+  // Une simulation déformée, y compris en roulade, conserve exactement le
+  // support de chaque sommet de tissu et de chaque sommet de passementerie.
+  faces.forEach(({triangle},i)=>{
+    const {vertices,coordinates}=links[i],base=vertices.map(j=>cloth.points[j]);
+    triangle.forEach((p,k)=>near(distance(p,materialPoint(base,coordinates[k])),0));
+  });
+  // Les limites de volume éliminent les paires éloignées avant le test
+  // symétrique des vraies arêtes. La chevelure recouvre la couture par-dessus.
+  const worn=[],hair=[],tunic=[];
+  function bounds(tri) {
+    return [0,1,2].map(k=>[Math.min(...tri.map(p=>p[k])),Math.max(...tri.map(p=>p[k]))]);
+  }
+  costumeFaces(body,(a,b,c,color,part,uv)=>{
+    const triangle=[a,b,c];
+    if(part==='torse')tunic.push(triangle);
+    if(part==='tete') {
+      if(uv)hair.push(triangle);
+    } else worn.push({triangle,part,box:bounds(triangle)});
+  });
+  for(const {triangle} of faces) {
+    const box=bounds(triangle);
+    for(const other of worn) {
+      if(box.some(([lo,hi],k)=>lo>other.box[k][1]||hi<other.box[k][0]))continue;
+      assert(!crossedByEdge(triangle,other.triangle)&&!crossedByEdge(other.triangle,triangle),
+        id+' trois pans / '+other.part+' à '+tick);
+    }
+  }
+  drawnPins.forEach(([face,corner],j)=>{
+    const {index,weights}=stitches[j].material;
+    near(distance(faces[face].triangle[corner],materialPoint(tunic[index],weights)),0);
+  });
+  if(id==='idle'||id==='run'||id==='bow') {
+    for(const [face,corner] of drawnPins) {
+      const p=faces[face].triangle[corner];
+      const covered=hair.some(tri=>{
+        const w=weightsXY(p,tri);
+        return w&&materialPoint(tri,w)[2]>p[2];
+      });
+      assert(covered,id+' fil apparent au-dessus des cheveux à '+tick);
+    }
+  }
+  return tips.map(({face,corner})=>faces[face].triangle[corner]);
+}
+const slashReturn=new Set([105,106,107]); // Main gauche, 0,875 à 0,892 s.
+for(const id of ['idle','walk','run','sword','sword-walk','heavy','bow','strafe','roll','turn','cape-study','take']) {
+  const cloth=createDrape(divided),duration=weaponClips[id]?.duration??durations[id];
+  const spacing=[[],[]];
+  for(let tick=0;tick<=Math.round(duration*120);tick++) {
+    const body=presentationBody(id,tick/120,id==='strafe'?Math.PI/2:0,id==='cape-study'?'sword':'none');
+    stepDrape(cloth,body,tick?1/120:0);
+    assert(cloth.points.every(p=>p[2]>=-1e-6),id+' tissu sous le sol à '+tick);
+    if(tick===0||tick===Math.round(duration*120)||contactChecks.has(tick)||(id==='sword'&&slashReturn.has(tick))) {
+      const [left,center,right]=verifyDividedFrame(cloth,body,id,tick);
+      if(id==='idle'&&tick===0) {
+        assert(left[2]-center[2]>5&&right[2]-center[2]>5,'La pointe centrale doit descendre sous les latérales');
+      }
+      spacing[0].push(distance(left,center));
+      spacing[1].push(distance(right,center));
+    }
+  }
+  if(id==='run'||id==='turn')
+    assert(spacing.every(series=>Math.max(...series)-Math.min(...series)>1),'Pointes solidaires en '+id);
+}
+
+console.log('Prises, appuis, couture de nuque, glissement du costume sous la cape et inertie de l’ourlet vérifiés. Les trois pointes, les galons et la couture sous les cheveux suivent le tissu.');
