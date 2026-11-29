@@ -14,6 +14,8 @@ func verifier() -> void:
 	assert(scene.get_node("Volumes").get_child_count() == 14)
 	assert(scene.get_node("Terrain/Sol").mesh.size == Vector3(32,0.2,32))
 	assert(scene.camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
+	assert(is_equal_approx(scene.camera.basis.z.y,sin(deg_to_rad(55.0))))
+	assert(scene.indication_camera.text.ends_with("55°"))
 	await marcher(&"maquette_nord",180)
 	var fontaine: StaticBody3D = scene.get_node("Volumes/Fontaine")
 	assert(p.position.z < depart.z-2.0 and p.position.z > fontaine.position.z+1.2)
@@ -38,6 +40,7 @@ func verifier() -> void:
 	await physics_frame
 	assert(scene.camera.size<taille)
 	var zoom: float = scene.camera.size
+	await presser(KEY_C)
 	await verifier_orbite(scene,65.0,zoom)
 	await presser(KEY_C)
 	assert(scene.indication_camera.text.ends_with("55°"))
@@ -187,7 +190,7 @@ func verifier_chaumiere(scene: Node3D) -> bool:
 	await marcher(&"maquette_sud",23)
 	await presser(KEY_B)
 	assert(agrandie.visible and not origine.visible)
-	print("Chaumière : proportions, collisions et bascule vérifiées à 65°")
+	print("Chaumière : proportions, collisions et bascule vérifiées à 55°")
 	return true
 
 func presser(code: Key) -> void:

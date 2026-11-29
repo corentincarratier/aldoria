@@ -1285,7 +1285,7 @@ M · Vue de dessus  |  R · Départ
 T · Tester la charge à la forge"
 
 [node name="Inclinaison" type="Label" parent="Interface/Aide/Lignes"]
-text = "C · Comparer 55° / 65°  |  Vue 65°"
+text = "C · Comparer 55° / 65°  |  Vue 55°"
 
 [node name="Comparaison" type="Label" parent="Interface/Aide/Lignes"]
 text = "B · Chaumière est agrandie"

@@ -4,8 +4,8 @@ const COTE := 32.0
 const HAUTEUR_VUE := 16.0
 const DISTANCE_CAMERA := 48.0
 const VITESSE := 4.0
-const INCLINAISON_INITIALE := deg_to_rad(65.0)
-const INCLINAISON_BASSE := deg_to_rad(55.0)
+const INCLINAISON_INITIALE := deg_to_rad(55.0)
+const INCLINAISON_HAUTE := deg_to_rad(65.0)
 const VITESSE_ESQUIVE := 10.8
 const DUREE_ESQUIVE := 0.24
 const REPRISE_ESQUIVE := 0.9
@@ -101,7 +101,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			vue_dessus = not vue_dessus
 			indiquer_inclinaison()
 		elif event.physical_keycode == KEY_C:
-			angle = INCLINAISON_BASSE if angle == INCLINAISON_INITIALE else INCLINAISON_INITIALE
+			angle = INCLINAISON_HAUTE if angle == INCLINAISON_INITIALE else INCLINAISON_INITIALE
 			vue_dessus = false
 			indiquer_inclinaison()
 		elif event.physical_keycode == KEY_B:

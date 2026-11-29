@@ -2,6 +2,8 @@
 
 ### Maquette jouable de Brune dans Godot
 
+La maquette s’ouvre à 55°, l’angle retenu pour poursuivre le travail sur Brune.
+
 Le premier trajet mène du départ à la fontaine, repérable à l’Arbre aux Étoiles, puis à Brom devant l’auvent de la forge. La touche F permet de lui parler à proximité. Les bâtiments restent des volumes éditables.
 
 La touche T lance un essai au coin de la forge. Le garde annonce sa charge au sol, le clic gauche teste la visée et Espace permet d’esquiver dans la direction choisie. Le même essai peut être rejoué à 55° et à 65°.

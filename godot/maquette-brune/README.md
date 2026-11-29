@@ -4,7 +4,7 @@ Importe ce dossier comme projet dans Godot 4.4.1 et lance-le avec F5. La scène 
 
 - **ZQSD** ou **flèches** pour marcher. **Maj** ralentit le pas.
 - **Clic droit maintenu** et mouvement horizontal pour pivoter à angle fixe. **Molette** pour régler le zoom.
-- **C** pour comparer 55° et 65° au même zoom. **M** pour la vue de dessus à 90° puis pour retrouver l’angle choisi.
+- La maquette s’ouvre à **55°**. **C** compare 55° et 65° au même zoom. **M** passe en vue de dessus à 90° puis retrouve l’angle choisi.
 - **R** pour quitter l’essai, revenir au départ et remettre le compteur à zéro.
 - **B** pour comparer la chaumière est d’origine à la version d’essai. L’essai a une emprise de 4,5 × 4 m, une porte de 2 m et un faîte à 3,8 m.
 
@@ -24,7 +24,7 @@ Dans l’éditeur, les bâtiments se déplacent sous `Volumes`. Brom et l’auve
 - **Clic gauche** pour tirer. Le panneau indique si le tir touche le garde, rencontre un obstacle ou manque sa cible.
 - **Espace** avec une direction pour esquiver. La bande orange indique la trajectoire du garde pendant sa préparation.
 
-Fais un passage à 65°, change avec **C**, puis relance avec **T** à 55°. Le cadrage garde la même taille orthographique et le même azimut. Les tirs laissent le garde poursuivre la charge pour que les deux passages restent comparables.
+Fais un passage à 55°, change avec **C**, puis relance avec **T** à 65°. Le cadrage garde la même taille orthographique et le même azimut. Les tirs laissent le garde poursuivre la charge pour que les deux passages restent comparables.
 
 ## Vérifier la scène
 
