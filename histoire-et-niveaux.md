@@ -3,7 +3,7 @@
 **Progression du 28 novembre 2026.** Les anciens niveaux recommandés sont remplacés par les paliers 1, 3, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50 et 55 pour le combat secret. Ces niveaux indiquent le danger. Une région reste accessible en dessous de son niveau recommandé si les chemins, le terrain et les capacités du héros le permettent. Château du Roi : niveau 50. Gorvan est le duelliste final, le roi prend la fuite et le Dévoreur est facultatif.
 
 > **Remplace la v13 (campagne en 10 étapes).** La campagne, l'histoire d'Elian et de Kael, et la carte de campagne ne sont plus applicables.
-> Légende : **[Validé]** = demandé par toi ; **[Proposition]** = ajouté par Claude, à valider ; **[Plus tard]** = prévu mais pas encore fait.
+> **[Validé]** indique un choix demandé par le concepteur. **[Proposition]** indique une idée en discussion, à valider par le concepteur. **[Plus tard]** indique un choix prévu qui reste à réaliser.
 > [Jouer à la V1 officielle](https://corentincarratier.github.io/aldoria/)
 
 ## Le héros, demi-dieu [Validé le 27 novembre]
@@ -103,7 +103,7 @@ Le lien éventuel entre honneur et réputation reste à décider.
 
 ### Boss final : le maître d'armes et le roi [Validé le 28 novembre, pas encore jouable]
 - Le joueur **combat le maître d'armes du roi tout au long de l'affrontement**.
-- Pendant tout le combat, **le roi se cache derrière son trône**. Si le joueur essaie de le frapper, **il fuit en courant**. [Hypothèse prise] Claude écrit les dialogues ; l'auteur retravaillera tous les boss plus tard.
+- Pendant tout le combat, **le roi se cache derrière son trône**. Si le joueur essaie de le frapper, **il fuit en courant**. [Hypothèse prise] Les dialogues sont provisoires. L'auteur retravaillera tous les boss plus tard.
 
 ## Les villages : source, arbre et armurier [Validé le 27 novembre]
 - E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. T donne accès aux achats à la source. F permet de changer d’arme chez l’armurier.
@@ -141,4 +141,4 @@ Le lien éventuel entre honneur et réputation reste à décider.
 - [Proposition] **F** : parler, ouvrir, se reposer, faire avancer un dialogue, ouvrir l'armurerie. **T** : dépense des étoiles, **seulement auprès d'une source** [Validé].
 - Détail des règles de combat et de discrétion : voir « decisions-conception ».
 
-Prototype historique : https://claude.ai/artifact/9fpeKCuUxD6YgjFk8AEHLm
+Le prototype de monde ouvert est répertorié dans les [archives des prototypes](archives/prototypes.md).
