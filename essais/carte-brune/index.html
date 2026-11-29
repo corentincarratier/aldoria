@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../godot-v1/index.png">
+<title>Aldoria · À l’ouest de Brune</title>
+<style>
+  html,body{height:100%;margin:0;background:#232b25;color:#f1e5ce;font:16px/1.55 system-ui,sans-serif}
+  #canvas{position:fixed;inset:0;width:100%;height:100%;opacity:0}
+  #chargement{position:fixed;inset:0;display:grid;place-content:center;padding:1rem;text-align:center}
+  #chargement[hidden]{display:none}h1{font:2rem Georgia,serif;margin:0}a{color:#efd098}
+</style>
+<script src="../godot-v1/index.js" defer></script>
+<script src="lancer.js" type="module"></script>
+</head>
+<body>
+<canvas id="canvas" width="96" height="96" tabindex="-1" aria-label="Jeu Aldoria"></canvas>
+<div id="chargement" role="status">
+  <h1>À l’ouest de Brune</h1>
+  <p id="etat">Chargement du hameau et du chemin du pont…</p>
+  <a href="../">Versions de test</a>
+</div>
+</body>
+</html>
