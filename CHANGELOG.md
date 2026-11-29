@@ -1,5 +1,9 @@
 # Historique
 
+### Version test 7 — Alchimie et inventaire
+
+Le [nouvel essai](essais/alchimie-inventaire/) ajoute un sac de douze cases, une ceinture de quatre fioles, une réserve et une table de préparation à Brune. Les potions se lancent en cloche. La branche Alchimiste améliore la fabrication et le lancer. Les conversations interactives affichent un bouton de sortie et enchaînent automatiquement leurs répliques.
+
 L’atelier accueille [Carmine animé](essais/heros-carmin/nouvelle-generation/?mode=anime), une proposition aux volumes taillés pour la vue du dessus. Sa cape allongée prend le vent et sa course existe aussi en sprites transparents. On peut comparer sa silhouette, sa cape et ses gestes à ceux du Carmine d’origine et du prototype détaillé.
 
 Dans la [cour de Brune jouable](essais/brune-carmine/), le terrain entre la fontaine et le potager est sec. Des assises de calcaire relient le bassin, le fournil et la halle. Le sable gagne les joints dans les passages fréquentés. Le fournil prend place dans un talus soutenu par un muret, et sa marche se prolonge dans la ruelle. [Vue de la cour](references/cour-brune-carmine.webp) · [Les seuils en jeu](references/batiments-brune-en-jeu.webp)

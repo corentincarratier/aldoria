@@ -228,6 +228,10 @@ L’[étude Carmine en 3D](essais/heros-carmin/nouvelle-generation/) possède sa
 
 Le lecteur, le film et la simulation de la cape échantillonnent le même corps. Les paramètres qui modifient la pose distinguent les historiques de tissu. La teinture et le biais d’encolure s’appliquent au dessin des triangles. Les gestes des armes, des sorts et des impacts peuvent se composer avec les pas du squelette. Les repères de phase et la charge de l’arc appartiennent à l’interface de présentation. [Études du héros](essais/heros-carmin/README.md#études-du-héros-en-volume)
 
+### Essai d’alchimie et d’inventaire
+
+La version test 7 utilise `--alchimie-inventaire` et `user://aldoria_alchimie_inventaire.json`. Le constructeur de l’essai monte les ressources de la V1 et embarque les scripts de la variante. Reconstruire avec `node essais/alchimie-inventaire/construire.cjs` sous Godot 4.4.1. Le modèle du sac utilise un seul objet à l’ancre d’une arme de 3 × 3. La table référence les identifiants des ingrédients et valide la combinaison, la maîtrise et la capacité avant de modifier le sac ou la réserve. Les qualités de fabrication sont enregistrées sur les fioles. La portée de lancer dépend des compétences actuelles.
+
 ### Essai de dialogues avec les PNJ
 
 Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialogues-pnj`. Il charge la sauvegarde `user://aldoria_dialogues_pnj.json` et démarre en modérateur. Le lanceur de l’essai réutilise le modèle Carmine de l’atelier. Les classes hors épée et arc suivent le rendu V1. Le paquet produit par le constructeur de l’essai monte le paquet Godot V1 existant, puis lance la scène d’Aldoria avec l’interface et les règles de dialogue embarquées. Le moteur Godot 4.4.1 et les ressources communes sont chargés sans réexporter les autres versions. Reconstruire avec node essais/dialogues-pnj/construire.cjs et exécuter le vérificateur Web depuis l’index de l’atelier.
