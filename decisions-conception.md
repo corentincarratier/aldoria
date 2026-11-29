@@ -110,7 +110,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 **[Validé] Progression et carte, 28 novembre 2026.** La fin de campagne demande un build de haut niveau. Réglage initial : niveau 50 recommandé pour Gorvan, 55 pour le Dévoreur. Chaque niveau rapporte une étoile. La carte prend le premier plan et masque les commandes de combat.
 
-> Légende : **[Validé]** = demandé ou validé par toi ; **[Proposition]** = ajouté par Claude, à valider ; **[Plus tard]** = prévu.
+> **[Validé]** indique un choix demandé ou validé par le concepteur. **[Proposition]** indique une idée en discussion, à valider par le concepteur. **[Plus tard]** indique un choix prévu.
 > **27 novembre 2026 : refonte en monde ouvert.** Les entrées sur la campagne, les étapes, la préparation, la vague unique et les anciens boss (Seren, Brann, Kael) ne s'appliquent plus. Le monde, les zones et l'histoire sont dans « histoire-et-niveaux » (v14). Une contradiction réelle oppose deux règles applicables incompatibles. Une règle validée peut rester à développer. Une idée pour plus tard reste en réserve et une question ouverte demande un arbitrage.
 
 ## Le jeu
@@ -307,9 +307,7 @@ Les descriptions et coûts de cette section documentent la v12. Pour les compét
 - Valider ou modifier les propositions ci-dessus (sources, recharge des défenses, valeurs de détection et de charge, table des éléments, détails de l'attaque du bourg et des dialogues).
 - Le feu a-t-il un élément supérieur à lui seul ? D'autres légendaires secrets (Archer, Druide…) ?
 
-Maquette de l'arbre : https://claude.ai/artifact/RuD31oEXLbZMRU8VbtrPCS
-Prototype historique (monde ouvert) : https://claude.ai/artifact/9fpeKCuUxD6YgjFk8AEHLm
-Ancien prototype (campagne) : https://claude.ai/artifact/LRSWNr171GdSHs15FMrKAp
+La maquette de l’arbre et les prototypes historiques du monde ouvert et de la campagne figurent dans les [archives des prototypes](archives/prototypes.md).
 
 - **Tutoriel** [Validé le 27 novembre] : au début d'une nouvelle partie, une fenêtre propose « Oui, explique-moi » ou « Passer le tutoriel ». L'explication tient en quatre lignes : ZQSD pour se déplacer ; clic gauche pour attaquer ; on gagne des étoiles en montant de niveau et en trouvant des coffres ; les étoiles débloquent des compétences (T, près de la source), qu'on lance avec 1, 2, 3 et 4. Pas de tutoriel en mode test.
 - **Bords des zones et ouvertures** [Validé le 27 novembre] : on ferme les bords avec des décors variés (falaises, bois épais, rivière ou mer, palissade, amas de rochers pointus), pas avec une rangée de cailloux identiques. Une route mène à chaque ouverture, sans marque au sol. Si l'ouverture est plus large que prévu, ce n'est pas grave : on passe n'importe où dans l'ouverture et on réapparaît au même niveau de l'autre côté. Exemple : au Hameau de Brune, la sortie nord fait environ 300 de large entre la falaise et le bois.

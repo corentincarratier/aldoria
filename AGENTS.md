@@ -2,17 +2,24 @@
 
 La publication conserve le jeu Godot, l’atelier des sorts en modérateur et les versions numérotées de la cour de Brune. Ajouter chaque nouvelle variante jouable au répertoire `essais/index.html` avec le numéro suivant.
 
-Ces consignes s’appliquent à Claude et à ChatGPT. Le dépôt GitHub `corentincarratier/aldoria` contient la version de référence du jeu. GitHub Pages publie `main`. La version officielle jouable est le projet Godot `godot/aldoria/`. Pour une modification du jeu officiel, vérifie son export Web depuis la racine du site.
+Ce fichier réunit les consignes communes à ChatGPT, à Codex et aux développeurs humains. Le dépôt GitHub [corentincarratier/aldoria](https://github.com/corentincarratier/aldoria) est l’unique référence commune pour le code, les ressources et les décisions de conception. GitHub Pages publie `main`. La version officielle jouable est le projet Godot `godot/aldoria/`. Pour une modification du jeu officiel, vérifie son export Web depuis la racine du site.
+
+## Rôles et validation
+
+- Le concepteur définit la vision d’Aldoria, valide les décisions de conception, choisit les variantes artistiques, arbitre les propositions contradictoires et autorise la publication finale.
+- ChatGPT participe à la conception, analyse et critique les idées, propose des améliorations et prépare les consignes de développement. Il peut aussi intervenir sur le plan technique selon le contexte et les outils disponibles.
+- Codex développe les fonctionnalités, modifie le code et les ressources, réalise les tests techniques, recherche et corrige les bugs et tient les documents de référence à jour en suivant les décisions validées.
+- Les développeurs humains peuvent prendre part à chacune de ces activités. Ces rôles se complètent. Toute proposition reste en discussion jusqu’à sa validation explicite par le concepteur.
 
 ## Commencer une tâche
 
 1. Vérifie `git status`, récupère les dernières branches avec `git fetch origin` et regarde les demandes de fusion ouvertes. Si l’une couvre déjà ta tâche, consulte son diff avant de continuer.
-2. Pars de `origin/main` dans une branche dédiée, par exemple `claude/personnage` ou `codex/inventaire`. Chaque session simultanée utilise son propre dossier. Sur un même ordinateur, `git worktree add -b codex/inventaire ../aldoria-inventaire origin/main` en crée un sans déplacer le travail de l’autre session. Sur GitHub, crée la branche depuis le dernier commit de `main`.
-3. Lis la rubrique pertinente de [la mémoire technique](PROJECT_MEMORY.md), les dernières entrées de [l’historique](CHANGELOG.md) et le [sommaire du code](CLAUDE.md#sommaire-aldoria). Une conversation ou une ancienne copie HTML peut décrire une autre version du jeu.
+2. Pars de `origin/main` dans une branche dédiée, par exemple `codex/inventaire`. Chaque session simultanée utilise son propre dossier. Sur un même ordinateur, `git worktree add -b codex/inventaire ../aldoria-inventaire origin/main` en crée un sans déplacer le travail de l’autre session. Sur GitHub, crée la branche depuis le dernier commit de `main`.
+3. Lis la rubrique pertinente de [la mémoire technique](PROJECT_MEMORY.md), les dernières entrées de [l’historique](CHANGELOG.md) et le [sommaire du code Godot](PROJECT_MEMORY.md#sommaire-du-code-godot). Repère la fonction, la scène ou le sélecteur concerné et lis son contexte. Une conversation ou une ancienne copie HTML peut décrire une autre version du jeu.
 
 ## Concevoir en développeur de jeux vidéo
 
-Pour ChatGPT comme pour Claude, pars de ce que vit le joueur. Avant de proposer ou de modifier une animation, un combat, une mécanique, un décor, un son, une interface, une quête ou un pan de l’histoire, précise ce que le joueur doit pouvoir percevoir, décider ou faire dans une scène d’Aldoria. Appuie-toi sur les choix déjà validés pour le monde, les commandes et la direction artistique.
+Pars de ce que vit le joueur. Avant de proposer ou de modifier une animation, un combat, une mécanique, un décor, un son, une interface, une quête ou un pan de l’histoire, précise ce que le joueur doit pouvoir percevoir, décider ou faire dans une scène d’Aldoria. Appuie-toi sur les choix déjà validés pour le monde, les commandes et la direction artistique.
 
 Pour chaque demande de conception ou de refonte, cherche et lis un texte de première main où la personne qui a créé un jeu explique comment elle a résolu un problème comparable. Commence par les [méthodes de développeurs](METHODES-DEVELOPPEMENT.md) et cherche d’autres écrits lorsque le sujet le demande. Dans la proposition ou le compte rendu, cite le texte utile, explique le choix de son auteur et dis ce que tu en retiens pour Aldoria. Inspire-toi de sa démarche en créant des personnages, des scènes et des ressources propres au jeu.
 
@@ -24,7 +31,7 @@ Pour un avis, décris une situation de jeu qui départagerait les options. Pour 
 
 Pour les règles, l’interface, le combat et les pistes à explorer, consulte [les décisions de conception](decisions-conception.md). Pour le monde, le récit et la progression, consulte [l’histoire et les niveaux](histoire-et-niveaux.md). Garde les statuts du document et classe chaque décision dans la rubrique concernée. Une demande d’avis reste une discussion. « On garde ça » valide la décision. « Fais-le » demande sa mise en œuvre et sa vérification.
 
-Les versions de référence partagées sont sur GitHub. Si une conversation Claude a déjà modifié sa copie, compare les deux versions, puis reporte uniquement les passages concernés sur ta branche. Une fois la fusion faite, utilise le document de `main` pour actualiser la copie du projet Claude si tu y as accès. Si d’autres entrées y ont changé entre-temps, intègre-les avant de la remplacer.
+Pour une demande d’avis, donne ta recommandation et attends la décision du concepteur avant de modifier les fichiers. Lorsqu’il valide un choix, inscris-le sur ta branche dans le document correspondant, puis vérifie sa présence sur `main` après fusion. Si tu ne peux pas l’enregistrer sur GitHub, indique ce qui reste à reporter.
 
 ## Continuité et validation des créations
 
@@ -36,7 +43,7 @@ Compare les variantes dans l’atelier, à l’échelle du jeu, puis en situatio
 
 ## Concevoir et valider un sort dans l’atelier
 
-Pour Codex, ChatGPT et Claude, l’atelier des sortilèges est la référence de conception. Avant de retoucher un sort ou une compétence, retrouver sa fiche et sa version officielle éventuelle dans le catalogue de l’atelier.
+L’atelier des sortilèges est la référence de conception. Avant de retoucher un sort ou une compétence, retrouver sa fiche et sa version officielle éventuelle dans le catalogue de l’atelier.
 
 1. Conserver le rendu et le comportement de chaque version existante. Pour toute nouvelle proposition significative, ajouter une variante au même sort avec un identifiant permanent, le prochain numéro inédit et un nom descriptif. Une correction technique peut se faire dans la version concernée.
 2. Rendre les versions sélectionnables sous le sort. Les rejouer dans la même situation et vérifier également la version de départ. Garder toutes les propositions encore en discussion.
@@ -47,10 +54,10 @@ Le format du catalogue est décrit dans la [mémoire technique](PROJECT_MEMORY.m
 
 ## Modifier et publier
 
-- Limite le diff aux fonctions et aux fichiers de ta tâche. Préserve les modifications locales d’autrui et les sauvegardes du joueur. Pour un travail en cours à partager, ouvre une demande de fusion en brouillon et indique les fonctions concernées.
+- Limite le diff aux fonctions et aux fichiers de ta tâche. Préserve les modifications locales d’autrui, les commandes, l’interface et les sauvegardes du joueur, sauf changement expressément demandé. Place les nouvelles ressources visuelles partagées dans `assets/` et justifie tout ajout de dépendance. Pour un travail en cours à partager, ouvre une demande de fusion en brouillon et indique les fonctions concernées.
 - Avant la fusion, récupère à nouveau `origin/main`. Compare les changements arrivés depuis le départ avec `git diff HEAD...origin/main`, puis intègre-les sur ta branche avec `git merge origin/main`. Sur GitHub, compare les deux branches et actualise la branche de travail si la base a avancé. Relis aussi les nouvelles décisions dans les fichiers de contexte concernés.
 - Si les deux tâches touchent la même fonction, combine leurs intentions et vérifie les deux comportements, même si Git fusionne le texte automatiquement. Si les décisions sont incompatibles, garde les deux versions sur leurs branches et demande quel comportement retenir.
-- Vérifie le diff destiné à `main` et le parcours concerné. Mets à jour `PROJECT_MEMORY.md` pour une décision technique durable et `CHANGELOG.md` pour un changement visible en jeu. Dans la demande de fusion, résume le changement et le test effectué.
+- Vérifie le diff destiné à `main`. Pour un parcours Web modifié, rejoue-le avec Playwright. Pour du texte seul, vérifie le contenu, les liens et les repères concernés. Mets à jour `PROJECT_MEMORY.md` pour une décision technique durable et `CHANGELOG.md` pour un changement visible en jeu. Résume le changement et le test effectué dans la demande de fusion, puis fournis son lien au concepteur. La livraison passe par GitHub, sans manipulation de patch par le joueur.
 - Envoie uniquement ta branche. Intègre la demande de fusion quand le résultat est vérifié. Si GitHub signale un conflit ou si `main` a avancé sur le même sujet, actualise la branche et reprends la vérification. N’envoie jamais directement sur `main`, ne force jamais un envoi et ne remplace jamais `aldoria.html` par une copie ancienne.
 
 ## De l’atelier à la V1 publique
