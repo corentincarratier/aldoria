@@ -27,4 +27,19 @@ node essais/brune-carmine/verifier.cjs http://127.0.0.1:8785/
 
 Le test utilise Playwright. Définir `CHROME` pour utiliser une installation locale de Chrome, `WEBKIT=1` pour utiliser WebKit et `ALDORIA_CAPTURES` pour enregistrer les captures dans un dossier existant.
 
+### Vérifications navigateur
+
+Playwright a rejoué la rotation complète, l’accord clic droit et visée, le déplacement normalisé, les quatre angles, les trois sorts, l’atténuation du décor et la reprise de la sauvegarde. Le parcours ouvre également le test depuis l’atelier graphique.
+
+Mesures du jeu sur MacBook Pro Apple M1 Pro en 1280 × 800, par fenêtres de deux secondes.
+
+| Navigateur | Repos | Rotation | Déplacement | Combat |
+| --- | ---: | ---: | ---: | ---: |
+| Chrome | 60 | 60 | 60 | 60 |
+| WebKit | 60,5 | 60 | 58,5 | 60,5 |
+
+La transparence utilise les volumes englobants des obstacles. Les effets d’atelier suivent leurs positions en jeu en restant dessinés sur une couche 2D. Le pourtour herbeux apparaît quand une rotation dépasse le plan peint de la cour.
+
+[Capture du jeu à 70°](../../references/brune-camera-test5.webp)
+
 La version 2D précédente reste récupérable au [commit ad868b6](https://github.com/corentincarratier/aldoria/tree/ad868b65c1e600c4e0bfc5cedc462e4d26155b47/essais/brune-carmine). L’essai 3D enregistre sa partie dans `user://aldoria_brune_camera_3d.json`.

@@ -170,6 +170,10 @@ async function test(){
     await page.mouse.up({button:'right'});
 
     await frame.evaluate(()=>Object.assign(__aldoria.G.p,{x:660,y:680}));
+    await frame.waitForFunction(()=>{
+      const {centre}=bruneCamera.inspecter();
+      return Math.hypot(centre.x-660,centre.y-680)<1;
+    });
     await page.keyboard.down('2');
     await frame.waitForFunction(()=>__aldoria.G.skillAim?.id==='FE2');
     await page.mouse.down({button:'right'});
