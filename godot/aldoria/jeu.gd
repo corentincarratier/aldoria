@@ -35,13 +35,16 @@ func _ready() -> void:
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
 	graphics.load(GRAPHICS_FILE)
+	var dialogues := OS.get_cmdline_user_args().has("--dialogues-pnj")
 	var preproduction := OS.has_feature("web") and OS.get_cmdline_user_args().has("--preproduction")
 	var partie_officielle := false
-	if not preproduction and OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
+	if not dialogues and not preproduction and OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
 		var adresse = JavaScriptBridge.get_interface("location")
 		if adresse != null:
 			partie_officielle = "partie=officielle" in str(adresse.search).trim_prefix("?").split("&")
-	if preproduction:
+	if dialogues:
+		save_file = "user://aldoria_dialogues_pnj.json"
+	elif preproduction:
 		save_file = "user://aldoria_preproduction.json"
 	elif partie_officielle:
 		save_file = "user://aldoria_officielle.json"
@@ -65,13 +68,13 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"dialogues":dialogues, "preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"
 	if FileAccess.file_exists(scenario):
 		html = html.replace("/*ALDORIA_SCENARIO*/", FileAccess.get_file_as_string(scenario))
-	var includes := {"PREFERENCES":"accueil/preferences.js","HOME":"accueil/accueil.js","HOME_CSS":"accueil/accueil.css","SPELL_GEOMETRY":"geometrie-sorts.js","VISUAL":"presentation.js","EFFECTS":"effets.js","ICE_ART":"prison-rendu.js","MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","TERRAIN_ART":"rendu-terrain.js","ACTOR_ART":"rendu-acteurs.js","COMBAT_ART":"rendu-combat.js","GAME":"regles.js"}
+	var includes := {"PREFERENCES":"accueil/preferences.js","HOME":"accueil/accueil.js","HOME_CSS":"accueil/accueil.css","SPELL_GEOMETRY":"geometrie-sorts.js","VISUAL":"presentation.js","EFFECTS":"effets.js","ICE_ART":"prison-rendu.js","MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","TERRAIN_ART":"rendu-terrain.js","ACTOR_ART":"rendu-acteurs.js","COMBAT_ART":"rendu-combat.js","DIALOGUES_BRUNE":"dialogues-brune.js","DIALOGUES_CATALOGUES":"dialogues-catalogues.js","DIALOGUES":"dialogues.js","GAME":"regles.js"}
 	for key in includes:
 		html = html.replace("/*ALDORIA_" + key + "*/", FileAccess.get_file_as_string(SOURCE + includes[key]))
 	var paysage := SOURCE + "accueil/paysage.webp"

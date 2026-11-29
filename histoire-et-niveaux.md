@@ -126,6 +126,13 @@ Prévoir une horloge commune au monde. Elle pourrait rythmer les activités des 
 - [Proposition] Villageois : Mère Ilda (la source et la dépense des étoiles), Joran (attaquer les Éteints dans le dos, coffres cachés), Pia (pillards, torche), Oswin et les villageois de Bourg-Lanterne (avant et après l'attaque). Les armuriers ouvrent directement l'armurerie.
 - [Proposition] Boss : chacun a une rencontre de trois répliques, une phrase en bulle quand il entre en furie et une dernière phrase en tombant.
 
+
+### Dialogues dans l’essai Godot
+
+Les habitants de Brune connaissent Aaron de Nara et sa mère. Brom lui propose de s’exercer, tandis que les autres habitants abordent son départ depuis leurs souvenirs communs. Le Vieux Fou possède un indice sur la route du Mont Solitaire en 4,5, depuis la Plage des Naufrages. La fiche de région identifie le Titan comme l’ennemi du Mont Solitaire. Le Dévoreur relève d’un autre lieu, Sous la Montagne Muette (`u0`). Pita, à Fin-de-Route, raconte cette légende sans en donner l’entrée.
+
+Dans l’essai, Katniss réagit à une mort de villageois imputée à Aaron. La Sorcière de l’Ouest sort lorsqu’il appelle devant la cabane du Marais des Brumes. Les deux alliées rejoignent le combat de Gorvan sous leurs conditions respectives. Les habitants des Pins sont placés près de la source dans cet essai. Les réactions de retour et de victoire consultent l’état sauvegardé.
+
 ## Carte (touche M) [Validé]
 - Montre les 35 zones de la grille. Ta position se met à jour **en temps réel** : si tu montes dans ta zone, le petit bonhomme monte sur la carte.
 - [Proposition] Les zones pas encore visitées restent en « ? ». Icônes : boss encore en vie, zone libérée, grotte. Le jeu continue pendant que la carte est ouverte.

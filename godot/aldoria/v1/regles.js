@@ -945,6 +945,7 @@ const DASHY=new Set(['lunge','leap','dive','charge','dashchain','hop']);
 function aggro(e,silent){
   e.sleeping=false;e.ambush=false;
   if(e.state==='hunt')return;const target=enemyTarget(e);e.lastSeen=sees(e,target)?{x:target.x,y:target.y}:{x:e.x,y:e.y};e.lostSight=0;e.state='hunt';e.sus=0;e.act=null;e.think=0.2+Math.random()*0.4;e.rt=0;
+  if(settings.dialogues&&e.t==='maitre')gorvanAllies(e);
   if(e.d.boss&&BOSSTALK[e.t]&&!S.talked[e.t]){S.talked[e.t]=1;talk(BOSSTALK[e.t].intro,()=>{if(e.t==='varek'&&e.hp>0)startAct(e,'arena',0.25)})}
   if(!silent)fx('txt',e.x,e.y-e.r-16,'!',signals.alert,0.9);
   for(const o of G.E){if(o===e||o.hp<=0||o.state==='hunt')continue;const dd=dist(o,e);
@@ -1437,14 +1438,14 @@ const NPCTALK={
  v7:[[['Mendiant',"Le roi ne se souvient pas de ceux qu'il a tués. Moi si."]]],
  v8:[[['Tailleur',"Des uniformes rouges, encore des uniformes rouges, toujours des uniformes rouges."]]]
 };
-function talk(lines,then){if(!G||!lines||!lines.length){if(then)then();return}keys.clear();G.dlg={lines,i:0,then};showDlg()}
-function showDlg(){const d=G.dlg,[who,txt,pic]=d.lines[d.i];$('#dlg').hidden=false;$('#dlgName').textContent=who;$('#dlgTxt').textContent=txt;
+function talk(lines,then){if(G?.conversation)endConversation();if(!G||!lines||!lines.length){if(then)then();return}keys.clear();if(settings.dialogues){joy=null;G.mdown=false;G.chg=null;G.skillAim=null}G.dlg={lines,i:0,then};showDlg()}
+function showDlg(){const d=G.dlg,[who,txt,pic]=d.lines[d.i];$('#dlg').hidden=false;$('#dlgName').textContent=settings.dialogues&&who==='Aube'?'Aaron de Nara':who;$('#dlgTxt').textContent=txt;
   const npc=(G.V||[]).find(v=>v.n===who);portrait($('#dlgPic'),pic||npc||null);$('#dlgMore').textContent=d.i<d.lines.length-1?'F ou Espace : suite · Échap : passer':'F ou Espace : fermer'}
 function nextDlg(skip){const d=G&&G.dlg;if(!d)return;d.i++;if(skip||d.i>=d.lines.length){G.dlg=null;$('#dlg').hidden=true;last=performance.now();if(d.then)d.then();return}showDlg()}
 $('#dlg').addEventListener('click',()=>nextDlg());
 function whenFree(fn){if(G&&G.dlg)setTimeout(()=>whenFree(fn),300);else fn()}
 function bubble(e,txt){if(G&&txt){G.bub=G.bub.filter(b=>b.e!==e);G.bub.push({e,txt,t:0})}}
-function talkTo(v){const z=G.l;
+function talkTo(v){if(settings.dialogues&&!(v.elder&&G.l.raid&&S.raid.st==='todo')&&!(v.id==='nell'&&has('VI1')&&!S.villageReward)&&testConversation(v))return;const z=G.l;
   if(v.id==='nell'&&has('VI1')&&!S.villageReward){S.villageReward=true;S.pts++;persist();talk([[v.n,'Entre gens du village, on s’entraide. Tiens, prends cette étoile.']]);return}
   if(v.elder&&z.raid&&S.raid.st==='todo'){startRaidTalk();return}
   let list=NPCTALK[v.id]||[[[v.n,'…']]];
@@ -1455,20 +1456,30 @@ function talkTo(v){const z=G.l;
 /* =====================================================================
    VILLAGEOIS ET ATTAQUE DES PILLARDS (Bourg-Lanterne)
    ===================================================================== */
-function spawnVillagers(z){G.V=[];(z.npcs||[]).forEach((n,i)=>{if(n.honorLt&&(S.rep??50)<n.honorLt)return;if(z.raid&&S.raid.dead.includes(n.id))return;if((S.npcDead||[]).includes(n.id))return;G.V.push({...n,i,hx:n.x,hy:n.y,hp:70,hpMax:70,r:n.small?11:14,face:Math.random()*TAU,wander:Math.random()*2})});
+function spawnVillagers(z){G.V=[];(z.npcs||[]).forEach((n,i)=>{if(n.honorLt&&!(settings.dialogues&&n.id==='katniss')&&(S.rep??50)<n.honorLt)return;if(z.raid&&S.raid.dead.includes(n.id))return;if((S.npcDead||[]).includes(n.id))return;G.V.push({...n,i,hx:n.x,hy:n.y,hp:70,hpMax:70,r:n.small?11:14,face:Math.random()*TAU,wander:Math.random()*2})});
   /* armurier : seul endroit où l'on change d'arme ; il ne bouge pas et ne peut pas être blessé */
+  if(settings.dialogues&&G.zid==='3,4'){
+    const {x,y}=z.fountain;
+    for(const npc of [{id:'paindepices',n:"Pain d’épices",x:x-75,y:y+62,col:'#947344',hair:'#5a3a22'},{id:'saucisson',n:'Saucisson',x:x+82,y:y+58,col:'#686846',hair:'#4e4137'}]){
+      if(!S.npcDead.includes(npc.id))G.V.push({...npc,i:G.V.length,hx:npc.x,hy:npc.y,hp:70,hpMax:70,r:14,face:0,wander:1});
+    }
+  }
+  if(settings.dialogues&&G.zid==='2,6'&&!S.npcDead.includes('vieux-fou')){
+    const x=z.smith.x+95,y=z.smith.y+45;
+    G.V.push({id:'vieux-fou',n:'Le Vieux Fou',x,y,hx:x,hy:y,hp:70,hpMax:70,r:14,i:G.V.length,face:0,wander:1});
+  }
   if(z.smith)G.V.push({...z.smith,smith:1,i:G.V.length,hx:z.smith.x,hy:z.smith.y,hp:70,hpMax:70,r:15,face:Math.PI/2,wander:0})}
 /* tir ami : le héros peut blesser et tuer les villageois ; sa réputation baisse */
 function repChange(d){S.rep=Math.max(0,Math.min(100,(S.rep??50)+d))}
-function hurtV(v,d,byHero){if(v.hp<=0)return;if(v.smith){if(byHero&&!(v.repT>G.t)){v.repT=G.t+2;bubble(v,['Range ça, tu veux ?','Pas sur l\'armurier !'][ri(2)])}return}v.hp-=d;fx('txt',v.x,v.y-v.r-6,'-'+Math.round(d),signals.healthLost);
-  if(byHero){v.fear=4;if(!(v.repT>G.t)){v.repT=G.t+1;repChange(-2)}if(v.hp>0)bubble(v,['Hé ! Attention !','Arrête !','Pourquoi ?!'][ri(3)])}
+function hurtV(v,d,byHero){if(v.hp<=0)return;if(v.dialogueOnly){if(byHero){dismissWitch(v);witchHostile()}return}if(settings.dialogues&&byHero&&v.id==='katniss'){katnissHostile(v);return}if(G.conversation?.npc===v&&d>0)endConversation();if(v.smith){if(settings.dialogues&&byHero&&npcAggression[v.id]){reactToDialogueAggression(v);return}if(byHero&&!(v.repT>G.t)){v.repT=G.t+2;bubble(v,['Range ça, tu veux ?','Pas sur l\'armurier !'][ri(2)])}return}v.hp-=d;fx('txt',v.x,v.y-v.r-6,'-'+Math.round(d),signals.healthLost);
+  if(byHero){v.fear=4;if(!(v.repT>G.t)){v.repT=G.t+1;repChange(-2)}if(v.hp>0){if(settings.dialogues&&npcAggression[v.id])reactToDialogueAggression(v);else bubble(v,['Hé ! Attention !','Arrête !','Pourquoi ?!'][ri(3)])}}
   if(v.hp<=0){v.hp=0;fx('die',v.x,v.y,v.r,signals.villager);
     if(byHero){repChange(-15);S.npcDead=S.npcDead||[];if(!S.npcDead.includes(v.id))S.npcDead.push(v.id);queueSay([[`Tu as tué ${v.n}. Ta réputation baisse.`,3]])}
     if(G.l.raid&&S.raid.st!=='done'&&!S.raid.dead.includes(v.id)){S.raid.dead.push(v.id);if(!byHero)queueSay([[`${v.n} est tombé${v.f?'e':''}…`,2.6]])}
     persist()}}
 function updVillagers(dt){
   const raidOn=G.l.raid&&S.raid.st==='on';
-  for(const v of G.V){if(v.hp<=0)continue;if(v.smith){if(dist(v,G.p)<200)v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);continue}let th=null,td=170;
+  for(const v of G.V){if(v.hp<=0||G.conversation?.npc===v)continue;if(v.smith){if(dist(v,G.p)<200)v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);continue}let th=null,td=170;
     if(raidOn)for(const e of G.E){if(e.hp<=0)continue;const d=dist(e,v);if(d<td){td=d;th=e}}
     if(v.fear>0){v.fear-=dt;if(dist(v,G.p)<260)th=G.p}
     let tx,ty,sp;
@@ -1484,7 +1495,7 @@ function spawnWave(n,again){
   if(n===2&&!again)talk([['Brak',"Un berger ? On m'avait parlé d'un guerrier. Les gars, on prend tout, et lui avec.",'brak'],['Aube',"Viens le chercher.",'hero']],go);else go()}
 function updRaid(dt){
   const z=G.l;if(G.raidCall>0){G.raidCall-=dt;if(G.raidCall<=0)startRaidTalk();return}
-  if(!z.raid||S.raid.st!=='on')return;G.waveT=(G.waveT||0)+dt;
+  if(!z.raid||S.raid.st!=='on'||settings.dialogues&&G.dlg)return;G.waveT=(G.waveT||0)+dt;
   const left=G.E.filter(e=>e.hp>0).length;
   if(S.raid.wave===1&&(left<=1&&G.waveT>4||G.waveT>40)){spawnWave(2);return}
   if(S.raid.wave===2&&left===0&&G.waveT>1){S.raid.st='done';const lost=S.raid.dead.length,tot=z.npcs.length;
@@ -1692,7 +1703,7 @@ function checkDeath(){
     S.hero=null;S.pos={x:S.spawn.x,y:S.spawn.y+40};S.zone=S.spawn.z;zoneState();persist();hud();setTimeout(()=>modal(`<h2>Tu es tombé</h2><p class="help">Tu gardes ton niveau, tes étoiles et tes objets. Les ennemis encore debout dans cette zone ont récupéré leurs forces.</p><div class="row"><button class="primary" data-m="respawn">Se relever à la source</button><button data-m="home">Accueil</button></div>`),500);
   }
 }
-function absorb(d,kind){const p=G.p,bar=kind==='mag'?'marm':'arm',a=Math.min(p[bar],d);p[bar]-=a;d-=a;if(d>0){p.hp-=d;G.hpLost=true}return d}
+function absorb(d,kind){if(G.conversation&&d>0)endConversation();const p=G.p,bar=kind==='mag'?'marm':'arm',a=Math.min(p[bar],d);p[bar]-=a;d-=a;if(d>0){p.hp-=d;G.hpLost=true}return d}
 function heal(v){const p=G.p;p.hp=Math.min(G.st.hpMax,p.hp+v*(1+G.st.heal/100))}
 function fx(type,x,y,a,col,dur){G.F.push({type,x,y,a,col,t:0,dur:dur||(type==='txt'?0.8:0.4)})}
 function canAim(i){
@@ -2046,7 +2057,10 @@ function zoneState(){
   for(const e of G.E)if(!e.summoned&&e.idx!==undefined&&e.hp>0&&e.hp<e.hpMax)st.hp[e.idx]=Math.round(e.hp/e.hpMax*1000)/1000;
   S.zs[G.zid]=st}
 function enterZone(zid,pos,first){
+  if(G?.conversation)endConversation();
+  if(settings.dialogues&&G.zid!==zid)G.A=G.A.filter(ally=>!ally.narrative);
   if(!first){G.duel=null;zoneState();for(const F of G.fires||[])if(F.kind==='forest')charForest(G.l,F.ref)}
+  if(settings.dialogues&&!first&&zid==='2,6'&&G.zid!==zid)dialogueMemory().returned=true;
   const z=ZD[zid];G.zid=zid;G.l=z;S.zone=zid;G.msgT=0;
   const newZone=!S.visited[zid];S.visited[zid]=1;
   G.E=[];G.P=[];G.Z=[];G.TG=[];G.W=[];G.fires=[];G.fireCd=new Map();G.burnt=new Set();G.tmp=[];G.fogT=0;G.totalFog=0;G.illusion=null;G.portal=null;G.castEffects=[];G.bub=[];
@@ -2062,7 +2076,7 @@ function enterZone(zid,pos,first){
   for(const f of roster){if(st.dead.includes(f.idx)||(S.cleared[z.id]&&f.idx>=10000))continue;const e=spawnE(f.t,f.x,f.y,{...f,leader:leaders.has(f.idx)});if(st.hp[f.idx])e.hp=e.hpMax*st.hp[f.idx]}
   G.p.recoil=null;G.p.x=pos.x;G.p.y=pos.y;G.cam={x:pos.x,y:pos.y};
   for(const a of G.A){a.x=pos.x+(Math.random()-0.5)*50;a.y=pos.y+(Math.random()-0.5)*50}
-  if(z.honor&&(S.rep??50)<z.honor.lt&&!st.dead.includes(900)){for(const [t,x,y] of z.honor.foes){const e=spawnE(t,x,y,{idx:900,idle:'post'});if(st.hp[900])e.hp=e.hpMax*st.hp[900]}queueSay([['Katniss : « Un homme sans honneur ose entrer ici ? »',3.5]])}
+  if(!settings.dialogues&&z.honor&&(S.rep??50)<z.honor.lt&&!st.dead.includes(900)){for(const [t,x,y] of z.honor.foes){const e=spawnE(t,x,y,{idx:900,idle:'post'});if(st.hp[900])e.hp=e.hpMax*st.hp[900]}queueSay([['Katniss : « Un homme sans honneur ose entrer ici ? »',3.5]])}
   G.zoneT=0;G.banner={n:z.n,tag:(newZone?z.tag+' ':'')+(z.foes&&z.foes.length||z.raid?`Niveau recommandé : ${z.lvl}.`:''),t:0};
   if(z.raid){if(S.raid.st==='on')setTimeout(()=>G&&G.zid===zid&&spawnWave(S.raid.wave,true),400);else if(S.raid.st==='todo')G.raidCall=1.2}
   if(z.dark&&!S.items.torch&&!fireMage())say('Il fait noir… Une torche t\'aiderait, ou la magie du feu.',3.5);
@@ -2146,23 +2160,24 @@ addEventListener('keydown',e=>{
   if(G&&G.invOpen){if(G.journal&&isMapKey(e)&&!e.repeat){closeInv();setWorldMap(true);return}if((e.code==='KeyE'||e.code==='Escape'||(G.armOpen&&e.code==='KeyF'))&&!e.repeat)closeInv();return}
   if(!G||!$('#scr-game').classList.contains('on')){if(e.code==='Escape'&&$('#scr-tree').classList.contains('on')&&G)closeTree();return}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  if(G.conversation&&conversationInput(e))return;
   if(G.dlg){if(!e.repeat&&['KeyF','Space','Enter','NumpadEnter'].includes(e.code))nextDlg();if(e.code==='Escape')nextDlg(true);return}
   if(G.mapOpen){if(!e.repeat&&(isMapKey(e)||e.code==='Escape'))setWorldMap(false);else if(travelKeys.has(e.code))keys.add(e.code);return}
   keys.add(e.code);
   if(G.paused||G.over){if(e.code==='Escape'&&G.paused&&!$('#modal').hidden&&G.pauseMenu)togglePause();return}
   const d=e.code.match(/^(?:Digit|Numpad)([1-4])$/);if(d&&!e.repeat){touchMode=false;beginAim(+d[1]-1,e.code)}
   if(['Escape','KeyE','KeyF','KeyT'].includes(e.code))G.skillAim=null;
-  if(e.code==='KeyE'&&!e.repeat)openInv();
+  if(e.code==='KeyE'&&!e.repeat){openInv();if(G.invOpen)completeBromExercise('inventaire')}
   if(e.code==='KeyR'&&!e.repeat&&!(G.p.parryReady>G.t)&&!G.p.stun&&!G.p.roll){G.p.parryUntil=G.t+0.19;G.p.parryReady=G.t+1.15;fx('ring',G.p.x,G.p.y,34,signals.parry,0.2)}
   if(e.code==='Space'&&!e.repeat)roll();
   if(e.code==='KeyF'&&!e.repeat)interact();
-  if(isMapKey(e)&&!e.repeat){setWorldMap(true);playCue('menu')}
-  if(e.code==='KeyT'&&!e.repeat)openTree();
+  if(isMapKey(e)&&!e.repeat){setWorldMap(true);completeBromExercise('carte');playCue('menu')}
+  if(e.code==='KeyT'&&!e.repeat){openTree();if($('#scr-tree').classList.contains('on'))completeBromExercise('etoiles')}
   if(e.code==='Escape')togglePause()});
 addEventListener('keyup',e=>{keys.delete(e.code);finishAim(e.code)});
 addEventListener('blur',()=>{keys.clear();if(G){G.skillAim=null;G.mdown=false;G.chg=null}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false}if(joy&&e.pointerId===joy.id){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y}});
-cv.addEventListener('pointerdown',e=>{if(G&&G.mapOpen&&e.pointerType==='mouse'){if(!S.test||e.button===0)useWorldMapPoint(e);return}if(e.pointerType!=='mouse'){touchMode=true;if(!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)}}else{mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false;if(e.button===0&&G&&!G.dlg&&!G.paused){
+cv.addEventListener('pointerdown',e=>{if(G?.conversation||settings.dialogues&&G?.dlg)return;if(G&&G.mapOpen&&e.pointerType==='mouse'){if(!S.test||e.button===0)useWorldMapPoint(e);return}if(e.pointerType!=='mouse'){touchMode=true;if(!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)}}else{mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false;if(e.button===0&&G&&!G.dlg&&!G.paused){
   const aim=G.skillAim;
   if(aim&&AB[aim.id]?.k==='target'){finishAim(aim.owner);return}
   if(G.illusion&&![...keys].some(key=>/^(?:Digit|Numpad)[1-4]$/.test(key))){
@@ -2282,7 +2297,7 @@ function closeInv(){if(!G||!G.invOpen)return;if(G.journal){G.journal=null;$('#re
 
 /* armurier (un par village) : le seul endroit où l'on change d'arme */
 const WFROM={C:'Combattant',R:'Archer',S:'Magicien ou Druide',V:'Voleur',L:'Lancier'};
-function openArmory(v){if(!G||G.dlg||G.over)return;v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);G.paused=true;G.invOpen=true;G.armOpen=true;keys.clear();G.mdown=false;G.chg=null;
+function openArmory(v){if(!G||G.dlg||G.over)return;completeBromExercise('armurerie');v.face=Math.atan2(G.p.y-v.y,G.p.x-v.x);G.paused=true;G.invOpen=true;G.armOpen=true;keys.clear();G.mdown=false;G.chg=null;
   const av=weaponsAvail(),cur=weaponClass();
   const rows=WLIST.map(w=>{const ok=av.includes(w),eq=cur===w;return `<li><b>⚔</b><span style="flex:1">${WNAME[w]} <span class="help">(${WFROM[w]})</span></span><button data-m="arm-${w}" ${eq||!ok?'disabled':''}>${eq?'Équipée':ok?'Prendre':'Pas apprise'}</button></li>`}).join('');
   modal(`<h2>${v.n}</h2><p>« ${av.length>1?'Laquelle tu veux aujourd\'hui ?':'Apprends une autre voie dans l\'Arbre aux Étoiles, et je t\'aurai l\'arme qui va avec.'} »</p><p class="help">Arme actuelle : <b>${WNAME[cur]}</b>. On ne change d'arme que chez l'armurier d'un village.</p><ul>${rows}</ul><div class="row"><button class="primary" data-m="inv-close">Fermer (F)</button></div>`)}
@@ -2290,10 +2305,10 @@ function openArmory(v){if(!G||G.dlg||G.over)return;v.face=Math.atan2(G.p.y-v.y,G
 /* interactions : villageois, source, coffres */
 function interactables(){
   const z=G.l,p=G.p,out=[];
-  for(const v of G.V||[])if(v.hp>0&&!(G.l.raid&&S.raid.st==='on'))out.push({x:v.x,y:v.y,r:72,label:v.smith?`Changer d'arme avec ${v.n}`:`Parler à ${v.n}`,go:()=>v.smith?openArmory(v):talkTo(v)});
+  for(const v of G.V||[])if(v.hp>0&&!(G.l.raid&&S.raid.st==='on'))out.push({x:v.x,y:v.y,r:72,label:settings.dialogues&&hasConversation(v)?`Parler à ${v.n}`:v.smith?`Changer d'arme avec ${v.n}`:`Parler à ${v.n}`,go:()=>v.smith&&!(settings.dialogues&&hasConversation(v))?openArmory(v):talkTo(v)});
   for(const pt of z.portals||[])out.push({x:pt.x,y:pt.y,r:90,label:pt.label,go:()=>usePortal(pt)});
   for(const c1 of z.caves||[])out.push({x:c1.x,y:c1.y,r:90,label:'Entrer dans la grotte',go:()=>usePortal({to:c1.to,at:c1.at||{x:200,y:930}})});
-  if(z.witch&&S.witch!=='hostile'&&z.houses&&z.houses[0])out.push({x:z.houses[0].x,y:z.houses[0].y+60,r:200,label:'Crier devant la cabane',go:callWitch});
+  if(z.witch&&S.witch!=='hostile'&&z.houses&&z.houses[0])out.push({x:z.houses[0].x,y:z.houses[0].y+60,r:200,label:settings.dialogues?"Crier : « Il y a quelqu'un ? »":'Crier devant la cabane',go:callWitch});
   if(z.fountain)out.push({x:z.fountain.x,y:z.fountain.y,r:80,label:'Se reposer à la source · <kbd>T</kbd>Arbre aux Étoiles',go:rest});
   if(z.chest&&!S.opened[z.chest.id]&&dist(p,z.chest)<105&&los(p,z.chest))out.push({x:z.chest.x,y:z.chest.y,r:70,label:'Ouvrir le coffre',go:()=>openChest(z.chest)});
   return out.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<o.r)}
@@ -2302,7 +2317,7 @@ function rest(){const p=G.p,s=G.st;p.hp=s.hpMax;p.arm=s.arm;p.marm=s.marm;p.dot=
   fx('ring',p.x,p.y,60,signals.fountain);fx('ring',p.x,p.y,100,GOLD);say('Tu te reposes à la source : PV, défenses et potions rechargés. Tu reviendras ici si tu tombes.',3.2);saveNow()}
 function usePortal(pt){if(!G||G.over)return;enterZone(pt.to,{x:pt.at.x,y:pt.at.y})}
 function witchResume(){closeModal();if(G){G.paused=false;last=performance.now();window.aldoriaHost.clockActive = true}}
-function callWitch(){keys.clear();G.mdown=false;G.chg=null;G.paused=true;
+function callWitch(){if(settings.dialogues){callWesternWitch();return}keys.clear();G.mdown=false;G.chg=null;G.paused=true;
   if(S.witch==='friend'){modal(`<h2>La sorcière</h2><p class="lore">« Je t'ai tout donné, petit. Va. »</p><div class="row"><button class="primary" data-m="wch-end">Partir</button></div>`);return}
   modal(`<h2>La cabane de la sorcière</h2><p class="lore">Tu cries devant la porte. Elle s'ouvre en grinçant. « Qu'est-ce que vous voulez ? »</p><div class="row"><button class="primary" data-m="wch-who">Qui êtes-vous ?</button><button data-m="wch-kill">Je vais vous tuer, comme je tuerai tous les autres.</button><button data-m="wch-sorry">Excusez-moi, désolé du dérangement.</button></div>`)}
 function witchTalk(m){
@@ -2508,12 +2523,14 @@ function finishWorkshopDuel(result,xp){
   openWorkshop();
 }
 
-function togglePause(){if(!G||G.over)return;G.paused=!G.paused;G.pauseMenu=G.paused;
-  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div>${S.test?'<label><input id="showFrameRate" type="checkbox" '+(showFrameRate?'checked':'')+'> Afficher les FPS</label>':''}</details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button></div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
+function togglePause(){if(!G||G.over||G.conversation)return;G.paused=!G.paused;G.pauseMenu=G.paused;
+  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div>${S.test?'<label><input id="showFrameRate" type="checkbox" '+(showFrameRate?'checked':'')+'> Afficher les FPS</label>':''}</details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button>${settings.dialogues?'<button data-m="dialogue-tools">Tester les dialogues</button>':''}</div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
   else{closeModal();last=performance.now();window.aldoriaHost.clockActive = true}}
 function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;refreshGraphics()}
 function closeModal(){$('#modal').hidden=true}
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='dialogue-tools'){dialogueModerator();return}
+  if(m.startsWith('dialogue-')){dialogueModeratorAction(m.slice(9));return}
   if(m==='workshop'&&workshop){openWorkshop();return}
   if(m==='close'){closeModal();return}
   if(m.startsWith('wch-')){witchTalk(m.slice(4));return}
@@ -2562,7 +2579,7 @@ function goHome(){
     Number.isFinite(saved.pts) && S.pts+' étoile'+(S.pts>1?'s':''), saved.mode].filter(v=>typeof v==='string'&&v).join(' · '):'Aucune partie en cours';
   $(ok?'#hContinue':'#hNew').focus()}
 $('#hContinue').onclick=()=>{if(SAVED)startWorld()};
-function commencerTest(){if(workshop){openWorkshop();return}loadSave('aldoria-test');if(!SAVED){const f=fresh('facile');for(const k of Object.keys(S))delete S[k];Object.assign(S,f);S.test=true;essai?.nouvellePartie(S,selectedRoute);for(const k in ZD)S.visited[k]=1;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}persist()}S.test=true;startWorld();G.god=false;say('Mode test : ta vraie partie n\'est pas touchée.',3)}
+function commencerTest(){if(workshop){openWorkshop();return}loadSave('aldoria-test');if(!SAVED){const f=fresh('facile');for(const k of Object.keys(S))delete S[k];Object.assign(S,f);S.test=true;if(settings.dialogues){const brom=ZD[S.zone].smith;S.pos={x:brom.x-45,y:brom.y+28}}essai?.nouvellePartie(S,selectedRoute);for(const k in ZD)S.visited[k]=1;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}persist()}S.test=true;startWorld();G.god=false;if(settings.dialogues){cv.tabIndex=0;cv.focus({preventScroll:true});say('Approche un villageois et appuie sur F pour lui parler.',5);return}say('Mode test : ta vraie partie n\'est pas touchée.',3)}
 $('#allOn').onclick=()=>{if(!S.test)return;const was=reveal;reveal=true;let ch=true;while(ch){ch=false;for(const n of N)if(canBuy(n)){S.owned.add(n.id);ch=true}}reveal=was;renderTree()};
 $('#hNew').onclick=()=>modal(SAVED?`<h2>Nouvelle partie</h2><p>Êtes-vous sûr ? Les données de votre partie précédente seront perdues.</p><p class="help">Choisis la difficulté. Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Oui, en facile</button><button class="primary" data-m="new-difficile">Oui, en difficile</button><button data-m="close">Annuler</button></div>`:`<h2>Nouvelle partie</h2><p class="help">Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Facile</button><button class="primary" data-m="new-difficile">Difficile</button><button data-m="close">Annuler</button></div>`);
 function newGame(mode){
@@ -2590,6 +2607,7 @@ function present(){
     nextPaint+=period;
   }else nextPaint=0;
   draw();
+  if(G.conversation)placeConversation();
   if(!frameMeter.hidden){
     const end=performance.now();
     if(!meterStart){meterStart=end;return}
@@ -2603,7 +2621,7 @@ function present(){
 }
 function loop(now){
   if(!G||G.paused||G.over)return;
-  if(G.dlg){last=now;validateSkillAim();camera();present();window.aldoriaHost.clockActive = true;return}
+  if(G.dlg&&!settings.dialogues){last=now;validateSkillAim();camera();present();window.aldoriaHost.clockActive = true;return}
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(G.mapOpen)updateMapWalk(dt);
   else if(G.finishSlow>0){G.finishSlow-=dt;update(dt*0.45)}
@@ -2659,7 +2677,7 @@ function update(dt){
   advanceRecoil(p,dt);
   if(p.roll)advanceRoll(p,dt);
   else walkHero(p,motion,dt);
-  if(mouse.on&&!touchMode&&!p.chan){const ap=aimPoint();p.face=Math.atan2(ap.y-p.y,ap.x-p.x)}
+  if(!G.conversation&&mouse.on&&!touchMode&&!p.chan){const ap=aimPoint();p.face=Math.atan2(ap.y-p.y,ap.x-p.x)}
   if(!p.roll)pushOut(G.l,p);clampW(p);
   // cactus : ils piquent au contact
   if(!p.roll&&(G.cactT||0)<G.t)for(const k of terrain(G.l).rocks)if(k.kind==='cactus'&&Math.hypot(k.x-p.x,k.y-p.y)<k.r+p.r+5){G.cactT=G.t+0.7;absorb(6*G.dk,'proj');fx('txt',p.x,p.y-30,'Aïe !',signals.thorn,0.7);break}
@@ -2671,8 +2689,11 @@ function update(dt){
   if(!hunted&&G.t-G.lastHit>5){p.arm=Math.min(s.arm,p.arm+s.arm*0.3*dt);p.marm=Math.min(s.marm,p.marm+s.marm*0.3*dt)}
   for(const d of p.dot){d.t-=dt;absorb(d.dps*dt*G.dk,'proj')}p.dot=p.dot.filter(d=>d.t>0);checkDeath();if(G.over)return;
   // invisibilité : les chasseurs perdent ta trace
+  if(settings.dialogues)meetKatniss(dt);
   // attaque de base au clic gauche : arc et magie se chargent, les armes de mêlée frappent en zone
-  basicAttack(dt);
+  if(!G.conversation&&!G.dlg)basicAttack(dt);
+  if(G.bromExercise&&!G.conversation)updateBromExercise();
+  else updateConversation();
   if(p.buffs.spin){const b=p.buffs.spin;b.t-=dt;b.tick-=dt;if(b.tick<=0){b.tick=0.3;for(const e of G.E)if(dist(e,p)<b.a.r+e.r)hitE(e,b.a.dmg,b.a.el);fx('ring',p.x,p.y,b.a.r,signals.damage,0.25)}if(b.t<=0)delete p.buffs.spin}
   G.auraT=(G.auraT||0)-dt;if(G.auraT<=0){G.auraT=0.5;
     if(has('FE5')){const r=has('FE7')?95:75,dm=has('FE7')?0.45:0.3;for(const e of G.E)if(e.state==='hunt'&&dist(e,p)<r+e.r)hitE(e,dm,'feu',{dot:true})}
@@ -2686,7 +2707,7 @@ function update(dt){
   for(const b of G.bub)b.t+=dt;G.bub=G.bub.filter(b=>b.t<3.2&&b.e.hp>0);
   const gf=G.global.freeze>0;
   const worldDt=gf?0:dt*(G.global.slowT>0?1-G.global.slow:1);
-  if(worldDt>0){updVillagers(worldDt);updRaid(worldDt)}if(G.dlg)return;
+  if(worldDt>0){updVillagers(worldDt);updRaid(worldDt)}if(G.dlg&&!settings.dialogues)return;
   // ennemis
   for(const e of G.E){if(e.hp<=0||e.dummy)continue;
     if(e.act?.m==='charge' && e.act.ph==='go' && worldDt>0){
@@ -2851,8 +2872,9 @@ function basicAttack(dt){
     if(has('W3')&&p.swing%3===0)for(const e of G.E)if(dist(e,p)<120)hitE(e,0.6,'mel');
     fx('slash',p.x,p.y,W.r,me||'mel',0.25);G.F.at(-1).ang=an}}
 function fireShot(k,hv){
+  if(settings.dialogues&&k==='rng')G.p.carmineShot=(G.p.carmineShot||0)+1;
   emitNoise(G.p.x,G.p.y,310);
-  const p=G.p,s=G.st,ci=chargeInfo();G.chg=null;if(!ci)return;perceiveCombat('shot');playCue(k==='mag'?'spell':'bow');
+  const p=G.p,s=G.st,ci=chargeInfo();G.chg=null;if(!ci)return;if(G.bromExercise?.id==='charge'&&ci.fo>0.45)G.bromExercise.fired=true;perceiveCombat('shot');playCue(k==='mag'?'spell':'bow');
   const ap=aimPoint(),base=Math.atan2(ap.y-p.y,ap.x-p.x),an=base+(Math.random()*2-1)*ci.h;p.face=base;
   const me=magEl(),el=k==='mag'?staffEl():k==='rng'?'rng':'feu',col=k==='mag'?(mageElement().k||'tonic'):me||(k==='rng'?'rng':'tonic');
   const power=(0.85+0.5*ci.fo)*(1+0.8*ci.o)*(hv?2:1)*(k==='mag'?1.3:1),full=ci.o>=1,spd=820+ci.o*380,range=shotRange(k,ci.o);
@@ -2918,10 +2940,11 @@ function hud(){
   $('#zName').textContent=G.l.n+(G.l.raid&&S.raid.st==='on'?` · vague ${S.raid.wave}/2 · villageois ${G.V.filter(v=>v.hp>0&&!v.smith).length}/${G.l.npcs.length}`:'');$('#lvTxt').textContent=`Niveau ${S.lvl}`;$('#xpFill').style.width=Math.min(100,S.xp/needXp(S.lvl)*100)+'%';
   const free=budget()-spent();$('#ptTxt').textContent=free>0?`★ ${free} à dépenser`:'';
   $('#stTxt').textContent=weaponName()+(magEl()?'+'+magEl():'')+(p.sneak?' · discret':'')+(effects.length?' · '+effects.join(', '):'');
+  $('#repTxt').hidden=settings.dialogues&&!S.test;
   $('#repTxt').textContent=`Réputation ${Math.round(S.rep)}`+(S.test?' · MODE TEST':'')+(G.god?' · invincible':'');
   G.slots.forEach((id,i)=>{if(!id)return;const slot=$('#cd'+i).parentElement;if(slot){const was=slot.dataset.cooling==='1';slot.dataset.cooling=G.cds[i]>0?'1':'0';if(was&&!G.cds[i])slot.dataset.readyUntil=G.t+0.6;slot.classList.toggle('ready-flash',Number(slot.dataset.readyUntil)>G.t)}const a=abil(id),max=a.cd*(1-s.cdr/100),cd=G.cds[i];$('#cd'+i).style.setProperty('--angle',Math.min(1,cd/Math.max(0.001,max))*360+'deg');$('#cdt'+i).textContent=cd>0?Math.ceil(cd):''});
   const m=$('#msg');m.hidden=G.msgT<=0;if(G.msgT>0)m.textContent=G.msg;
-  const it=interactables()[0],h=$('#hint');h.hidden=!it||G.mapOpen;if(it)h.innerHTML=`<kbd>F</kbd>${it.label}`}
+  const it=interactables()[0],h=$('#hint');h.hidden=!it||G.mapOpen||!!G.conversation;if(it)h.innerHTML=`<kbd>F</kbd>${it.label}`}
 
 /* accès pour les tests */
 window.__aldoria={get G(){return G},S,ET,ZD,MV,has,heroStats,cast,elMult,heroProfile,inMarsh,update:dt=>update(dt),startWorld,newGame,enterZone,keys,passage,terrain,zoneFoes};
@@ -2934,7 +2957,7 @@ function buildHud(){
   const pt='';
   $('#hudSk').innerHTML=sk+pt;
 }
-$('#hudSk').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-sk]'),p=e.target.closest('[data-pot]');if(e.pointerType!=='mouse')touchMode=true;if(b&&e.button===0){beginAim(+b.dataset.sk,e.pointerId);if(G?.skillAim?.owner===e.pointerId){e.currentTarget.setPointerCapture(e.pointerId);updateAimPointer(e)}}if(p)usePotion(+p.dataset.pot);e.preventDefault()});
+$('#hudSk').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-sk]'),p=e.target.closest('[data-pot]');if(e.pointerType!=='mouse')touchMode=true;if(G?.conversation)return;if(b&&e.button===0){beginAim(+b.dataset.sk,e.pointerId);if(G?.skillAim?.owner===e.pointerId){e.currentTarget.setPointerCapture(e.pointerId);updateAimPointer(e)}}if(p)usePotion(+p.dataset.pot);e.preventDefault()});
 function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1)*graphics.scale;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);cx.setTransform(dpr,0,0,dpr,0,0);if(G&&r.width>0&&r.height>0){G.vw=r.width;G.vh=r.height;camera(true)}}
 const gro=new ResizeObserver(()=>G&&resize());gro.observe(cv);
 goHome();

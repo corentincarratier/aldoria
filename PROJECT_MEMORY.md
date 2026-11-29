@@ -227,3 +227,11 @@ L’[étude Carmine en 3D](essais/heros-carmin/nouvelle-generation/) possède sa
 
 
 Le lecteur, le film et la simulation de la cape échantillonnent le même corps. Les paramètres qui modifient la pose distinguent les historiques de tissu. La teinture et le biais d’encolure s’appliquent au dessin des triangles. Les gestes des armes, des sorts et des impacts peuvent se composer avec les pas du squelette. Les repères de phase et la charge de l’arc appartiennent à l’interface de présentation. [Études du héros](essais/heros-carmin/README.md#études-du-héros-en-volume)
+
+### Essai de dialogues avec les PNJ
+
+Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialogues-pnj`. Il charge la sauvegarde `user://aldoria_dialogues_pnj.json` et démarre en modérateur. Le lanceur de l’essai réutilise le modèle Carmine de l’atelier. Les classes hors épée et arc suivent le rendu V1. Le paquet produit par le constructeur de l’essai monte le paquet Godot V1 existant, puis lance la scène d’Aldoria avec l’interface et les règles de dialogue embarquées. Le moteur Godot 4.4.1 et les ressources communes sont chargés sans réexporter les autres versions. Reconstruire avec node essais/dialogues-pnj/construire.cjs et exécuter le vérificateur Web depuis l’index de l’atelier.
+
+`dialogues-brune.js` contient les répliques et `dialogues.js` gère la session et les états narratifs. Une conversation interactive reste indépendante de `G.dlg`, réservé aux mises en scène héritées. Dans l’essai, les deux chemins entretiennent la simulation. Elle suspend les entrées volontaires et laisse l’actualisation du monde s’exécuter. Les dégâts absorbés, le recul et la proximité d’un poursuivant ferment la conversation. Le registre des morts de villageois causées par le joueur reste alimenté par `hurtV`.
+
+`node godot/outils-v1/verifier-dialogues.cjs` couvre les choix et les résultats narratifs en isolant les données de l’interface. Le navigateur et l’export Godot restent nécessaires pour vérifier les collisions, le visuel, les transitions, le combat et la persistance réelle.

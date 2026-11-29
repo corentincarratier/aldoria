@@ -66,7 +66,7 @@ function heroPortrait(c,x,y,r,f,g){
   ART.humanoid(c,x,y,r,f,{...g,paintBody:ink=>ink.drawImage(h.archer,-side/2,-side/2,side,side)});
 }
 function heroIcon(c,x,y,r){heroPortrait(c,x,y,r,-Math.PI/2,heroLook(heroProfile(),{glow:.5}))}
-function drawHero(c,p){ART.t=G.t;
+function drawHero(c,p){if(settings.dialogues&&drawDialogueCarmine(c,p,weaponClass()))return;ART.t=G.t;
   const t=G.t,f=p.face,x=p.x,y=p.y,pf=G.prof;
   c.beginPath();c.arc(p.x,p.y,30+Math.sin(t*4)*2,0,7);c.strokeStyle='#f2c14e99';c.lineWidth=3;c.stroke();
   c.save();c.globalAlpha=(p.buffs.shadow||p.buffs.invis)?0.4:p.sneak?0.7:1;
@@ -84,7 +84,7 @@ function drawHero(c,p){ART.t=G.t;
   if(p.chan){const k=1-p.chan.t/p.chan.dur,col=elCol(p.chan.el);c.beginPath();c.arc(x,y,36,-Math.PI/2,-Math.PI/2+k*Math.PI*2);c.strokeStyle=col;c.lineWidth=5;c.lineCap='round';c.stroke();c.beginPath();c.arc(x,y,36,0,7);c.strokeStyle=col+'33';c.lineWidth=5;c.stroke();for(let q=0;q<6;q++){const aa=G.t*3+q*1.047,rr=44-k*20;c.beginPath();c.arc(x+Math.cos(aa)*rr,y+Math.sin(aa)*rr,2.5,0,7);c.fillStyle=col;c.fill()}const ap=p.chan.ap;c.setLineDash([6,8]);c.beginPath();c.moveTo(x,y);c.lineTo(ap.x,ap.y);c.strokeStyle=col+'66';c.lineWidth=2;c.stroke();c.setLineDash([])}
 
 }
-function drawAlly(c,a){const r=a.c.r,x=a.x,y=a.y,f=a.face||0;shadow(c,x,y,r);
+function drawAlly(c,a){if(a.narrative){drawVillager(c,a);return}const r=a.c.r,x=a.x,y=a.y,f=a.face||0;shadow(c,x,y,r);
   const k=ALLYLOOK[a.id]||'wolf';
   c.beginPath();c.arc(x,y,r+5,0,7);c.strokeStyle='#57b36a66';c.lineWidth=2;c.stroke();
   const skin=a.id==='Y1'&&a.c.n==='Fenrir'?'loup_neige':BRUNE.allies[a.id];
