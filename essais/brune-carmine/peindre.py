@@ -261,13 +261,33 @@ def cart_tracks(floor):
     floor.alpha_composite(coat.filter(ImageFilter.GaussianBlur(.72*RES)))
 
 
+def clear_old_frontages(floor):
+    # Dans le fond peint, l'escalier à l'ouest et la toile rayée au sud
+    # appartenaient aux anciens bâtiments. Raccorder les parvis sous les modèles.
+    for outline, offset in [
+        ([(735, 82), (799, 82), (799, 102), (793, 110), (733, 110)], (-14, 30)),
+        ([(834, 449), (861, 440), (870, 422), (885, 419), (891, 431),
+          (889, 470), (884, 509), (865, 511), (849, 497), (835, 498)], (0, -57)),
+    ]:
+        cut = Image.new("L", floor.size)
+        ImageDraw.Draw(cut).polygon([(x*RES, y*RES) for x, y in outline], fill=255)
+        cut = cut.filter(ImageFilter.GaussianBlur(1.5*RES))
+        x, y, right, bottom = cut.getbbox()
+        dx, dy = (n*RES for n in offset)
+        sample = floor.crop((x+dx, y+dy, right+dx, bottom+dy))
+        floor.paste(sample, (x,y), cut.crop((x,y,right,bottom)))
+
+
 def compose_floor(art, path):
     y, x = np.ogrid[:HEIGHT, :WIDTH]
     x, y = x / RES, y / RES
     stone, earth, _ = art("traces").convert("RGB").resize((WIDTH, HEIGHT), BICUBIC).split()
     # Le fond est une composition continue : potager au nord, place calcaire,
     # anciennes briques, dalles de drainage et soubassements en lisière.
-    floor = art("place-des-jardins").convert("RGB").resize((WIDTH, HEIGHT), LANCZOS)
+    backdrop = art("place-des-jardins")
+    floor = backdrop.convert("RGB").resize((WIDTH, HEIGHT), LANCZOS)
+    if Path(backdrop.filename).resolve() == (ART / "place-des-jardins.webp").resolve():
+        clear_old_frontages(floor)
     floor = roadbed(art,floor,x,y)
     floor = lay_roads(floor, art, stone, earth, x, y).convert("RGBA")
     watercourse(floor)
@@ -280,8 +300,9 @@ def compose_floor(art, path):
                               (862, 116, 12, 10, -46), (761, 510, 21, 16, 18)]:
         plant = herbs.rotate(angle, BICUBIC, expand=True)
         place(floor, plant, (x, y, w, h), (1.1, 1.3), 1.1)
-    place(floor, art("maison"), (751, 20, 111, 111), (4, 5), 2.6)
-    place(floor, art("halle"), (767, 448, 128, 103), (4, 5), 2.8)
+    # Le four s'ouvre sur la place et la table de pesée longe les ornières.
+    place(floor, art("maison"), (744, 13, 124, 124), (3.7, 4.4), 2.0)
+    place(floor, art("halle"), (766, 444, 129, 105), (3.7, 4.4), 2.1)
     # La margelle reste nette à la résolution du sol. Seule l'eau bouge.
     place(floor, art("source"), (56, 61, 84, 76), (2, 3), 1.8)
     floor.convert("RGB").save(path, "WEBP", quality=92, method=4)

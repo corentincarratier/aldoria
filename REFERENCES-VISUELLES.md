@@ -107,6 +107,8 @@ La future galerie officielle est prioritaire. L’enrichir progressivement dans 
 
 **Développement** — L'essai adapte le bronze de la source d'Aldoria et ses matières. Il relie le bassin au potager par une rigole et la place de terre battue à la halle par deux traces de roues. [Carmine auprès de la fontaine](references/fontaine-brune-en-jeu.webp) · [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
 
+**Bâtiments en essai** — Le concepteur demande des bâtiments propres à Brune, inspirés du village et de la maison bleue. Le fournil se reconnaît à son pignon étroit et au four rond qui déborde à gauche de la façade. La halle se reconnaît à sa galerie ouverte et à son toit à huit pans, surmonté d’un lanterneau. Les deux modèles sont à apprécier dans la cour jouable. [Vue à hauteur de jeu](references/batiments-brune-en-jeu.webp)
+
 ### Six références centrales désignées par le concepteur
 
 Le nouveau héros guide proportions, anatomie, vêtements, niveau de détail et animations. Les cinq sorts guident la représentation des matières, du mouvement, de la magie et des interactions environnementales. La désignation artistique et le champ `official` du catalogue d’atelier répondent à deux questions distinctes. [Catalogue des variantes](essais/variantes-sortileges.js) · [Compétences de la V1](godot/aldoria/v1/competences.js)
