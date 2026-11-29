@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://jeu.tscn" id="base"]
+
+[node name="CourCarmine" instance=ExtResource("base")]
+save_file = "user://aldoria_brune_carmine.json"

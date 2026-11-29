@@ -117,7 +117,7 @@ function castBody(id,t,travel,weapon,options){
   const envelope=pulse(0,.13,clip.duration-.18,clip.duration,t);
   // Le genou libre doit conserver sa garde au sol lorsque le lanceur frappe en marchant.
   const crouch=id==='spell-quake'&&gait!=='idle'?.63:1;
-  const body=presentationBody(gait,t,travel,weapon,withGesture({...options,casting:true,castEngagement:envelope},
+  const body=presentationBody(gait,options.locomotionTime??t,travel,weapon,withGesture({...options,casting:true,castEngagement:envelope},
     {hipTurn:track.chest(t)*.4,shift:track.shift(t),sink:crouch*track.sink(t),lean:track.lean(t)},track.chest(t)));
   const wave=id==='spell-wave',fire=id==='spell-fire';
   const angle=Number.isFinite(options.aim)?travel+options.aim:body.yaw;
