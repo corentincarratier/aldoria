@@ -409,7 +409,7 @@ def clear_old_frontages(floor):
         floor.paste(sample, (x,y), cut.crop((x,y,right,bottom)))
 
 
-def compose_floor(art, path):
+def compose_floor(art, path, volumes=True):
     y, x = np.ogrid[:HEIGHT, :WIDTH]
     x, y = x / RES, y / RES
     # Le fond est une composition continue : potager au nord, place calcaire,
@@ -432,11 +432,13 @@ def compose_floor(art, path):
         plant = herbs.rotate(angle, BICUBIC, expand=True)
         place(floor, plant, (x, y, w, h), (1.1, 1.3), 1.1)
     # Le four s'ouvre sur la place et la table de pesée longe les ornières.
-    set_building(floor,art,"maison",(744,13,124,124))
-    set_building(floor,art,"halle",(766,444,129,105))
+    if volumes:
+        set_building(floor,art,"maison",(744,13,124,124))
+        set_building(floor,art,"halle",(766,444,129,105))
     verge(floor,art)
     # La margelle reste nette à la résolution du sol. Seule l'eau bouge.
-    place(floor, art("source"), (56, 61, 84, 76), (2, 3), 1.8)
+    if volumes:
+        place(floor, art("source"), (56, 61, 84, 76), (2, 3), 1.8)
     floor.convert("RGB").save(path, "WEBP", quality=92, method=4)
 
 

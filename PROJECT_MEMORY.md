@@ -145,6 +145,10 @@ Ce relevé distingue les données exécutées dans la V1, celles que montre l’
 
 Les [références artistiques](REFERENCES-VISUELLES.md#b21-galerie-et-références-artistiques) distinguent le choix du concepteur et le champ `official` du [catalogue](essais/variantes-sortileges.js). Pour `TE8`, le rendu retenu par G99 existe dans l’atelier. L’absence de fiche dédiée lui fait encore hériter de la version 1 `originale` avec `official: null`. Synchroniser ce champ séparément. `AI8/originale` et `GL6/sillage` sont déjà marquées officielles.
 
+## Caméra expérimentale de la cour de Brune
+
+Le [test nº 5](essais/brune-carmine/README.md) compose une scène Godot 3D en Compatibility dans un projet temporaire à partir des sources V1. La V1 reste la source des positions, obstacles, attaques et zones de dégâts. L’adaptateur de la cour convertit les coordonnées du sol V1 sur le plan XZ et partage le lacet, le point de suivi et l’inclinaison entre projection des commandes et rendu. La sauvegarde utilise `user://aldoria_brune_camera_3d.json`. La comparaison des angles relève encore d’un essai du concepteur.
+
 ## Sommaire du code Godot
 
 La [scène de départ](godot/aldoria/jeu.tscn) utilise [jeu.gd](godot/aldoria/jeu.gd) pour charger les régions, assembler l’interface et cadencer la simulation. Pour travailler sur le jeu officiel, pars des modules de [la V1 Godot](godot/aldoria/v1/). Le fichier `aldoria.html` à la racine contient le prototype HTML historique.
