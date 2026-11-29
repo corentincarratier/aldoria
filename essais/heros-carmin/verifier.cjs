@@ -17,23 +17,6 @@ async function verify() {
     assert.equal(await page.textContent('#colorCode'),'#FFFFFF');
     assert.equal(await page.locator('#weapon').inputValue(),'none');
     assert(await page.locator('#cape').isChecked() && await page.locator('#shadow').isChecked());
-    assert.equal(await page.locator('#cape-style').inputValue(),'trois-pans');
-    const costumeFrame=async(style,camera)=>{
-      await page.selectOption('#cape-style',style);
-      await page.selectOption('#camera',camera);
-      await seek(150);
-      return capture();
-    };
-    const longTop=await costumeFrame('trois-pans','jeu');
-    const shortTop=await costumeFrame('carmin','jeu');
-    const shortBack=await costumeFrame('carmin','atelier');
-    const longBack=await costumeFrame('trois-pans','atelier');
-    assert.equal(new Set([longTop,shortTop,shortBack,longBack]).size,4);
-    assert.equal(longTop,await costumeFrame('trois-pans','jeu'));
-    await page.selectOption('#weapon','spear');
-    assert(await page.locator('#costume-volume').isHidden());
-    await page.selectOption('#weapon','none');
-    assert(await page.locator('#costume-volume').isVisible());
     const clips=await page.locator('#action option').evaluateAll(options=>options.map(o=>o.value));
     for(const clip of clips) {
       await page.selectOption('#action',clip);
@@ -112,21 +95,12 @@ async function verify() {
       ['Épée au flanc','idle','sword','1','1'],
       ['Arc au flanc','idle','bow','1','1'],
     ];
-    const plate=page.locator('.cape-planche');
-    await plate.scrollIntoViewIfNeeded();
-    assert(await plate.evaluate(async image=>{await image.decode();return image.naturalWidth>0;}));
-    await page.getByRole('link',{name:'Examiner le dos en trois quarts'}).click();
-    await page.waitForSelector('[data-ready="true"]');
-    assert.equal(await page.locator('#camera').inputValue(),'atelier');
-    assert.equal(await page.locator('#cape-style').inputValue(),'trois-pans');
-    assert.equal(await page.locator('#play').getAttribute('aria-label'),'Lecture');
     for(const [label,id,gear,zoom,rate] of studies) {
       await page.getByRole('link',{name:label,exact:true}).click();
       await page.waitForSelector('[data-ready="true"]');
       for(const [control,value] of [['action',id],['weapon',gear],['zoom',zoom],['rate',rate]])
         assert.equal(await page.locator('#'+control).inputValue(),value,label+' '+control);
       if(label==='Suivre le col en course')assert.equal(await page.locator('#face').inputValue(),'0');
-      assert.equal(await page.locator('#cape-style').inputValue(),'carmin');
       if(id==='cape-study'){
         await seek(940);
         assert.equal(await page.locator('#phase').textContent(),'Repos');

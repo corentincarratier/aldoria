@@ -1,7 +1,7 @@
 import {durations,rollKeys,takeRollStart} from '../../assets/heros-carmin/locomotion.js';
 import {mountPortGallery} from './ports.js';
 import {weaponClips,weaponPhaseLabel,restPorts} from '../../assets/heros-carmin/gestes-armes.js';
-import {makeVolumeRenderer,workshopCamera} from '../../assets/heros-carmin/volume.js';
+import {makeVolumeRenderer} from '../../assets/heros-carmin/volume.js';
 import {createTake, sampleTake} from './prise.js';
 import {clamp} from '../../assets/heros-carmin/pose.js';
 import {preparePieces, drawHero} from '../../assets/heros-carmin/rendu.js';
@@ -20,13 +20,8 @@ function icon(id,key) {
   $(id).innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg>';
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const query=new URLSearchParams(location.search);
-// Les liens vers les anciennes études portent une animation sans nom de coupe.
-const requestedCape=query.get('cape')??(query.has('animation')?'carmin':'trois-pans');
-const capeStyle=requestedCape==='trois-pans'?'trois-pans':'carmin';
 const settings = {id:'idle', main:'none', off:'', bg:backgrounds[0], multi:false,
-  zoom:4, face:30, travel:0, auto:false, shadow:true, cape:true, capeStyle,
-  camera:query.get('camera')==='atelier'?'atelier':'jeu',loop:true, playing:!reduced, rate:1};
+  zoom:4, face:30, travel:0, auto:false, shadow:true, cape:true, loop:true, playing:!reduced, rate:1};
 let clock=0, age=0, autoTurn=0, dirty=true, previousTime=0;
 let volume, take=createTake(), parts, targets=[], frameWidth=0, frameHeight=0;
 const sprite=document.createElement('canvas'), ink=sprite.getContext('2d');
@@ -89,7 +84,7 @@ function drawReference() {
     else {
       c.setTransform(1,0,0,1,0,0);
       volume.render(c,{id:'idle',weapon:'bow',scale:scale*dpr,x:view.width/2,y:view.height/2,
-        face:angle,cape:true,capeStyle:settings.capeStyle,shadow:false,centered:true});
+        face:angle,cape:true,shadow:false,centered:true});
     }
   }
 }
@@ -154,12 +149,6 @@ function setOff() {
   $('shield').disabled=!allowed;
   $('shield').checked=allowed&&settings.off==='shield';
   settings.off=settings.main==='dagger'?'dagger':$('shield').checked?'shield':'';
-  syncCostume();
-}
-function syncCostume() {
-  const volumeVisible=Boolean(inVolume());
-  $('costume-volume').hidden=!volumeVisible;
-  $('vue-actuelle').textContent=volumeVisible&&settings.camera==='atelier'?'Vue de confection':'Vue zénithale';
 }
 function selectClip(id) {
   if (!settings.playing) take=createTake();
@@ -181,9 +170,8 @@ function selectClip(id) {
   $('ground-control').hidden=!activeWeaponClip()?.moving;
   resize(); dirty=true;
 }
-function drawGround(x,y,heading,scale,pitch) {
-  ink.save();ink.translate(x,y+workshopCamera.focusHeight*Math.sin(pitch)*scale);
-  ink.scale(1,Math.cos(pitch));ink.rotate(heading);ink.scale(scale,scale);
+function drawGround(x,y,heading,scale) {
+  ink.save();ink.translate(x,y);ink.rotate(heading);ink.scale(scale,scale);
   ink.strokeStyle='rgba(124,114,111,.65)';ink.lineWidth=.55;
   ink.beginPath();
   for(let step=0;step<=4;step++)for(const side of [-1,1]) {
@@ -205,12 +193,12 @@ function draw(exact=false) {
   if(inVolume()) {
     const id=settings.id,angle=facing+Math.PI/2,travel=settings.travel*rad;
     const center=trackLength()?trackLength()/2:id==='roll'?22:id==='turn'?5:0;
-    const heading=angle+travel,pitch=settings.camera==='atelier'?workshopCamera.pitch:0;
+    const heading=angle+travel;
     ink.setTransform(1,0,0,1,0,0);
-    const x=px/2-center*Math.sin(heading)*scale,y=sprite.height/2+center*Math.cos(heading)*Math.cos(pitch)*scale;
-    if(activeWeaponClip()?.moving && $('ground').checked)drawGround(x,y,heading,scale,pitch);
+    const x=px/2-center*Math.sin(heading)*scale,y=sprite.height/2+center*Math.cos(heading)*scale;
+    if(activeWeaponClip()?.moving && $('ground').checked)drawGround(x,y,heading,scale);
     volume.render(ink,{id,time:clock,scale,face:angle,travel,cape:settings.cape,shadow:settings.shadow,
-      weapon:settings.main,capeStyle:settings.capeStyle,camera:settings.camera,x,y,centered:id==='walk'||id==='run'});
+      weapon:settings.main,x,y,centered:id==='walk'||id==='run'});
   } else {
     const pose=sampleTake(take,settings.id,age,facing,facing+settings.travel*rad,settings);
     drawHero(ink,parts,pose,settings.shadow,settings.cape);
@@ -278,10 +266,6 @@ $('auto').onchange=e=>{
 };
 $('ground').onchange=()=>{dirty=true;};
 $('cape').onchange=e=>{settings.cape=e.target.checked;dirty=true;};
-$('cape-style').value=settings.capeStyle;
-$('cape-style').onchange=e=>{settings.capeStyle=e.target.value;drawReference();dirty=true;};
-$('camera').value=settings.camera;
-$('camera').onchange=e=>{settings.camera=e.target.value;syncCostume();dirty=true;};
 for(const button of document.querySelectorAll('[data-clip]'))button.onclick=()=>{
   settings.main='none';settings.off='';settings.auto=false;autoTurn=0;$('auto').checked=false;
   settings.cape=$('cape').checked=true;settings.shadow=$('shadow').checked=true;
@@ -297,6 +281,7 @@ $('rate').onchange=e=>{settings.rate=+e.target.value;};
 $('loop').onclick=()=>{settings.loop=!settings.loop; $('loop').setAttribute('aria-pressed',String(settings.loop));};
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{previousTime=document.hidden?0:performance.now();});
+const query=new URLSearchParams(location.search);
 if(query.has('face') && Number.isFinite(Number(query.get('face')))) {
   settings.face=clamp(Math.round(Number(query.get('face'))),0,360);
   $('face').value=settings.face;
@@ -313,7 +298,7 @@ for(const key of ['zoom','rate']) {
   const option=Array.from($(key).options).find(o=>Number(o.value)===value);
   if(option){settings[key]=value;$(key).value=option.value;}
 }
-syncCostume();syncPlay(); makeCells();
+syncPlay(); makeCells();
 try {
   const embedded=document.getElementById('dessin-inclus');
   let source=embedded?.textContent;

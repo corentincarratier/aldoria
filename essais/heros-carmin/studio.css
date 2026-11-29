@@ -38,10 +38,6 @@ aside{padding:17px 17px 0}aside h2{font-size:1.35rem;margin:0 0 16px}.pane{min-w
 .slash-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(200px,1fr);gap:22px;align-items:center;margin-top:12px}
 .slash-layout video{width:100%;display:block;border:1px solid var(--rule);border-radius:6px;background:#f7f6f4;aspect-ratio:16/9;object-fit:contain}
 #cape-vive video{aspect-ratio:1054/586}
-.cape-planche{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:6px}
-#costume-volume .rangeLabel{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:6px}
-#costume-volume .rangeLabel+.rangeLabel{margin-top:8px}
-#costume-volume[hidden]{display:none}
 #script-cape{margin-top:14px;border-top:1px solid var(--rule)}
 #script-cape summary{padding:12px 0 0}
 #script-cape p{max-width:75ch}

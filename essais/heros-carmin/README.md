@@ -2,14 +2,6 @@
 
 Le studio s’ouvre sur le héros brun debout à mains nues, sur fond blanc à ×4, cape et ombre visibles. **Zoom ×1 · Jeu** reprend l’échelle de la V1 pour les dimensions de la fenêtre. [Ouvrir l’atelier](https://aldoria-atelier-carmin.fairloon6.chatgpt.site)
 
-## Cape à trois pans
-
-La capture de RuneScape fournie par le concepteur sert de référence de coupe. Le revers clair descend sous la nuque, les deux fentes allègent le bas du vêtement et le pan central descend plus bas que les côtés. Les couleurs, les plis et les broderies appartiennent au costume d’Aldoria. Cette variante est en étude dans l’atelier. [Étudier le dos en trois quarts](https://aldoria-atelier-carmin.fairloon6.chatgpt.site/?cape=trois-pans&camera=atelier&animation=idle&face=24&zoom=4&t=0#lecteur) · [Comparer les coupes](./#trois-pans)
-
-Le sélecteur **Coupe** réhabille la pose courante. La caméra du jeu reste verticale. Le sélecteur **Caméra** permet de descendre en trois quarts pour examiner les longueurs et les fentes au repos. Les gestes de l’ancien dessin à plat conservent leur présentation d’origine.
-
-Slow Rush Games décrit comment son auteur a ajusté le tissu pour qu’il conserve du volume en course et retombe sans fouetter à l’atterrissage. Sur cette coupe, le demi-tour et le freinage permettent de suivre le retard des pointes et de vérifier que le revers reste posé sous les cheveux. [Journal de Slow Rush Games](https://www.slowrush.dev/news/simulating-cloth-capes/)
-
 ## Script de la cape en mouvement
 
 **Repos et marche.** Garde la main d’épée près de la cuisse. Relève un peu la pointe pour laisser voir davantage d’acier depuis la caméra du jeu. Raccorde ce port détendu à la montée du grand slash et à la descente qui suit son retour haut.
