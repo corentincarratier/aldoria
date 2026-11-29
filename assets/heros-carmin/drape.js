@@ -1,13 +1,11 @@
 // Coupe dans le repère du haut du dos (+y vers l'arrière, +z vers la tête).
 // La nuque porte le vêtement ; le reste de l'étoffe se déplace dans le monde.
 import {carminNape,carminCapeContacts,neckArc} from './costume-volume.js';
-import {threePanelFaces,threePanelColumns} from './trois-pans.js';
 
 const ROW = [0, .13, .31, .53, .73, .89, 1];
 const SELVAGE = [-1, -.78, -.47, -.21, .06, .39, .68, 1];
 const CREASE = [-.44, -.65, .84, .68, -.62, .52, .37, -.50];
 const HEM = [-4.7, -.62, 1.25, 1.5, -.65, .37, -.7, -4.8];
-const THREE_PANEL_HEM = [-1.2,-.4,-.8,.8,1.0,-.7,-.2,-1.1];
 const WIDTH = SELVAGE.length;
 // Dix points cousus sur l'arc postérieur. Les trois rangs suivants s'évasent sur le dos.
 const YOKE_WIDTH=19, YOKE_RADIUS=[0,.28,.63,1];
@@ -44,22 +42,20 @@ function breath(body,air,delay) {
   return quiet*Math.sin((body.time-delay)*TAU/2.65);
 }
 function patron(cut,body,row,col,air=stillAir) {
-  const divided=cut.style==='trois-pans';
-  const u=ROW[row],side=divided?threePanelColumns[col]:SELVAGE[col],edge=Math.abs(side);
+  const u=ROW[row], side=SELVAGE[col], edge=Math.abs(side);
   const tuck=body.roll==null?0:smooth(Math.sin(Math.PI*clamp(body.roll,0,1)));
   const str=air.strength*(1-tuck),running=air.run*(1-tuck);
   const windX=air.across*(1-tuck),windY=air.astern;
   const wave=foldPulse(air,side)*(1-tuck);
   const flare=.29*str+.76*running;
   const tilt=(.097+flare*(.63+.37*Math.max(0,windY))+.24*wave)*(1-.85*tuck);
-  const hem=divided?THREE_PANEL_HEM[col]:HEM[col];
-  const reach=cut.length*(1+hem/23.5*u)*u;
+  const reach=cut.length*(1+HEM[col]/23.5*u)*u;
   const sail=reach*Math.sin(tilt);
   const spread=Math.sin(Math.PI*u*.83);
   const half=.5*(cut.upperWidth+(cut.hemWidth-cut.upperWidth)*Math.sin(u*Math.PI/2))
     *(1+(.11+.28*running)*spread);
   const fan=.9+.1*edge;
-  const fold=CREASE[col]*(.45+1.12*spread)*(1+.32*wave+.23*side*windX)*(divided?1.5:1);
+  const fold=CREASE[col]*(.45+1.12*spread)*(1+.32*wave+.23*side*windX);
   const transverse=clamp(windX*1.23,-.94,.94);
   const returning=(.75+.25*spread)*Math.min(u/.24,1)*Math.max(0,-side)**2.25*(1-.72*running);
   const flex=Math.sin(Math.PI*(.06+.48*u));
@@ -143,17 +139,11 @@ function restSeams(cut) {
   for(let r=0;r<YOKE_RADIUS.length;r++)for(let c=0;c<YOKE_WIDTH;c++)
     points.push(yokePattern(cut,rest,r,c));
   for(let r=0;r<ROW.length;r++)for(let c=0;c<WIDTH;c++)points.push(patron(cut,rest,r,c));
-  const strands=cut.style==='trois-pans'?edges.filter(([a,b])=>{
-    if(Math.min(a,b)<BACK+WIDTH*3)return true;
-    const lo=Math.min((a-BACK)%WIDTH,(b-BACK)%WIDTH),hi=Math.max((a-BACK)%WIDTH,(b-BACK)%WIDTH);
-    return !(lo<=1&&hi>=2||lo<=5&&hi>=6);
-  }):edges;
-  return strands.map(([a,b,stretch])=>[a,b,distance(points[a],points[b])*stretch]);
+  return edges.map(([a,b,stretch])=>[a,b,distance(points[a],points[b])*stretch]);
 }
 const carminSeams=restSeams(carminCut);
 export function createDrape(options) {
-  const variant=options?.style==='trois-pans'?{length:30,hemWidth:22.0,upperWidth:16.3}:null;
-  const cut=options?{...carminCut,...variant,...options}:carminCut;
+  const cut=options?{...carminCut,...options}:carminCut;
   if(options) {
     for(const key of ['neckWidth','neckDepth','upperWidth','hemWidth','length','backDepth']) {
       if(!Number.isFinite(cut[key])||cut[key]<=0)throw new RangeError(key+' doit être une mesure positive.');
@@ -163,7 +153,7 @@ export function createDrape(options) {
     if(typeof cut.contacts!=='function')throw new TypeError('Le porteur doit fournir ses surfaces de contact.');
     cut.neckRadius=cut.neckWidth/(2*neckArc(cut.neckArcDegrees)[0]);
   }
-  return {cut,style:cut.style,neckEdges:neckEdges(cut),seams:options?restSeams(cut):carminSeams,points:[],previous:[],
+  return {cut,neckEdges:neckEdges(cut),seams:options?restSeams(cut):carminSeams,points:[],previous:[],
     shoulder:null,right:null,root:null,history:[],clock:0,quiet:0};
 }
 
@@ -194,29 +184,6 @@ function clearSide(p,plane) {
   if(depth<=0)return;
   if(gap<=depth||distance<1e-6){clearPlane(p,plane);return;}
   for(let j=0;j<3;j++)p[j]+=radial[j]*depth/distance;
-}
-// Les longs pans peuvent rejoindre les poignets quand la pose ramène
-// une main derrière le dos. Le dégagement est un contact, sans liaison.
-function armClearances(arms) {
-  const sleeves=[];
-  for(const arm of arms) {
-    const radius=distance(arm.joint,arm.wrist)*.43;
-    for(const [from,to,r] of [[arm.joint,arm.wrist,radius],[arm.wrist,arm.tip,radius*.85]]) {
-      const axis=delta(to,from);
-      sleeves.push({from,axis,squared:dot(axis,axis)||1,radius:r});
-    }
-  }
-  return sleeves;
-}
-function clearArms(p,sleeves) {
-  for(const sleeve of sleeves) {
-    const d=delta(p,sleeve.from),k=clamp(dot(d,sleeve.axis)/sleeve.squared,0,1);
-    const dx=d[0]-k*sleeve.axis[0],dy=d[1]-k*sleeve.axis[1],dz=d[2]-k*sleeve.axis[2];
-    const n=Math.hypot(dx,dy,dz);
-    if(n>=sleeve.radius||n<1e-7)continue;
-    const push=sleeve.radius/n-1;
-    p[0]+=dx*push;p[1]+=dy*push;p[2]+=dz*push;
-  }
 }
 function clearBody(p,i,state,relief,center,right,behind,up) {
   const cut=state.cut,yoke=i<BACK,atJoin=yoke && i>=rim(0);
@@ -265,7 +232,6 @@ function clearBody(p,i,state,relief,center,right,behind,up) {
       if(shift>0)for(let k=0;k<3;k++)p[k]+=shift*behind[k];
     } else clearPlane(p,back);
   }
-  if(relief.sleeves&&!yoke)clearArms(p,relief.sleeves);
   if(relief.sidePlane)clearSide(p,relief.sidePlane);
   if(p[2]<.22) {
     p[2]=.22;
@@ -322,8 +288,7 @@ function airAt(state,delay,right,behind) {
 export function stepDrape(state,body,dt) {
   const center=body.point(0,0,0),right=delta(body.point(1,0,0),center);
   const behind=delta(body.point(0,1,0),center),up=delta(body.point(0,0,1),center);
-  const {cut,seams}=state,contacts=cut.contacts(body);
-  const relief=cut.style==='trois-pans'&&body.arms?{...contacts,sleeves:armClearances(body.arms)}:contacts;
+  const {cut,seams}=state,relief=cut.contacts(body);
   const reset=!state.shoulder||distance(center,state.shoulder)>55;
   state.clock=reset?0:state.clock+dt;
   const carried=reset?[0,0,0]:delta(body.root??center,state.root);
@@ -337,10 +302,7 @@ export function stepDrape(state,body,dt) {
   }
   for(let r=0;r<ROW.length;r++) {
     const air=airAt(state,.023+.205*ROW[r],right,behind);
-    const tails=cut.style==='trois-pans'&&r>=3;
-    const left=tails?airAt(state,.023+.265*ROW[r],right,behind):air;
-    const rightTail=tails?airAt(state,.023+.237*ROW[r],right,behind):air;
-    for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(cut,body,r,c,c<2?left:c>5?rightTail:air)));
+    for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(cut,body,r,c,air)));
   }
   goals.forEach((p,i)=>{if(!pinned(i))clearBody(p,i,state,relief,center,right,behind,up);});
   const anchors=goals.slice(0,YOKE_WIDTH),last=state.anchors??anchors,older=state.previousAnchors??last;
@@ -418,10 +380,6 @@ export function stepDrape(state,body,dt) {
 export function drapeFaces(state,face,{yokeOnly=false}={}) {
   const points=state.points;
   if(!points.length) return;
-  if((state.style??state.cut?.style)==='trois-pans') {
-    threePanelFaces(points,face,{bridge,rows:ROW,yokeWidth:YOKE_WIDTH,back:BACK,yokeOnly});
-    return;
-  }
   const tri=(a,b,c,color)=>face(a,b,c,color,'cape');
   const carmin=[['#973a4b','#ae4655','#bd515b','#aa4351','#963b4b'],
     ['#a34252','#b34a56','#bc505b','#ae4855','#983e50'],

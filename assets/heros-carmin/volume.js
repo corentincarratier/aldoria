@@ -5,7 +5,6 @@ import {createDrape,stepDrape,drapeFaces} from './drape.js';
 import {costumeFaces} from './costume-volume.js';
 
 const HZ=120, tint=new Map();
-export const workshopCamera=Object.freeze({pitch:Math.PI/3,focusHeight:26});
 function rgb(hex) {
   if(!tint.has(hex)) {
     const n=parseInt(hex.slice(1),16);
@@ -13,9 +12,9 @@ function rgb(hex) {
   }
   return tint.get(hex);
 }
-function history(id,travel,weapon,capeStyle) {
+function history(id,travel,weapon) {
   let tick=id==='walk'||id==='run'||weaponClips[id]?.moving?-60:0;
-  const cloth=capeStyle==='trois-pans'?createDrape({style:capeStyle}):createDrape(),frames=[];
+  const cloth=createDrape(),frames=[];
   stepDrape(cloth,presentationBody(id,tick/HZ,travel,weapon),0);
   const save=()=>{if(tick>=0)frames[tick]=cloth.points.map(p=>p.slice());};
   save();
@@ -25,7 +24,7 @@ function history(id,travel,weapon,capeStyle) {
       stepDrape(cloth,presentationBody(id,tick/HZ,travel,weapon),1/HZ);
       save();
     }
-    return {points:frames[n],style:capeStyle};
+    return {points:frames[n]};
   };
 }
 export function makeVolumeRenderer(parts) {
@@ -34,20 +33,15 @@ export function makeVolumeRenderer(parts) {
   const histories=new Map();
   let image,depth;
   function render(ctx,{id='idle',time=0,x=0,y=0,scale=1,face=0,travel=0,cape=true,shadow=true,
-    centered=false, inspect=false, measure=false, only=null,weapon='none',capeStyle='carmin',camera='jeu'}={}) {
-    const tick=Math.round(Math.max(0,time)*HZ), key=id+'/'+travel+'/'+weapon+'/'+capeStyle;
+    centered=false, inspect=false, measure=false, only=null,weapon='none'}={}) {
+    const tick=Math.round(Math.max(0,time)*HZ), key=id+'/'+travel+'/'+weapon;
     if(!histories.has(key)) {
       if(histories.size>=6)histories.delete(histories.keys().next().value);
-      histories.set(key,history(id,travel,weapon,capeStyle));
+      histories.set(key,history(id,travel,weapon));
     }
     const cloth=histories.get(key)(tick), body=presentationBody(id,tick/HZ,travel,weapon);
     const co=Math.cos(face),si=Math.sin(face), root=body.root;
-    const oblique=camera==='atelier',pitch=oblique?workshopCamera.pitch:0;
-    const cosPitch=Math.cos(pitch),sinPitch=Math.sin(pitch),centerY=workshopCamera.focusHeight*sinPitch;
-    const orient=p=>{
-      const dx=p[0]-root[0],dy=p[1]-root[1],u=dx*co-dy*si,v=dx*si+dy*co;
-      return oblique?[u,v*cosPitch-p[2]*sinPitch+centerY,v*sinPitch+p[2]*cosPitch]:[u,v,p[2]];
-    };
+    const orient=p=>[(p[0]-root[0])*co-(p[1]-root[1])*si,(p[0]-root[0])*si+(p[1]-root[1])*co,p[2]];
     const faces=[];
     function collect(a,b,c,color,part,uv) {
       if(!only||only.includes(part))faces.push({a:orient(a),b:orient(b),c:orient(c),color:rgb(color),part,uv});
@@ -56,11 +50,7 @@ export function makeVolumeRenderer(parts) {
     if(body.prop)accessoryFaces(body,collect);
     if(cape)drapeFaces(cloth,collect);
     const res=Math.min(12,Math.max(2,scale*1.35));
-    const projectShadow=oblique?p=>{
-      const v=p[1]-centerY,z=p[2]*cosPitch-v*sinPitch;
-      const groundY=v*cosPitch+p[2]*sinPitch+z*.63;
-      return [p[0]+z*.14,groundY*cosPitch+centerY,0];
-    }:p=>[p[0]+p[2]*.14,p[1]+p[2]*.63,0];
+    const projectShadow=p=>[p[0]+p[2]*.14,p[1]+p[2]*.63,0];
     let x0=0,y0=0,x1=0,y1=0;
     function bound(p) {
       x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);
@@ -120,10 +110,9 @@ export function makeVolumeRenderer(parts) {
       for(const f of faces)triangle(f,true);
       // Occlusion de contact sous l'avant et l'arrière de chaque semelle, d'après leur hauteur.
       for(const leg of body.legs)for(const along of [-4.2,-1,.5]) {
-        const boot=leg.bootPoint(0,along,-2.65);
-        if(boot[2]>3.0)continue;
-        const p=orient(oblique?[boot[0],boot[1],0]:boot);
-        const radius=3.7,weight=Math.max(0,1-Math.max(0,boot[2])/3);
+        const p=orient(leg.bootPoint(0,along,-2.65));
+        if(p[2]>3.0)continue;
+        const radius=3.7,weight=Math.max(0,1-Math.max(0,p[2])/3);
         const cx=(p[0]-x0)*res,cy=(p[1]-y0)*res,r=radius*res;
         for(let j=Math.max(0,Math.floor(cy-r));j<Math.min(h,cy+r);j++)for(let i=Math.max(0,Math.floor(cx-r));i<Math.min(w,cx+r);i++) {
           const d=1-((i+.5-cx)**2+(j+.5-cy)**2)/(r*r);
@@ -135,7 +124,7 @@ export function makeVolumeRenderer(parts) {
     }
     for(const f of faces)triangle(f);
     ink.putImageData(image,0,0);
-    const mx=centered?0:root[0]*co-root[1]*si,my=centered?0:(root[1]*co+root[0]*si)*cosPitch;
+    const mx=centered?0:root[0]*co-root[1]*si,my=centered?0:root[1]*co+root[0]*si;
     ctx.drawImage(buffer,x+(mx+x0)*scale,y+(my+y0)*scale,w/res*scale,h/res*scale);
     if(measure)return {left:x0,top:y0,right:x0+w/res,bottom:y0+h/res};
     if(inspect) {
