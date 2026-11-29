@@ -14,9 +14,9 @@ function rgb(hex) {
   }
   return tint.get(hex);
 }
-function history(id,travel,weapon,pose) {
+function history(id,travel,weapon,pose,collarSupport) {
   let tick=id==='walk'||id==='run'||weaponClips[id]?.moving?-60:0;
-  const cloth=createDrape(),frames=[];
+  const cloth=createDrape(undefined,collarSupport),frames=[];
   stepDrape(cloth,studyBody(id,tick/HZ,travel,weapon,pose),0);
   const save=()=>{if(tick>=0)frames[tick]=cloth.points.map(p=>p.slice());};
   save();
@@ -34,17 +34,23 @@ export function makeVolumeRenderer(parts) {
   const buffer=document.createElement('canvas'), ink=buffer.getContext('2d');
   const histories=new Map();
   let image,depth;
-  function render(ctx,{id='idle',time=0,x=0,y=0,scale=1,face=0,travel=0,cape=true,shadow=true,
-    centered=false, inspect=false, measure=false, only=null,weapon='none',foldedCollar=false,refined=false,
-    pace=1,charge=1,aim,style='fighter',impact='',impactAt,impactTime,gait}={}) {
+  function render(ctx,options={}) {
+    const {id='idle',time=0,travel=0,weapon='none',foldedCollar=false,collarSupport='six',refined=false,
+      pace=1,charge=1,aim,impact='',impactAt,impactTime,gait}=options;
     const pose={refined,pace,charge,aim,impact,impactAt,impactTime,gait};
     const tick=Math.round(Math.max(0,time)*HZ);
-    const key=JSON.stringify([id,travel,weapon,refined,pace,charge,aim,impact,impactAt,impactTime,gait]);
+    const support=foldedCollar?collarSupport:'previous';
+    const key=JSON.stringify([id,travel,weapon,refined,pace,charge,aim,impact,impactAt,impactTime,gait,support]);
     if(!histories.has(key)) {
       if(histories.size>=6)histories.delete(histories.keys().next().value);
-      histories.set(key,history(id,travel,weapon,pose));
+      histories.set(key,history(id,travel,weapon,pose,support));
     }
     const cloth=histories.get(key)(tick), body=studyBody(id,tick/HZ,travel,weapon,pose);
+    return renderFrame(ctx,body,cloth,options);
+  }
+  // Le lecteur fournit une pose enregistrée, l’essai jouable une simulation vivante.
+  function renderFrame(ctx,body,cloth,{x=0,y=0,scale=1,face=0,cape=true,shadow=true,centered=false,
+    inspect=false,measure=false,only=null,foldedCollar=false,refined=false,style='fighter'}={}) {
     const co=Math.cos(face),si=Math.sin(face), root=body.root;
     const orient=p=>[(p[0]-root[0])*co-(p[1]-root[1])*si,(p[0]-root[0])*si+(p[1]-root[1])*co,p[2]];
     const faces=[];
@@ -139,5 +145,5 @@ export function makeVolumeRenderer(parts) {
         ankles:body.legs.map(l=>l.ankle),hem:cloth.points.slice(-8),shoulders:body.arms.map(a=>a.base)};
     }
   }
-  return {render};
+  return {render,renderFrame};
 }

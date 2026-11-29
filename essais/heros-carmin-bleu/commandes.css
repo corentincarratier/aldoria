@@ -1,0 +1,6 @@
+.outils-carmin{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:8px;color:#f7f2df;background:#212d39ed;font:12px/1.4 system-ui,sans-serif;z-index:2}
+.armes-carmin{display:flex;gap:4px}.armes-carmin button{padding:6px 12px;border:1px solid #acb7be;border-radius:5px;color:#f5f3e8;background:#344554;font:600 14px system-ui;cursor:pointer}
+.armes-carmin button[aria-pressed=true]{background:#f6e4b5;color:#282620;border-color:#f6e4b5}
+#scr-game.map-open .outils-carmin{display:none}
+@media(max-width:940px){.outils-carmin span{display:none}}
+@media(max-width:540px){.outils-carmin{top:53px}}

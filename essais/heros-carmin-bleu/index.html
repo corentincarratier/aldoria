@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../godot-v1/index.png"><title>Aldoria · Plateau bleu du héros carmin</title>
+<style>
+html,body{height:100%;margin:0;background:#637c94;color:#fff;font:16px/1.5 system-ui,sans-serif}
+#canvas{position:fixed;inset:0;width:100%;height:100%;opacity:0}
+#chargement{position:fixed;inset:0;display:grid;place-content:center;text-align:center}
+#chargement[hidden]{display:none}h1{font-size:1.5rem;margin:0}p{margin:.5rem 0}a{color:#fff}
+</style></head>
+<body><canvas id="canvas" width="96" height="96" tabindex="-1" aria-label="Jeu Aldoria"></canvas>
+<div role="status" id="chargement"><h1>Le plateau bleu</h1><p id="etat">Chargement du héros et du monde d’Aldoria…</p><a href="../heros-carmin/">Retour à l’atelier</a></div>
+<script src="../godot-v1/index.js"></script><script type="module">
+import {createCarminHero} from './personnage.js';
+const panel=document.getElementById('chargement'), status=document.getElementById('etat');
+window.erreurCarmin=message=>{panel.hidden=false;status.textContent=message;};
+try{
+  const missing=Engine.getMissingFeatures({threads:false});
+  if(missing.length)throw new Error('Fonctions manquantes dans ce navigateur : '+missing.join(', '));
+  const base='../godot-v1/index',canvas=document.getElementById('canvas');
+  const engine=new Engine({executable:base,canvas,canvasResizePolicy:0,persistentPaths:[],focusCanvas:true});
+  const [hero]=await Promise.all([createCarminHero(),engine.init(base),
+    engine.preloadFile(base+'.pck','/aldoria-v1.pck'),engine.preloadFile('bleu.pck','bleu.pck')]);
+  window.herosCarmin=hero;
+  await engine.start({args:['--main-pack','bleu.pck']});
+  if(document.getElementById('aldoria-interface'))panel.hidden=true;
+  else new MutationObserver((_,watch)=>{if(document.getElementById('aldoria-interface')){panel.hidden=true;watch.disconnect();}}).observe(document.body,{childList:true});
+}catch(error){window.erreurCarmin('Chargement interrompu. '+error.message);}
+</script></body></html>

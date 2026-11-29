@@ -1,5 +1,11 @@
 # Vérification de l’atelier
 
+## Six attaches et essai sur le plateau bleu
+
+Sur le trajet course, demi-tour et freinage, les six points cousus suivent exactement la nuque à 120 Hz. Entre les attaches, le bord s’écarte de 0,78 unité au maximum de l’ancienne couture. L’écart maximal entre les trajectoires des deux ourlets est de 0,28 unité, pour une excursion de 38 unités. Au freinage, l’ourlet est encore à 27 unités de son repos, puis revient à moins d’une unité. [Contrôle des attaches](verifier-attaches.mjs) · [Film comparatif](apercus/six-attaches.mp4)
+
+Le test navigateur démarre une partie neuve dans Godot, change d’arme, fait courir et rouler le héros, compte la frappe puis suit la flèche de la main au projectile. Après rechargement, il compare la position et l’équipement, va au hameau puis revient par le passage sur le plateau bleu. [Parcours jouable](../heros-carmin-bleu/verifier.cjs)
+
 ## Pli de nuque et études du héros
 
 Le contrôle du pli utilise le costume court précédent. Sur 180 combinaisons de pose, angle, échelle et ombre, tous les pixels extérieurs au col et à son bord anticrénelé restent identiques. Le contour extérieur reste identique lui aussi. À taille de jeu, le revers modifie 51 à 53 pixels au repos et 75 à 94 en course dans les vues mesurées. [Planche au repos et en course](apercus/pli-ivoire.webp)

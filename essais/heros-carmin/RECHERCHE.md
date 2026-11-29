@@ -105,3 +105,7 @@ Epic règle la distance de mouvement autorisée sur les différentes zones du ti
 ## Lire les nouveaux gestes depuis le jeu
 
 Sur *Dead Cells*, Thomas Vasseur juge le rythme sur quelques poses-clés avant d’ajouter des images autour d’elles. Pour la roulade d’Aldoria, on compare donc les deux poussées et les retours sur les bottes avec la même horloge. Pour les lanceurs, la planche réunit trois moments de chaque geste sous la caméra du jeu. L’amplitude des bras et l’inclinaison du torse doivent y distinguer la poussée de Vague de la fermeture de Prison de glace. [Témoignage de Thomas Vasseur](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
+
+### Six attaches sur le pli de nuque
+
+Dans son journal de développement, Slow Rush Games fixe quelques points au porteur, contraint les distances entre voisins, puis règle l’amortissement en observant l’ourlet. Sur le plateau bleu, les extrémités du col et quatre points intermédiaires suivent la nuque. Les intervalles entre eux peuvent fléchir. Le même trajet sert à comparer la montée du tissu, son retard au demi-tour et sa retombée. [Slow Rush Games, *Simulating Cloth Capes*](https://www.slowrush.dev/news/simulating-cloth-capes/)

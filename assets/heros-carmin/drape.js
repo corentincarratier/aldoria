@@ -11,11 +11,13 @@ const WIDTH = SELVAGE.length;
 const YOKE_WIDTH=19, YOKE_RADIUS=[0,.28,.63,1];
 const BACK=YOKE_WIDTH*YOKE_RADIUS.length;
 export const collarAnchorIndices=Object.freeze(Array.from({length:10},(_,i)=>i*2));
+export const foldedAnchorIndices=Object.freeze([0,4,7,11,14,18]);
 // Deux plis de l'empiècement, à mi-chemin entre la couture et la lisière.
 export const collarFoldIndices=Object.freeze([YOKE_WIDTH*2+4,YOKE_WIDTH*2+14]);
 const rim=c=>BACK-YOKE_WIDTH+c;
 // Les intercalaires restent sur l'arête entre deux points de couture.
-const pinned=i=>i<YOKE_WIDTH;
+const sewnRim=Array(YOKE_WIDTH).fill(true);
+const foldedRim=sewnRim.map((_,i)=>foldedAnchorIndices.includes(i));
 const carminCut=Object.freeze({...carminNape,neckRadius:carminNape.neckWidth/(2*neckArc(carminNape.neckArcDegrees)[0]),upperWidth:15.8,hemWidth:17.5,length:23.5,backDepth:5.3,
   contacts:carminCapeContacts});
 const TAU = Math.PI * 2;
@@ -142,7 +144,7 @@ function restSeams(cut) {
   return edges.map(([a,b,stretch])=>[a,b,distance(points[a],points[b])*stretch]);
 }
 const carminSeams=restSeams(carminCut);
-export function createDrape(options) {
+export function createDrape(options,collarSupport='previous') {
   const cut=options?{...carminCut,...options}:carminCut;
   if(options) {
     for(const key of ['neckWidth','neckDepth','upperWidth','hemWidth','length','backDepth']) {
@@ -153,7 +155,8 @@ export function createDrape(options) {
     if(typeof cut.contacts!=='function')throw new TypeError('Le porteur doit fournir ses surfaces de contact.');
     cut.neckRadius=cut.neckWidth/(2*neckArc(cut.neckArcDegrees)[0]);
   }
-  return {cut,neckEdges:neckEdges(cut),seams:options?restSeams(cut):carminSeams,points:[],previous:[],
+  return {cut,neckEdges:neckEdges(cut),pinned:collarSupport==='six'?foldedRim:sewnRim,
+    seams:options?restSeams(cut):carminSeams,points:[],previous:[],
     shoulder:null,right:null,root:null,history:[],clock:0,quiet:0};
 }
 
@@ -290,7 +293,7 @@ function airAt(state,delay,right,behind) {
 export function stepDrape(state,body,dt) {
   const center=body.point(0,0,0),right=delta(body.point(1,0,0),center);
   const behind=delta(body.point(0,1,0),center),up=delta(body.point(0,0,1),center);
-  const {cut,seams}=state,relief=cut.contacts(body);
+  const {cut,seams,pinned}=state,relief=cut.contacts(body);
   const reset=!state.shoulder||distance(center,state.shoulder)>55;
   state.clock=reset?0:state.clock+dt;
   const carried=reset?[0,0,0]:delta(body.root??center,state.root);
@@ -306,7 +309,7 @@ export function stepDrape(state,body,dt) {
     const air=airAt(state,.023+.205*ROW[r],right,behind);
     for(let c=0;c<WIDTH;c++)goals.push(body.point(...patron(cut,body,r,c,air)));
   }
-  goals.forEach((p,i)=>{if(!pinned(i))clearBody(p,i,state,relief,center,right,behind,up);});
+  goals.forEach((p,i)=>{if(!pinned[i])clearBody(p,i,state,relief,center,right,behind,up);});
   const anchors=goals.slice(0,YOKE_WIDTH),last=state.anchors??anchors,older=state.previousAnchors??last;
   state.anchors=anchors;state.previousAnchors=reset?anchors:last;
   if(reset) {
@@ -319,7 +322,7 @@ export function stepDrape(state,body,dt) {
   const settle=smooth(clamp((state.quiet-.12)/.37,0,1));
   const carriedFraction=.93-.30*(body.run??0);
   for(let i=0;i<now.length;i++) {
-    if(pinned(i)) {now[i]=goals[i];previous[i]=[...goals[i]];continue;}
+    if(pinned[i]) {now[i]=goals[i];previous[i]=[...goals[i]];continue;}
     if(dt<=0)continue;
     const yoke=i<BACK, row=yoke?Math.floor(i/YOKE_WIDTH):Math.floor((i-BACK)/WIDTH);
     const u=yoke?YOKE_RADIUS[row]:ROW[row];
@@ -362,13 +365,13 @@ export function stepDrape(state,body,dt) {
     for(const [a,b,len] of seams) {
       const p=now[a],q=now[b],d=distance(p,q);
       if(d<=len)continue;
-      const stretch=(d-len)/d, pa=pinned(a)?0:pinned(b)?1:.5,pb=pinned(b)?0:1-pa;
+      const stretch=(d-len)/d, pa=pinned[a]?0:pinned[b]?1:.5,pb=pinned[b]?0:1-pa;
       for(let k=0;k<3;k++) {
         const v=(q[k]-p[k])*stretch;p[k]+=v*pa;q[k]-=v*pb;
       }
     }
     for(let i=0;i<now.length;i++) {
-      if(pinned(i))continue;
+      if(pinned[i])continue;
       if(i>=BACK) {
         const j=i-BACK,col=j%WIDTH,u=ROW[Math.floor(j/WIDTH)];
         separate(now[i],behind,origin+relief.backClearance(SELVAGE[col],u));
