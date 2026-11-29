@@ -1,0 +1,131 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://duel_forge.gd" id="garde"]
+
+[sub_resource type="StandardMaterial3D" id="Armure"]
+albedo_color = Color(0.29, 0.46, 0.65, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Lance"]
+albedo_color = Color(0.88, 0.74, 0.51, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Alerte"]
+shading_mode = 0
+albedo_color = Color(0.91, 0.47, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tir"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.46, 1)
+
+[sub_resource type="CapsuleShape3D" id="Corps"]
+radius = 0.46
+height = 1.82
+
+[sub_resource type="BoxMesh" id="Buste"]
+material = SubResource("Armure")
+size = Vector3(0.67, 1.12, 0.5)
+
+[sub_resource type="BoxMesh" id="Casque"]
+material = SubResource("Armure")
+size = Vector3(0.43, 0.36, 0.4)
+
+[sub_resource type="BoxMesh" id="Arme"]
+material = SubResource("Lance")
+size = Vector3(0.085, 0.085, 1.28)
+
+[sub_resource type="BoxMesh" id="Bande"]
+material = SubResource("Alerte")
+size = Vector3(0.92, 0.012, 1)
+
+[sub_resource type="CylinderMesh" id="Caps"]
+material = SubResource("Alerte")
+top_radius = 0.46
+bottom_radius = 0.46
+height = 0.012
+radial_segments = 24
+
+[sub_resource type="BoxMesh" id="Trace"]
+material = SubResource("Tir")
+size = Vector3(0.045, 0.045, 1)
+
+[sub_resource type="StyleBoxFlat" id="Fond"]
+bg_color = Color(0.05, 0.07, 0.08, 0.91)
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[node name="DuelForge" type="Node3D"]
+script = ExtResource("garde")
+
+[node name="DepartHeros" type="Marker3D" parent="."]
+position = Vector3(8.8, 0, 3.25)
+
+[node name="DepartGarde" type="Marker3D" parent="."]
+position = Vector3(13.65, 0, 3.25)
+
+[node name="FinCharge" type="Marker3D" parent="."]
+position = Vector3(7.05, 0, 3.25)
+
+[node name="Garde" type="CharacterBody3D" parent="."]
+visible = false
+motion_mode = 1
+collision_layer = 0
+collision_mask = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Garde"]
+position = Vector3(0, 0.91, 0)
+shape = SubResource("Corps")
+
+[node name="Silhouette" type="Node3D" parent="Garde"]
+
+[node name="Buste" type="MeshInstance3D" parent="Garde/Silhouette"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("Buste")
+
+[node name="Casque" type="MeshInstance3D" parent="Garde/Silhouette"]
+position = Vector3(0, 1.48, 0)
+mesh = SubResource("Casque")
+
+[node name="Lance" type="MeshInstance3D" parent="Garde/Silhouette"]
+position = Vector3(0.32, 1, -0.54)
+mesh = SubResource("Arme")
+
+[node name="Trajectoire" type="Node3D" parent="."]
+visible = false
+
+[node name="Bande" type="MeshInstance3D" parent="Trajectoire"]
+mesh = SubResource("Bande")
+
+[node name="Depart" type="MeshInstance3D" parent="Trajectoire"]
+mesh = SubResource("Caps")
+
+[node name="Arrivee" type="MeshInstance3D" parent="Trajectoire"]
+mesh = SubResource("Caps")
+
+[node name="Trace" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("Trace")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Panneau" type="PanelContainer" parent="Interface"]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -338.0
+offset_top = 16.0
+offset_right = -16.0
+theme_override_styles/panel = SubResource("Fond")
+mouse_filter = 2
+
+[node name="Lignes" type="VBoxContainer" parent="Interface/Panneau"]
+mouse_filter = 2
+
+[node name="Etat" type="Label" parent="Interface/Panneau/Lignes"]
+
+[node name="Resultat" type="Label" parent="Interface/Panneau/Lignes"]
+
+[node name="Touches" type="Label" parent="Interface/Panneau/Lignes"]
+text = "Clic gauche · Tir\nDirection + Espace · Esquive"

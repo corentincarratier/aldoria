@@ -1,0 +1,1323 @@
+[gd_scene load_steps=142 format=3]
+
+[ext_resource type="Script" path="res://hameau.gd" id="hameau"]
+[ext_resource type="PackedScene" path="res://duel_forge.tscn" id="duel"]
+
+[sub_resource type="StandardMaterial3D" id="Herbe"]
+albedo_color = Color(0.22, 0.31, 0.25, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Routes"]
+albedo_color = Color(0.44, 0.38, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Plage"]
+albedo_color = Color(0.58, 0.48, 0.32, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mer"]
+albedo_color = Color(0.17, 0.34, 0.43, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Maisons"]
+albedo_color = Color(0.57, 0.61, 0.62, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Forge"]
+albedo_color = Color(0.65, 0.35, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Fontaine"]
+albedo_color = Color(0.23, 0.57, 0.64, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Rochers"]
+albedo_color = Color(0.37, 0.4, 0.39, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Heros"]
+albedo_color = Color(0.73, 0.25, 0.29, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Grille"]
+albedo_color = Color(0.3, 0.39, 0.32, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Reperes"]
+albedo_color = Color(0.84, 0.72, 0.47, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Ombre"]
+albedo_color = Color(0.12, 0.17, 0.14, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="M12"]
+material = SubResource("Herbe")
+size = Vector3(32, 0.2, 32)
+
+[sub_resource type="BoxMesh" id="M13"]
+material = SubResource("Plage")
+size = Vector3(32, 0.04, 5.68)
+
+[sub_resource type="BoxMesh" id="M14"]
+material = SubResource("Mer")
+size = Vector3(32, 0.035, 2.04)
+
+[sub_resource type="BoxMesh" id="M15"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M16"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M17"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M18"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M19"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M20"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M21"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M22"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M23"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M24"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M25"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M26"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M27"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M28"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M29"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M30"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M31"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M32"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M33"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M34"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M35"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M36"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M37"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M38"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M39"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M40"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M41"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M42"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M43"]
+material = SubResource("Grille")
+size = Vector3(0.018, 0.01, 28.36)
+
+[sub_resource type="BoxMesh" id="M44"]
+material = SubResource("Grille")
+size = Vector3(32, 0.01, 0.018)
+
+[sub_resource type="BoxMesh" id="M45"]
+material = SubResource("Routes")
+size = Vector3(6, 0.018, 8.73)
+
+[sub_resource type="BoxMesh" id="M46"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.9014)
+
+[sub_resource type="BoxMesh" id="M47"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.63518)
+
+[sub_resource type="BoxMesh" id="M48"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.2538)
+
+[sub_resource type="BoxMesh" id="M49"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.47159)
+
+[sub_resource type="BoxMesh" id="M50"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.92019)
+
+[sub_resource type="BoxMesh" id="M51"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 4.0578)
+
+[sub_resource type="BoxMesh" id="M52"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.15662)
+
+[sub_resource type="BoxMesh" id="M53"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.88388)
+
+[sub_resource type="BoxMesh" id="M54"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.91944)
+
+[sub_resource type="BoxMesh" id="M55"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.28816)
+
+[sub_resource type="BoxMesh" id="M56"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.20274)
+
+[sub_resource type="BoxMesh" id="M57"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.21509)
+
+[sub_resource type="BoxMesh" id="M58"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.91692)
+
+[sub_resource type="BoxMesh" id="M59"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.82588)
+
+[sub_resource type="BoxMesh" id="M60"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.23306)
+
+[sub_resource type="BoxMesh" id="M61"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.70738)
+
+[sub_resource type="BoxMesh" id="M62"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 3.51787)
+
+[sub_resource type="BoxMesh" id="M63"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.73757)
+
+[sub_resource type="BoxMesh" id="M64"]
+material = SubResource("Routes")
+size = Vector3(1.42, 0.022, 2.33655)
+
+[sub_resource type="BoxMesh" id="M65"]
+material = SubResource("Routes")
+size = Vector3(0.62, 0.022, 2.37931)
+
+[sub_resource type="BoxMesh" id="M66"]
+material = SubResource("Routes")
+size = Vector3(0.62, 0.022, 1.67615)
+
+[sub_resource type="BoxMesh" id="M67"]
+material = SubResource("Routes")
+size = Vector3(0.62, 0.022, 1.99794)
+
+[sub_resource type="BoxMesh" id="M70"]
+material = SubResource("Routes")
+size = Vector3(0.62, 0.022, 1.90359)
+
+[sub_resource type="BoxMesh" id="M71"]
+material = SubResource("Routes")
+size = Vector3(0.62, 0.022, 2.24123)
+
+[sub_resource type="BoxMesh" id="M72"]
+material = SubResource("Routes")
+size = Vector3(0.62, 0.022, 2.51971)
+
+[sub_resource type="BoxShape3D" id="C73"]
+size = Vector3(2, 0.96, 2)
+
+[sub_resource type="BoxMesh" id="M74"]
+material = SubResource("Fontaine")
+size = Vector3(2, 0.96, 2)
+
+[sub_resource type="BoxShape3D" id="C75"]
+size = Vector3(6, 2.7, 4.1)
+
+[sub_resource type="BoxMesh" id="M76"]
+material = SubResource("Maisons")
+size = Vector3(6, 2.7, 4.1)
+
+[sub_resource type="BoxShape3D" id="C77"]
+size = Vector3(4.5, 2.55, 3.9)
+
+[sub_resource type="BoxMesh" id="M78"]
+material = SubResource("Maisons")
+size = Vector3(4.5, 2.55, 3.9)
+
+[sub_resource type="BoxShape3D" id="C79"]
+size = Vector3(3.2, 6.2, 3.2)
+
+[sub_resource type="BoxMesh" id="M80"]
+material = SubResource("Maisons")
+size = Vector3(3.2, 6.2, 3.2)
+
+[sub_resource type="BoxShape3D" id="C81"]
+size = Vector3(4.3, 2.7, 4)
+
+[sub_resource type="BoxMesh" id="M82"]
+material = SubResource("Maisons")
+size = Vector3(4.3, 2.7, 4)
+
+[sub_resource type="BoxShape3D" id="C83"]
+size = Vector3(6.2, 3.2, 5)
+
+[sub_resource type="BoxMesh" id="M84"]
+material = SubResource("Maisons")
+size = Vector3(6.2, 3.2, 5)
+
+[sub_resource type="BoxShape3D" id="C85"]
+size = Vector3(2.32, 2.336, 2.2)
+
+[sub_resource type="BoxMesh" id="M86"]
+material = SubResource("Maisons")
+size = Vector3(2.32, 2.336, 2.2)
+
+[sub_resource type="BoxShape3D" id="ChaumiereAgrandie"]
+size = Vector3(4.5, 2.55, 4)
+
+[sub_resource type="BoxMesh" id="MursChaumiere"]
+material = SubResource("Maisons")
+size = Vector3(4.5, 2.55, 4)
+
+[sub_resource type="StandardMaterial3D" id="ChaumePrototype"]
+albedo_color = Color(0.45, 0.35, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PrismMesh" id="ToitChaumiere"]
+material = SubResource("ChaumePrototype")
+size = Vector3(4.7, 1.25, 4.2)
+
+[sub_resource type="StandardMaterial3D" id="BoisPorte"]
+albedo_color = Color(0.21, 0.13, 0.08, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="PorteChaumiere"]
+material = SubResource("BoisPorte")
+size = Vector3(0.95, 2, 0.05)
+
+[sub_resource type="BoxShape3D" id="C87"]
+size = Vector3(4.5, 2.55, 4)
+
+[sub_resource type="BoxMesh" id="M88"]
+material = SubResource("Maisons")
+size = Vector3(4.5, 2.55, 4)
+
+[sub_resource type="BoxShape3D" id="C89"]
+size = Vector3(4.2, 2.6, 3.8)
+
+[sub_resource type="BoxMesh" id="M90"]
+material = SubResource("Maisons")
+size = Vector3(4.2, 2.6, 3.8)
+
+[sub_resource type="BoxShape3D" id="C91"]
+size = Vector3(5.8, 2.7, 4.1)
+
+[sub_resource type="BoxMesh" id="M92"]
+material = SubResource("Maisons")
+size = Vector3(5.8, 2.7, 4.1)
+
+[sub_resource type="BoxShape3D" id="C93"]
+size = Vector3(5.5, 2.7, 4.1)
+
+[sub_resource type="BoxMesh" id="M94"]
+material = SubResource("Forge")
+size = Vector3(5.5, 2.7, 4.1)
+
+[sub_resource type="StandardMaterial3D" id="ArdoiseProvisoire"]
+albedo_color = Color(0.26, 0.35, 0.39, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="TuileProvisoire"]
+albedo_color = Color(0.48, 0.28, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="PorteForge"]
+material = SubResource("BoisPorte")
+size = Vector3(1.55, 2.25, 0.05)
+
+[sub_resource type="BoxMesh" id="ChemineeForge"]
+material = SubResource("Rochers")
+size = Vector3(0.64, 1.87, 0.7)
+
+[sub_resource type="PrismMesh" id="Toit75"]
+material = SubResource("ArdoiseProvisoire")
+size = Vector3(4.3, 1.45, 6.2)
+
+[sub_resource type="PrismMesh" id="Toit77"]
+material = SubResource("ChaumePrototype")
+size = Vector3(4.7, 1.25, 4.1)
+
+[sub_resource type="BoxMesh" id="Toit79"]
+material = SubResource("Maisons")
+size = Vector3(3.45, 0.3, 3.45)
+
+[sub_resource type="PrismMesh" id="Toit81"]
+material = SubResource("TuileProvisoire")
+size = Vector3(4.5, 1.35, 4.2)
+
+[sub_resource type="PrismMesh" id="Toit83"]
+material = SubResource("ArdoiseProvisoire")
+size = Vector3(5.2, 1.5, 6.4)
+
+[sub_resource type="PrismMesh" id="Toit89"]
+material = SubResource("TuileProvisoire")
+size = Vector3(4.4, 1.3, 4)
+
+[sub_resource type="PrismMesh" id="Toit91"]
+material = SubResource("ArdoiseProvisoire")
+size = Vector3(4.3, 1.35, 6)
+
+[sub_resource type="PrismMesh" id="Toit93"]
+material = SubResource("TuileProvisoire")
+size = Vector3(4.3, 1.35, 5.7)
+
+[sub_resource type="BoxShape3D" id="C95"]
+size = Vector3(1.5, 0.85, 1.4)
+
+[sub_resource type="BoxMesh" id="M96"]
+material = SubResource("Rochers")
+size = Vector3(1.5, 0.85, 1.4)
+
+[sub_resource type="BoxShape3D" id="C97"]
+size = Vector3(1.4, 0.9, 1.2)
+
+[sub_resource type="BoxMesh" id="M98"]
+material = SubResource("Rochers")
+size = Vector3(1.4, 0.9, 1.2)
+
+[sub_resource type="BoxShape3D" id="C99"]
+size = Vector3(1.44, 1.025, 1.14)
+
+[sub_resource type="BoxMesh" id="M100"]
+material = SubResource("Rochers")
+size = Vector3(1.44, 1.025, 1.14)
+
+[sub_resource type="BoxShape3D" id="C101"]
+size = Vector3(34, 2, 0.1)
+
+[sub_resource type="BoxShape3D" id="C102"]
+size = Vector3(32.1, 2, 0.1)
+
+[sub_resource type="BoxShape3D" id="C103"]
+size = Vector3(0.1, 2, 32.1)
+
+[sub_resource type="BoxShape3D" id="C104"]
+size = Vector3(0.1, 2, 32.1)
+
+[sub_resource type="BoxMesh" id="M105"]
+material = SubResource("Reperes")
+size = Vector3(0.8, 0.11, 0.8)
+
+[sub_resource type="BoxMesh" id="M106"]
+material = SubResource("Reperes")
+size = Vector3(0.8, 0.11, 0.8)
+
+[sub_resource type="BoxMesh" id="M107"]
+material = SubResource("Reperes")
+size = Vector3(0.8, 0.11, 0.8)
+
+[sub_resource type="CapsuleShape3D" id="Corps"]
+radius = 0.32
+height = 1.72
+
+[sub_resource type="BoxMesh" id="M109"]
+material = SubResource("Heros")
+size = Vector3(0.52, 1.1, 0.36)
+
+[sub_resource type="BoxMesh" id="M110"]
+material = SubResource("Heros")
+size = Vector3(0.32, 0.36, 0.29)
+
+[sub_resource type="BoxMesh" id="M111"]
+material = SubResource("Reperes")
+size = Vector3(0.19, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="M112"]
+material = SubResource("Ombre")
+size = Vector3(0.73, 0.025, 0.67)
+
+[sub_resource type="StandardMaterial3D" id="Feuillage"]
+albedo_color = Color(0.4, 0.54, 0.29, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Tronc"]
+material = SubResource("BoisPorte")
+size = Vector3(0.45, 2.6, 0.45)
+
+[sub_resource type="BoxShape3D" id="CollisionTronc"]
+size = Vector3(0.45, 2.6, 0.45)
+
+[sub_resource type="BoxMesh" id="Cime"]
+material = SubResource("Feuillage")
+size = Vector3(1.85, 1.12, 1.7)
+
+[sub_resource type="BoxMesh" id="AuventForge"]
+material = SubResource("BoisPorte")
+size = Vector3(2.85, 0.16, 0.88)
+
+[sub_resource type="StandardMaterial3D" id="TablierBrom"]
+albedo_color = Color(0.72, 0.5, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="BusteBrom"]
+material = SubResource("TablierBrom")
+size = Vector3(0.65, 1.22, 0.42)
+
+[sub_resource type="BoxMesh" id="TeteBrom"]
+material = SubResource("Reperes")
+size = Vector3(0.39, 0.36, 0.33)
+
+[sub_resource type="Environment" id="Ciel"]
+background_mode = 1
+background_color = Color(0.075, 0.10, 0.12, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.87, 0.90, 0.94, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="StyleBoxFlat" id="FondUI"]
+bg_color = Color(0.05, 0.07, 0.08, 0.91)
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[node name="Hameau" type="Node3D"]
+script = ExtResource("hameau")
+
+[node name="Terrain" type="Node3D" parent="."]
+
+
+[node name="Sol" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.11, 0)
+mesh = SubResource("M12")
+
+[node name="Plage" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.075, 13.16)
+mesh = SubResource("M13")
+
+[node name="Mer" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.045, 14.98)
+mesh = SubResource("M14")
+
+[node name="QuadrillageX2" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-14, -0.006, -1.81)
+mesh = SubResource("M15")
+
+[node name="QuadrillageZ2" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -14)
+mesh = SubResource("M16")
+
+[node name="QuadrillageX4" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-12, -0.006, -1.81)
+mesh = SubResource("M17")
+
+[node name="QuadrillageZ4" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -12)
+mesh = SubResource("M18")
+
+[node name="QuadrillageX6" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-10, -0.006, -1.81)
+mesh = SubResource("M19")
+
+[node name="QuadrillageZ6" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -10)
+mesh = SubResource("M20")
+
+[node name="QuadrillageX8" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-8, -0.006, -1.81)
+mesh = SubResource("M21")
+
+[node name="QuadrillageZ8" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -8)
+mesh = SubResource("M22")
+
+[node name="QuadrillageX10" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-6, -0.006, -1.81)
+mesh = SubResource("M23")
+
+[node name="QuadrillageZ10" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -6)
+mesh = SubResource("M24")
+
+[node name="QuadrillageX12" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-4, -0.006, -1.81)
+mesh = SubResource("M25")
+
+[node name="QuadrillageZ12" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -4)
+mesh = SubResource("M26")
+
+[node name="QuadrillageX14" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(-2, -0.006, -1.81)
+mesh = SubResource("M27")
+
+[node name="QuadrillageZ14" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -2)
+mesh = SubResource("M28")
+
+[node name="QuadrillageX16" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, -1.81)
+mesh = SubResource("M29")
+
+[node name="QuadrillageZ16" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 0)
+mesh = SubResource("M30")
+
+[node name="QuadrillageX18" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(2, -0.006, -1.81)
+mesh = SubResource("M31")
+
+[node name="QuadrillageZ18" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 2)
+mesh = SubResource("M32")
+
+[node name="QuadrillageX20" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(4, -0.006, -1.81)
+mesh = SubResource("M33")
+
+[node name="QuadrillageZ20" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 4)
+mesh = SubResource("M34")
+
+[node name="QuadrillageX22" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(6, -0.006, -1.81)
+mesh = SubResource("M35")
+
+[node name="QuadrillageZ22" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 6)
+mesh = SubResource("M36")
+
+[node name="QuadrillageX24" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(8, -0.006, -1.81)
+mesh = SubResource("M37")
+
+[node name="QuadrillageZ24" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 8)
+mesh = SubResource("M38")
+
+[node name="QuadrillageX26" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(10, -0.006, -1.81)
+mesh = SubResource("M39")
+
+[node name="QuadrillageZ26" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 10)
+mesh = SubResource("M40")
+
+[node name="QuadrillageX28" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(12, -0.006, -1.81)
+mesh = SubResource("M41")
+
+[node name="QuadrillageZ28" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 12)
+mesh = SubResource("M42")
+
+[node name="QuadrillageX30" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(14, -0.006, -1.81)
+mesh = SubResource("M43")
+
+[node name="QuadrillageZ30" type="MeshInstance3D" parent="Terrain"]
+position = Vector3(0, -0.006, 14)
+mesh = SubResource("M44")
+
+[node name="Chemins" type="Node3D" parent="."]
+
+
+[node name="Place" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(0, 0.013, 2.32727)
+mesh = SubResource("M45")
+
+[node name="Troncon0_0" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-0.4, 0.017, 0.58182)
+rotation = Vector3(0, -2.91632, 0)
+mesh = SubResource("M46")
+
+[node name="Troncon0_1" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-0.94, 0.017, -2.31273)
+rotation = Vector3(0, -3.02035, 0)
+mesh = SubResource("M47")
+
+[node name="Troncon0_2" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-0.89, 0.017, -4.91636)
+rotation = Vector3(0, 3.0117, 0)
+mesh = SubResource("M48")
+
+[node name="Troncon0_3" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-0.13, 0.017, -7.84)
+rotation = Vector3(0, 2.77148, 0)
+mesh = SubResource("M49")
+
+[node name="Troncon0_4" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(0.56, 0.017, -10.60364)
+rotation = Vector3(0, 3.04916, 0)
+mesh = SubResource("M50")
+
+[node name="Troncon0_5" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(0.37435, 0.017, -13.74192)
+rotation = Vector3(0, -2.97731, 0)
+mesh = SubResource("M51")
+
+[node name="Troncon1_0" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-1.28, 0.017, 2.93818)
+rotation = Vector3(0, -1.1255, 0)
+mesh = SubResource("M52")
+
+[node name="Troncon1_1" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-3.83, 0.017, 3.72364)
+rotation = Vector3(0, -1.43421, 0)
+mesh = SubResource("M53")
+
+[node name="Troncon1_2" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-6.37, 0.017, 3.62182)
+rotation = Vector3(0, -1.78507, 0)
+mesh = SubResource("M54")
+
+[node name="Troncon1_3" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-8.89, 0.017, 2.54545)
+rotation = Vector3(0, -2.14011, 0)
+mesh = SubResource("M55")
+
+[node name="Troncon1_4" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-11.56, 0.017, 1.49818)
+rotation = Vector3(0, -1.7432, 0)
+mesh = SubResource("M56")
+
+[node name="Troncon1_5" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-14.29869, 0.017, 1.84793)
+rotation = Vector3(0, -1.14567, 0)
+mesh = SubResource("M57")
+
+[node name="Troncon2_0" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(1.28, 0.017, 2.10909)
+rotation = Vector3(0, 1.73963, 0)
+mesh = SubResource("M58")
+
+[node name="Troncon2_1" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(3.61, 0.017, 1.20727)
+rotation = Vector3(0, 2.14793, 0)
+mesh = SubResource("M59")
+
+[node name="Troncon2_2" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(5.58, 0.017, 0.26182)
+rotation = Vector3(0, 1.84805, 0)
+mesh = SubResource("M60")
+
+[node name="Troncon2_3" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(7.65, 0.017, 0.32)
+rotation = Vector3(0, 1.2994, 0)
+mesh = SubResource("M61")
+
+[node name="Troncon2_4" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(10.1, 0.017, 1.57091)
+rotation = Vector3(0, 0.94936, 0)
+mesh = SubResource("M62")
+
+[node name="Troncon2_5" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(12.6, 0.017, 2.64727)
+rotation = Vector3(0, 1.45017, 0)
+mesh = SubResource("M63")
+
+[node name="Troncon2_6" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(14.71039, 0.017, 2.35935)
+rotation = Vector3(0, 2.01509, 0)
+mesh = SubResource("M64")
+
+[node name="Troncon3_0" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(9.24, 0.017, 1.57091)
+rotation = Vector3(0, 0.44153, 0)
+mesh = SubResource("M65")
+
+[node name="Troncon3_1" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(9.79, 0.017, 3.17091)
+rotation = Vector3(0, 0.16294, 0)
+mesh = SubResource("M66")
+
+[node name="Troncon3_2" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(10.525, 0.017, 4.5)
+rotation = Vector3(0, 0.75817, 0)
+mesh = SubResource("M67")
+
+[node name="Troncon4_0" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-5.2, 0.017, 3.11273)
+rotation = Vector3(0, -3.01496, 0)
+mesh = SubResource("M70")
+
+[node name="Troncon4_1" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-5.13, 0.017, 1.38182)
+rotation = Vector3(0, 2.96369, 0)
+mesh = SubResource("M71")
+
+[node name="Troncon4_2" type="MeshInstance3D" parent="Chemins"]
+position = Vector3(-4.82, 0.017, -0.65455)
+rotation = Vector3(0, 3.01396, 0)
+mesh = SubResource("M72")
+
+[node name="Volumes" type="Node3D" parent="."]
+
+
+[node name="Fontaine" type="StaticBody3D" parent="Volumes"]
+position = Vector3(0, 0.48, 2.32727)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Fontaine"]
+shape = SubResource("C73")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Fontaine"]
+mesh = SubResource("M74")
+
+[node name="Repère" type="Label3D" parent="Volumes/Fontaine"]
+position = Vector3(0, 1.03, 0)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Fontaine"
+
+[node name="Tronc de l’Arbre aux Étoiles" type="MeshInstance3D" parent="Volumes/Fontaine"]
+position = Vector3(-1.85, 0.82, -1.15)
+mesh = SubResource("Tronc")
+
+[node name="CollisionTronc" type="CollisionShape3D" parent="Volumes/Fontaine"]
+position = Vector3(-1.85, 0.82, -1.15)
+shape = SubResource("CollisionTronc")
+
+[node name="Cime de l’Arbre aux Étoiles" type="MeshInstance3D" parent="Volumes/Fontaine"]
+position = Vector3(-1.85, 2.38, -1.15)
+mesh = SubResource("Cime")
+
+[node name="Longère nord" type="StaticBody3D" parent="Volumes"]
+position = Vector3(-4.9, 1.35, -3.78182)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Longère nord"]
+shape = SubResource("C75")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Longère nord"]
+mesh = SubResource("M76")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Longère nord"]
+position = Vector3(0, 2.075, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit75")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Longère nord"]
+position = Vector3(0, -0.35, 2.076)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Maison nord-ouest" type="StaticBody3D" parent="Volumes"]
+position = Vector3(-9.8, 1.275, -9.1)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Maison nord-ouest"]
+shape = SubResource("C77")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Maison nord-ouest"]
+mesh = SubResource("M78")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Maison nord-ouest"]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("Toit77")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Maison nord-ouest"]
+position = Vector3(0, -0.275, 1.976)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Tour" type="StaticBody3D" parent="Volumes"]
+position = Vector3(-3.8, 3.1, -10.47273)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Tour"]
+shape = SubResource("C79")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Tour"]
+mesh = SubResource("M80")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Tour"]
+position = Vector3(0, 3.1, 0)
+mesh = SubResource("Toit79")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Tour"]
+position = Vector3(0, -2.1, 1.626)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Maison près de la place" type="StaticBody3D" parent="Volumes"]
+position = Vector3(4.2, 1.35, -4.07273)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Maison près de la place"]
+shape = SubResource("C81")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Maison près de la place"]
+mesh = SubResource("M82")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Maison près de la place"]
+position = Vector3(0, 2.025, 0)
+mesh = SubResource("Toit81")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Maison près de la place"]
+position = Vector3(0, -0.35, 2.026)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Grande maison nord-est" type="StaticBody3D" parent="Volumes"]
+position = Vector3(8.4, 1.6, -9.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Grande maison nord-est"]
+shape = SubResource("C83")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Grande maison nord-est"]
+mesh = SubResource("M84")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Grande maison nord-est"]
+position = Vector3(0, 2.35, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit83")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Grande maison nord-est"]
+position = Vector3(0, -0.6, 2.526)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Chaumière est" type="Node3D" parent="Volumes"]
+position = Vector3(12.6, 0, -3.49091)
+
+[node name="Originale" type="StaticBody3D" parent="Volumes/Chaumière est"]
+visible = false
+position = Vector3(0, 1.168, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Chaumière est/Originale"]
+shape = SubResource("C85")
+disabled = true
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Chaumière est/Originale"]
+mesh = SubResource("M86")
+
+[node name="Agrandie" type="StaticBody3D" parent="Volumes/Chaumière est"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 1.275, 0)
+shape = SubResource("ChaumiereAgrandie")
+
+[node name="Murs" type="MeshInstance3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 1.275, 0)
+mesh = SubResource("MursChaumiere")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 3.175, 0)
+mesh = SubResource("ToitChaumiere")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 1, 2.026)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Repère" type="Label3D" parent="Volumes/Chaumière est"]
+position = Vector3(0, 4.25, 0)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Chaumière est"
+
+[node name="Chaumière sud-ouest" type="StaticBody3D" parent="Volumes"]
+position = Vector3(-9.2, 1.275, 8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Chaumière sud-ouest"]
+shape = SubResource("C87")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Chaumière sud-ouest"]
+mesh = SubResource("M88")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Chaumière sud-ouest"]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("ToitChaumiere")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Chaumière sud-ouest"]
+position = Vector3(0, -0.275, -2.026)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Maison sud-ouest" type="StaticBody3D" parent="Volumes"]
+position = Vector3(-3.6, 1.3, 9.6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Maison sud-ouest"]
+shape = SubResource("C89")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Maison sud-ouest"]
+mesh = SubResource("M90")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Maison sud-ouest"]
+position = Vector3(0, 1.95, 0)
+mesh = SubResource("Toit89")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Maison sud-ouest"]
+position = Vector3(0, -0.3, -1.926)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Longère sud-est" type="StaticBody3D" parent="Volumes"]
+position = Vector3(4.15, 1.35, 9.30909)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Longère sud-est"]
+shape = SubResource("C91")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Longère sud-est"]
+mesh = SubResource("M92")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Longère sud-est"]
+position = Vector3(0, 2.025, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit91")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Longère sud-est"]
+position = Vector3(0, -0.35, -2.076)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Forge de Brom" type="StaticBody3D" parent="Volumes"]
+position = Vector3(11.15, 1.35, 7.21)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Forge de Brom"]
+shape = SubResource("C93")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+mesh = SubResource("M94")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(0, 2.025, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("Toit93")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(0, -0.225, -2.076)
+mesh = SubResource("PorteForge")
+
+[node name="Cheminée" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(1.6, 2.365, 0.65)
+mesh = SubResource("ChemineeForge")
+
+[node name="Repère" type="Label3D" parent="Volumes/Forge de Brom"]
+position = Vector3(0, 3.75, 0)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Forge"
+
+[node name="Auvent" type="MeshInstance3D" parent="Volumes/Forge de Brom"]
+position = Vector3(0, 1.13, -2.45)
+mesh = SubResource("AuventForge")
+
+[node name="Brom" type="Node3D" parent="Volumes/Forge de Brom"]
+position = Vector3(-0.95, -1.35, -3.69)
+
+[node name="Buste" type="MeshInstance3D" parent="Volumes/Forge de Brom/Brom"]
+position = Vector3(0, 0.79, 0)
+mesh = SubResource("BusteBrom")
+
+[node name="Tête" type="MeshInstance3D" parent="Volumes/Forge de Brom/Brom"]
+position = Vector3(0, 1.53, 0)
+mesh = SubResource("TeteBrom")
+
+[node name="Nom" type="Label3D" parent="Volumes/Forge de Brom/Brom"]
+position = Vector3(0, 1.98, -0.25)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Brom"
+
+[node name="Rocher 1" type="StaticBody3D" parent="Volumes"]
+position = Vector3(-10, 0.425, -1.45455)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Rocher 1"]
+shape = SubResource("C95")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Rocher 1"]
+mesh = SubResource("M96")
+
+[node name="Rocher 2" type="StaticBody3D" parent="Volumes"]
+position = Vector3(-4.4, 0.45, 5.75)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Rocher 2"]
+shape = SubResource("C97")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Rocher 2"]
+mesh = SubResource("M98")
+
+[node name="Rocher 3" type="StaticBody3D" parent="Volumes"]
+position = Vector3(14.2, 0.5125, 11.6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Rocher 3"]
+shape = SubResource("C99")
+
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Rocher 3"]
+mesh = SubResource("M100")
+
+[node name="Limites" type="Node3D" parent="."]
+
+
+[node name="Mer" type="StaticBody3D" parent="Limites"]
+position = Vector3(0, 1, 14.1)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Limites/Mer"]
+shape = SubResource("C101")
+
+[node name="Sorties" type="Node3D" parent="Limites"]
+
+
+[node name="Nord" type="StaticBody3D" parent="Limites/Sorties"]
+position = Vector3(0, 1, -16)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Limites/Sorties/Nord"]
+shape = SubResource("C102")
+
+[node name="Ouest" type="StaticBody3D" parent="Limites/Sorties"]
+position = Vector3(-16, 1, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Limites/Sorties/Ouest"]
+shape = SubResource("C103")
+
+[node name="Est" type="StaticBody3D" parent="Limites/Sorties"]
+position = Vector3(16, 1, 0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Limites/Sorties/Est"]
+shape = SubResource("C104")
+
+[node name="Repères" type="Node3D" parent="."]
+
+
+[node name="Depart" type="Marker3D" parent="Repères"]
+position = Vector3(0, 0, 6.10909)
+
+[node name="Nord" type="MeshInstance3D" parent="Repères"]
+position = Vector3(0, 0.055, -15.24364)
+mesh = SubResource("M105")
+
+[node name="Sortie122" type="Label3D" parent="Repères"]
+position = Vector3(0, 0.73, -15.24364)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Sortie nord"
+
+[node name="Ouest" type="MeshInstance3D" parent="Repères"]
+position = Vector3(-15.2, 0.055, 2.61818)
+mesh = SubResource("M106")
+
+[node name="Sortie124" type="Label3D" parent="Repères"]
+position = Vector3(-15.2, 0.73, 2.61818)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Sortie ouest"
+
+[node name="Est" type="MeshInstance3D" parent="Repères"]
+position = Vector3(15.2, 0.055, 1.74545)
+mesh = SubResource("M107")
+
+[node name="Sortie126" type="Label3D" parent="Repères"]
+position = Vector3(15.2, 0.73, 1.74545)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Sortie est"
+
+[node name="Plage" type="Label3D" parent="Repères"]
+position = Vector3(0, 0.55, 13.05)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Plage"
+
+[node name="Joueur" type="CharacterBody3D" parent="."]
+motion_mode = 1
+collision_layer = 0
+collision_mask = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Joueur"]
+position = Vector3(0, 0.86, 0)
+shape = SubResource("Corps")
+
+[node name="Buste" type="MeshInstance3D" parent="Joueur"]
+position = Vector3(0, 0.78, 0)
+mesh = SubResource("M109")
+
+[node name="Tete" type="MeshInstance3D" parent="Joueur"]
+position = Vector3(0, 1.485, -0.035)
+mesh = SubResource("M110")
+
+[node name="Orientation" type="MeshInstance3D" parent="Joueur"]
+position = Vector3(0, 1.5, -0.2)
+mesh = SubResource("M111")
+
+[node name="Appui" type="MeshInstance3D" parent="Joueur"]
+position = Vector3(0, 0.023, 0)
+mesh = SubResource("M112")
+
+[node name="DuelForge" parent="." instance=ExtResource("duel")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+projection = 1
+current = true
+size = 16.0
+far = 100.0
+
+[node name="Soleil" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -32, 0)
+light_energy = 1.1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Ciel")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+
+[node name="Aide" type="PanelContainer" parent="Interface"]
+offset_left = 16.0
+offset_top = 16.0
+theme_override_styles/panel = SubResource("FondUI")
+mouse_filter = 2
+
+[node name="Lignes" type="VBoxContainer" parent="Interface/Aide"]
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="Touches" type="Label" parent="Interface/Aide/Lignes"]
+text = "Hameau de Brune
+ZQSD ou flèches · Déplacement
+Clic droit · Orbite  |  Molette · Zoom
+M · Vue de dessus  |  R · Départ
+T · Tester la charge à la forge"
+
+[node name="Inclinaison" type="Label" parent="Interface/Aide/Lignes"]
+text = "C · Comparer 55° / 65°  |  Vue 55°"
+
+[node name="Comparaison" type="Label" parent="Interface/Aide/Lignes"]
+text = "B · Chaumière est agrandie"
+
+[node name="Trajet" type="PanelContainer" parent="Interface"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -338.0
+offset_top = 16.0
+offset_right = -16.0
+theme_override_styles/panel = SubResource("FondUI")
+mouse_filter = 2
+
+[node name="Lignes" type="VBoxContainer" parent="Interface/Trajet"]
+mouse_filter = 2
+
+[node name="Etape" type="Label" parent="Interface/Trajet/Lignes"]
+text = "Rejoins la fontaine"
+
+[node name="Parole" type="Label" parent="Interface/Trajet/Lignes"]
+visible = false
+text = "Bienvenue à Brune ! Je suis Brom, le forgeron. Tu viens pour une arme ?"
+autowrap_mode = 2
+
+[node name="Mesure" type="Label" parent="Interface"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -43.0
+offset_right = -16.0
+offset_bottom = -12.0
+theme_override_colors/font_outline_color = Color(0.05,0.07,0.08,1)
+theme_override_constants/outline_size = 7
+horizontal_alignment = 1
