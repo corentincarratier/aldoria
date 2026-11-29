@@ -513,9 +513,9 @@ const dialogueSorciere = {
 const oldManVictory = {
   "lines": [
     "Tiens donc ! Tu es revenu ! Et entier, en plus !",
-    "J'ai vaincu l'homme qui se cachait dans les rochers.",
+    "J'ai vaincu le Titan qui se cachait dans les rochers.",
     "HA HA HA ! Je le savais ! Enfin… presque.",
-    "Si tu étais mort en combattant cet homme, tu n'aurais eu aucune chance face aux gardes du roi.",
+    "Si tu étais mort en combattant ce Titan, tu n'aurais eu aucune chance face aux gardes du roi.",
     "Mais regarde-toi maintenant ! Eh bien, au vu de la puissance du grand Aaron de Nara, je ne donne pas cher de la peau du roi ! HA HA HA !"
   ],
   "choices": [
@@ -533,7 +533,7 @@ const oldManVictory = {
     ],
     [
       "Tu es vraiment complètement fou.",
-      "Et toi, tu combats des hommes cachés dans des rochers ! Nous sommes faits pour nous entendre !"
+      "Et toi, tu combats des Titans cachés dans des rochers ! Nous sommes faits pour nous entendre !"
     ]
   ]
 };
@@ -621,13 +621,6 @@ const bruneConversations = {
   ]
 };
 
-const bruneReturnLines = {
-  ilda:["Quel soulagement de te revoir.","Tu portes de plus en plus de poids sur tes épaules.","Allez, file. Laisse-moi me reposer."],
-  joran:["Tu m'as rapporté quelque chose, j'espère ?","Je vais bientôt pouvoir me vanter d'être ton ami.","Je démissionne officiellement de notre amitié."],
-  pia:["Enfin ! Raconte-moi tout !","Tes histoires sont encore plus incroyables que mes rumeurs !","Même moi, je n'en peux plus !"],
-  gaspard:["Alors, dans quel état sont les routes ?","Tu connais désormais des endroits où je ne suis jamais allé.","Les routes ne vont pas venir jusqu'à toi."],
-  lise:["Quelles créatures as-tu rencontrées ?","Le monde change autour de toi. J'espère que tu le changes en bien.","Je préfère encore parler aux arbres."]
-};
 
 const otherNpcDialogues = {
   "oswin": [

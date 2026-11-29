@@ -1,9 +1,15 @@
 # Historique
 
-Dans la [cour jouable de Brune](essais/brune-carmine/), un fournil à pignon d’ardoise borde le potager. Son four en briques donne sur la place. Au bout des ornières, la halle ouverte abrite les étals sous un toit de terre cuite à huit pans. [Les deux bâtiments en jeu](references/batiments-brune-en-jeu.webp)
-### Dialogues avec les PNJ · travail en cours
+L’atelier accueille [Carmine animé](essais/heros-carmin/nouvelle-generation/?mode=anime), une proposition aux volumes taillés pour la vue du dessus. Sa cape allongée prend le vent et sa course existe aussi en sprites transparents. On peut comparer sa silhouette, sa cape et ses gestes à ceux du Carmine d’origine et du prototype détaillé.
 
-Un essai Godot isolé introduit des conversations à choix dans le monde, les premières rencontres du Hameau de Brune, les trente absurdités du Vieux Fou, les exercices de Brom et les rencontres de Katniss et de la Sorcière de l’Ouest. Le catalogue complet des habitants, la recette intégrale et la mise en ligne de l’essai restent à terminer.
+Dans la [cour de Brune jouable](essais/brune-carmine/), le terrain entre la fontaine et le potager est sec. Des assises de calcaire relient le bassin, le fournil et la halle. Le sable gagne les joints dans les passages fréquentés. Le fournil prend place dans un talus soutenu par un muret, et sa marche se prolonge dans la ruelle. [Vue de la cour](references/cour-brune-carmine.webp) · [Les seuils en jeu](references/batiments-brune-en-jeu.webp)
+
+L’[atelier de Carmine](essais/heros-carmin/nouvelle-generation/) accueille un prototype Blender articulé. Huit prises, des vues libres à 360°, les gros plans et le mode côte à côte permettent de le juger à la même échelle que le personnage actuel. Les sources, le GLB et un exemple précalculé de course sont téléchargeables.
+
+Dans la [cour jouable de Brune](essais/brune-carmine/), un fournil à pignon d’ardoise borde le potager. Son four en briques donne sur la place. Au bout des ornières, la halle ouverte abrite les étals sous un toit de terre cuite à huit pans. [Les deux bâtiments en jeu](references/batiments-brune-en-jeu.webp)
+### Version test 6 — Dialogues et interactions avec les PNJ
+
+L’essai Godot ajoute des conversations en temps réel dans le monde, les catalogues des habitants, les trente absurdités du Vieux Fou, les exercices de Brom et les rencontres de Katniss et de la Sorcière de l’Ouest. Le mode modérateur offre les raccourcis de recette, et la partie utilise son propre créneau.
 
 Dans la [version test 5](essais/brune-carmine/), la fontaine de Brune a un bassin à quatre lobes, une vasque sur pied et un jet animé. Une rigole relie son parvis au potager. La terre battue et les traces des charrettes dessinent le passage jusqu’à la halle. Carmine peut se reposer au bord du bassin. [Fontaine en jeu](references/fontaine-brune-en-jeu.webp)
 

@@ -131,7 +131,7 @@ Prévoir une horloge commune au monde. Elle pourrait rythmer les activités des 
 
 Les habitants de Brune connaissent Aaron de Nara et sa mère. Brom lui propose de s’exercer, tandis que les autres habitants abordent son départ depuis leurs souvenirs communs. Le Vieux Fou possède un indice sur la route du Mont Solitaire en 4,5, depuis la Plage des Naufrages. La fiche de région identifie le Titan comme l’ennemi du Mont Solitaire. Le Dévoreur relève d’un autre lieu, Sous la Montagne Muette (`u0`). Pita, à Fin-de-Route, raconte cette légende sans en donner l’entrée.
 
-Dans l’essai, Katniss réagit à une mort de villageois imputée à Aaron. La Sorcière de l’Ouest sort lorsqu’il appelle devant la cabane du Marais des Brumes. Les deux alliées rejoignent le combat de Gorvan sous leurs conditions respectives. La progression du catalogue des habitants et ses réactions supplémentaires restent en cours.
+Dans l’essai, Katniss réagit à une mort de villageois imputée à Aaron. La Sorcière de l’Ouest sort lorsqu’il appelle devant la cabane du Marais des Brumes. Les deux alliées rejoignent le combat de Gorvan sous leurs conditions respectives. Les habitants des Pins sont placés près de la source dans cet essai. Les réactions de retour et de victoire consultent l’état sauvegardé.
 
 ## Carte (touche M) [Validé]
 - Montre les 35 zones de la grille. Ta position se met à jour **en temps réel** : si tu montes dans ta zone, le petit bonhomme monte sur la carte.

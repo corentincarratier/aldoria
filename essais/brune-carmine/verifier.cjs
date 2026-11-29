@@ -126,6 +126,11 @@ async function verify() {
       const ctx=canvas.getContext('2d');
       ctx.scale(1792/1600,1120/1100);
       if (!aldoriaEssai.dessinerCour(ctx,__aldoria.G.l,0)) throw Error('Cour indisponible');
+      // Ces points traversaient le filet d'eau, à l'est du bassin.
+      for (const [x,y] of [[195,87],[224,75],[258,71],[287,72],[311,66]]) {
+        const [r,g,b]=ctx.getImageData(2*x,2*y,1,1).data;
+        if (b>r+14 && g>r+18) throw Error('Ancienne rigole visible près du potager');
+      }
       const scores=[];
       for (const [name,x,y,w,h] of [['maison',744,13,124,124],['halle',766,444,129,105]]) {
         const sprite=new Image();
@@ -137,18 +142,28 @@ async function verify() {
         refCtx.drawImage(sprite,0,0,ref.width,ref.height);
         const expected=refCtx.getImageData(0,0,ref.width,ref.height).data;
         const actual=ctx.getImageData(x*2,y*2,ref.width,ref.height).data;
-        let error=0, count=0;
+        const contact=new Image();
+        contact.src=new URL('assise-'+name+'.png',assetRoot).href;
+        await contact.decode();
+        const pad=(contact.naturalWidth-248)/2;
+        refCtx.drawImage(contact,pad,pad,248,contact.naturalHeight-2*pad,0,0,ref.width,ref.height);
+        const height=refCtx.getImageData(0,0,ref.width,ref.height).data;
+        let surfaceError=0, surfaceCount=0, footingError=0, footingCount=0;
         for(let i=0;i<expected.length;i+=4) {
           if(expected[i+3]<252) continue;
-          for(let k=0;k<3;k++) error+=Math.abs(expected[i+k]-actual[i+k]);
-          count++;
+          const difference=(Math.abs(expected[i]-actual[i])+Math.abs(expected[i+1]-actual[i+1])
+            +Math.abs(expected[i+2]-actual[i+2]))/3;
+          if (height[i+1]<10) {surfaceError+=difference; surfaceCount++;}
+          if (height[i+1]>220) {footingError+=difference; footingCount++;}
         }
-        scores.push({name,count,mean:error/(count*3)});
+        scores.push({name,surfaceCount,footingCount,surface:surfaceError/surfaceCount,
+          footing:footingError/footingCount});
       }
       return scores;
     },new URL('assets/brune-carmine/',root).href);
-    assert.ok(buildings.every(b=>b.count>10000 && b.mean<9),JSON.stringify(buildings));
-    console.log('FOURNIL ET HALLE DU PAQUET IDENTIQUES AUX MODÈLES À LA COMPRESSION PRÈS');
+    assert.ok(buildings.every(b=>b.surfaceCount>10000 && b.surface<9 &&
+      b.footingCount>80 && b.footing>b.surface+5),JSON.stringify(buildings));
+    console.log('SOL SEC DU POTAGER, ASSISES DU FOURNIL ET DE LA HALLE OK');
 
     const targets = (first, second) => game.evaluate(([first,second]) => {
       const g=__aldoria.G;

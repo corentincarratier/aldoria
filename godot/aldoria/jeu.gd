@@ -74,7 +74,7 @@ func _ready() -> void:
 	var scenario := SOURCE + "scenario.js"
 	if FileAccess.file_exists(scenario):
 		html = html.replace("/*ALDORIA_SCENARIO*/", FileAccess.get_file_as_string(scenario))
-	var includes := {"PREFERENCES":"accueil/preferences.js","HOME":"accueil/accueil.js","HOME_CSS":"accueil/accueil.css","SPELL_GEOMETRY":"geometrie-sorts.js","VISUAL":"presentation.js","EFFECTS":"effets.js","ICE_ART":"prison-rendu.js","MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","TERRAIN_ART":"rendu-terrain.js","ACTOR_ART":"rendu-acteurs.js","COMBAT_ART":"rendu-combat.js","DIALOGUES_BRUNE":"dialogues-brune.js","DIALOGUES":"dialogues.js","GAME":"regles.js"}
+	var includes := {"PREFERENCES":"accueil/preferences.js","HOME":"accueil/accueil.js","HOME_CSS":"accueil/accueil.css","SPELL_GEOMETRY":"geometrie-sorts.js","VISUAL":"presentation.js","EFFECTS":"effets.js","ICE_ART":"prison-rendu.js","MONSTERS":"monstres.js","MONSTER_EDITOR":"atelier-monstres.js","PRISON":"prison.js","CSS":"interface.css","HOST":"hote.js","SKILLS":"competences.js","ILLUSTRATIONS":"illustrations.js","ART":"personnages.js","TERRAIN_ART":"rendu-terrain.js","ACTOR_ART":"rendu-acteurs.js","COMBAT_ART":"rendu-combat.js","DIALOGUES_BRUNE":"dialogues-brune.js","DIALOGUES_CATALOGUES":"dialogues-catalogues.js","DIALOGUES":"dialogues.js","GAME":"regles.js"}
 	for key in includes:
 		html = html.replace("/*ALDORIA_" + key + "*/", FileAccess.get_file_as_string(SOURCE + includes[key]))
 	var paysage := SOURCE + "accueil/paysage.webp"

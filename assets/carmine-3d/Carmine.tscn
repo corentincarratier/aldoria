@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="Carmine.glb" id="modele"]
+[ext_resource type="Script" path="Carmine.gd" id="controle"]
+
+[node name="Carmine" type="Node3D"]
+script = ExtResource("controle")
+
+[node name="Modele" parent="." instance=ExtResource("modele")]

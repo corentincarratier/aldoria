@@ -33,7 +33,8 @@ function conversationLine(speaker,text,choices=[],advance=endConversation){
 function selectConversationChoice(index){
   const c=G?.conversation,choice=c?.choices[index];
   if(!choice)return;
-  const [label,reaction,after=endConversation]=choice;
+  const [label,reaction,after=endConversation,required]=choice;
+  if(required)c.required=true;
   conversationLine(G.p,label,[],()=>reaction
     ?conversationLine(c.npc,reaction,[],after)
     :after());
@@ -93,12 +94,23 @@ function beginConversation(v){
   G.conversation={npc:v,origin:{x:G.p.x,y:G.p.y},curious:0,hintAt:8+Math.floor(Math.random()*5)};
 }
 
+function hasConversation(v){
+  return v.id==='katniss'||dialoguesBrune.intro[v.id]||otherNpcDialogues[v.id]||dialogueCatalogs[v.id];
+}
+
 function testConversation(v){
-  if(!dialoguesBrune.intro[v.id]&&!otherNpcDialogues[v.id])return false;
+  if(!hasConversation(v))return false;
   if(G.p.roll||G.p.recoil||G.E.some(e=>e.hp>0&&e.state==='hunt'&&dist(e,G.p)<125))return true;
   beginConversation(v);
   const memory=dialogueMemory(),id=v.id+'.depart';
-  if(otherNpcDialogues[v.id]&&memory.seen[id]){endConversation();return false}
+  if(v.id==='katniss'){
+    if(!memory.katniss||memory.katniss==='hostile'||S.npcDead.length){G.conversation.required=true;katnissStep(v,S.npcDead.length?'hostile':'A');return true}
+    conversationLine(v,memory.katniss==='allied'?"Je tiens toujours parole, Aaron.":"Le village a besoin d'un peu de calme.",[
+      ["Alors je poursuis ma route.","Je veillerai sur ceux qui restent."],
+      ["Écarte-toi, ou j'en finirai avec toi aussi.","Tu viens de faire ton choix.",()=>katnissHostile(v),true]
+    ]);
+    return true;
+  }
   if(v.id==='vieux-fou'&&S.cleared?.['4,5']&&!memory.seen['vieux-fou.victoire']){
     const [salut,answer,reaction,conseil,conclusion]=oldManVictory.lines;
     const choices=oldManVictory.choices.map(([text,reply])=>[text,reply,()=>{
@@ -110,17 +122,32 @@ function testConversation(v){
           conversationLine(v,conseil,[],()=>conversationLine(v,conclusion,choices)))));
     return true;
   }
-  if(v.id==='vieux-fou'&&memory.seen[id]){nextOldManJoke();return true}
+  if(v.id==='vieux-fou'&&memory.seen[id]){
+    const victories=Object.keys(S.cleared??{}).filter(zone=>S.cleared[zone]&&ZD[zone]?.boss).length;
+    const event=victories>=2&&!memory.seen[v.id+'.victoires']?'victoires':memory.returned&&!memory.seen[v.id+'.retour']?'retour':null;
+    if(event){
+      const [opening,a,ar,b,br]=bruneEventDialogues[event==='retour'?'vieux':'fou'];
+      memory.seen[v.id+'.'+event]=true;persist();
+      conversationLine(v,opening,[[a,ar,nextOldManJoke],[b,br,nextOldManJoke]]);
+    }else if(memory.jokes.length===Object.keys(dialoguesBrune.absurdites).length){
+      conversationLine(v,"Ça fait une heure que je raconte n'importe quoi et tu continues de m'écouter ! Mais c'est TOI, le fou !",[
+        ['Je te laisse souffler.',null],['Je sais. Encore une !',null,nextOldManJoke]
+      ]);
+    }else nextOldManJoke();
+    return true;
+  }
   if(v.id==='brom'&&memory.seen[id]){
     conversationLine(v,"Je suis à la forge, Aaron. Alors, de quoi as-tu besoin ?",[
       ["Je veux m'entraîner.",null,()=>bromMenu(v)],
       ["Montre-moi tes armes.",null,()=>{endConversation();openArmory(v)}],
+      ["Tu as un moment pour parler ?",null,()=>bruneFollowup(v,memory)],
       ["On reprend plus tard.",null,()=>{clearBromExercise();endConversation()}]
     ]);
     return true;
   }
-  if(memory.seen[id]&&bruneFollowup(v,memory))return true;
-  const [opening,...answers]=(dialoguesBrune.intro[v.id]??otherNpcDialogues[v.id]);
+  const intro=dialoguesBrune.intro[v.id]??otherNpcDialogues[v.id];
+  if(!intro||memory.seen[id])return bruneFollowup(v,memory);
+  const [opening,...answers]=intro;
   const choices=[];
   for(let i=0;i<answers.length;i+=2){
     const armory=v.id==='brom'&&i===6||v.id==='hilde'&&i===2;
@@ -150,6 +177,114 @@ function updateConversation(){
 }
 
 const katnissRoute={A:[0,1,2,3],B:[3],C:[3],D:[0],E:[2],F:[1],G:[0]};
+const katnissAlternatives = {
+  "B": [
+    [
+      "Ta mère aurait-elle voulu voir tout le village payer ?",
+      "Je répondis pour mes actes, pas pour les siens.",
+      "Ne l'oublie pas quand la colère te fera parler des autres."
+    ],
+    [
+      "Si le roi tombe, qui tiendra ceux qui font la loi ?",
+      "Ça dépendra de ceux qui restent debout.",
+      "Alors écoute-les avant de parler en leur nom."
+    ],
+    [
+      "À qui laisserais-tu la place si tu ne l'avais plus demain ?",
+      "À quelqu'un choisi par les gens d'ici.",
+      "Commence donc à leur demander ce qu'ils veulent."
+    ]
+  ],
+  "C": [
+    [
+      "Un visiteur a indiqué notre porte aux soldats le mois dernier.",
+      "Tu sais qui c'était ?",
+      "Je sais surtout pourquoi je demande aux gens d'où ils viennent."
+    ],
+    [
+      "Tu passes à travers des gens qui ne peuvent pas fuir aussi vite que toi.",
+      "Je garderai ma lame au fourreau ici.",
+      "Ce sera déjà une réponse que tout le monde pourra comprendre."
+    ],
+    [
+      "Je peux aussi te montrer où reprendre la route.",
+      "Je trouverai le chemin.",
+      "Alors passe loin de la petite grille. Il y a souvent quelqu'un derrière."
+    ]
+  ],
+  "D": [
+    null,
+    [
+      "Tu veux changer les règles ou changer celui qui les donne ?",
+      "Je dois réfléchir à ce qui vient après.",
+      "Fais-le avant que les autres soient obligés de répondre pour toi."
+    ],
+    [
+      "Est-ce que ta règle te convient toujours le jour où tu n'es plus le plus fort ?",
+      "Je préfère ne pas le découvrir.",
+      "Les gens d'ici ont déjà eu à le découvrir."
+    ],
+    [
+      "On peut être d'accord aujourd'hui et se séparer au premier ordre.",
+      "Sur quoi ne céderais-tu pas ?",
+      "Sur le droit des gens d'ici à faire leur propre choix."
+    ]
+  ],
+  "E": [
+    [
+      "Je me souviens encore de mon premier deuil. Je cherchais quelqu'un à qui crier dessus.",
+      "Tu as trouvé quelqu'un ?",
+      "Quelqu'un qui a attendu que je n'aie plus envie de crier."
+    ],
+    [
+      "On m'a déjà promis de remettre la ville d'aplomb à lui tout seul.",
+      "Tu l'as cru ?",
+      "J'ai attendu de voir s'il demanderait son avis à quelqu'un."
+    ],
+    null,
+    [
+      "S'il souffre, qu'est-ce qui sera différent demain pour les habitants ?",
+      "Je ne le sais pas.",
+      "Garde cette question. Quelqu'un d'autre te la posera."
+    ]
+  ],
+  "F": [
+    [
+      "Il suffit d'un homme qui répète ça pour que les autres n'osent plus parler.",
+      "Je peux faire face à ceux qui me contredisent.",
+      "Apprends aussi à les écouter quand tu n'as plus besoin d'eux."
+    ],
+    null,
+    [
+      "Cet arc me donne de la puissance tant que j'ai des flèches.",
+      "Tu te bats aussi sans lui ?",
+      "Je compte d'abord sur ceux qui voudront encore me parler quand il sera vide."
+    ],
+    [
+      "Très bien. Garde tes affaires séparées de celles du village.",
+      "Tu ne veux rien me demander d'autre ?",
+      "Je veux que tu respectes les gens qui ne peuvent pas s'en aller."
+    ]
+  ],
+  "G": [
+    null,
+    [
+      "J'ai empêché trois fois des hommes de prendre les réserves du village.",
+      "Je ne le savais pas.",
+      "Parce que les réserves sont encore ici. C'était tout ce que je voulais."
+    ],
+    [
+      "Alors je garderai nos chemins ouverts pendant ton absence.",
+      "Tu crois que je vais revenir ?",
+      "Je te laisse décider ce que tu comptes faire de la route."
+    ],
+    [
+      "C'est moi qui décide de ma place, Aaron.",
+      "Je voulais protéger le village.",
+      "Nous pouvons le protéger sans que tu choisisses pour tous."
+    ]
+  ]
+};
 const katnissNext={A:'B',B:'C',C:'D',D:'E',E:'F',F:'G'};
 
 function katnissHostile(v){
@@ -178,9 +313,12 @@ function katnissStep(v,step){
       conversationLine(G.p,"Nous avons donc un accord.",[],()=>
         conversationLine(v,"Un accord. Ne me fais pas regretter de l'avoir accepté."));
     }else{
-      dialogueMemory().katniss='declined';
-      persist();
-      endConversation();
+      const [line,answer,reply]=katnissAlternatives[step][index];
+      conversationLine(v,line,[[answer,reply,()=>{
+        dialogueMemory().katniss='declined';persist();endConversation();
+      }],["J'ai entendu ce que tu m'as dit.",null,()=>{
+        dialogueMemory().katniss='declined';persist();endConversation();
+      }]]);
     }
   }]));
 }
@@ -245,7 +383,7 @@ function westernWitchStep(v,route){
       const next=[...route,i/2+1];
       if(next.length===witchInterest.length)westernWitchOutcome(v,next);
       else westernWitchStep(v,next);
-    }]);
+    },step===3&&i===0]);
   }
   conversationLine(v,opening,choices);
 }
@@ -262,7 +400,7 @@ function callWesternWitch(){
   conversationLine(G.p,"Il y a quelqu'un ?",[],()=>{
     if(S.witch==='friend'){conversationLine(v,"Repasse quand tu auras une histoire à me raconter.");return}
     conversationLine(v,"Qui est là ?",[
-      [a,ar,()=>{dismissWitch(v);witchHostile()}],
+      [a,ar,()=>{dismissWitch(v);witchHostile()},true],
       [b,br,()=>dismissWitch(v)],
       [c,cr,()=>westernWitchStep(v,[])]
     ]);
@@ -307,8 +445,8 @@ const bromExercises=[
   ['deplacement','Déplacements',"ZQSD, Aaron. Fais quelques pas avant de regarder tes pieds.", p=>p.still===0],
   ['visee','Visée à la souris',"Tourne-toi vers ce que tu vises en déplaçant la souris.", (p,e)=>Math.abs(angD(p.face,e.face))>.32],
   ['attaque','Attaque simple',"Clic gauche. Frappe le mannequin.", (p,e)=>e.target.hp<e.target.hpMax,true],
-  ['attaque-mobile','Attaque en mouvement',"Ne reste pas planté là ! Frappe tout en te déplaçant.", (p,e)=>p.still===0&&e.target.hp<e.target.hpMax,true],
-  ['charge','Charge de l’arc ou de la magie',"Équipe un arc ou une arme magique. Maintiens le clic gauche pour charger, puis relâche pour tirer.", (p,e)=>p.swing!==e.swing&&e.charged,true],
+  ['attaque-mobile','Attaque en mouvement',"Ne reste pas planté là ! Frappe tout en te déplaçant.", (p,e)=>p.still===0&&e.hitNow,true],
+  ['charge','Charge de l’arc ou de la magie',"Équipe un arc ou une arme magique. Maintiens le clic gauche pour charger, puis relâche pour tirer.", (p,e)=>e.fired],
   ['esquive','Esquive',"Quand un coup arrive, utilise Espace pour rouler. Tes côtes me remercieront.", p=>!!p.roll],
   ['discretion','Discrétion',"Maintiens Maj et avance sans te faire remarquer.", p=>p.sneak&&p.still===0],
   ['competence','Compétences et visée',"Équipe une technique. Maintiens 1, 2, 3 ou 4 pour viser, puis relâche pour la déclencher.", (p,e)=>G.cds.some((cd,i)=>cd>e.cooldowns[i]+.1)],
@@ -371,8 +509,8 @@ function completeBromExercise(id){
 function updateBromExercise(){
   const e=G.bromExercise;
   if(!e)return;
-  if(e.target?.hp<e.hp){e.hits++;e.hp=e.target.hp}
-  if(G.chg)e.charged=true;
+  e.hitNow=e.target?.hp<e.hp;
+  if(e.hitNow){e.hits++;e.hp=e.target.hp}
   if(G.skillAim)e.aimed=true;
   if(e.done?.(G.p,e)){completeBromExercise(e.id);return}
   if(G.t-e.clock>18){
@@ -384,7 +522,7 @@ function updateBromExercise(){
 
 function dialogueModerator(){
   if(!settings.dialogues||!S.test||!G)return;
-  const places=Object.entries(ZD).filter(([,z])=>z.fountain&&z.npcs?.length||z.witch||
+  const places=Object.entries(ZD).filter(([id,z])=>id==='3,4'||z.fountain&&z.npcs?.length||z.witch||
     (z.foes||[]).some(([enemy])=>enemy==='maitre'));
   const locations=places.map(([id,z])=>'<button data-m="dialogue-zone-'+id+'">'+z.n+'</button>').join('');
   const options=G.V.filter(v=>v.hp>0).map(v=>'<option value="'+v.id+'">'+v.n+'</option>').join('');
@@ -395,6 +533,9 @@ function dialogueModerator(){
     '<button data-m="dialogue-boss">Simuler la victoire au Mont Solitaire</button>'+
     '<button data-m="dialogue-katniss">Katniss · rencontre</button>'+
     '<button data-m="dialogue-reset">Réinitialiser les états narratifs</button></div>'+
+    '<div class="row"><button data-m="dialogue-return">Retour à Brune</button><button data-m="dialogue-brom">Exercices de Brom</button><button data-m="dialogue-katniss-hostile">Katniss hostile</button></div>'+
+    '<details><summary>Issues de la Sorcière</summary>'+Object.keys(witchTestRoutes).map(name=>'<button data-m="dialogue-witch-'+name+'">'+name+'</button>').join('')+'</details>'+
+    '<details><summary>Configurations contre Gorvan</summary>'+Array.from({length:8},(_,mask)=>'<button data-m="dialogue-final-'+mask+'">'+([mask&1?'Katniss':'',mask&2?'Sorcière':'',mask&4?'Dragon':''].filter(Boolean).join(' + ')||'Aaron seul')+'</button>').join('')+'</details>'+
     '<p>État narratif courant</p><pre id="dialogue-test-state"></pre><button data-m="resume">Reprendre</button>');
   $('#dialogue-test-state').textContent=JSON.stringify({dialogues:S.dialogues??{},victories:S.cleared,villagers:S.npcDead},null,2);
 }
@@ -403,6 +544,23 @@ function dialogueModeratorAction(action){
   if(!settings.dialogues||!S.test||!G)return;
   const memory=dialogueMemory();
   const npc=G.V.find(v=>v.id===$('#dialogue-npc')?.value);
+  if(action.startsWith('witch-')){stageWitchTest(action.slice(6));return}
+  if(action.startsWith('final-')){stageFinalTest(Number(action.slice(6)));return}
+  if(action==='brom'||action==='return'){
+    resumeDialogueTest();
+    const brom=ZD['2,6'].smith;
+    enterZone('2,6',{x:brom.x-45,y:brom.y+28});
+    memory.returned=true;persist();
+    if(action==='brom'){
+      const actor=G.V.find(v=>v.id==='brom');
+      beginConversation(actor);bromMenu(actor);
+    }
+    return;
+  }
+  if(action==='katniss-hostile'){
+    if(!S.npcDead.includes('moderateur'))S.npcDead.push('moderateur');
+    action='katniss';
+  }
   if(action==='reset-npc'&&npc){
     for(const id of Object.keys(memory.seen))if(id.startsWith(npc.id+'.'))delete memory.seen[id];
     if(npc.id==='vieux-fou'){memory.jokes=[];memory.lastJoke=null;memory.rockHint=false}
@@ -446,36 +604,267 @@ function resumeDialogueTest(){
   window.aldoriaHost.clockActive=true;
 }
 
+const fatiguePNJ = {
+  "brom": [
+    "Tu veux que je te forge un bâillon ?",
+    "La forge ne va pas se ranger toute seule, Aaron."
+  ],
+  "ilda": [
+    "Allez, file. Laisse-moi me reposer.",
+    "Viens me voir après le prochain matin."
+  ],
+  "joran": [
+    "Je démissionne officiellement de notre amitié.",
+    "Nom d'un saule, laisse-moi inventer ma prochaine excuse."
+  ],
+  "pia": [
+    "Même moi, je n'en peux plus !",
+    "Je vais reprendre mon souffle et je te raconterai le reste plus tard."
+  ],
+  "gaspard": [
+    "Les routes ne vont pas venir jusqu'à toi.",
+    "Je t'ai dit où surveiller la route. Laisse-moi maintenant surveiller la mienne."
+  ],
+  "lise": [
+    "Je préfère encore parler aux arbres.",
+    "J'ai besoin d'un instant où personne ne marche derrière moi."
+  ],
+  "oswin": [
+    "Laisse-moi me souvenir du prochain mot sans le dire.",
+    "J'ai assez usé cette histoire pour aujourd'hui."
+  ],
+  "nell": [
+    "J'ai laissé une marmite sur le feu pendant qu'on parlait.",
+    "Laisse-moi un moment pour que je n'oublie pas mes autres affaires."
+  ],
+  "bastien": [
+    "Mes outils attendent depuis le début de notre conversation.",
+    "Je vais finir ce que j'ai commencé avant d'ouvrir la bouche."
+  ],
+  "maelle": [
+    "Je serai ravie de finir cette planche si tu me laisses la retourner.",
+    "Cette fois, j'ai vraiment besoin de mes deux mains."
+  ],
+  "tobias": [
+    "Il ne manquerait plus qu'on me fasse payer le silence.",
+    "Je viens de compter. J'ai épuisé ma réserve d'optimisme."
+  ],
+  "rosa": [
+    "Il me reste un bol à porter avant que la soupe refroidisse.",
+    "Je te raconterai autre chose quand tout le monde aura eu sa part."
+  ],
+  "hilde": [
+    "Laisse-moi entendre ce que fait le métal. Les armes sont toujours là.",
+    "Je peux te servir à l'établi. Les mots attendront que je repose mes pinces."
+  ],
+  "paindepices": [
+    "Ma pâte a pris deux fois le temps de lever pendant qu'on parlait.",
+    "J'ai besoin d'un moment pour goûter à ce que j'ai cuisiné."
+  ],
+  "saucisson": [
+    "Tu peux garder le prochain mot pour la prochaine fois.",
+    "Le banc est solide. Assieds-toi si c'est une façon de faire une pause."
+  ],
+  "pita": [
+    "Je vais laisser le four remplir le silence quelque temps.",
+    "On reprendra quand chacun aura eu le temps de penser au dernier mot."
+  ],
+  "gale": [
+    "Je vais remuer une pile de sacs avant de dire une chose de trop.",
+    "Repose la question quand j'aurai eu le temps de faire le tour du village."
+  ],
+  "rufus": [
+    "J'ai perdu le compte de mes pas en t'écoutant.",
+    "Il faut que je retrouve la fin de mon chemin maintenant."
+  ],
+  "aldric": [
+    "Je remets mes outils dans l'ordre. Mes armes restent sur l'établi.",
+    "Je t'écouterai à nouveau quand le marteau aura refroidi."
+  ],
+  "v1": [
+    "Il me reste tout un étal à compter.",
+    "Viens quand le marché aura remis mes pommes dans le bon sens."
+  ],
+  "v2": [
+    "Il faut que je rattrape l'heure que j'ai passée ici.",
+    "Si tu veux me parler, reviens après ma dernière livraison."
+  ],
+  "v3": [
+    "Je dois finir de compter depuis le haut de la rue.",
+    "Retourne-toi une seconde. Je suis déjà parti me cacher."
+  ],
+  "v4": [
+    "Je resterai encore assise ici, juste pour écouter les pas.",
+    "Garde ces paroles un instant pour toi."
+  ],
+  "v5": [
+    "On attend cette pièce depuis trop de temps.",
+    "Je travaille mieux quand j'entends seulement les outils."
+  ],
+  "v6": [
+    "La fournée est prête. Laisse-moi aller chercher la pelle.",
+    "Tout ce pain a besoin de deux bras et du chemin jusqu'à la fenêtre."
+  ],
+  "v7": [
+    "Je garde un peu de silence pour la personne qui s'assiéra ensuite.",
+    "Les gens commencent à rentrer. Laisse-moi regarder qui revient."
+  ],
+  "v8": [
+    "Ma prochaine couture est plus droite quand je peux la regarder.",
+    "Reviens quand j'en serai au dernier bouton."
+  ]
+};
+
+const bruneEventDialogues = {
+  "brom": [
+    [
+      "Alors, mes conseils t'ont servi ?",
+      "J'ai appris à garder mes distances.",
+      "Alors regarde d'où viendra le prochain coup.",
+      "Je suis surtout revenu reprendre mon souffle.",
+      "C'est une chose que j'aurais dû t'apprendre plus tôt."
+    ],
+    [
+      "Je n'ai probablement plus grand-chose à t'apprendre.",
+      "Je reviendrai quand même m'exercer.",
+      "Très bien. Apporte-moi un problème que je n'ai encore jamais vu.",
+      "J'ai déjà changé ma façon de me battre.",
+      "Garde ce qui t'aide à protéger quelqu'un d'autre."
+    ]
+  ],
+  "ilda": [
+    [
+      "Quel soulagement de te revoir.",
+      "Je peux rester un moment.",
+      "Je ferai chauffer le bol près de la fenêtre.",
+      "Je ne veux pas encore raconter.",
+      "Je n'avais pas préparé de questions, seulement une chaise."
+    ],
+    [
+      "Tu portes de plus en plus de poids sur tes épaules.",
+      "Je peux le supporter.",
+      "Je le sais. Tu as aussi le droit d'en poser un peu devant la porte.",
+      "Les victoires ne remplacent rien.",
+      "Cette pensée, garde-la près de toi le jour où les autres parleront à ta place."
+    ]
+  ],
+  "joran": [
+    [
+      "Tu m'as rapporté quelque chose, j'espère ?",
+      "De la boue de l'autre rive.",
+      "Enfin de l'exotisme. Pose-la dehors, je ne veux pas qu'elle s'installe.",
+      "Une histoire où tu n'apparais pas.",
+      "Je vais commencer par m'inventer un rôle de témoin."
+    ],
+    [
+      "Je vais bientôt pouvoir me vanter d'être ton ami.",
+      "Tu pouvais déjà.",
+      "Je pouvais, oui. Maintenant quelqu'un risque de me croire.",
+      "Raconte-le à Pia.",
+      "C'est elle qui m'annonce tes victoires, et moi qui prétends les avoir devinées."
+    ]
+  ],
+  "pia": [
+    [
+      "Enfin ! Raconte-moi tout !",
+      "On commence par la route ou le retour ?",
+      "Par le moment où tu as vu le hameau revenir à l'horizon.",
+      "Je suis trop fatigué ce soir.",
+      "Alors couche-toi. Je garderai mes questions jusqu'à demain."
+    ],
+    [
+      "Tes histoires sont encore plus incroyables que mes rumeurs !",
+      "Je t'ai raconté ce que j'ai vu.",
+      "C'est pour ça que j'essaie d'oublier ce que j'avais déjà entendu.",
+      "J'espère que la prochaine sera plus calme.",
+      "Tu as le droit de me raconter une journée sans courir. Je l'écouterai aussi."
+    ]
+  ],
+  "gaspard": [
+    [
+      "Alors, dans quel état sont les routes ?",
+      "Les fossés tiennent encore.",
+      "Je transmettrai. Les gens ont besoin de faits avant de préparer les roues.",
+      "J'ai surtout longé les bois.",
+      "Les pavés avaient donc changé depuis ton départ. J'irai voir où."
+    ],
+    [
+      "Tu connais désormais des endroits où je ne suis jamais allé.",
+      "Je te décrirai les passages.",
+      "Commence par ceux où deux personnes de front pourraient sortir.",
+      "Je n'ai pas tout vu en combattant.",
+      "Alors distingue ce que tu as vu de ce que tu as supposé. Les deux sont utiles."
+    ]
+  ],
+  "lise": [
+    [
+      "Quelles créatures as-tu rencontrées ?",
+      "Des bêtes qui avaient autant peur que moi.",
+      "Observe la prochaine que tu croises avant qu'elle ait peur aussi.",
+      "Je n'ai pas eu le temps de regarder.",
+      "Alors commence ici. Il y a peu de choses qui te demanderont de courir."
+    ],
+    [
+      "Le monde change autour de toi. J'espère que tu le changes en bien.",
+      "Je veux que les gens puissent vivre tranquilles.",
+      "Pense aussi à laisser des endroits où il n'est pas nécessaire de t'attendre.",
+      "Je ne décide pas de tout.",
+      "Tu décides déjà de ce que tu laisses derrière toi en quittant un endroit."
+    ]
+  ],
+  "vieux": [
+    "Tu es revenu ! J'avais pourtant préparé ton enterrement !",
+    "Il était où ?",
+    "Au sommet du clocher. Il aurait enfin servi à quelque chose.",
+    "Je vais repartir.",
+    "Je garde le cercueil. Il est excellent pour ranger des betteraves."
+  ],
+  "fou": [
+    "Arrête de tuer les monstres, tu vas finir par leur voler leur travail !",
+    "Je leur chercherai une autre occupation.",
+    "Je te propose sonner le réveil. Beaucoup d'entre eux ont déjà l'air en colère le matin.",
+    "Ils auraient pu rester chez eux.",
+    "Alors demande-leur où ils habitent la prochaine fois. PIA AURA UNE HISTOIRE !"
+  ]
+};
+
 function bruneFollowup(v,memory){
-  const variants=bruneConversations[v.id];
-  if(!variants)return false;
-  const [returned,victory,irritated]=bruneReturnLines[v.id];
+  const previous=bruneConversations[v.id]??[];
+  const variants=Object.entries(dialogueCatalogs[v.id]??{}).map(([key,lines])=>['catalogue.'+key,lines]);
+  if(!variants.length&&!previous.length){endConversation();return false}
+  for(const [i,lines] of previous.entries())variants.unshift(['histoire.'+(i+1),lines]);
+  const [returned,victory]=bruneEventDialogues[v.id]??[];
   const victories=Object.keys(S.cleared).filter(id=>S.cleared[id]&&ZD[id]?.boss).length;
   let id,lines;
-  if(victories>=2&&!memory.seen[v.id+'.victoires']){
+  if(victory&&victories>=2&&!memory.seen[v.id+'.victoires']){
     id=v.id+'.victoires';
-    lines=[victory,"J'ai appris à choisir mes combats.","Alors garde le temps de choisir ce que tu feras après.","Il me reste encore du chemin.","Prends-le en sachant qu'ici, des gens t'attendent."];
-  }else if(memory.returned&&!memory.seen[v.id+'.retour']){
+    lines=victory;
+  }else if(returned&&memory.returned&&!memory.seen[v.id+'.retour']){
     id=v.id+'.retour';
-    lines=[returned,"J'avais besoin de rentrer un moment.","Tu connais le chemin de la source. Je serai là quand tu voudras parler.","Je repars bientôt.","Alors laisse au moins la poussière retomber avant de reprendre la route."];
+    lines=returned;
   }else{
-    const idx=variants.findIndex((_,i)=>!memory.seen[v.id+'.histoire.'+(i+1)]);
-    if(idx>=0){id=v.id+'.histoire.'+(idx+1);lines=variants[idx]}
+    const next=variants.find(([key])=>!memory.seen[v.id+'.'+key]);
+    if(next){id=v.id+'.'+next[0];lines=next[1]}
   }
   if(!lines){
     const retry=memory.seen[v.id+'.patience'];
     if(typeof retry==='number'&&S.t>=retry){
-      for(let i=0;i<variants.length;i++)delete memory.seen[v.id+'.histoire.'+(i+1)];
+      for(const [key] of variants)delete memory.seen[v.id+'.'+key];
       delete memory.seen[v.id+'.patience'];
       return bruneFollowup(v,memory);
     }
     if(retry===undefined){memory.seen[v.id+'.patience']=S.t+90;persist()}
-    conversationLine(v,irritated);
+    const fatigue=fatiguePNJ[v.id];
+    const line=fatigue?.[Math.floor(Math.random()*fatigue.length)]??v.n+' reprend son travail.';
+    const choices=v.smith?[['Montre-moi tes armes.',null,()=>{endConversation();openArmory(v)}]]:[];
+    conversationLine(v,line,choices);
     return true;
   }
   const [opening,a,ar,b,br]=lines;
   const finish=()=>{memory.seen[id]=true;persist();endConversation()};
-  conversationLine(v,opening,[[a,ar,finish],[b,br,finish]]);
+  const answers=[[a,ar,finish],[b,br,finish]];
+  if(v.smith)answers.push(['Montre-moi tes armes.',null,()=>{endConversation();openArmory(v)}]);
+  conversationLine(v,opening,answers);
   return true;
 }
 
@@ -504,4 +893,43 @@ function reactToDialogueAggression(v){
   v.aggressionUntil=G.t+3;
   bubble(v,replies[v.aggressionCount?1:0]);
   v.aggressionCount=(v.aggressionCount||0)+1;
+}
+
+const witchTestRoutes = {
+  combat:[1], départ:[3,1,2,2,3,1,1], potion:[3,4,1,2,3,1,1],
+  collier:[3,4,1,1,4,3,3], alliance:[3,4,1,3,4,3,4]
+};
+function stageWitchTest(name){
+  const z=Object.values(ZD).find(zone=>zone.witch);
+  if(!z)return;
+  const memory=dialogueMemory();
+  delete memory.witchAlly;
+  delete memory.witchPotion;
+  delete S.items.phoenix;
+  S.witch=null;
+  delete z._foes;
+  delete S.zs[z.id];
+  resumeDialogueTest();
+  enterZone(z.id,{x:z.witch.x,y:z.witch.y+60});
+  callWesternWitch();
+  say('Parcours à saisir : '+witchTestRoutes[name].join(' → '),10);
+}
+function stageFinalTest(mask){
+  const z=Object.values(ZD).find(zone=>zone.foes?.some(([enemy])=>enemy==='maitre'));
+  if(!z)return;
+  const memory=dialogueMemory();
+  if(mask&1)memory.katniss='allied';else delete memory.katniss;
+  memory.witchAlly=!!(mask&2);
+  delete memory.gorvanIntro;
+  if(mask&4)S.owned.add('YD');else S.owned.delete('YD');
+  delete S.zs[z.id];delete S.cleared[z.id];
+  const point=z.foeAt?.maitre??{x:800,y:480};
+  resumeDialogueTest();
+  // Recréer les acteurs de l’essai sans laisser des points de vie d’un duel précédent.
+  G.E=[];
+  G.A=[];
+  enterZone(z.id,{x:point.x,y:point.y+165});
+  makeAllies();
+  const boss=G.E.find(enemy=>enemy.t==='maitre');
+  if(boss)aggro(boss);
 }

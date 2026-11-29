@@ -1438,8 +1438,8 @@ const NPCTALK={
  v7:[[['Mendiant',"Le roi ne se souvient pas de ceux qu'il a tués. Moi si."]]],
  v8:[[['Tailleur',"Des uniformes rouges, encore des uniformes rouges, toujours des uniformes rouges."]]]
 };
-function talk(lines,then){if(G?.conversation)endConversation();if(!G||!lines||!lines.length){if(then)then();return}keys.clear();G.dlg={lines,i:0,then};showDlg()}
-function showDlg(){const d=G.dlg,[who,txt,pic]=d.lines[d.i];$('#dlg').hidden=false;$('#dlgName').textContent=who;$('#dlgTxt').textContent=txt;
+function talk(lines,then){if(G?.conversation)endConversation();if(!G||!lines||!lines.length){if(then)then();return}keys.clear();if(settings.dialogues){joy=null;G.mdown=false;G.chg=null;G.skillAim=null}G.dlg={lines,i:0,then};showDlg()}
+function showDlg(){const d=G.dlg,[who,txt,pic]=d.lines[d.i];$('#dlg').hidden=false;$('#dlgName').textContent=settings.dialogues&&who==='Aube'?'Aaron de Nara':who;$('#dlgTxt').textContent=txt;
   const npc=(G.V||[]).find(v=>v.n===who);portrait($('#dlgPic'),pic||npc||null);$('#dlgMore').textContent=d.i<d.lines.length-1?'F ou Espace : suite · Échap : passer':'F ou Espace : fermer'}
 function nextDlg(skip){const d=G&&G.dlg;if(!d)return;d.i++;if(skip||d.i>=d.lines.length){G.dlg=null;$('#dlg').hidden=true;last=performance.now();if(d.then)d.then();return}showDlg()}
 $('#dlg').addEventListener('click',()=>nextDlg());
@@ -1458,6 +1458,12 @@ function talkTo(v){if(settings.dialogues&&!(v.elder&&G.l.raid&&S.raid.st==='todo
    ===================================================================== */
 function spawnVillagers(z){G.V=[];(z.npcs||[]).forEach((n,i)=>{if(n.honorLt&&!(settings.dialogues&&n.id==='katniss')&&(S.rep??50)<n.honorLt)return;if(z.raid&&S.raid.dead.includes(n.id))return;if((S.npcDead||[]).includes(n.id))return;G.V.push({...n,i,hx:n.x,hy:n.y,hp:70,hpMax:70,r:n.small?11:14,face:Math.random()*TAU,wander:Math.random()*2})});
   /* armurier : seul endroit où l'on change d'arme ; il ne bouge pas et ne peut pas être blessé */
+  if(settings.dialogues&&G.zid==='3,4'){
+    const {x,y}=z.fountain;
+    for(const npc of [{id:'paindepices',n:"Pain d’épices",x:x-75,y:y+62,col:'#947344',hair:'#5a3a22'},{id:'saucisson',n:'Saucisson',x:x+82,y:y+58,col:'#686846',hair:'#4e4137'}]){
+      if(!S.npcDead.includes(npc.id))G.V.push({...npc,i:G.V.length,hx:npc.x,hy:npc.y,hp:70,hpMax:70,r:14,face:0,wander:1});
+    }
+  }
   if(settings.dialogues&&G.zid==='2,6'&&!S.npcDead.includes('vieux-fou')){
     const x=z.smith.x+95,y=z.smith.y+45;
     G.V.push({id:'vieux-fou',n:'Le Vieux Fou',x,y,hx:x,hy:y,hp:70,hpMax:70,r:14,i:G.V.length,face:0,wander:1});
@@ -1489,7 +1495,7 @@ function spawnWave(n,again){
   if(n===2&&!again)talk([['Brak',"Un berger ? On m'avait parlé d'un guerrier. Les gars, on prend tout, et lui avec.",'brak'],['Aube',"Viens le chercher.",'hero']],go);else go()}
 function updRaid(dt){
   const z=G.l;if(G.raidCall>0){G.raidCall-=dt;if(G.raidCall<=0)startRaidTalk();return}
-  if(!z.raid||S.raid.st!=='on')return;G.waveT=(G.waveT||0)+dt;
+  if(!z.raid||S.raid.st!=='on'||settings.dialogues&&G.dlg)return;G.waveT=(G.waveT||0)+dt;
   const left=G.E.filter(e=>e.hp>0).length;
   if(S.raid.wave===1&&(left<=1&&G.waveT>4||G.waveT>40)){spawnWave(2);return}
   if(S.raid.wave===2&&left===0&&G.waveT>1){S.raid.st='done';const lost=S.raid.dead.length,tot=z.npcs.length;
@@ -2171,7 +2177,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys.delete(e.code);finishAim(e.code)});
 addEventListener('blur',()=>{keys.clear();if(G){G.skillAim=null;G.mdown=false;G.chg=null}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false}if(joy&&e.pointerId===joy.id){joy.dx=e.clientX-joy.x;joy.dy=e.clientY-joy.y}});
-cv.addEventListener('pointerdown',e=>{if(G?.conversation)return;if(G&&G.mapOpen&&e.pointerType==='mouse'){if(!S.test||e.button===0)useWorldMapPoint(e);return}if(e.pointerType!=='mouse'){touchMode=true;if(!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)}}else{mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false;if(e.button===0&&G&&!G.dlg&&!G.paused){
+cv.addEventListener('pointerdown',e=>{if(G?.conversation||settings.dialogues&&G?.dlg)return;if(G&&G.mapOpen&&e.pointerType==='mouse'){if(!S.test||e.button===0)useWorldMapPoint(e);return}if(e.pointerType!=='mouse'){touchMode=true;if(!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)}}else{mouse.x=e.offsetX;mouse.y=e.offsetY;mouse.on=true;touchMode=false;if(e.button===0&&G&&!G.dlg&&!G.paused){
   const aim=G.skillAim;
   if(aim&&AB[aim.id]?.k==='target'){finishAim(aim.owner);return}
   if(G.illusion&&![...keys].some(key=>/^(?:Digit|Numpad)[1-4]$/.test(key))){
@@ -2299,7 +2305,7 @@ function openArmory(v){if(!G||G.dlg||G.over)return;completeBromExercise('armurer
 /* interactions : villageois, source, coffres */
 function interactables(){
   const z=G.l,p=G.p,out=[];
-  for(const v of G.V||[])if(v.hp>0&&!(G.l.raid&&S.raid.st==='on'))out.push({x:v.x,y:v.y,r:72,label:settings.dialogues&&dialoguesBrune.intro[v.id]?`Parler à ${v.n}`:v.smith?`Changer d'arme avec ${v.n}`:`Parler à ${v.n}`,go:()=>v.smith&&!(settings.dialogues&&(v.id==='brom'||v.id==='hilde'&&!dialogueMemory().seen['hilde.depart']))?openArmory(v):talkTo(v)});
+  for(const v of G.V||[])if(v.hp>0&&!(G.l.raid&&S.raid.st==='on'))out.push({x:v.x,y:v.y,r:72,label:settings.dialogues&&hasConversation(v)?`Parler à ${v.n}`:v.smith?`Changer d'arme avec ${v.n}`:`Parler à ${v.n}`,go:()=>v.smith&&!(settings.dialogues&&hasConversation(v))?openArmory(v):talkTo(v)});
   for(const pt of z.portals||[])out.push({x:pt.x,y:pt.y,r:90,label:pt.label,go:()=>usePortal(pt)});
   for(const c1 of z.caves||[])out.push({x:c1.x,y:c1.y,r:90,label:'Entrer dans la grotte',go:()=>usePortal({to:c1.to,at:c1.at||{x:200,y:930}})});
   if(z.witch&&S.witch!=='hostile'&&z.houses&&z.houses[0])out.push({x:z.houses[0].x,y:z.houses[0].y+60,r:200,label:settings.dialogues?"Crier : « Il y a quelqu'un ? »":'Crier devant la cabane',go:callWitch});
@@ -2615,7 +2621,7 @@ function present(){
 }
 function loop(now){
   if(!G||G.paused||G.over)return;
-  if(G.dlg){last=now;validateSkillAim();camera();present();window.aldoriaHost.clockActive = true;return}
+  if(G.dlg&&!settings.dialogues){last=now;validateSkillAim();camera();present();window.aldoriaHost.clockActive = true;return}
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(G.mapOpen)updateMapWalk(dt);
   else if(G.finishSlow>0){G.finishSlow-=dt;update(dt*0.45)}
@@ -2685,7 +2691,7 @@ function update(dt){
   // invisibilité : les chasseurs perdent ta trace
   if(settings.dialogues)meetKatniss(dt);
   // attaque de base au clic gauche : arc et magie se chargent, les armes de mêlée frappent en zone
-  if(!G.conversation)basicAttack(dt);
+  if(!G.conversation&&!G.dlg)basicAttack(dt);
   if(G.bromExercise&&!G.conversation)updateBromExercise();
   else updateConversation();
   if(p.buffs.spin){const b=p.buffs.spin;b.t-=dt;b.tick-=dt;if(b.tick<=0){b.tick=0.3;for(const e of G.E)if(dist(e,p)<b.a.r+e.r)hitE(e,b.a.dmg,b.a.el);fx('ring',p.x,p.y,b.a.r,signals.damage,0.25)}if(b.t<=0)delete p.buffs.spin}
@@ -2701,7 +2707,7 @@ function update(dt){
   for(const b of G.bub)b.t+=dt;G.bub=G.bub.filter(b=>b.t<3.2&&b.e.hp>0);
   const gf=G.global.freeze>0;
   const worldDt=gf?0:dt*(G.global.slowT>0?1-G.global.slow:1);
-  if(worldDt>0){updVillagers(worldDt);updRaid(worldDt)}if(G.dlg)return;
+  if(worldDt>0){updVillagers(worldDt);updRaid(worldDt)}if(G.dlg&&!settings.dialogues)return;
   // ennemis
   for(const e of G.E){if(e.hp<=0||e.dummy)continue;
     if(e.act?.m==='charge' && e.act.ph==='go' && worldDt>0){
@@ -2868,7 +2874,7 @@ function basicAttack(dt){
 function fireShot(k,hv){
   if(settings.dialogues&&k==='rng')G.p.carmineShot=(G.p.carmineShot||0)+1;
   emitNoise(G.p.x,G.p.y,310);
-  const p=G.p,s=G.st,ci=chargeInfo();G.chg=null;if(!ci)return;perceiveCombat('shot');playCue(k==='mag'?'spell':'bow');
+  const p=G.p,s=G.st,ci=chargeInfo();G.chg=null;if(!ci)return;if(G.bromExercise?.id==='charge'&&ci.fo>0.45)G.bromExercise.fired=true;perceiveCombat('shot');playCue(k==='mag'?'spell':'bow');
   const ap=aimPoint(),base=Math.atan2(ap.y-p.y,ap.x-p.x),an=base+(Math.random()*2-1)*ci.h;p.face=base;
   const me=magEl(),el=k==='mag'?staffEl():k==='rng'?'rng':'feu',col=k==='mag'?(mageElement().k||'tonic'):me||(k==='rng'?'rng':'tonic');
   const power=(0.85+0.5*ci.fo)*(1+0.8*ci.o)*(hv?2:1)*(k==='mag'?1.3:1),full=ci.o>=1,spd=820+ci.o*380,range=shotRange(k,ci.o);

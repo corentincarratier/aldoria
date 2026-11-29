@@ -7,8 +7,13 @@ try{
   if(missing.length)throw new Error(missing.join(', '));
   const canvas=document.getElementById('canvas');
   if(navigator.vendor!=='Apple Computer, Inc.')canvas.dataset.portrait='true';
-  const engine=new Engine({executable:'index',canvas,canvasResizePolicy:0,focusCanvas:true});
-  const [hero]=await Promise.all([createCarminHero(),engine.init('index'),engine.preloadFile('index.pck','index.pck')]);
+  const base='../godot-v1/index';
+  const engine=new Engine({executable:base,canvas,canvasResizePolicy:0,focusCanvas:true});
+  const pack=fetch('dialogues.pck.gz').then(async response=>{
+    if(!response.ok)throw new Error('Paquet de dialogues indisponible ('+response.status+').');
+    return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  });
+  const [hero]=await Promise.all([createCarminHero(),engine.init(base),engine.preloadFile(base+'.pck','/aldoria-v1.pck'),pack.then(buffer=>engine.preloadFile(buffer,'dialogues.pck'))]);
   window.herosCarmin=hero;
   const watch=new MutationObserver(()=>{
     if(!document.getElementById('aldoria-interface'))return;
@@ -16,7 +21,8 @@ try{
     watch.disconnect();
   });
   watch.observe(document.body,{childList:true});
-  await engine.start({args:['--main-pack','index.pck','--','--dialogues-pnj']});
+  window.aldoriaDialoguesError=message=>{panel.hidden=false;status.textContent=message};
+  await engine.start({args:['--main-pack','dialogues.pck','--','--dialogues-pnj']});
 }catch(error){
   status.textContent='Chargement interrompu. '+error.message;
 }

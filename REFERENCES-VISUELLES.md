@@ -105,7 +105,7 @@ La future galerie officielle est prioritaire. L’enrichir progressivement dans 
 
 **Conception de la source** — Le concepteur a demandé une fontaine et une place composée autour des usages du village. La planche de fontaines fournie sert d'inspiration. L'essai retient le bassin à quatre lobes, la vasque, le jet central et quelques nénuphars visibles sur le modèle en bas à droite.
 
-**Développement** — L'essai adapte le bronze de la source d'Aldoria et ses matières. Il relie le bassin au potager par une rigole et la place de terre battue à la halle par deux traces de roues. [Carmine auprès de la fontaine](references/fontaine-brune-en-jeu.webp) · [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
+**Développement** — L'essai adapte le bronze de la source d'Aldoria et ses matières. Le concepteur a demandé le retrait de la rigole et un ancrage des bâtiments dans la terre. Le potager se rejoint par un passage sec. Les dalles suivent la courbe du bassin et changent de direction devant le fournil. Le talus et sa maçonnerie prolongent le flanc du four. Le nouveau sol est en essai dans la version test 5. [Carmine auprès de la fontaine](references/fontaine-brune-en-jeu.webp) · [Vue de la cour](references/cour-brune-carmine.webp) · [Essai jouable](essais/brune-carmine/)
 
 **Bâtiments en essai** — Le concepteur demande des bâtiments propres à Brune, inspirés du village et de la maison bleue. Le fournil se reconnaît à son pignon étroit et au four rond qui déborde à gauche de la façade. La halle se reconnaît à sa galerie ouverte et à son toit à huit pans, surmonté d’un lanterneau. Les deux modèles sont à apprécier dans la cour jouable. [Vue à hauteur de jeu](references/batiments-brune-en-jeu.webp)
 
@@ -170,6 +170,10 @@ B14 et B21 désignent l’Aventurier carmin comme modèle de travail pour les pr
 **Conception** — Validé pour le choix du modèle de travail. Validation définitive en attente. **Développement** — En test dans le studio carmin. B21 désigne le héros comme guide artistique. La révision du modèle qui fera autorité pour le jeu reste à approuver.
 
 Le nouveau héros carmin deviendra la référence artistique centrale d’Aldoria lorsqu’il aura été définitivement validé. Conserver une apparence humaine, une anatomie crédible et des proportions naturelles.
+
+**Variante en discussion, prototype disponible.** L’[étude 3D de Carmine](essais/heros-carmin/nouvelle-generation/) compare un maillage humain habillé et animé dans Blender au patron de travail actuel, en vue verticale et sous des angles d’inspection. Le [dossier de fabrication](essais/heros-carmin/nouvelle-generation/methode.html) décrit les ressources réutilisables et le coût observé.
+
+**Orientation retenue par le concepteur.** Carmine garde la direction cartoon animée du patron d’origine, avec des volumes légèrement cubiques. Reprendre les proportions debout, les articulations et les prises de main du prototype détaillé. La [proposition Carmine animé](essais/heros-carmin/nouvelle-generation/?comparaison=origine-anime) permet de juger cette combinaison. Le concepteur souhaite privilégier la lecture en 2D verticale. Sa planche de sprites sert de repère pour les grandes mèches, les bottes ramassées et le pan qui se soulève. Le visage reste cartoon avec des joues, des paupières et une mâchoire en volume. La cape garde le pli à la nuque et gagne un peu de longueur. Au repos, la corde de l’arc remonte côté corps entre la hanche et le bras porteur. La poignée suit la paume et le poignet prolonge l’avant-bras pour les deux armes. Le choix du modèle définitif reste en discussion.
 
 ### C24. Visage, cheveux et silhouette
 

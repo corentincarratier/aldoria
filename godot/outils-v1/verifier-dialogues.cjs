@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = path.join(__dirname, '..', 'aldoria', 'v1');
-const files = ['dialogues-brune.js', 'dialogues.js'];
+const files = ['dialogues-brune.js', 'dialogues-catalogues.js', 'dialogues.js'];
 const elements = new Map();
 function element(){
   return {style:{}, children:[], replaceChildren(...children){this.children=children}};
@@ -55,6 +55,7 @@ for(let cycle=0;cycle<5;cycle++){
   for(let i=0;i<jokeIds.length;i++){
     run('testConversation(npc)');
     assert.equal(G.conversation.choices.length,2);
+    if(i===0&&cycle>0){input('Digit2');input('KeyF')}
     if(i===0)assert.notEqual(S.dialogues.lastJoke,previous);
     input('Escape');
   }
@@ -62,6 +63,7 @@ for(let cycle=0;cycle<5;cycle++){
 }
 
 run('testConversation(npc); G.conversation.hintAt=8');
+input('Digit2');input('KeyF');
 for(let i=0;i<8;i++){
   $('#conversation-choices').children[1].onclick();
   input('KeyF');
@@ -144,3 +146,32 @@ for(let mask=0;mask<8;mask++){
   assert.equal(G.A.length,Number(Boolean(mask&1))+Number(Boolean(mask&2))+Number(Boolean(mask&4)));
 }
 console.log('Katniss : recrutement, trois choix hostiles et retour. Sorcière : cinq issues. Gorvan : huit compositions sans doublon.');
+
+const ordinary = run('dialogueCatalogs');
+const namedBrune = ['brom','ilda','joran','pia','gaspard','lise'];
+const starters = run('otherNpcDialogues');
+const oldBrune = run('bruneConversations');
+const allIds = new Set([...introIds,...jokeIds]);
+let count = 0;
+for(const [id,entries] of Object.entries(ordinary)){
+  const actual=Object.keys(entries).length+(namedBrune.includes(id)?1:0)+(starters[id]?1:0)+(oldBrune[id]?.length??0);
+  assert.ok(actual>=(namedBrune.includes(id)?15:10),id+' : '+actual+' discussions');
+  for(const [key,lines] of Object.entries(entries)){
+    assert.match(key,/^[\p{L}\d-]+$/u);
+    assert.equal(allIds.has(id+'.catalogue.'+key),false);
+    allIds.add(id+'.catalogue.'+key);
+    assert.equal(lines.length,5);
+    assert.ok(lines.every(line=>typeof line==='string'&&line.trim().length));
+    assert.notEqual(lines[1],lines[3]);
+    assert.notEqual(lines[2],lines[4]);
+    count++;
+  }
+}
+const katnissPaths = run('katnissRoute');
+const alternatives = run('katnissAlternatives');
+const steps = run('dialogueKatniss.steps');
+for(const [step,node] of Object.entries(steps)){
+  assert.equal(node.choices.length,4);
+  for(let i=0;i<4;i++)if(!katnissPaths[step].includes(i))assert.equal(alternatives[step][i].length,3);
+}
+console.log(count+' échanges du catalogue avec identifiants et deux réactions validés, '+Object.keys(ordinary).length+' PNJ couverts.');
