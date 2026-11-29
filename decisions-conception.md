@@ -1010,3 +1010,11 @@ La maquette de l’arbre et les prototypes historiques du monde ouvert et de la 
 **[Validé]** Le loup, le troll et l’archer servent de profils de travail. L’apparence, les comportements, les capacités et le répertoire d’attaques se règlent séparément. Les fiches créées en modérateur restent des essais jusqu’à leur intégration explicite dans le monde.
 
 **[Proposition]** À Brune, comparer deux loups puis trois : celui de front occupe la cible, les autres cherchent ses flancs et les survivants redistribuent les rôles. Comparer ensuite un troll et un archer près du pont du Gué. Les choix observés et leurs causes se consultent en pause. La version actuelle de l’atelier limite à deux les ennemis ordinaires qui attaquent simultanément. La cible pour les rencontres futures est définie en E71. Les seuils, répertoires et pondérations des profils restent expérimentaux.
+
+## Dialogues et interactions avec les PNJ
+
+Pour l’essai Godot, une interaction ordinaire commence avec F. Aaron et son interlocuteur se tournent l’un vers l’autre. Les réponses s’affichent dans la bulle d’Aaron avant la réaction du PNJ. Les commandes volontaires sont neutralisées pendant cette interaction et la simulation continue. Une agression peut interrompre la conversation. Les exercices de Brom rendent les commandes au joueur après l’instruction.
+
+L’essai utilise la santé, les victoires et les morts attribuées au joueur comme conditions narratives. Les réponses de Katniss conservent le parcours B4, C4, D1, E3, F2, G1. L’alliance secrète de la Sorcière reste cachée au joueur jusqu’à son arrivée éventuelle au château. Les suites proposées, les conditions secrètes locales, le délai de 90 secondes pour la patience du village et les valeurs de combat des alliées sont des paramètres d’essai. La potion est la potion de soin V1, appliquée immédiatement à 40 % des PV de base.
+
+Jon Ingold et Joseph Humfrey ont rendu les rencontres urbaines facultatives dans *80 Days*, après avoir observé que l’équipe passait les scènes imposées. L’essai conserve cette liberté pour les conversations de village et réserve l’initiative du PNJ à la rencontre de Katniss. [Retour de développement d’inkle](https://www.gamedeveloper.com/business/postmortem-inkle-s-i-80-days-i-)

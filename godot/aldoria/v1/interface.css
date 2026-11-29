@@ -247,3 +247,12 @@ html,body,#scr-game{background:transparent}
 
 .monster-scene {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;margin:.65rem 0}
 .monster-scene label {display:inline-flex;align-items:center;gap:.35rem}
+
+#conversation{position:absolute;inset:0;z-index:5;pointer-events:none}
+#conversation-line,#conversation-choices button{background:#221a13f5;color:#fff1d5;border:1px solid #a4804d;box-shadow:0 3px 12px #0008;border-radius:.5rem}
+#conversation-line{position:absolute;box-sizing:border-box;width:max-content;max-width:min(34rem,calc(100% - 16px));padding:.65rem .9rem;line-height:1.4}
+#conversation-cue:not([hidden]){display:block;margin-top:.25rem;color:#e1c59b}
+#conversation-choices{position:absolute;left:50%;bottom:clamp(3.5rem,14vh,8rem);transform:translateX(-50%);width:min(34rem,calc(100% - 16px));display:grid;gap:.3rem}
+#conversation-choices button{pointer-events:auto;text-align:left;padding:.4rem .7rem;line-height:1.25}
+#conversation-choices button:hover,#conversation-choices button:focus-visible{border-color:#fff1d5;background:#453522}
+#conversation[hidden]{display:none}

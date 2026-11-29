@@ -1,6 +1,9 @@
 # Historique
 
 Dans la [cour jouable de Brune](essais/brune-carmine/), un fournil à pignon d’ardoise borde le potager. Son four en briques donne sur la place. Au bout des ornières, la halle ouverte abrite les étals sous un toit de terre cuite à huit pans. [Les deux bâtiments en jeu](references/batiments-brune-en-jeu.webp)
+### Dialogues avec les PNJ · travail en cours
+
+Un essai Godot isolé introduit des conversations à choix dans le monde, les premières rencontres du Hameau de Brune, les trente absurdités du Vieux Fou, les exercices de Brom et les rencontres de Katniss et de la Sorcière de l’Ouest. Le catalogue complet des habitants, la recette intégrale et la mise en ligne de l’essai restent à terminer.
 
 Dans la [version test 5](essais/brune-carmine/), la fontaine de Brune a un bassin à quatre lobes, une vasque sur pied et un jet animé. Une rigole relie son parvis au potager. La terre battue et les traces des charrettes dessinent le passage jusqu’à la halle. Carmine peut se reposer au bord du bassin. [Fontaine en jeu](references/fontaine-brune-en-jeu.webp)
 
