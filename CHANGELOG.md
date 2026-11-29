@@ -1,5 +1,7 @@
 # Historique
 
+La [cour de Brune de la version test 5](essais/brune-carmine/) ouvre sur une place de village aux pavés usés. La maison d’ardoise à lucarne, la halle à auvent rayé, le potager et la margelle réparée donnent chacun un repère à Carmine. Les plaques de Séisme reprennent les pierres du nouveau sol. [Vue d’ensemble](references/cour-brune-carmine.webp)
+
 La [version test 5 — Cour de Brune : Carmine](essais/brune-carmine/) retrouve le plan jouable de Brune avec de nouveaux sols, deux toitures, une source animée et de la végétation. L’essai s’ouvre en modérateur avec l’épée, l’arc, Séisme et Tornade. Il est également accessible dans l’Atelier graphique sous « Cour de Brune — Bibliothèque graphique ».
 
 La [version test 5](essais/heros-carmin-bleu/) ouvre le plateau bleu avec le héros carmin, son épée et son arc. Le [film du pli](essais/heros-carmin/#couture) compare les dix attaches précédentes à la nouvelle couture à six points sur le même départ, le même virage et le même freinage.

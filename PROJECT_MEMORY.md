@@ -1,6 +1,6 @@
 # Mémoire technique
 
-La version test 5 assemble le projet partagé de Brune dans un paquet Web indépendant et utilise `user://aldoria_brune_carmine.json`. Le compositeur de la cour lit des matières, des masques et des sprites remplaçables indépendamment des obstacles et des rencontres. Le rendu de Carmine reçoit l’état V1 de l’arme, du déplacement et de l’incantation. Le rendu original de l’atelier peint les fractures du Séisme sur une copie du nouveau fond et répartit la Tornade devant et derrière les acteurs, sur la position réelle de la zone.
+La version test 5 assemble le projet partagé de Brune dans un paquet Web indépendant et utilise `user://aldoria_brune_carmine.json`. Le compositeur de la cour lit des matières, des masques et des sprites remplaçables indépendamment des obstacles et des rencontres. Dans `essais/brune-carmine/peindre.py`, la place et le potager forment un fond continu, les matières et le masque commandent la pose des pavés et des voussoirs. La margelle est composée à la résolution du sol pour que l'atlas de 120 images ne transporte que les rides de l'eau. Le panneau illustré est ancré au portail du scénario. Le rendu de Carmine reçoit l’état V1 de l’arme, du déplacement et de l’incantation. Le rendu original de l’atelier peint les fractures du Séisme sur une copie du nouveau fond et répartit la Tornade devant et derrière les acteurs, sur la position réelle de la zone.
 
 ## Accueils et versions jouables
 

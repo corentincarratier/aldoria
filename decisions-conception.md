@@ -38,7 +38,7 @@ Le joueur commence relativement faible et devient capable d’exploits extraordi
 | Path of Exile | Profondeur de l’arbre de compétences. |
 | Baldur’s Gate 3 | Dialogues, choix et conséquences. |
 | Hades | Fluidité, dynamisme et réactivité des combats. |
-| Dead Cells | Animations et lisibilité graphique. |
+| Dead Cells | Animations, poses clés et lisibilité des actions. Le décor de la cour de Brune suit les références du village et de la maison au toit bleu retenues en [B21](REFERENCES-VISUELLES.md#cour-de-brune-version-test-5). |
 | The Witcher 3 | Ambiance médiéval-fantastique et personnalité des créatures. |
 
 Ces jeux fournissent des méthodes de conception. Leur sélection ne crée aucune obligation de copier leurs mécaniques, leurs interfaces ou leur direction artistique.

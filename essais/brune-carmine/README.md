@@ -4,9 +4,11 @@ L’étude se lance depuis l’Atelier graphique ou le catalogue des versions te
 
 ## Ressources de la cour
 
-Les nouvelles matières et les décors se trouvent dans [assets/brune-carmine](../../assets/brune-carmine/). Le masque de la route et des sentiers est dans `traces.webp`. Le compositeur place les deux bâtiments et la source sur les emprises de la cour historique. La scène et le scénario de Brune continuent de fournir les obstacles, la position des gardes et les passages. Les calques de la cour peuvent être recomposés indépendamment de ces données.
+La cour reprend le village médiéval et la maison au toit bleu retenus par le concepteur. L'ardoise, la lucarne de travers et la cheminée décentrée distinguent la maison du nord. L'auvent rayé et les tuiles de terre cuite signalent la halle au sud. Le puits porte un seau et une pierre de réparation. Un potager et des reprises de briques situent les surfaces les plus travaillées en bordure du terrain de combat. [Vue de la cour tirée du jeu](../../references/cour-brune-carmine.webp)
 
-Les images ont été produites avec ImageGen intégré. La planche des matières demandait une herbe courte, des pavés calcaires usés, de la terre tassée et de la maçonnerie, vus à la verticale. La planche de décor prenait les deux références du concepteur comme inspiration pour les tuiles épaisses, les égouts de toit en bois, la pierre claire et les accents ambrés. Elle demandait des sprites originaux à 90° pour une maison à tuiles bleues, une halle en terre cuite, une source ronde et un groupe de feuillage bas. Le compositeur répartit le feuillage, oriente le pavage autour de la source et ajoute des ondulations à l’eau.
+Les [ressources WebP](../../assets/brune-carmine/) proviennent de planches et d'un fond de cour créés avec ImageGen à partir des références choisies par le concepteur. Le masque `traces.webp` donne l'emprise des passages. Le compositeur taille les pavés dans les matières, pose chaque pierre entière et dessine des rangs concentriques autour de la source. Les fondations, l'orientation de la lumière et les plantations sont placées à l'échelle du plan. L'atlas animé apporte les rides de surface sur l'eau. Le scénario attache le panneau du Hameau au point de passage.
+
+À la vitesse du jeu, le joueur doit distinguer les plaques du Séisme sur le chemin et suivre la Tornade devant le potager. Riot décrit comment l'équipe réserve les contrastes les plus marqués aux actions importantes. Cette méthode a guidé les essais de la cour avec les deux sorts de référence. [Riot Games, *Clarity in League*](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)
 
 ## Export de l’étude
 
