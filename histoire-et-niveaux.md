@@ -129,6 +129,10 @@ Prévoir une horloge commune au monde. Elle pourrait rythmer les activités des 
 
 ### Dialogues dans l’essai Godot
 
+La version test 7 conserve les dialogues de l’essai précédent. La Sorcière de l’Ouest peut donner une Potion d’extermination au terme de son échange, si le sac contient une case libre. La récompense est accessible à toutes les classes.
+
+Le Hameau de Brune accueille provisoirement l’unique maison de l’alchimiste et les sites d’essai de la récolte. Les quatre dépôts rares servent à tester la collecte unique en modérateur avant l’intégration de leurs provenances définitives.
+
 Les habitants de Brune connaissent Aaron de Nara et sa mère. Brom lui propose de s’exercer, tandis que les autres habitants abordent son départ depuis leurs souvenirs communs. Le Vieux Fou possède un indice sur la route du Mont Solitaire en 4,5, depuis la Plage des Naufrages. La fiche de région identifie le Titan comme l’ennemi du Mont Solitaire. Le Dévoreur relève d’un autre lieu, Sous la Montagne Muette (`u0`). Pita, à Fin-de-Route, raconte cette légende sans en donner l’entrée.
 
 Dans l’essai, Katniss réagit à une mort de villageois imputée à Aaron. La Sorcière de l’Ouest sort lorsqu’il appelle devant la cabane du Marais des Brumes. Les deux alliées rejoignent le combat de Gorvan sous leurs conditions respectives. Les habitants des Pins sont placés près de la source dans cet essai. Les réactions de retour et de victoire consultent l’état sauvegardé.

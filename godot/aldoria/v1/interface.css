@@ -256,3 +256,26 @@ html,body,#scr-game{background:transparent}
 #conversation-choices button{pointer-events:auto;text-align:left;padding:.4rem .7rem;line-height:1.25}
 #conversation-choices button:hover,#conversation-choices button:focus-visible{border-color:#fff1d5;background:#453522}
 #conversation[hidden]{display:none}
+#conversation-exit{position:absolute;top:.5rem;right:.5rem;pointer-events:auto;z-index:1}
+#conversation.conversation-flow #conversation-line{background:#fff;color:#29221b;border-color:#e9dfd3;white-space:normal;overflow-wrap:anywhere}
+#conversation.conversation-flow #conversation-line::after{content:"";position:absolute;left:var(--speaker-x,50%);top:100%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff}
+#conversation.conversation-flow #conversation-line.below-speaker::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
+#conversation.conversation-flow #conversation-choices{max-height:40%;overflow-y:auto}
+.alchemy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem;margin-bottom:.6rem}
+.alchemy-grid button{min-height:2.75rem;overflow-wrap:anywhere;padding:.3rem}
+.alchemy-grid button[aria-pressed=true]{outline:2px solid #e6bd76}
+.alchemy-table{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:.4rem;align-items:center;text-align:center;margin:1rem 0}
+.alchemy-table button:nth-child(1){grid-area:1/2}
+.alchemy-table button:nth-child(2){grid-area:2/1}
+.alchemy-table button:nth-child(3){grid-area:2/3}
+.alchemy-table span{grid-area:2/2}
+.alchemy-table label{grid-area:3/1/4/4}
+.alchemy-icon{display:block;width:1rem;height:1rem;margin:0 auto .2rem;background:linear-gradient(140deg,#fff9,var(--item-color) 35%,#201717 140%);border:1px solid #efd7a367}
+.alchemy-icon.drop{border-radius:70% 15% 70% 70%;transform:rotate(-45deg)}
+.alchemy-icon.leaf{border-radius:80% 0 80% 0;transform:rotate(-12deg)}
+.alchemy-icon.ore{clip-path:polygon(30% 0,78% 12%,100% 55%,75% 100%,12% 90%,0 37%)}
+.alchemy-icon.resin{border-radius:50% 35% 55% 25%}
+.alchemy-icon.mushroom{clip-path:polygon(9% 48%,22% 13%,75% 8%,98% 52%,64% 61%,68% 100%,35% 96%,40% 59%)}
+.alchemy-icon.scale{clip-path:polygon(0 0,100% 0,83% 52%,50% 100%,17% 52%)}
+.alchemy-icon.crystal{clip-path:polygon(45% 0,80% 20%,72% 72%,34% 100%,16% 62%)}
+.alchemy-icon.flask{clip-path:polygon(29% 0,71% 0,71% 35%,96% 67%,87% 100%,13% 100%,4% 67%,29% 35%)}

@@ -12,11 +12,21 @@ function endConversation(){
   $('#conversation-choices').replaceChildren();
 }
 
+const conversationPace={answer:0.32, minimum:1.35, perCharacter:0.032, maximum:7};
 function conversationLine(speaker,text,choices=[],advance=endConversation){
+
   const c=G.conversation;
-  Object.assign(c,{speaker,choices,advance});
+  const auto=settings.alchemy&&!choices.length;
+  const delay=speaker===G.p?conversationPace.answer:
+    Math.max(conversationPace.minimum,Math.min(conversationPace.maximum,text.length*conversationPace.perCharacter));
+  Object.assign(c,{speaker,choices,advance,advanceAt:auto?G.t+delay:null});
+  if(settings.alchemy){
+    const exit=$("#conversation-exit");
+    exit.hidden=false;
+    exit.onclick=endConversation;
+  }
   $('#conversation-text').textContent=text;
-  $('#conversation-cue').hidden=choices.length>0;
+  $('#conversation-cue').hidden=choices.length>0||auto;
   const list=$('#conversation-choices');
   list.replaceChildren(...choices.map(([label],i)=>{
     const button=document.createElement('button');
@@ -47,8 +57,8 @@ function conversationInput(e){
   if(e.repeat)return true;
   const digit=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
   if(digit)selectConversationChoice(Number(digit[1])-1);
-  if(e.code==='Escape'&&!c.required)endConversation();
-  if(e.code==='KeyF'&&!c.choices.length)c.advance();
+  if(e.code==='Escape'&&(settings.alchemy||!c.required))endConversation();
+  if(e.code==='KeyF'&&!c.choices.length&&!settings.alchemy)c.advance();
   return true;
 }
 
@@ -57,9 +67,22 @@ function placeConversation(){
   if(!c)return;
   const box=$('#conversation-line'), panel=$('#conversation');
   const x=c.speaker.x*G.sc+G.ox,y=(c.speaker.y-32)*G.sc+G.oy;
+  if(!settings.alchemy){
+    const maxY=Math.min(panel.clientHeight,$('#conversation-choices').firstChild?$('#conversation-choices').offsetTop:Infinity)-box.offsetHeight-12;
+    box.style.left=Math.max(8,Math.min(x-box.offsetWidth/2,panel.clientWidth-box.offsetWidth-8))+'px';
+    box.style.top=Math.max(8,Math.min(y-box.offsetHeight,maxY))+'px';
+    return;
+  }
+  const top=settings.alchemy?$('#conversation-exit').offsetHeight+20:8;
+  panel.classList.toggle('conversation-flow',!!settings.alchemy);
   const maxY=Math.min(panel.clientHeight,$('#conversation-choices').firstChild?$('#conversation-choices').offsetTop:Infinity)-box.offsetHeight-12;
   box.style.left=Math.max(8,Math.min(x-box.offsetWidth/2,panel.clientWidth-box.offsetWidth-8))+'px';
-  box.style.top=Math.max(8,Math.min(y-box.offsetHeight,maxY))+'px';
+  const left=parseFloat(box.style.left);
+  const above=y-box.offsetHeight-10;
+  const below=settings.alchemy&&above<top&&y+55<=maxY;
+  box.style.top=Math.max(top,Math.min(below?y+55:above,maxY))+'px';
+  box.classList.toggle('below-speaker',below);
+  box.style.setProperty('--speaker-x',Math.max(10,Math.min(box.offsetWidth-10,x-left))+'px');
 }
 
 function nextOldManJoke(){
@@ -174,6 +197,10 @@ function updateConversation(){
   }
   p.face=Math.atan2(v.y-p.y,v.x-p.x);
   v.face=Math.atan2(p.y-v.y,p.x-v.x);
+  if(c.advanceAt!=null&&G.t>=c.advanceAt){
+    c.advanceAt=null;
+    c.advance();
+  }
 }
 
 const katnissRoute={A:[0,1,2,3],B:[3],C:[3],D:[0],E:[2],F:[1],G:[0]};
@@ -353,6 +380,7 @@ function dismissWitch(v){
 
 function westernWitchOutcome(v,route){
   const memory=dialogueMemory();
+  if(settings.alchemy&&!memory.extermination&&alchemyGivePotion(12)){memory.extermination=true;persist()}
   const interest=route.filter((answer,i)=>witchInterest[i].includes(answer)).length;
   const secret=route.every((answer,i)=>witchSecret[i].includes(answer));
   const finish=()=>dismissWitch(v);

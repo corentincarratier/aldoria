@@ -1011,6 +1011,14 @@ La maquette de l’arbre et les prototypes historiques du monde ouvert et de la 
 
 **[Proposition]** À Brune, comparer deux loups puis trois : celui de front occupe la cible, les autres cherchent ses flancs et les survivants redistribuent les rôles. Comparer ensuite un troll et un archer près du pont du Gué. Les choix observés et leurs causes se consultent en pause. La version actuelle de l’atelier limite à deux les ennemis ordinaires qui attaquent simultanément. La cible pour les rencontres futures est définie en E71. Les seuils, répertoires et pondérations des profils restent expérimentaux.
 
+## Alchimie et inventaire de la version test 7
+
+Les cinq ingrédients communs sont renouvelables. Les quatre ingrédients rares utilisent des identifiants de collecte persistants. Le sac compte douze cases, la ceinture quatre et la réserve de la maison conserve les ingrédients individuellement. Les armuriers conservent l’exclusivité du changement d’arme.
+
+Les règles de sacoche alchimiste, de recharge des potions aux sources et de déblocage individuel des potions par l’arbre sont remplacées dans cet essai. Les recettes ordinaires sont accessibles à tous. La Pierre philosophale donne accès aux quatre préparations avancées. Les plans révèlent les recettes et restent facultatifs. La Potion du Chaos se découvre en expérimentant.
+
+Les dégâts, durées, portées et rayons sont expérimentaux. Les bonus additifs de fabrication atteignent 200 % de puissance. La production double reste configurable et désactivée par défaut.
+
 ## Dialogues et interactions avec les PNJ
 
 Pour l’essai Godot, une interaction ordinaire commence avec F. Aaron et son interlocuteur se tournent l’un vers l’autre. Les réponses s’affichent dans la bulle d’Aaron avant la réaction du PNJ. Les commandes volontaires sont neutralisées pendant cette interaction et la simulation continue. Une agression peut interrompre la conversation. Les exercices de Brom rendent les commandes au joueur après l’instruction.
