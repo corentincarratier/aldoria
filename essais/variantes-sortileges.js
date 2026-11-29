@@ -43,9 +43,8 @@ const carmineFireball = (() => {
 // Catalogue de conception de l’atelier. Les numéros attribués restent réservés.
 const workshopSpellCatalogue = {
   FE2: {
-    lastNumber: 2, official: null,
+    lastNumber: 2, official: 'carmin',
     versions: [
-      {id: 'originale', number: 1, name: 'Originale'},
       {id: 'carmin', number: 2, name: 'Cœur doré et flammes carmin', art: {projectile: carmineFireball}}
     ]
   },
