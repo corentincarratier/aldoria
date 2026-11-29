@@ -2,7 +2,7 @@
 
 ### Maquette jouable de Brune dans Godot
 
-Le hameau carré s’explore à pied entre des volumes simples, avec un quadrillage et des distances en mètres. La caméra orthographique tourne à l’inclinaison choisie et le zoom se règle à la molette. Les colliders Godot délimitent les maisons, la fontaine, la forge et le rivage. [Projet Godot](godot/maquette-brune/)
+Le hameau carré s’explore à pied entre des volumes simples, avec un quadrillage et des distances en mètres. La caméra orthographique tourne à l’inclinaison choisie et le zoom se règle à la molette. Les colliders Godot délimitent les maisons, la fontaine, la forge et le rivage. La touche B compare la chaumière est à une variante de 4,5 × 4 m avec une porte de 2 m et un faîte à 3,8 m. [Projet Godot](godot/maquette-brune/)
 
 ### Version test 9 — Dialogues, carnet et fabrication
 

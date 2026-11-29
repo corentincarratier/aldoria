@@ -10,6 +10,9 @@ const INCLINAISON_INITIALE := deg_to_rad(65.0)
 @onready var camera: Camera3D = $Camera3D
 @onready var depart: Marker3D = $Repères/Depart
 @onready var mesure: Label = $Interface/Mesure
+@onready var comparaison: Label = $Interface/Aide/Lignes/Comparaison
+@onready var chaumiere_originale: StaticBody3D = $"Volumes/Chaumière est/Originale"
+@onready var chaumiere_agrandie: StaticBody3D = $"Volumes/Chaumière est/Agrandie"
 var angle := INCLINAISON_INITIALE
 var lacet := 0.0
 var zoom := HAUTEUR_VUE
@@ -56,10 +59,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_M:
 			angle = PI/2 if angle < PI/2 else INCLINAISON_INITIALE
+		elif event.physical_keycode == KEY_B:
+			comparer_chaumiere()
 		elif event.physical_keycode == KEY_R:
 			joueur.position = depart.position
 			joueur.velocity = Vector3.ZERO
 			marche = 0.0
+
+func comparer_chaumiere() -> void:
+	var agrandir := not chaumiere_agrandie.visible
+	var original: CollisionShape3D = chaumiere_originale.get_node("CollisionShape3D")
+	var grand: CollisionShape3D = chaumiere_agrandie.get_node("CollisionShape3D")
+	if agrandir:
+		var taille: Vector3 = grand.shape.size * 0.5
+		var centre := grand.global_position
+		var ecart := joueur.global_position - centre
+		var rayon: float = joueur.get_node("CollisionShape3D").shape.radius
+		var distance := Vector2(maxf(0,absf(ecart.x)-taille.x),maxf(0,absf(ecart.z)-taille.z))
+		if distance.length() <= rayon + 0.01:
+			comparaison.text = "B · Recule un peu pour agrandir"
+			return
+	chaumiere_agrandie.visible = agrandir
+	chaumiere_originale.visible = not agrandir
+	grand.set_deferred("disabled",not agrandir)
+	original.set_deferred("disabled",agrandir)
+	comparaison.text = "B · Chaumière est agrandie" if agrandir else "B · Chaumière est d’origine"
 
 func cadrer() -> void:
 	camera.rotation = Vector3(-angle,lacet,0.0)

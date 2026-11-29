@@ -25,6 +25,7 @@ func verifier() -> void:
 	await marcher(&"maquette_est",144)
 	assert(p.position.x>14.0 and p.position.x<16.0)
 	print("Sortie est atteinte. Distance parcourue : ",scene.marche)
+	assert(await verifier_chaumiere(scene))
 	var taille: float = scene.camera.size
 	var molette := InputEventMouseButton.new()
 	molette.button_index = MOUSE_BUTTON_WHEEL_UP
@@ -44,6 +45,40 @@ func verifier() -> void:
 	await verifier_orbite(scene,90.0,zoom)
 	print("MAQUETTE_GODOT_OK")
 	quit()
+
+func verifier_chaumiere(scene: Node3D) -> bool:
+	var p: CharacterBody3D = scene.joueur
+	var agrandie: StaticBody3D = scene.chaumiere_agrandie
+	var origine: StaticBody3D = scene.chaumiere_originale
+	var toiture: MeshInstance3D = agrandie.get_node("Toit")
+	assert((agrandie.get_node("CollisionShape3D").shape as BoxShape3D).size == Vector3(4.5,2.55,4.0))
+	assert(is_equal_approx(toiture.position.y + toiture.mesh.get_aabb().end.y,3.8))
+	assert(agrandie.get_node("Porte").mesh.size.y == 2.0)
+	assert(agrandie.visible and not origine.visible)
+	p.global_position = agrandie.global_position + Vector3(0,0,3.25)
+	await marcher(&"maquette_nord",32)
+	assert(absf(p.global_position.z - agrandie.global_position.z - 2.32)<0.025)
+	await basculer_chaumiere()
+	assert(origine.visible and not agrandie.visible)
+	await marcher(&"maquette_nord",32)
+	assert(absf(p.global_position.z - origine.global_position.z - 1.42)<0.025)
+	await basculer_chaumiere()
+	assert(origine.visible)
+	await marcher(&"maquette_sud",23)
+	await basculer_chaumiere()
+	assert(agrandie.visible and not origine.visible)
+	print("Chaumière : proportions, collisions et bascule vérifiées à 65°")
+	return true
+
+func basculer_chaumiere() -> void:
+	var touche := InputEventKey.new()
+	touche.physical_keycode = KEY_B
+	touche.pressed = true
+	Input.parse_input_event(touche)
+	await physics_frame
+	touche.pressed = false
+	Input.parse_input_event(touche)
+	await physics_frame
 
 func verifier_orbite(scene: Node3D, degres: float, zoom: float) -> void:
 	var camera: Camera3D = scene.camera

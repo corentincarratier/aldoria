@@ -1,4 +1,4 @@
-[gd_scene load_steps=117 format=3]
+[gd_scene load_steps=123 format=3]
 
 [ext_resource type="Script" path="res://hameau.gd" id="hameau"]
 
@@ -342,6 +342,29 @@ size = Vector3(2.32, 2.336, 2.2)
 [sub_resource type="BoxMesh" id="M86"]
 material = SubResource("Maisons")
 size = Vector3(2.32, 2.336, 2.2)
+
+[sub_resource type="BoxShape3D" id="ChaumiereAgrandie"]
+size = Vector3(4.5, 2.55, 4)
+
+[sub_resource type="BoxMesh" id="MursChaumiere"]
+material = SubResource("Maisons")
+size = Vector3(4.5, 2.55, 4)
+
+[sub_resource type="StandardMaterial3D" id="ChaumePrototype"]
+albedo_color = Color(0.45, 0.35, 0.22, 1)
+roughness = 1.0
+
+[sub_resource type="PrismMesh" id="ToitChaumiere"]
+material = SubResource("ChaumePrototype")
+size = Vector3(4.7, 1.25, 4.2)
+
+[sub_resource type="StandardMaterial3D" id="BoisPorte"]
+albedo_color = Color(0.21, 0.13, 0.08, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="PorteChaumiere"]
+material = SubResource("BoisPorte")
+size = Vector3(0.95, 2, 0.05)
 
 [sub_resource type="BoxShape3D" id="C87"]
 size = Vector3(2.5, 2.336, 2.4)
@@ -807,16 +830,49 @@ shape = SubResource("C83")
 [node name="Volume" type="MeshInstance3D" parent="Volumes/Grande maison nord-est"]
 mesh = SubResource("M84")
 
-[node name="Chaumière est" type="StaticBody3D" parent="Volumes"]
-position = Vector3(12.6, 1.168, -3.49091)
+[node name="Chaumière est" type="Node3D" parent="Volumes"]
+position = Vector3(12.6, 0, -3.49091)
+
+[node name="Originale" type="StaticBody3D" parent="Volumes/Chaumière est"]
+visible = false
+position = Vector3(0, 1.168, 0)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Chaumière est"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Chaumière est/Originale"]
 shape = SubResource("C85")
+disabled = true
 
-[node name="Volume" type="MeshInstance3D" parent="Volumes/Chaumière est"]
+[node name="Volume" type="MeshInstance3D" parent="Volumes/Chaumière est/Originale"]
 mesh = SubResource("M86")
+
+[node name="Agrandie" type="StaticBody3D" parent="Volumes/Chaumière est"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 1.275, 0)
+shape = SubResource("ChaumiereAgrandie")
+
+[node name="Murs" type="MeshInstance3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 1.275, 0)
+mesh = SubResource("MursChaumiere")
+
+[node name="Toit" type="MeshInstance3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 3.175, 0)
+mesh = SubResource("ToitChaumiere")
+
+[node name="Porte" type="MeshInstance3D" parent="Volumes/Chaumière est/Agrandie"]
+position = Vector3(0, 1, 2.026)
+mesh = SubResource("PorteChaumiere")
+
+[node name="Repère" type="Label3D" parent="Volumes/Chaumière est"]
+position = Vector3(0, 4.25, 0)
+billboard = 1
+pixel_size = 0.006
+font_size = 42
+outline_size = 8
+text = "Chaumière est"
 
 [node name="Chaumière sud-ouest" type="StaticBody3D" parent="Volumes"]
 position = Vector3(-7.9, 1.168, 8)
@@ -1038,11 +1094,18 @@ offset_top = 16.0
 theme_override_styles/panel = SubResource("FondUI")
 mouse_filter = 2
 
-[node name="Touches" type="Label" parent="Interface/Aide"]
+[node name="Lignes" type="VBoxContainer" parent="Interface/Aide"]
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="Touches" type="Label" parent="Interface/Aide/Lignes"]
 text = "Hameau de Brune
 ZQSD ou flèches · Déplacement
 Clic droit · Orbite  |  Molette · Zoom
 M · Vue de dessus  |  R · Départ"
+
+[node name="Comparaison" type="Label" parent="Interface/Aide/Lignes"]
+text = "B · Chaumière est agrandie"
 
 [node name="Mesure" type="Label" parent="Interface"]
 anchor_top = 1.0
