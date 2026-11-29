@@ -83,6 +83,41 @@ async function verify() {
     assert.ok(Math.abs(await game.evaluate(() => __aldoria.G.p.x)-limit) < 2);
     console.log('COUR, CAMÉRA, MARCHE, COURSE, ROULADE ET COLLISIONS OK');
 
+    // Comparer le jet et les deux retombées dans le rendu de l'export.
+    const water = await game.evaluate(() => {
+      function capture(t) {
+        const cv = document.createElement('canvas');
+        cv.width = 160; cv.height = 158;
+        const ctx = cv.getContext('2d');
+        ctx.translate(-95,-116);
+        if (!aldoriaEssai.dessinerCour(ctx,__aldoria.G.l,t)) throw Error('Cour indisponible');
+        return ctx.getImageData(0,0,cv.width,cv.height);
+      }
+      const a = capture(.25), b = capture(.95);
+      function changed(left,top,width,height) {
+        let count = 0;
+        for (let y=top;y<top+height;y++) for (let x=left;x<left+width;x++) {
+          const i=(y*a.width+x)*4;
+          if (Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])>12) count++;
+        }
+        return count;
+      }
+      return [changed(70,16,19,45),changed(33,80,25,28),changed(100,78,25,28),changed(0,0,16,16)];
+    });
+    assert.ok(water.slice(0,3).every(n => n>8) && water[3]===0, JSON.stringify(water));
+    await page.keyboard.press('t');
+    await game.locator('#scr-tree.on').waitFor();
+    await game.locator('#backGame').click();
+    await controls.focus();
+    await game.evaluate(() => {
+      const g=__aldoria.G, f=g.l.fountain;
+      g.p.x=f.x; g.p.y=f.y+34; g.p.hp=1;
+    });
+    await game.getByText('Se reposer à la fontaine', {exact:false}).first().waitFor();
+    await page.keyboard.press('f');
+    await game.waitForFunction(() => __aldoria.G.p.hp===__aldoria.G.st.hpMax);
+    console.log('FONTAINE, JET, DÉVERSOIRS, REPOS ET ACCÈS À L’ARBRE OK');
+
     const targets = (first, second) => game.evaluate(([first,second]) => {
       const g=__aldoria.G;
       g.p.x=650;g.p.y=670;g.p.hp=g.st.hpMax;g.p.stun=0;

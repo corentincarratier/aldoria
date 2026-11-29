@@ -6,6 +6,8 @@ from random import Random
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageStat
 
+from fontaine import water_atlas
+
 ART = Path(__file__).resolve().parents[2] / "assets/brune-carmine"
 RES = 2
 WIDTH, HEIGHT = 896 * RES, 560 * RES
@@ -89,6 +91,7 @@ def lay_roads(floor, art, stone, earth, x, y):
     shoulders = ImageChops.lighter(stone.filter(ImageFilter.MaxFilter(13)), earth)
     shoulders = shoulders.filter(ImageFilter.GaussianBlur(3*RES)).point(lambda a: int(a*.67))
     floor = Image.composite(dirt, floor, shoulders)
+    bedding = floor.copy()
     paving = cut_faces(art("paves").convert("RGB"), rng)
     coping = cut_faces(art("pierre").convert("RGB"), rng)
     route = stone.resize((896, 560), LANCZOS)
@@ -106,7 +109,7 @@ def lay_roads(floor, art, stone, earth, x, y):
             cx = int(col+width/2)
             cy = int(row+height/2 + .085*cx + 2.3*sin(cx/34 + row/58))
             reach = np.hypot(cx-98, cy-99)
-            if 0 <= cx < 896 and 0 <= cy < 560 and reach > 77 and route.getpixel((cx, cy)) > 100:
+            if 0 <= cx < 896 and 0 <= cy < 560 and reach > 55 and route.getpixel((cx, cy)) > 100:
                 # Au croisement, les pierres plus petites raccommodent le passage usé.
                 gap = rng.uniform(.3, .85)
                 cut = rng.uniform(.9, 1.85)
@@ -123,26 +126,139 @@ def lay_roads(floor, art, stone, earth, x, y):
         row += height
 
     # Des voussoirs de largeurs différentes contournent la margelle.
-    radius = 37.4
-    for depth in (6.5, 7.5, 6.7, 7.1, 7.7, 4.5):
+    radius = 39.5
+    for depth in (9.0, 5.5):
         count = round(tau*(radius+depth/2) / (12 if depth > 5 else 15))
         angles = np.linspace(0, tau, count+1) + rng.uniform(0, .2)
         angles[1:-1] += [rng.uniform(-.022, .022) for _ in range(count-1)]
         for start, end in zip(angles[:-1], angles[1:]):
             inner, outer = radius+.35, radius+depth-.26
             middle = (start+end)/2
-            px, py = round(98+outer*cos(middle)), round(99+outer*sin(middle))
-            if route.getpixel((px, py)) < 80 and radius > 70:
-                continue
             start += .005
             end -= .005
             corners = [(inner+1,start), (outer-1,start), (outer,start+.015),
                        (outer,middle), (outer,end-.016), (outer-1,end),
                        (inner+1,end), (inner,end-.012), (inner,middle), (inner,start+.015)]
             verts = [(98+r*cos(a), 99+r*sin(a)) for r, a in corners]
-            set_stone(floor, coping if depth == 4.5 else paving, verts, rng)
+            set_stone(floor, coping if depth == 5.5 else paving, verts, rng)
         radius += depth
-    return floor
+    # Au débouché de la place, le sable recouvre les pavés entre les ornières.
+    crossing = np.exp(-((x-456)/219)**2-((y-333)/69)**2)
+    luma = np.asarray(floor.convert("L"),dtype=float)
+    chipped = np.clip((170-luma)/36,0,1)
+    worn = np.clip(.08+crossing*(.34+.35*chipped+.16*np.sin(x/47+y/32)),0,.84)
+    return Image.composite(bedding,floor,mask(worn))
+
+
+def curve(points):
+    """Ligne continue passant par les points de chantier (repère 896 × 560)."""
+    knots = np.array([points[0], *points, points[-1]], dtype=float)
+    t = np.linspace(0,1,21,endpoint=False)[:,None]
+    line = []
+    for a,b,c,d in zip(knots,knots[1:],knots[2:],knots[3:]):
+        line.extend(.5*(2*b + (c-a)*t + (2*a-5*b+4*c-d)*t*t + (3*b-a-3*c+d)*t**3))
+    return np.array([*line,points[-1]])
+
+
+def roadbed(art, existing, x, y):
+    # Une seule place de terre battue relie les façades. Le gazon gagne sur
+    # ses bords. Les plantations et les seuils restent à leur échelle peinte.
+    relief = np.asarray(existing.convert("L").filter(ImageFilter.GaussianBlur(17*RES)), dtype=float)
+    undulation = 7*np.sin(x/42+y/36) + 4*np.sin(y/15-x/31) + (relief-130)*.15
+    def clearing(cx, cy, rx, ry):
+        return (1-np.hypot((x-cx)/rx,(y-cy)/ry))*min(rx,ry)
+    patch = np.maximum.reduce([clearing(418,324,310,118),clearing(663,378,200,84),
+                               clearing(760,290,67,169),clearing(148,211,61,152),
+                               clearing(820,483,110,76)])
+    patch += undulation
+    warp = (x + 9*np.sin(y/32))*RES, (y + 6*np.sin(x/44))*RES
+    grass = texture(art("herbe"), (227,195), warp)
+    # Écarter les grands tessons de l'échantillon de terre pour l'aire balayée.
+    earth_sample = art("terre").convert("RGB")
+    w,h = earth_sample.size
+    clean_clay = earth_sample.crop((0,0,max(1,w//2),max(1,h//2)))
+    earth = texture(clean_clay,(177,149),((x-.36*y)*RES,(y+.32*x)*RES))
+    # Réemployer une petite surface piétinée de la place : petits cailloux,
+    # éraflures, passages polis, à la même échelle que les seuils.
+    historical = existing.resize((896,560),LANCZOS)
+    scuffs = historical.crop((331,315,465,390))
+    exposed = texture(scuffs,(237,163),warp)
+    variation = np.clip(.62+.12*np.sin(x/66+y/44),0,1)
+    earth = Image.composite(exposed,earth,mask(variation))
+    rotated = texture(art("herbe"),(171,161),((y+.23*x)*RES,(x-.21*y)*RES))
+    grass = Image.composite(grass,rotated,mask(.5+.30*np.sin(x/63-y/39)))
+    grass = ImageEnhance.Color(grass).enhance(.76)
+    meadow = np.asarray(grass,dtype=float)*(.76+(relief/255)*.29)[:,:,None]
+    meadow += [0, 3, 10]
+    earth = np.asarray(earth,dtype=float)*(.86+relief[:,:,None]*.0011)
+    earth += [-2, 5, 13]
+    grass = Image.fromarray(np.uint8(np.clip(meadow,0,255)))
+    dirt = Image.fromarray(np.uint8(np.clip(earth,0,255)))
+    rock = np.asarray(existing.convert("L"),dtype=float)-relief
+    ground = Image.composite(dirt,grass,mask((patch+9+rock*.67)/19))
+    # Les pierres déjà enfouies affleurent surtout le long des limites de la
+    # place et dans le passage qui monte à la maison. La terre occupe le centre.
+    pigment = np.asarray(existing,dtype=float)
+    limestone = np.clip((pigment[:,:,2]-pigment[:,:,0]+91)/30,0,1)
+    fringe = np.exp(-((patch-5)/32)**2)
+    footpath = np.exp(-((x-760-(y-200)*.26)/26)**2-((y-195)/93)**2)
+    ground = Image.composite(existing,ground,mask(limestone*np.maximum(fringe,footpath)*.91))
+    # Les abords architecturaux et le potager raccordent cette aire aux murs.
+    top = (y-111-12*np.sin(x/56)+undulation)/48
+    edges = np.minimum((x-12)/23, (896-x)/22)
+    market_threshold = np.hypot((x-828)/95,(y-505)/70)
+    retain = np.minimum(np.minimum(top,edges),(market_threshold-.65)*2.3)
+    ground = Image.composite(ground,existing,mask(retain))
+    return ground
+
+
+def watercourse(floor):
+    # Trop-plein à ras du sol : le seuil de la fontaine donne le point de départ,
+    # et la dernière pierre livre l'eau à la première rangée du potager.
+    bed = curve([(136,98),(150,99),(170,96),(195,87),(224,75),
+                 (258,71),(287,72),(311,66),(333,56),(349,53)])
+    line = [tuple(v*RES) for v in bed]
+    ink = ImageDraw.Draw(floor)
+    for w,col in [(6.3,(118,114,92)),(5.2,(190,183,151)),(3.3,(83,116,109)),
+                  (2.0,(103,148,137))]:
+        ink.line(line, fill=col, width=round(w*RES), joint="curve")
+    # Les joints des deux rives s'alternent. Des dalles à fleur d'eau laissent
+    # passer le pied au parvis et à l'entrée des cultures.
+    dist = np.r_[0,np.cumsum(np.hypot(*np.diff(bed,axis=0).T))]
+    def station(d):
+        i = min(np.searchsorted(dist,d),len(bed)-2)
+        tangent = bed[i+1]-bed[i]
+        tangent /= np.linalg.norm(tangent)
+        return bed[i],tangent,np.array([-tangent[1],tangent[0]])
+    for side in (-1,1):
+        for d in np.arange(3+side,dist[-1],11.7):
+            pos,_,n = station(d)
+            ink.line([tuple((pos+n*side*r)*RES) for r in (1.7,2.9)],fill=(123,122,99),width=1)
+    for d in (7,13.2,35,161,167,192):
+        pos,t,n = station(d)
+        corners = [tuple((pos+t*u+n*v)*RES) for u,v in
+                   [(-2.6,-4), (2.1,-4.2),(2.8,-3.1),(2.7,3.7),(-2.0,4.1),(-2.8,3)]]
+        ink.polygon(corners,fill=(177,170,144))
+        ink.line(corners[:2],fill=(212,202,170),width=2)
+        ink.line(corners[3:5],fill=(111,114,96),width=2)
+
+
+def cart_tracks(floor):
+    # Deux traces de roues rejoignent l'aire de déchargement de la halle.
+    # Elles se perdent en revenant dans l'espace de combat.
+    track = curve([(410,342),(490,335),(563,349),(635,379),(700,415),
+                   (745,443),(755,482),(755,513),(767,536),(800,549)])
+    normal = np.gradient(track,axis=0)
+    normal = np.column_stack((-normal[:,1],normal[:,0]))/np.hypot(*normal.T)[:,None]
+    coat = Image.new("RGBA",floor.size)
+    ink = ImageDraw.Draw(coat)
+    for side in (-1,1):
+        for i in range(1,len(track)):
+            u = i/(len(track)-1)
+            pressure = min(1,u*6,(1-u)*12)*(.48+.52*sin(u*pi*2.6)**2)
+            pos = track[i-1:i+1]+side*normal[i-1:i+1]*(5.1+.35*sin(u*tau))
+            ink.line([tuple(p*RES) for p in pos],fill=(109,79,54,round(48*pressure)),width=3*RES)
+    floor.alpha_composite(coat.filter(ImageFilter.GaussianBlur(.72*RES)))
 
 
 def compose_floor(art, path):
@@ -152,23 +268,15 @@ def compose_floor(art, path):
     # Le fond est une composition continue : potager au nord, place calcaire,
     # anciennes briques, dalles de drainage et soubassements en lisière.
     floor = art("place-des-jardins").convert("RGB").resize((WIDTH, HEIGHT), LANCZOS)
-    pixels = np.asarray(floor, dtype=float)
-    # Refroidir les demi-teintes de la pierre et enrichir les verts du potager.
-    green = np.clip((pixels[:,:,1]-pixels[:,:,0]+30)/49, 0, 1)
-    grass = texture(art("herbe"), (312, 289), ((x+.18*y)*RES, (y-.18*x)*RES))
-    floor = Image.composite(grass, floor, mask(green*.16))
-    pixels = np.asarray(floor, dtype=float)
-    pixels[:,:,0] -= green*7 + 2
-    pixels[:,:,1] += green*4
-    pixels[:,:,2] += 6 - green*2
-    floor = Image.fromarray(np.uint8(np.clip(pixels, 0, 255)))
+    floor = roadbed(art,floor,x,y)
     floor = lay_roads(floor, art, stone, earth, x, y).convert("RGBA")
+    watercourse(floor)
+    cart_tracks(floor)
 
     herbs = art("vegetation")
-    # Trois plantations entretenues : margelle, jardin de la maison et halle.
+    # Les plantations se concentrent aux abords habités.
     # Le milieu de la place est réservé à la lecture des gardes et de la magie.
-    for x, y, w, h, angle in [(27, 124, 18, 14, -12), (33, 135, 10, 8, 32),
-                              (748, 104, 23, 17, -23), (849, 109, 19, 14, 14),
+    for x, y, w, h, angle in [(748, 104, 23, 17, -23), (849, 109, 19, 14, 14),
                               (862, 116, 12, 10, -46), (761, 510, 21, 16, 18)]:
         plant = herbs.rotate(angle, BICUBIC, expand=True)
         place(floor, plant, (x, y, w, h), (1.1, 1.3), 1.1)
@@ -179,31 +287,6 @@ def compose_floor(art, path):
     floor.convert("RGB").save(path, "WEBP", quality=92, method=4)
 
 
-def compose_water(source, path):
-    atlas = Image.new("RGBA", (116*12, 116*10))
-    well = source.convert("RGB").resize((84, 76), LANCZOS)
-    pixels = np.asarray(well, dtype=float)
-    # La corde, le seau et les pierres restent secs, même lorsque deux ondes
-    # se croisent. Le masque suit la matière de l'image de remplacement.
-    water = mask((pixels[:,:,2]-pixels[:,:,0]-6)/18)
-    aperture = Image.new("L", (116, 116))
-    aperture.paste(water, (16, 20))
-    for i in range(120):
-        ripple = Image.new("RGBA", (232, 232))
-        ink = ImageDraw.Draw(ripple)
-        for ring in range(3):
-            phase = (i/120 + ring/3) % 1
-            size = 4 + phase*25
-            x, y = 61+sin(ring*2.1)*3, 56+cos(ring*2.1)*3
-            bounds = tuple(round(p*2) for p in (x-size, y-size*.86, x+size, y+size*.86))
-            ink.arc(bounds, 145+ring*46, 264+ring*36,
-                    fill=(173, 222, 209, round(110*sin(pi*phase))), width=2)
-        frame = ripple.resize((116, 116), LANCZOS)
-        frame.putalpha(ImageChops.multiply(frame.getchannel("A"), aperture))
-        atlas.paste(frame, (i%12*116, i//12*116))
-    atlas.save(path, "WEBP", lossless=True, method=4)
-
-
 def paint(dest, overrides=None):
     def art(name):
         filename = name + ".webp"
@@ -211,4 +294,4 @@ def paint(dest, overrides=None):
         return Image.open(alternate if alternate and alternate.is_file() else ART / filename)
 
     compose_floor(art, dest / "cour-textile.webp")
-    compose_water(art("source"), dest / "source-vivante.webp")
+    water_atlas(dest / "source-vivante.webp", art("source"))

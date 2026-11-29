@@ -67,6 +67,9 @@ def build(stage, output, artwork):
       c.drawImage(images.panneau, x-51, y-31, 102, 34);
       return;
     }""")
+    script = replace(script, "c.drawImage(images.eau,f%12*116,Math.floor(f/12)*116,116,116,",
+                     "const cell = images.eau.naturalWidth/12;\n    "
+                     "c.drawImage(images.eau,f%12*cell,Math.floor(f/12)*cell,cell,cell,")
     scenario.write_text(script)
     append(scenario, here / "scenario.js")
 
@@ -82,6 +85,10 @@ def build(stage, output, artwork):
     for before, after in replacements.items():
         html = replace(html, before, after)
     interface.write_text(html)
+
+    rules = v1 / "regles.js"
+    rules.write_text(replace(rules.read_text(), "label:'Se reposer à la source · <kbd>T",
+                             "label:(z.id==='cour-brune'?'Se reposer à la fontaine':'Se reposer à la source')+' · <kbd>T"))
 
     combat = v1 / "rendu-combat.js"
     script = combat.read_text()
