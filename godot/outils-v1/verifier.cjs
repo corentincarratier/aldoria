@@ -145,7 +145,13 @@ const url=process.env.ALDORIA_URL || 'http://127.0.0.1:8090/essais/godot-v1/';
       } finally {S.owned=owned}
     },refStats);
     for(const [actual,expected] of heroStatPairs)assert.deepEqual(actual,expected,'statistiques historiques du héros');
-    assert.ok(original.includes(fs.readFileSync('godot/aldoria/v1/competences.js','utf8').trim()),'compétences de référence');
+    const skillSource=fs.readFileSync('godot/aldoria/v1/competences.js','utf8');
+    const skillStart=original.indexOf(skillSource.split(/\r?\n/)[0]);
+    const skillEnd=original.indexOf('\n',original.indexOf('const N=RAW.map(',skillStart));
+    assert.ok(skillStart>=0&&skillEnd>skillStart,'source des compétences de référence');
+    const skillData=source=>new Script(source+'\nJSON.stringify({COL,CLS,TYP,N,RETIRED:[...RETIRED],SKILL_CHOICES,EXCL})')
+      .runInNewContext({window:{aldoriaSettings:{alchemy:false}}});
+    assert.equal(skillData(skillSource),skillData(original.slice(skillStart,skillEnd)),'compétences de référence');
     await game.locator('#cv').click({position:{x:400,y:360}});
     const startX=await game.evaluate(()=>__aldoria.G.p.x);
     await page.keyboard.down('ArrowRight');await page.waitForTimeout(350);await page.keyboard.up('ArrowRight');
