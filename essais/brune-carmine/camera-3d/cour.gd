@@ -12,7 +12,7 @@ var avatar_pos := Vector3.INF
 var prise := ""
 var coup := 0
 var cibles: Dictionary = {}
-var instrumenter := false
+var racine := -1
 
 func _ready() -> void:
 	decor = DECOR.new()
@@ -26,9 +26,36 @@ func _ready() -> void:
 	avatar = CARMINE.instantiate()
 	avatar.scale = Vector3.ONE*.73
 	decor.add_child(avatar)
+	preparer_animations()
 	super._ready()
 	if OS.has_feature("web"):
-		instrumenter = JavaScriptBridge.eval("new URLSearchParams(location.search).has('controle-camera')")
+		if JavaScriptBridge.eval("new URLSearchParams(location.search).has('controle-camera')"):
+			RenderingServer.frame_pre_draw.connect(sonder_rendu)
+
+func preparer_animations() -> void:
+	var squelette: Skeleton3D = avatar.ossature
+	racine = squelette.find_bone("Root")
+	var repos := squelette.get_bone_rest(racine).origin
+	var lecteur: AnimationPlayer = avatar.animation_player
+	var originale := lecteur.get_animation_library(&"")
+	var sur_place := AnimationLibrary.new()
+	# Retirer la translation horizontale à la source, avant le mélange des poses.
+	# Les prises de l’atelier gardent leurs pistes et la verticale reste animée.
+	for nom in originale.get_animation_list():
+		var animation := originale.get_animation(nom).duplicate() as Animation
+		for piste in animation.get_track_count():
+			if animation.track_get_type(piste) != Animation.TYPE_POSITION_3D:
+				continue
+			var chemin := animation.track_get_path(piste)
+			if chemin.get_concatenated_subnames() != &"Root":
+				continue
+			for cle in animation.track_get_key_count(piste):
+				var position: Vector3 = animation.track_get_key_value(piste, cle)
+				animation.track_set_key_value(piste, cle, Vector3(repos.x,position.y,repos.z))
+		sur_place.add_animation(nom, animation)
+	lecteur.stop()
+	lecteur.remove_animation_library(&"")
+	lecteur.add_animation_library(&"", sur_place)
 
 func apply_frame(state: Dictionary, dt: float) -> void:
 	$Monde.hide()
@@ -44,13 +71,20 @@ func apply_frame(state: Dictionary, dt: float) -> void:
 	animer_heros(orbite.hero)
 	actualiser_cibles(orbite.cibles)
 	decor.image(camera_3d,avatar.position,dt,orbite.t)
-	if instrumenter and web != null:
-		var sonde := camera_3d.unproject_position(avatar.position)
-		var dimensions := get_viewport_rect().size
-		var opacites: Array = decor.occultants.map(func(o): return o.opacite)
-		web.courCameraDebug(JSON.stringify({"projection":[sonde.x/dimensions.x,sonde.y/dimensions.y],
-			"opacites":opacites,"angle":orbite.angle,"fps":Engine.get_frames_per_second(),
-			"animation":prise}))
+
+func sonder_rendu() -> void:
+	if not decor.visible or web == null or prise.is_empty():
+		return
+	var sonde := camera_3d.unproject_position(avatar.position)
+	var dimensions := get_viewport_rect().size
+	var opacites: Array = decor.occultants.map(func(o): return o.opacite)
+	var squelette: Skeleton3D = avatar.ossature
+	var ecart := squelette.get_bone_pose_position(racine) - squelette.get_bone_rest(racine).origin
+	web.courCameraDebug(JSON.stringify({"projection":[sonde.x/dimensions.x,sonde.y/dimensions.y],
+		"opacites":opacites,"angle":roundi(-camera_3d.rotation_degrees.x),
+		"fps":Engine.get_frames_per_second(),"animation":prise,
+		"phase":avatar.animation_player.current_animation_position,
+		"ecartRacine":Vector2(ecart.x,ecart.z).length()}))
 
 func animer_heros(hero: Dictionary) -> void:
 	var position_hero := Vector3(hero.x,0,hero.y)*ECHELLE
@@ -70,16 +104,6 @@ func animer_heros(hero: Dictionary) -> void:
 		avatar.jouer(geste)
 		prise = geste
 	coup = hero.swing
-	# Les boucles de présentation peuvent inclure une translation du squelette.
-	# Dans la cour, la position de V1 fait autorité, y compris pendant la roulade.
-	if avatar.ossature:
-		var racine: int = avatar.ossature.find_bone("Root")
-		if racine >= 0:
-			var pose: Vector3 = avatar.ossature.get_bone_pose_position(racine)
-			var repos: Vector3 = avatar.ossature.get_bone_rest(racine).origin
-			pose.x = repos.x
-			pose.z = repos.z
-			avatar.ossature.set_bone_pose_position(racine,pose)
 
 func actualiser_cibles(etat: Array) -> void:
 	var actifs := {}
