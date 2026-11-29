@@ -32,5 +32,5 @@ drawHero=function(c,p){
   if(w!=='C'&&w!=='R'){drawStandardHero(c,p);return;}
   carmin.draw(c,{x:p.x,y:p.y,time:G.t,face:p.face,weapon:w==='R'?'bow':'sword',sneak:p.sneak,
     aiming:!!G.chg,pull:G.chg?chargeInfo().fo:0,shot:arrowsReleased,strike:p.swing||0,swing:swingPhase(p),
-    heavy:!!p.buffs.heavy,roll:p.roll?Math.min(1,p.roll.t/.22):0,paused:G.paused});
+    appui:essai?.appuisBoue?.(G.l),heavy:!!p.buffs.heavy,roll:p.roll?Math.min(1,p.roll.t/.22):0,paused:G.paused});
 };

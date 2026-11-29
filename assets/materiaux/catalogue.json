@@ -1,0 +1,59 @@
+{
+  "statuts": ["À créer", "Non validé", "En expérimentation", "À corriger", "Validé"],
+  "categories": [
+    {"id": "sols", "nom": "Sols"},
+    {"id": "architecture", "nom": "Architecture"}
+  ],
+  "references": {
+    "carmin": {"nom": "Aventurier carmin", "url": "heros-carmin/"},
+    "AI8": {"nom": "Tornade · AI8 V1", "url": "sortileges.html?scene=AI8&variante=originale"},
+    "TE8": {"nom": "Séisme · TE8 V1", "url": "sortileges.html?scene=TE8&variante=originale"},
+    "TE3": {"nom": "Pics de roche · TE3", "url": "sortileges.html?scene=TE3&variante=originale"}
+  },
+  "materiaux": [
+    {
+      "id": "sentier-terre", "categorie": "sols", "nom": "Sentier de terre",
+      "proprietesPhysiques": {},
+      "etatsTemporaires": {
+        "boue": {
+          "textures": {
+            "1": "textures/sentier-v1-detrempe-v4.webp",
+            "2": "textures/sentier-v2-detrempe-v4.webp"
+          },
+          "placementEssai": {"x": 600, "decalageY": -3}
+        }
+      },
+      "versions": [{
+        "numero": 1, "statut": "Non validé",
+        "description": "La terre brun ocre se tasse sur la bande de passage. Des cailloux affleurent parmi les grains, et les bordures s’effilochent sur le terrain.",
+        "references": ["carmin", "AI8", "TE8"],
+        "apparence": {"texture": "textures/sentier-terre-v1.webp", "dimensions": [176, 116], "repetition": "horizontale", "eclairage": "nord-ouest précalculé"}
+      }, {
+        "numero": 2, "statut": "Non validé",
+        "description": "Un ruban ocre plus lisse et légèrement creusé suit les pas. Les cailloux et les mottes se concentrent sur les bords, avec des avancées et des retraits différents de chaque côté.",
+        "references": ["carmin", "AI8", "TE8"],
+        "apparence": {"texture": "textures/sentier-terre-v2.webp", "dimensions": [176, 116], "repetition": "horizontale", "eclairage": "nord-ouest précalculé"}
+      }]
+    },
+    {
+      "id": "route-pavee", "categorie": "sols", "nom": "Route pavée",
+      "proprietesPhysiques": {}, "etatsTemporaires": {},
+      "versions": [{
+        "numero": 1, "statut": "Non validé",
+        "description": "Des pavés aux arêtes usées mêlent gris chauds et froids. Leurs hauteurs et leurs largeurs varient, et les joints de terre se fondent dans l’accotement.",
+        "references": ["carmin", "TE8", "TE3"],
+        "apparence": {"texture": "textures/route-pavee-v1.webp", "dimensions": [176, 116], "repetition": "horizontale", "eclairage": "nord-ouest précalculé"}
+      }]
+    },
+    {
+      "id": "pan-tuiles", "categorie": "architecture", "nom": "Pan de toiture",
+      "proprietesPhysiques": {}, "etatsTemporaires": {},
+      "versions": [{
+        "numero": 1, "statut": "Non validé",
+        "description": "Des tuiles de terre cuite légèrement bombées se recouvrent en quinconce. Les ombres sous les nez de tuile et la patine font lire la pente depuis le dessus.",
+        "references": ["carmin", "TE3"],
+        "apparence": {"texture": "textures/pan-tuiles-v1.webp", "dimensions": [144, 108], "repetition": null, "eclairage": "nord-ouest précalculé"}
+      }]
+    }
+  ]
+}
