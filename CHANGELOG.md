@@ -1,5 +1,18 @@
 # Historique
 
+### Version test nº 12 — Brune à l’échelle
+
+Carmine, le garde et Brom respectent les nouvelles tailles de référence. Les murs, les toits, les portes et l’Arbre aux Étoiles suivent la même échelle. Brom a les jambes plus longues, une tête un peu plus petite et des facettes adoucies sur les cheveux et les bras. Son nom flottant a disparu. **F4** place les trois silhouettes côte à côte près de la forge. [Jouer au test](essais/proportions-brune/)
+
+### Maquette jouable de Brune dans Godot
+
+La maquette s’ouvre à 55°, l’angle retenu pour poursuivre le travail sur Brune.
+
+Le premier trajet mène du départ à la fontaine, repérable à l’Arbre aux Étoiles, puis à Brom devant l’auvent de la forge. La touche F permet de lui parler à proximité. Les bâtiments restent des volumes éditables.
+
+La touche T lance un essai au coin de la forge. Le garde annonce sa charge au sol, le clic gauche teste la visée et Espace permet d’esquiver dans la direction choisie. Le même essai peut être rejoué à 55° et à 65°.
+
+Le hameau carré s’explore à pied entre des volumes simples, avec un quadrillage et des distances en mètres. Le clic droit maintenu avec un mouvement horizontal fait tourner la caméra orthographique à l’inclinaison choisie. La touche C compare 55° et 65° avec le même zoom, réglable à la molette. Les colliders Godot délimitent les maisons, la fontaine, la forge et le rivage. Les maisons, les longères, la forge et la tour ont des volumes distincts à l’échelle du héros. La touche B permet de retrouver le premier gabarit de la chaumière est. [Projet Godot](godot/maquette-brune/)
 ### Version test nº 11 — Aldoria Character Studio
 
 Le menu de l’espace concepteur donne un accès direct au studio. Sur les écrans Retina, l’aperçu 3D garde sa place pendant l’animation et le redimensionnement de la fenêtre. Le personnage apparaît dès le chargement du modèle, même si Safari ouvre l’onglet en arrière-plan. [Ouvrir le studio](ateliers/?atelier=character-studio)
