@@ -1,6 +1,6 @@
 # Historique
 
-Dans le Character Studio, le menu Profil propose Brom et Carmine aux côtés du Villageois. Leurs tenues, morphologies et animations peuvent être enregistrées, exportées et rechargées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.
+Dans le Character Studio, le menu Profil propose Brom et Carmine aux côtés du Villageois et du Chaudronnier. Leurs tenues, morphologies et animations peuvent être enregistrées, exportées et rechargées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.
 
 ### Version test nº 12 — Brune à l’échelle
 

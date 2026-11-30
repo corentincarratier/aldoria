@@ -4,7 +4,7 @@
 
 Choisir un profil ou composer un personnage. Glisser sur le plateau ou utiliser le curseur pour tourner à 360°. La vue à 90° reprend le cadrage orthographique et la taille du modèle dans la cour. **Enregistrer** mémorise le profil dans le navigateur. Le JSON peut être importé dans un autre navigateur ou transmis au constructeur Blender.
 
-Les quatre profils de départ donnent des silhouettes à comparer en mouvement. Le villageois porte du lin et un bonnet, le forgeron un tablier et un marteau, le garde une épaulière et une épée, le mage une cape et un bâton. Dans la cour, le personnage apparaît près de Carmine à l’échelle du jeu et joue le geste choisi. Carmine reste le personnage contrôlé. La variante reprend le combat et les menus de la V1, les angles et la rotation du test nº 5, et les passages aller-retour entre la cour et le Hameau. Elle démarre en modérateur et utilise le créneau `user://aldoria_character_studio.json`.
+Les quatre profils de départ donnent des silhouettes à comparer en mouvement. Le villageois porte du lin et un bonnet, le chaudronnier un tablier et un marteau, le garde une épaulière et une épée, le mage une cape et un bâton. Dans la cour, le personnage apparaît près de Carmine à l’échelle du jeu et joue le geste choisi. Carmine reste le personnage contrôlé. La variante reprend le combat et les menus de la V1, les angles et la rotation du test nº 5, et les passages aller-retour entre la cour et le Hameau. Elle démarre en modérateur et utilise le créneau `user://aldoria_character_studio.json`.
 
 Les visages, coiffures, barbes, vêtements et gestes sont des propositions de comparaison. La lecture des silhouettes et des prises reste à arbitrer ensemble à 90°. Le choix définitif du modèle de Carmine reste en discussion selon C23.
 

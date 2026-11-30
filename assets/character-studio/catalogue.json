@@ -54,7 +54,7 @@
   },
   "profils": {
     "villageois": {"nom": "Villageois", "morphologie": "standard", "visage": "doux", "coiffure": "bonnet", "barbe": "rase", "carnation": "ambree", "vetement": "lin", "accessoire": "bourse", "animation": "accueil"},
-    "forgeron": {"nom": "Forgeron", "morphologie": "corpulent", "visage": "carre", "coiffure": "courte", "barbe": "longue", "carnation": "brune", "vetement": "tablier", "accessoire": "marteau", "animation": "forge"},
+    "forgeron": {"nom": "Chaudronnier", "morphologie": "corpulent", "visage": "carre", "coiffure": "courte", "barbe": "longue", "carnation": "brune", "vetement": "tablier", "accessoire": "marteau", "animation": "forge"},
     "garde": {"nom": "Garde", "morphologie": "muscle", "visage": "carre", "coiffure": "courte", "barbe": "courte", "carnation": "claire", "vetement": "armure", "accessoire": "epee", "animation": "veille"},
     "mage": {"nom": "Mage", "morphologie": "mince", "visage": "fin", "coiffure": "meches", "barbe": "courte", "carnation": "foncee", "vetement": "cape", "accessoire": "baton", "animation": "rituel"}
   }
