@@ -1,5 +1,7 @@
 extends "res://hameau.gd"
 
+const TANGAGE_INITIAL := deg_to_rad(-12.0)
+var tangage := TANGAGE_INITIAL
 var volume_camera := SphereShape3D.new()
 var vue_epaule := true
 
@@ -9,6 +11,9 @@ func _ready() -> void:
 	indiquer_inclinaison()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+		if vue_epaule and not vue_dessus and not cadrage_avant_statures.is_finite():
+			tangage = clampf(tangage - event.relative.y * 0.005, deg_to_rad(-65.0), deg_to_rad(28.0))
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_C:
@@ -29,6 +34,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					return
 			KEY_R:
 				if vue_epaule and not cadrage_avant_statures.is_finite():
+					tangage = TANGAGE_INITIAL
 					lacet = 0.0
 					joueur.rotation.y = 0.0
 	super(event)
@@ -50,10 +56,11 @@ func cadrer() -> void:
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	camera.fov = 55.0
 	camera.near = 0.05
-	camera.rotation = Vector3(deg_to_rad(-12.0), lacet, 0)
+	camera.rotation = Vector3(tangage, lacet, 0)
 	var pivot := joueur.global_position + Vector3.UP * 1.12
 	var recul := clampf(zoom * 0.30, 2.7, 9.0)
 	var bras := camera.basis.z * recul + camera.basis.x * 0.64
+	bras.y = maxf(bras.y, 0.24 - 1.12)
 	var balayage := PhysicsShapeQueryParameters3D.new()
 	balayage.shape = volume_camera
 	balayage.transform.origin = pivot

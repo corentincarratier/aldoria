@@ -2,7 +2,7 @@
 
 ### Version test nº 13 — Carmine à la troisième personne
 
-Depuis l’épaule droite de Carmine, rejoins la fontaine et Brom ou lance le duel avec **T**. **C** compare le cadrage avec les deux inclinaisons du test 12. [Jouer au test](essais/brune-epaule/)
+Depuis l’épaule droite de Carmine, rejoins la fontaine et Brom ou lance le duel avec **T**. Maintiens le clic droit et déplace la souris pour regarder en haut, en bas ou sur les côtés. **C** compare le cadrage avec les deux inclinaisons du test 12. [Jouer au test](essais/brune-epaule/)
 
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 

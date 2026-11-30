@@ -268,4 +268,4 @@ Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialo
 
 ### Brune à la troisième personne · test 13
 
-Le script `godot/brune-epaule/construire.sh` assemble la scène héritée avec le projet du test 12 dans un dossier temporaire, vérifie le parcours et le duel, puis exporte le paquet Web. La variante reprend les outils modérateur dès l’entrée et fonctionne sans sauvegarde. Le rayon du curseur désigne le point visé et le tir physique part de Carmine. Une sphère de 20 cm balaie le bras de caméra contre le décor.
+Le script `godot/brune-epaule/construire.sh` assemble la scène héritée avec le projet du test 12 dans un dossier temporaire, vérifie le parcours et le duel, puis exporte le paquet Web. La variante reprend les outils modérateur dès l’entrée et fonctionne sans sauvegarde. Le rayon du curseur désigne le point visé et le tir physique part de Carmine. Une sphère de 20 cm balaie le bras de caméra contre le décor. En vue épaule, le clic droit règle aussi le tangage entre −65° et +28°. Le bras garde une marge de 24 cm au-dessus du sol plat de Brune.
