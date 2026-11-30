@@ -8,11 +8,7 @@
 
 ## Le héros, demi-dieu [Validé le 27 novembre]
 
-
-- Le joueur incarne un **demi-dieu**, fils d'une paysanne et d'un dieu du panthéon pour qui ce n'était qu'un coup d'un soir. Il a grandi seul avec sa mère, en simple paysan. Le père s'en moque.
-- Un soir, le **roi de la contrée** passe au village et **tue la mère**. Le fils, parti couper du bois, rentre et trouve son corps. Il n'a jamais combattu. Il prie son père et n'a pas de réponse. Il décide alors de massacrer tous ceux qui sont liés au roi, jusqu'au roi.
-- Au château, le héros affronte Gorvan, maître d’armes du roi. Le roi prend la fuite. Le Dévoreur est un adversaire secret facultatif.
-- [Proposition] Pourquoi le roi a tué la mère : par ennui, sans motif (un regard baissé trop tard, une réponse trop lente) ; il l'a oubliée le soir même, ce que le héros finit par apprendre.
+La [trame principale et le mobile du roi](../narration/LORE.md#histoire-principale) sont répertoriés dans le document de référence du récit.
 
 ## Monde de référence
 
@@ -58,7 +54,7 @@ Haut de la carte en haut. [Hypothèse prise] Le Hameau est au centre de la rang�
 
 ### Étape 2, côté ouest : plaine, rivière et marais [Validé le 27 novembre, pas encore jouable]
 - Depuis le Hameau, on part vers l'ouest : une **grande plaine** avec un **petit bois** et la route qui continue. **Des chiens sont dans le bois** : ils attaquent si on s'approche.
-- Une **rivière** va du bas vers le haut. Elle n'est **pas tout droite** : tracé discontinu, irrégulier. Elle passe **aux deux tiers de la zone** : les deux premiers tiers sont de la **plaine** avec le petit bois, le dernier tiers est un **marais**, et la rivière les sépare. Un **pont** passe au-dessus de la rivière, du côté plaine au côté marais.
+- Une **rivière** va du bas vers le haut. Elle n'est **pas tout droite** : tracé sinueux et irrégulier. Elle passe **aux deux tiers de la zone** : les deux premiers tiers sont de la **plaine** avec le petit bois, le dernier tiers est un **marais**, et la rivière les sépare. Un **pont** passe au-dessus de la rivière, du côté plaine au côté marais.
 - **Étape 3, le marais** (la zone à gauche) : entièrement un **marais**, avec une **cabane de sorcière**. **Aucun ennemi.** Un petit bois à côté de la cabane, sans danger. Dans le plan historique de cette rencontre, le marais ralentit le joueur sur toute la zone. Pour la refonte des régions, D45 privilégie les portions de terrain qui permettent un choix de trajet ou de position.
 - On peut s'approcher de la cabane et **faire du bruit** (appeler, crier). Si le joueur le fait, **la sorcière sort** et demande : « Qu'est-ce que vous voulez ? » Choix :
   - **« Qui êtes-vous ? »** : elle répond, avec **plusieurs dialogues**. Bien menés, ils permettent de **se battre**, de **passer son chemin**, ou d'obtenir qu'elle donne un **objet important** : le **collier du phénix**, qui **ressuscite avec 100 % des PV** en cas de mort. **Usage unique, il ne se recharge pas.** Son interaction avec le futur mode Hardcore reste en discussion. [Décision A10](../fondements/decisions-conception.md#a10-rejouabilité-et-difficultés)
@@ -102,14 +98,12 @@ Le lien éventuel entre honneur et réputation reste à décider.
 - Piste reportée : dans le dernier village, Katniss, archère, attaquerait le joueur si son honneur est inférieur à 25. Ses capacités et son comportement à partir de 25 restent à définir.
 
 ### Boss final : le maître d'armes et le roi [Validé le 28 novembre, pas encore jouable]
-- Le joueur **combat le maître d'armes du roi tout au long de l'affrontement**.
-- Pendant tout le combat, **le roi se cache derrière son trône**. Si le joueur essaie de le frapper, **il fuit en courant**. [Hypothèse prise] Les dialogues sont provisoires. L'auteur retravaillera tous les boss plus tard.
 
-## Cycle jour-nuit — piste pour le point 266
+Le [déroulement narratif de l’affrontement](../narration/LORE.md#histoire-principale) figure dans la trame principale. Les dialogues envisagés pour cette scène restent provisoires. Voir aussi les résultats du [test Godot](#dialogues-dans-lessai-godot).
 
-**Conception** — Piste future à approfondir au point 266. **Développement** — À développer. La durée d’une journée, la progression du temps et les comportements précis restent ouverts.
+## Cycle jour-nuit
 
-Prévoir une horloge commune au monde. Elle pourrait rythmer les activités des PNJ, l’apparition ou l’activité des créatures diurnes et nocturnes, les éclairages et la réparation d’une maison incendiée. Pour cette dernière, l’ordre de grandeur retenu est une journée dans le jeu. Les villageois passeraient par des états de bâtiment et des animations de réparation. Les forêts brûlées ou les passages secrets ouverts peuvent conserver leur état. [Conséquences persistantes et reconstruction en H122](../fondements/decisions-conception.md#h122-destruction-et-reconstruction)
+Le [cycle jour-nuit est validé en O266](MONDE.md#o266--cycle-jour-nuit). La mise en œuvre et la durée du cycle restent à définir.
 
 ## Les villages : source, arbre et armurier [Validé le 27 novembre]
 - E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. T donne accès aux achats à la source. F permet de changer d’arme chez l’armurier.

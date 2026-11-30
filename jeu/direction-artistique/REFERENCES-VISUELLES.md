@@ -22,7 +22,7 @@ La profondeur doit se percevoir en mouvement comme à l’arrêt sur les personn
 
 La caméra regarde le sol à **90°**, strictement à la verticale. Dans la cour, le puits se voit en cercle et le geste de l’archer se lit dans ses épaules et ses mains. [Cour de la source](../../essais/godot-brune/?atelier=1)
 
-Une caméra légèrement inclinée reste **en réserve** pour un éventuel atelier indépendant. **Développement** — À développer uniquement si ce chantier expérimental est retenu ultérieurement. Il n’est pas prioritaire.
+**Maquette Godot de Brune.** L’angle orthographique d’ouverture de 55° et la rotation sont validés et disponibles dans la maquette. La référence à 90° ci-dessus s’applique à la V1 publiée. [Portée de la décision D47](../fondements/decisions-conception.md#d47-caméra)
 
 ## B14. Proportions et échelle commune
 

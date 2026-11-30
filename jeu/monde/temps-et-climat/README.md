@@ -1,3 +1,4 @@
 # Temps et climat
 
-- [Cycle jour-nuit — piste pour le point 266](../histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
+- [O266 — Cycle jour-nuit](../MONDE.md#o266--cycle-jour-nuit)
+- [Météo](../MONDE.md#météo)

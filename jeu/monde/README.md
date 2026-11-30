@@ -1,5 +1,9 @@
 # Monde, récit et exploration
 
+- [Monde, biomes et environnement — O245–267](MONDE.md)
+- [Architecture et villages — P268–280](lieux/ARCHITECTURE.md)
+- [Histoire et univers — Q281–299](../narration/LORE.md)
+
 ## Rubriques
 
 - [Carte et régions](carte-et-regions/README.md)
@@ -19,11 +23,11 @@
 
 ## Récit et rencontres
 
-- [Le héros, demi-dieu](histoire-et-niveaux.md#le-héros-demi-dieu-validé-le-27-novembre)
+- [Histoire principale](../narration/LORE.md#histoire-principale)
 - [Dialogues dans l’essai Godot](histoire-et-niveaux.md#dialogues-dans-lessai-godot)
-- [Boss final : le maître d'armes et le roi](histoire-et-niveaux.md#boss-final--le-maître-darmes-et-le-roi-validé-le-28-novembre-pas-encore-jouable)
+- [Secrets du royaume](../narration/LORE.md#secrets-du-royaume)
 
 ## Temps
 
-- [Cycle jour-nuit — piste pour le point 266](histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
+- [O266 — Cycle jour-nuit](MONDE.md#o266--cycle-jour-nuit)
 - [Magie du Temps](../fondements/decisions-conception.md#h111-temps)
