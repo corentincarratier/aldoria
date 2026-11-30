@@ -175,6 +175,8 @@ Le nouveau héros carmin deviendra la référence artistique centrale d’Aldori
 
 **Orientation retenue par le concepteur.** Carmine garde la direction cartoon animée du patron d’origine, avec des volumes légèrement cubiques. Reprendre les proportions debout, les articulations et les prises de main du prototype détaillé. La [proposition Carmine animé](essais/heros-carmin/nouvelle-generation/?comparaison=origine-anime) permet de juger cette combinaison. Le concepteur souhaite privilégier la lecture en 2D verticale. Sa planche de sprites sert de repère pour les grandes mèches, les bottes ramassées et le pan qui se soulève. Le visage reste cartoon avec des joues, des paupières et une mâchoire en volume. La cape garde le pli à la nuque et gagne un peu de longueur. Au repos, la corde de l’arc remonte côté corps entre la hanche et le bras porteur. La poignée suit la paume et le poignet prolonge l’avant-bras pour les deux armes. Le choix du modèle définitif reste en discussion.
 
+Le [Character Studio](essais/character-studio/README.md) réutilise les proportions et le rig de Carmine animé comme base de travail pour les habitants. Le plateau et Brune permettent de comparer à 90° les silhouettes, les matières et les gestes de métier. Les profils d’essai accompagnent les variantes de Carmine dans la comparaison artistique.
+
 ### C24. Visage, cheveux et silhouette
 
 **Conception** — Validé pour l’approfondissement du modèle. Traits définitifs en discussion. **Développement** — En test pour la silhouette et les cheveux du modèle actuel. À développer pour fixer le visage et la coiffure officiels.

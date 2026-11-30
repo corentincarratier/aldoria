@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "morphologie": {
+    "standard": {"nom": "Standard", "echelle": [1, 1, 1]},
+    "mince": {"nom": "Mince", "echelle": [0.86, 1.02, 0.88]},
+    "muscle": {"nom": "Musclé", "echelle": [1.10, 1.045, 1.07], "forme": "Epaules"},
+    "petit": {"nom": "Petit", "echelle": [0.86, 0.79, 0.89]},
+    "corpulent": {"nom": "Corpulent", "echelle": [1.17, 0.96, 1.19], "forme": "Ventre"}
+  },
+  "visage": {
+    "doux": {"nom": "Ovale", "forme": 0},
+    "carre": {"nom": "Mâchoire carrée", "forme": 1},
+    "fin": {"nom": "Mâchoire fine", "forme": -0.7}
+  },
+  "coiffure": {
+    "meches": {"nom": "Mèches", "objets": ["Studio_Meches"]},
+    "courte": {"nom": "Courte", "objets": ["Studio_Courte"]},
+    "bonnet": {"nom": "Bonnet de laine", "objets": ["Studio_Bonnet"]}
+  },
+  "barbe": {
+    "rase": {"nom": "Rasé", "objets": []},
+    "courte": {"nom": "Barbe courte", "objets": ["Studio_BarbeCourte"]},
+    "longue": {"nom": "Barbe longue", "objets": ["Studio_BarbeLongue"]}
+  },
+  "carnation": {
+    "claire": {"nom": "Claire", "teintes": {"Studio_Peau": "#e0aa87"}},
+    "ambree": {"nom": "Ambrée", "teintes": {"Studio_Peau": "#b77d57"}},
+    "brune": {"nom": "Brune", "teintes": {"Studio_Peau": "#814d38"}},
+    "foncee": {"nom": "Foncée", "teintes": {"Studio_Peau": "#583e35"}}
+  },
+  "vetement": {
+    "lin": {"nom": "Tunique de lin", "objets": [], "teintes": {"Studio_Lin": "#8d9674"}},
+    "tablier": {"nom": "Tablier de forge", "objets": ["Studio_Tablier"], "teintes": {"Studio_Lin": "#b4a591"}},
+    "armure": {"nom": "Surcot et épaulière", "objets": ["Studio_Epauliere", "Studio_Baudrier"], "teintes": {"Studio_Lin": "#526879"}},
+    "cape": {"nom": "Cape et col de mage", "objets": ["Studio_Cape", "Studio_Ourlet", "Studio_Col"], "teintes": {"Studio_Lin": "#656484", "Studio_Drap": "#384764", "Studio_Envers": "#293147"}}
+  },
+  "accessoire": {
+    "bourse": {"nom": "Bourse", "objets": ["Studio_Bourse"]},
+    "marteau": {"nom": "Marteau de forge", "objets": ["Studio_Marteau", "Studio_MarteauFer"]},
+    "epee": {"nom": "Épée", "objets": ["Carmine_Sword"]},
+    "baton": {"nom": "Bâton de mage", "objets": ["Studio_Baton", "Studio_BatonJade"]},
+    "sans": {"nom": "Sans accessoire", "objets": []}
+  },
+  "animation": {
+    "idle": {"nom": "Repos", "boucle": true},
+    "walk": {"nom": "Marche", "boucle": true},
+    "run": {"nom": "Course", "boucle": true},
+    "roll": {"nom": "Roulade"},
+    "sword": {"nom": "Frappe de Carmine"},
+    "accueil": {"nom": "Salut du villageois", "boucle": true},
+    "forge": {"nom": "Geste de forge", "boucle": true},
+    "veille": {"nom": "Veille du garde", "boucle": true},
+    "rituel": {"nom": "Rituel du mage", "boucle": true}
+  },
+  "profils": {
+    "villageois": {"nom": "Villageois", "morphologie": "standard", "visage": "doux", "coiffure": "bonnet", "barbe": "rase", "carnation": "ambree", "vetement": "lin", "accessoire": "bourse", "animation": "accueil"},
+    "forgeron": {"nom": "Forgeron", "morphologie": "corpulent", "visage": "carre", "coiffure": "courte", "barbe": "longue", "carnation": "brune", "vetement": "tablier", "accessoire": "marteau", "animation": "forge"},
+    "garde": {"nom": "Garde", "morphologie": "muscle", "visage": "carre", "coiffure": "courte", "barbe": "courte", "carnation": "claire", "vetement": "armure", "accessoire": "epee", "animation": "veille"},
+    "mage": {"nom": "Mage", "morphologie": "mince", "visage": "fin", "coiffure": "meches", "barbe": "courte", "carnation": "foncee", "vetement": "cape", "accessoire": "baton", "animation": "rituel"}
+  }
+}

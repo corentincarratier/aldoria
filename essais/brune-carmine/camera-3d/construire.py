@@ -44,7 +44,7 @@ def composer_paves(target):
     double.save(target / "paves-miroir.webp", quality=90)
 
 
-def build(stage, output, paves=False):
+def build(stage, output, paves=False, variante=None):
     run([sys.executable, repo / "godot/partie-brune/preparer.py", stage], check=True)
     target = stage / "camera-3d"
     target.mkdir()
@@ -114,12 +114,12 @@ aldoriaEssai.rencontre = zone => zone.id === 'cour-brune' ? [] : null;
     ])
     edit(v1 / "regles.js", [
         ("return{x:(mouse.x-G.viewX)/G.sc,y:(mouse.y-G.viewY)/G.sc}", "return orbite.sol(mouse.x,mouse.y)"),
-        ("if(keys.has('KeyW')||keys.has('ArrowUp'))", "if(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp'))"),
-        ("if(keys.has('KeyA')||keys.has('ArrowLeft'))", "if(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft'))"),
+        ("if(keys.has('KeyW')||settings.alchemy&&keys.has('KeyZ')||keys.has('ArrowUp'))", "if(keys.has('KeyW')||keys.has('KeyZ')||keys.has('ArrowUp'))"),
+        ("if(!settings.alchemy&&keys.has('KeyA')||settings.alchemy&&keys.has('KeyQ')||keys.has('ArrowLeft'))", "if(keys.has('KeyA')||keys.has('KeyQ')||keys.has('ArrowLeft'))"),
         ("'KeyW','KeyA','KeyS','KeyD'", "'KeyW','KeyZ','KeyA','KeyQ','KeyS','KeyD'"),
         ("  const ml=Math.hypot(mx,my);", "  ({x:mx,y:my}=orbite.direction(mx,my));\n  const ml=Math.hypot(mx,my);"),
         ("let a=Math.hypot(mx,my)>0.1?Math.atan2(my,mx):p.face;", "({x:mx,y:my}=orbite.direction(mx,my));let a=Math.hypot(mx,my)>0.1?Math.atan2(my,mx):p.face;"),
-        ("addEventListener('pointerdown',e=>{if(e.button===2&&G?.skillAim){G.skillAim=null;e.preventDefault()}},true);", ""),
+        ("addEventListener('pointerdown',e=>{if(e.button===2&&(G?.skillAim||G?.alchemyAim)){G.skillAim=null;G.alchemyAim=null;e.preventDefault()}},true);", ""),
         ('if(b&&e.button===0){beginAim', 'if(b&&e.button===0){cv.focus({preventScroll:true});beginAim'),
         ("function useWorldMapPoint(e){", "function useWorldMapPoint(e){\n  if(G.zid==='cour-brune')return;"),
         ("    goHome()\n  }\n  if(m==='respawn')",
@@ -136,6 +136,8 @@ aldoriaEssai.rencontre = zone => zone.id === 'cour-brune' ? [] : null;
     edit(stage / "surface_web.js", [
         ("    terrain(id,source,placement){", "    courCameraDebug(state){window.bruneCameraGodot=JSON.parse(state);},\n    terrain(id,source,placement){"),
     ])
+    if variante is not None:
+        variante(stage)
     # Le moteur est le même que celui de l'export Brune existant.
     for args in (["--editor", "--import"], ["--export-pack", "Web", output]):
         run([os.environ.get("GODOT", "godot"), "--headless", "--path", stage, *args], check=True)

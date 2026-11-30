@@ -114,6 +114,12 @@ Après les parties A et B, les points 23 à 73 couvrent le [personnage principal
 
 Les points suivants couvrent les [armes et équipements (F74–F87)](#partie-f--armes-et-équipements), les [sorts et compétences (G88–G102)](#partie-g--sorts-et-compétences) et la [magie et les interactions élémentaires (H103–H122)](#partie-h--magie-et-interactions-élémentaires).
 
+### Atelier de production des habitants
+
+**Conception** — Chantier lancé. Silhouettes, matières et prises définitives à arbitrer. **Développement** — Générateur et scène de comparaison en test.
+
+Comparer le villageois, le forgeron, le garde et le mage près de Carmine, depuis la vue à 90°, d’abord à l’arrêt puis au moment des gestes. Observer si le bonnet, le tablier, l’épaulière et le bâton lisent comme des repères de métier. Le test concerne la production des habitants. La décision C27 sur le héros prédéfini continue de s’appliquer. [Atelier et cour](essais/character-studio/README.md)
+
 ## Partie D — Commandes et déplacements
 
 ### D37. Déplacements

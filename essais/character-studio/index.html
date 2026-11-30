@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aldoria Character Studio</title>
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<main>
+  <header><div><a href="../">Versions de test</a><h1>Aldoria Character Studio</h1></div>
+    <a href="../heros-carmin/nouvelle-generation/">Comparer les variantes de Carmine</a>
+  </header>
+  <div class="atelier">
+    <section class="plateau" aria-label="Aperçu 3D">
+      <canvas id="vue" aria-label="Personnage en volume. Glissez pour le faire tourner."></canvas>
+      <div class="vues">
+        <button id="lecture" type="button">Pause</button>
+        <label>Rotation <input id="angle" type="range" min="0" max="360" value="24"></label>
+        <button id="echelle" type="button" aria-pressed="false">Vue en jeu · 90°</button>
+      </div>
+    </section>
+    <section class="panneau" aria-label="Composition du personnage">
+      <form id="composition">
+        <label>Profil<select id="profil"></select></label>
+        <div id="choix"></div>
+        <div class="sauvegarde">
+          <label>Nom du profil<input id="nom" maxlength="60" autocomplete="off"></label>
+          <button id="garder" type="button">Enregistrer</button>
+          <button id="exporter" type="button">Exporter JSON</button>
+          <label class="importer">Importer JSON<input id="importer" type="file" accept=".json,application/json"></label>
+        </div>
+        <a class="cour" id="cour" href="cour/">Essayer dans la cour de Brune</a>
+      </form>
+      <p role="status" id="etat">Chargement du modèle…</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

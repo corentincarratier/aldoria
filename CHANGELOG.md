@@ -1,5 +1,9 @@
 # Historique
 
+### Version test nº 11 — Aldoria Character Studio
+
+Le studio assemble en 3D des morphologies, visages, coiffures, barbes, carnations, tenues et accessoires sur le rig de Carmine animé. Quatre profils de métier et leurs gestes servent de point de départ. Les compositions peuvent être sauvegardées ou échangées en JSON. Dans la cour de Brune, le profil choisi apparaît à côté de Carmine dans une partie modérateur indépendante. L’apparence définitive des personnages reste à valider. [Studio et fabrication](essais/character-studio/README.md)
+
 ### Version test 9 — Dialogues, carnet et fabrication
 
 Le profil expérimente aussi le carnet en parchemin, les récoltes ponctuelles, les butins persistants et les préparations de 4,5 secondes à la forge et en alchimie.
