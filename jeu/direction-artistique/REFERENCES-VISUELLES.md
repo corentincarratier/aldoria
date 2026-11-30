@@ -171,6 +171,8 @@ Conserver les volumes légèrement cubiques, les proportions debout, les articul
 
 Le [Character Studio](../../essais/character-studio/README.md) est l’outil interne de conception des futurs personnages. Réutiliser les morphologies, squelettes, animations, visages, coiffures, vêtements, accessoires et matériaux. Comparer les silhouettes et les gestes à l’échelle de Brune, depuis la caméra de jeu. Carmine demeure un héros prédéfini en partie normale.
 
+**Armature humanoïde V1 — Validée pour le standard.** La pose de référence commune est une T-pose. Les gabarits de base sont Homme 1,75 m, Femme 1,65 m et Carmine 1,70 m. Ils partagent la nomenclature et la hiérarchie. Trois segments articulent la colonne, chaque doigt possède trois phalanges, les pieds articulent les orteils et les attaches suivent l’équipement. **Développement** — Les trois rigs et leurs exports de référence sont vérifiés dans Blender et Godot. Le transfert des clips de Carmine et leur raccord au jeu restent à réaliser. [Armatures et exports](../../assets/humanoid-rig-v1/README.md)
+
 ### C24. Visage, cheveux et silhouette
 
 **Conception** — Validé pour l’approfondissement du modèle. Traits définitifs en discussion. **Développement** — En test pour la silhouette et les cheveux du modèle actuel. À développer pour fixer le visage et la coiffure officiels.

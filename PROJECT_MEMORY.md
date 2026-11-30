@@ -12,6 +12,10 @@ La version test 5 assemble le projet partagé de Brune dans un paquet Web indép
 
 Les deux scènes de `assets/brune-carmine/batiments.blend` contiennent les volumes éditables du fournil et de la halle, leur caméra et leur éclairage. Chacune produit un WebP transparent. Le script Blender `essais/brune-carmine/assises.py` calcule leurs ombres au sol, la patine à la base des murs et la partie enterrée, enregistrées sur les canaux rouge, vert et bleu des passes `assise-*.png`. Le compositeur applique ces passes au moment de l’export sur le plan historique. Le navigateur charge le fond composé. [Rendu et export des bâtiments](essais/brune-carmine/README.md#modèles-des-bâtiments)
 
+## Armatures humanoïdes Aldoria V1
+
+Le [fichier maître Blender](assets/humanoid-rig-v1/Aldoria_Humanoid_Rig_V1.blend) contient trois armatures en T-pose, à 1,75 m, 1,65 m et 1,70 m. Les 55 os déformants reprennent les noms communs à Carmine animé. `UpperChest` complète les trois segments de colonne. Les bras et jambes ont un réglage IK/FK par membre et les doigts sont articulés individuellement. Les GLB gardent la racine, les os déformants et les 14 attaches d’équipement, soit 70 os. Le `BoneMap` commun associe les 56 entrées de `SkeletonProfileHumanoid`. Le changement de pose de repos exige le retargeting des animations de Carmine existantes avant intégration au jeu. [Utilisation et vérifications](assets/humanoid-rig-v1/README.md)
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.
