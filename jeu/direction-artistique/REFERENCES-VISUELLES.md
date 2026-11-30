@@ -6,7 +6,7 @@ Cette charte développe les points B11 à B22 de la révision. Elle accompagne [
 
 **Conception** — Validé. **Développement** — En cours dans les ateliers. L’application à tout le monde reste à développer.
 
-**Médiéval-fantastique semi-réaliste et stylisé, avec une forte sensation de profondeur tridimensionnelle.** Un humain se reconnaît à son anatomie, sa silhouette et ses vêtements détaillés. Les créatures ont des proportions crédibles, les matériaux sont reconnaissables, les environnements naturels et la lumière cohérente. Les animations rendent les gestes crédibles. Les régions peuvent exprimer des ambiances fantastiques très différentes.
+**Médiéval-fantastique 3D cartoon stylisé.** Carmine est la référence artistique centrale validée. Ses volumes légèrement cubiques, son anatomie crédible et son expressivité guident personnages, bâtiments et environnements. Les matériaux restent reconnaissables et les gestes naturels. Faire évoluer les créations existantes à partir de cette référence.
 
 L’ancienne consigne des « ronds armés » est **remplacée**. Écarter le pixel art, le cartoon excessivement enfantin, le photoréalisme, les décors plats, les formes géométriques artificielles et les éléments dont le traitement rompt l’unité de la scène.
 
@@ -14,21 +14,17 @@ L’ancienne consigne des « ronds armés » est **remplacée**. Écarter le pix
 
 **Conception** — Validé. **Développement** — En test sur le corps et le costume en volume du studio carmin. À développer à l’échelle du monde.
 
-La profondeur doit se percevoir en mouvement comme à l’arrêt sur les personnages, les monstres, les vêtements, les armes, les bâtiments, les arbres, les rochers, les reliefs et les effets magiques. Une façade ou une illustration plate ne suffit pas. Privilégier un véritable modèle 3D lorsqu’il apporte un bénéfice visuel ou technique. Une ressource rendue en 2D convient si elle conserve un volume convaincant et améliore les performances. Le résultat à l’échelle du jeu guide ce choix. Le gameplay en vue du dessus et la structure 2D de la V1 permettent ce travail sans prescrire de réécriture du moteur.
+La profondeur doit se percevoir en mouvement comme à l’arrêt sur les personnages, les monstres, les vêtements, les armes, les bâtiments, les arbres, les rochers, les reliefs et les effets magiques. Une façade ou une illustration plate ne suffit pas. Privilégier un véritable modèle 3D lorsqu’il apporte un bénéfice visuel ou technique. Une ressource rendue en 2D convient si elle conserve un volume convaincant et améliore les performances. Le résultat à l’échelle du jeu guide ce choix. Comparer les ressources depuis la caméra de référence de la V1. Le jeu publié utilise actuellement un rendu hybride en 2D.
 
 ## B13. Caméra
 
-**Conception** — Validé pour la caméra de référence. **Développement** — Intégré dans la vue de référence de la cour.
-
-La caméra regarde le sol à **90°**, strictement à la verticale. Dans la cour, le puits se voit en cercle et le geste de l’archer se lit dans ses épaules et ses mains. [Cour de la source](../../essais/godot-brune/?atelier=1)
-
-**Maquette Godot de Brune.** L’angle orthographique d’ouverture de 55° et la rotation sont validés et disponibles dans la maquette. La référence à 90° ci-dessus s’applique à la V1 publiée. [Portée de la décision D47](../fondements/decisions-conception.md#d47-caméra)
+**Conception** — La caméra orthographique inclinée à 55° remplace la verticale comme référence de la V1. **Développement** — Suivi et rotation disponibles dans la maquette. Le jeu public utilise encore la vue verticale. [Commandes, intégration et essai à l’épaule D47](../fondements/decisions-conception.md#d47-caméra)
 
 ## B14. Proportions et échelle commune
 
 **Conception** — Validé. **Développement** — En cours à partir du nouveau héros.
 
-Le nouveau héros donne l’échelle. Construire progressivement autour de lui des proportions anatomiques communes au villageois, à l’archer, au guerrier et au magicien. À la verticale, silhouette, arme, accessoires et vêtements doivent permettre de reconnaître chacun. Un loup doit évoquer un véritable loup, un troll paraître naturellement imposant. Un dragon peut être gigantesque si son anatomie reste cohérente.
+Le nouveau héros donne l’échelle. Construire progressivement autour de lui des proportions anatomiques communes au villageois, à l’archer, au guerrier et au magicien. Depuis la caméra de jeu, silhouette, arme, accessoires et vêtements doivent permettre de reconnaître chacun. Un loup doit évoquer un véritable loup, un troll paraître naturellement imposant. Un dragon peut être gigantesque si son anatomie reste cohérente.
 
 **Échelle de Brune — Validée.** Carmine mesure 1,70 m, un PNJ moyen 1,75 m et Brom 1,95 m. Une porte d’habitation mesure 2,40 m et une entrée de forge 3 m. Les murs des maisons mesurent 3,50 m, leur faîte 5 à 6 m et les arbres adultes 6 à 10 m. Brom garde ses épaules larges et sa carrure, avec des jambes allongées, une tête légèrement réduite et des facettes adoucies sur les cheveux et les bras. Son nom flottant est retiré. La réduction maximale de la tête est fixée à 4 %. Brom et Carmine servent de références habillables dans le Character Studio. **Développement** — Appliqué et mesuré dans la [maquette Godot de Brune](../../godot/maquette-brune/README.md).
 
@@ -36,7 +32,7 @@ Le nouveau héros donne l’échelle. Construire progressivement autour de lui d
 
 **Conception** — Validé. **Développement** — En test pour les gestes du héros en atelier. Les contrôles sur les créatures et le bâti restent à étendre.
 
-- **Corps et mouvement.** Les humains et les créatures présentent une anatomie détaillée et plausible. À la course, le pied prend appui au sol sans glisser. Le buste et les appuis accompagnent la frappe. Une arme lourde donne à sentir son poids et son attaque se distingue d’une attaque légère.
+- **Corps et mouvement.** Les humains et les créatures gardent une anatomie plausible et des silhouettes expressives dans la stylisation de Carmine. À la course, le pied prend appui au sol sans glisser. Le buste et les appuis accompagnent la frappe. Une arme lourde donne à sentir son poids et son attaque se distingue d’une attaque légère.
 - **Lecture des actions.** À la vitesse du combat, on doit reconnaître un estoc, l’armement puis le lâcher d’une flèche et la boule de feu elle-même.
 - **Architecture.** Une maison doit sembler construite, utilisable et habitée. Ses matériaux correspondent à leur fonction.
 - **Fantastique.** Les règles de mouvement et de construction laissent toute leur place aux dragons gigantesques, aux créatures extraordinaires, aux pouvoirs divins et aux magies qui déforment le temps.
@@ -117,7 +113,7 @@ Le nouveau héros guide proportions, anatomie, vêtements, niveau de détail et 
 
 | Référence | Source identifiable et portée de la validation |
 | --- | --- |
-| Nouveau héros | L’Aventurier carmin, étude `heros-carmin`. Le corps en volume, ses appuis, ses gestes et son costume servent de références. Les ports d’arme et les prises comparées restent en atelier. La révision exacte à figer pour la préproduction attend la validation du concepteur. [Studio](../../essais/heros-carmin/) · [Comparaison avec le héros actuellement jouable](../../essais/heros-carmin/apercus/comparaison-v1.png) |
+| Nouveau héros | Carmine animé. Le modèle, les appuis, les gestes et le costume donnent la direction artistique validée. Les ports d’arme comparés restent en atelier. Le paquet jouable complet suit la procédure de préproduction. [Studio](../../essais/heros-carmin/) · [Comparaison avec le héros actuellement jouable](../../essais/heros-carmin/apercus/comparaison-v1.png) |
 | Séisme | `TE8`, **version 1 `originale` (« Originale »), référence artistique définitivement validée en G99**. Conserver les plaques de sol disjointes et leurs flancs visibles (dessin `fracture`). Le catalogue sert ce rendu par défaut et affiche encore « Non validé ». Sa synchronisation est un travail distinct. [Scène Séisme](../../essais/sortileges.html?scene=TE8&variante=originale) · [Identification et décision](../fondements/decisions-conception.md#g99-animations-et-références-officielles) |
 | Tornade | `AI8`, version 1 `originale`, **officielle**. L’entonnoir historique de poussière sombre et dense jusqu’au sommet utilise le dessin `funnel`. [Scène Tornade](../../essais/sortileges.html?scene=AI8&variante=originale) |
 | Prison de glace | `GL6`, version 2 `sillage`, **officielle**, « Glace qui fend le sol ». Conserver les sept crêtes, leur mouvement de rabattement et le gel. La version 1 « Pic d’origine » a été rejetée. [Scène Prison de glace](../../essais/sortileges.html?scene=GL6&variante=sillage) |
@@ -169,15 +165,11 @@ B14 et B21 désignent l’Aventurier carmin comme modèle de travail pour les pr
 
 ### C23. Apparence physique
 
-**Conception** — Validé pour le choix du modèle de travail. Validation définitive en attente. **Développement** — En test dans le studio carmin. B21 désigne le héros comme guide artistique. La révision du modèle qui fera autorité pour le jeu reste à approuver.
+**Conception** — Direction actuelle de Carmine validée. **Développement** — Modèle et animations disponibles dans les ateliers et les essais. Le portage vers le monde complet reste à vérifier.
 
-Le nouveau héros carmin deviendra la référence artistique centrale d’Aldoria lorsqu’il aura été définitivement validé. Conserver une apparence humaine, une anatomie crédible et des proportions naturelles.
+Conserver les volumes légèrement cubiques, les proportions debout, les articulations crédibles et les prises de main. Le visage expressif garde ses joues, ses paupières et sa mâchoire en volume. La cape conserve le pli à la nuque. Au repos, la corde de l’arc remonte côté corps entre la hanche et le bras porteur. La poignée suit la paume et le poignet prolonge l’avant-bras. [Carmine animé](../../essais/heros-carmin/nouvelle-generation/?comparaison=origine-anime) · [Maquette Godot de Brune](../../godot/maquette-brune/README.md)
 
-**Variante en discussion, prototype disponible.** L’[étude 3D de Carmine](../../essais/heros-carmin/nouvelle-generation/) compare un maillage humain habillé et animé dans Blender au patron de travail actuel, en vue verticale et sous des angles d’inspection. Le [dossier de fabrication](../../essais/heros-carmin/nouvelle-generation/methode.html) décrit les ressources réutilisables et le coût observé.
-
-**Orientation retenue par le concepteur.** Carmine garde la direction cartoon animée du patron d’origine, avec des volumes légèrement cubiques. Reprendre les proportions debout, les articulations et les prises de main du prototype détaillé. La [proposition Carmine animé](../../essais/heros-carmin/nouvelle-generation/?comparaison=origine-anime) permet de juger cette combinaison. Le concepteur souhaite privilégier la lecture en 2D verticale. Sa planche de sprites sert de repère pour les grandes mèches, les bottes ramassées et le pan qui se soulève. Le visage reste cartoon avec des joues, des paupières et une mâchoire en volume. La cape garde le pli à la nuque et gagne un peu de longueur. Au repos, la corde de l’arc remonte côté corps entre la hanche et le bras porteur. La poignée suit la paume et le poignet prolonge l’avant-bras pour les deux armes. Le choix du modèle définitif reste en discussion.
-
-Le [Character Studio](../../essais/character-studio/README.md) réutilise les proportions et le rig de Carmine animé comme base de travail pour les habitants. Le plateau et Brune permettent de comparer à 90° les silhouettes, les matières et les gestes de métier. Les profils d’essai accompagnent les variantes de Carmine dans la comparaison artistique.
+Le [Character Studio](../../essais/character-studio/README.md) est l’outil interne de conception des futurs personnages. Réutiliser les morphologies, squelettes, animations, visages, coiffures, vêtements, accessoires et matériaux. Comparer les silhouettes et les gestes à l’échelle de Brune, depuis la caméra de jeu. Carmine demeure un héros prédéfini en partie normale.
 
 ### C24. Visage, cheveux et silhouette
 

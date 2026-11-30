@@ -1,10 +1,32 @@
 # Monde, biomes et environnement
 
-**Révision O245–267.** Les orientations de cette partie sont validées. Les mentions de la V1 et des essais précisent ce qui existe déjà. Les règles à mettre en œuvre et les paramètres encore ouverts sont indiqués dans chaque rubrique.
+**Révision N225–244 et O245–267.** Les orientations sont validées. Les mentions de la V1 et des essais précisent les réalisations disponibles. Les paramètres ouverts sont indiqués dans chaque rubrique.
 
-## Régions et géographie
+## Partie N — Carte et monde ouvert
 
-La carte de référence reste la [grille évolutive de 35 zones principales et ses lieux secrets](histoire-et-niveaux.md#monde-de-référence). Le nombre final de régions reste ouvert. Le [plan de la carte par biome](histoire-et-niveaux.md#plan-de-la-carte-par-biome-validé-le-28-novembre-à-compléter) conserve le détail des itinéraires et des rencontres. La refonte des transitions suit l’ordre de chantier fixé en [D46](../fondements/decisions-conception.md#d46-régions-et-transitions).
+### Régions et géographie
+
+Le monde s’organise en régions naturelles de formes et de dimensions variables. La grille historique de 35 zones et ses lieux secrets décrivent la V1 actuelle. Le découpage technique peut évoluer indépendamment des contours que le joueur perçoit. La taille finale du monde reste ouverte. Conserver les lieux et événements narratifs existants jusqu’à décision explicite. [Carte et itinéraires actuels](histoire-et-niveaux.md#monde-de-référence)
+
+Laisser le joueur explorer librement selon le terrain, les passages et ses capacités. Donner aux chemins, reliefs et obstacles une géographie crédible. Prévoir des raccourcis, des grottes, des passages secrets et des lieux facultatifs. Permettre l’ajout progressif de régions.
+
+### Raccords de régions
+
+Concevoir les transitions avant de généraliser les nouveaux décors. Faire correspondre les chemins, les reliefs, les cours d’eau et les passages de part et d’autre. Viser des traversées fluides et prévoir le chargement progressif des régions et ses coûts. Tester des allers-retours, notamment le long d’une rivière et de ses franchissements. [Ordre du chantier D46](../fondements/decisions-conception.md#d46-régions-et-transitions)
+
+### Carte du joueur
+
+Conserver M pour ouvrir la carte générale. Révéler progressivement les régions explorées, les villages découverts, les sources, les lieux connus, les passages identifiés et leurs niveaux recommandés. Ces niveaux renseignent sur le danger et laissent l’accès dépendre des chemins, du terrain et des capacités. Préserver la découverte des secrets et prévoir des marqueurs personnalisés. La carte M existe en V1. La révélation progressive et les marqueurs restent à développer.
+
+### Voyage rapide
+
+Le voyage rapide entre sources découvertes est une piste pour un monde plus vaste. Sa mise en œuvre est reportée. Les conditions, les restrictions et les modalités restent ouvertes. La téléportation modérateur relève des outils de test.
+
+### Dépendances du monde
+
+Prévoir des états persistants compatibles avec les quêtes, les secrets, la réapparition des ennemis, les comportements des PNJ, les interactions élémentaires, les terrains interactifs et la reconstruction. Le [cycle jour-nuit O266](#o266--cycle-jour-nuit) fournit le temps commun du monde. Concevoir et tester chaque boss dans sa propre arène selon [J159](../entites/boss/BOSS.md#j159--concevoir-et-tester-le-boss-avec-son-arène).
+
+## Partie O — Biomes et environnement
 
 ## Identité des biomes
 
@@ -28,7 +50,7 @@ Conserver les neuf environnements ci-dessous pour cette étape. Chacun a sa géo
 
 **Conception validée.** Donner des transitions progressives aux biomes, des contours irréguliers aux reliefs et aux lisières, et une végétation diversifiée. Prolonger les rivières d’une région à l’autre. Adapter les chemins au terrain et rendre les traversées cohérentes avec les berges, le courant et le relief.
 
-Réutiliser les propriétés physiques et élémentaires des matériaux selon [H121](../fondements/decisions-conception.md#h121-bibliothèque-de-matériaux-et-environnement). Réserver la destruction aux éléments dont le changement a un intérêt pour le joueur, avec les règles de persistance de [H122](../fondements/decisions-conception.md#h122-destruction-et-reconstruction). L’harmonisation des transitions à l’échelle du monde reste à développer. Croiser cette rubrique avec la partie N lorsqu’elle est disponible dans les références de conception.
+Réutiliser les propriétés physiques et élémentaires des matériaux selon [H121](../fondements/decisions-conception.md#h121-bibliothèque-de-matériaux-et-environnement). Réserver la destruction aux éléments dont le changement a un intérêt pour le joueur, avec les règles de persistance de [H122](../fondements/decisions-conception.md#h122-destruction-et-reconstruction). L’harmonisation des transitions à l’échelle du monde reste à développer. Appliquer les [raccords de régions définis dans la partie N](#raccords-de-régions).
 
 ## Environment Studio
 
