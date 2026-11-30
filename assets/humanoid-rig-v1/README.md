@@ -8,6 +8,12 @@ Sélectionner le rig dans l’Outliner, puis passer en **Pose Mode**. Les collec
 
 La collection **Attaches** révèle 14 os d’équipement. Utiliser un parent de type Bone dans Blender ou `BoneAttachment3D` dans Godot. `Socket_Grip.L/R` et `Socket_Spell.L/R` suivent les paumes. Les dagues, l’épée, l’arc, la lance, le bouclier, le carquois, la cape, le collier et le casque disposent d’attaches dédiées. Le Y local des prises paume et sort pointe vers l’avant en T-pose. Contrôler l’orientation du modèle équipé à la première pose de prise.
 
+## Démonstration des articulations
+
+Ouvrir [la scène de démonstration](Aldoria_Humanoid_Rig_V1_Articulations.blend). La touche **Espace** lit les trois actions de l’image 1 à 49. À l’image 25, l’homme salue en tournant l’épaule et le coude en FK, la femme ferme les doigts et Carmine descend son bassin de 20,5 cm avec les pieds maintenus par leurs cibles IK. En FK on tourne les os dans l’ordre de la chaîne. En IK on place la cible, puis on règle son pôle pour orienter le pli du coude ou du genou. Le fichier maître reste la référence pour habiller les gabarits en T-pose.
+
+Pour régénérer la démonstration et son [rendu](Aldoria_Humanoid_Rig_V1_Articulations.jpg), lancer `blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/demontrer.py`. Le script utilise le fichier maître voisin.
+
 ## Blender et Godot
 
 Le nom des os communs suit le [Carmine animé du dépôt](../carmine-anime/). Les trois segments de colonne sont `Spine → Chest → UpperChest`. Le visage ajoute mâchoire et yeux. Chaque main comporte cinq chaînes de trois phalanges. Les 55 os déformants sont joints à `Root` et aux 14 attaches, soit 70 os exportés. Les gabarits facettés ont des poids rigides et montrent l’effet du rig. Ils servent de témoins techniques pour préparer un maillage de personnage.
