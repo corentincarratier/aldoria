@@ -64,9 +64,10 @@ function dessous(gltf, nom) {
       segment('Main'+suffixe,new T.Vector3(0,.24,0),.13,.09,['Gants']);
     }
   }
-  return actifs => {
+  return (actifs, chemiseComplete) => {
     for (const {piece,habits} of pieces) {
       piece.visible = habits.some(h => actifs.has(h) && !actifs.get(h));
+      if (chemiseComplete && actifs.get('Chemise') && habits.includes('Chemise')) piece.visible = false;
       if (habits.includes('Tablier') || habits.includes('Veste')) {
         piece.material = actifs.get('Chemise') ? lin : (habits.includes('Pantalon') ? sousVetement : peau);
       }
@@ -98,7 +99,7 @@ function habitBrom(nom, mat) {
   return ['Ceinture','Marteau','Pantalon','Pince','Pipe'].find(label => nom.startsWith(label));
 }
 
-export function habiller(gltf, nom, panneau) {
+export function habiller(gltf, nom, panneau, chemiseForge, select) {
   const groupes = new Map();
   const doc = gltf.parser.json;
   const proprietaires = new Map(doc.nodes.filter(n => n.mesh !== undefined).map(n => [n.mesh, n.name]));
@@ -114,7 +115,14 @@ export function habiller(gltf, nom, panneau) {
   });
   const actifs = new Map([...groupes.keys()].map(habit => [habit, true]));
   const actualiser = dessous(gltf, nom);
-  actualiser(actifs);
+  const afficherChemise = () => {
+    const forge = nom === 'Brom' || select.value === 'forge';
+    actualiser(actifs, forge);
+    for (const piece of chemiseForge) piece.visible = forge && actifs.get('Chemise');
+    for (const piece of groupes.get('Chemise')) piece.visible = actifs.get('Chemise') && (nom === 'Brom' || !forge);
+  };
+  select.addEventListener('change', afficherChemise);
+  afficherChemise();
   for (const [habit, objets] of groupes) {
     const label = document.createElement('label');
     const caseHabit = document.createElement('input');
@@ -123,8 +131,8 @@ export function habiller(gltf, nom, panneau) {
     caseHabit.checked = true;
     caseHabit.addEventListener('change', () => {
       actifs.set(habit, caseHabit.checked);
-      actualiser(actifs);
       for (const objet of objets) objet.visible = caseHabit.checked;
+      afficherChemise();
     });
     label.append(caseHabit, habit);
     panneau.append(label);
