@@ -167,6 +167,16 @@ Le parcours de découverte suit le départ, la fontaine et Brom. La progression 
 
 Le [test nº 12](godot/maquette-brune/README.md) mesure Carmine, le garde et Brom sur le sol de la maquette. Les tailles de référence sont définies dans la pose d’ouverture du repos. Pour Brom, la déformation du maillage, les positions de repos, les matrices inverses de liaison et les clés de translation sont ajustées ensemble. Le test de scène mesure les sommets animés et continue de contrôler les ruelles, les commandes de caméra et le combat. L’export sous `essais/proportions-brune/` partage le moteur Web de `essais/godot-brune/`.
 
+## Mesures de performance d’Aldoria 3D
+
+La [décision d’accessibilité matérielle](jeu/fondements/decisions-conception.md#accessibilité-matérielle-daldoria-3d) fixe l’Acer du concepteur comme machine de référence pour la V2. La gamme évoquée est l’Aspire 5 Spin 14 A5SP14-51MTN. Acer indique un Core i7-1355U, un circuit Intel Iris Xe et 16 Go installés avec un maximum de 32 Go pour la référence NX.KHKEF.008. Le modèle exact de l’exemplaire, le i7-1355U, l’Iris Xe et les 32 Go évoqués restent à confirmer sur l’appareil. Avant la première campagne, relever le modèle ou la référence produit, le processeur, la RAM installée et le circuit graphique actif dans les informations système et le Gestionnaire des tâches de Windows. [Fiche Acer NX.KHKEF.008](https://www.acer.com/fr-fr/laptops/aspire/aspire-5-spin-14/pdp/NX.KHKEF.008)
+
+Pour établir une première référence, préparer un parcours rejouable dans une version test de la V2. Utiliser un état initial et un trajet fixes avec des actions et des durées définies. Quand le contenu le permet, passer par une zone peuplée, une zone de végétation dense, une séquence de magie et une traversée de zone avec changement d’éclairage ou chargement du monde. Consigner les densités et l’état du monde de départ.
+
+1. Noter le commit et le type de build, la version du système et du pilote, le mode d’alimentation, la résolution de rendu effective, le préréglage, la synchronisation verticale et la limite d’images par seconde. Tester sur secteur et conserver les mêmes conditions entre deux versions. À 1600 × 900, mesurer les préréglages faible et moyen séparément.
+2. Après un passage de chauffe, effectuer trois passages mesurés par scénario et par réglage. Conserver les relevés par passage, dont les FPS moyens, le 95e percentile des temps d’image et les pics aux transitions. Comparer les mêmes séquences à la version précédente et aux cibles indicatives.
+3. Rejouer ces mesures après chaque ajout important de PNJ, de végétation, de magie, d’éclairage ou de contenu du monde. Si la coopération est développée, comparer le même parcours en solo puis à deux, avec l’Acer comme hôte puis comme client. Noter la configuration de l’autre machine et les conditions réseau.
+
 ## Aldoria Character Studio
 
 L’entrée `character-studio` du [portail concepteur](ateliers/?atelier=character-studio) ouvre le studio dans son cadre habituel. La grille dimensionne le cadre de l’aperçu 3D. Le moteur mesure ce cadre pour ajuster la résolution du canvas, dont les dimensions en pixels physiques ne participent pas au calcul de la hauteur de la page.
