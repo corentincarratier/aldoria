@@ -123,15 +123,21 @@ func detecter_impact(heros: CharacterBody3D, ancien_heros: Vector3, ancien_garde
 		touche = true
 		etat.text = "Touché par la charge"
 
-func point_vise(camera: Camera3D, curseur: Vector2) -> Vector3:
-	return Plane(Vector3.UP,HAUTEUR_TIR).intersects_ray(
-		camera.project_ray_origin(curseur),camera.project_ray_normal(curseur))
+func point_vise(heros: CharacterBody3D, camera: Camera3D, curseur: Vector2) -> Vector3:
+	var origine := camera.project_ray_origin(curseur)
+	var direction := camera.project_ray_normal(curseur)
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		return Plane(Vector3.UP, HAUTEUR_TIR).intersects_ray(origine, direction)
+	var fin := origine + direction * camera.far
+	var rayon_vue := PhysicsRayQueryParameters3D.create(origine, fin, 7, [heros.get_rid()])
+	var impact := get_world_3d().direct_space_state.intersect_ray(rayon_vue)
+	return impact.get("position", fin)
 
 func tirer(heros: CharacterBody3D, camera: Camera3D, curseur: Vector2) -> void:
 	if not actif():
 		return
 	var origine := heros.global_position + Vector3.UP*HAUTEUR_TIR
-	var ligne := point_vise(camera,curseur) - origine
+	var ligne := point_vise(heros,camera,curseur) - origine
 	if ligne.length_squared() < 0.0025:
 		return
 	var fin := origine + ligne.normalized()*PORTEE_TIR

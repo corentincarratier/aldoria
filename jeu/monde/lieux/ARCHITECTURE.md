@@ -34,7 +34,7 @@ Conserver les [sources, Arbres aux Étoiles, armuriers et forges](../histoire-et
 
 ## Intérieurs
 
-**Réalisation reportée.** Prévoir des intérieurs pour une sélection de tavernes, boutiques, châteaux, habitations importantes et lieux liés aux quêtes. Étudier un masquage progressif du toit ou des éléments qui occultent le héros. Vérifier la lisibilité dans la [caméra de référence à 55°](../../fondements/decisions-conception.md#d47-caméra), en pivotant autour du bâtiment.
+**Réalisation reportée.** Prévoir des intérieurs pour une sélection de tavernes, boutiques, châteaux, habitations importantes et lieux liés aux quêtes. Étudier un masquage progressif du toit ou des éléments qui occultent le héros. Vérifier la lisibilité dans la [caméra de référence à l’épaule](../../fondements/decisions-conception.md#d47-caméra), en pivotant autour du bâtiment.
 
 ## Destruction et reconstruction
 

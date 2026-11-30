@@ -2,7 +2,7 @@
 
 ### Version test nº 16 — Le village de Brune
 
-La place pavée relie les portes des maisons et l’atelier de Brom, désormais ouvert vers la fontaine au nord-ouest. L’Arbre aux Étoiles, les façades à colombages, les lampadaires et le mobilier jalonnent les chemins dans la prairie. **G** donne une vue d’ensemble à 55° au démarrage et le clic droit permet de faire le tour du village. [Essayer la maquette](essais/village-circulaire-brune/)
+La place pavée relie les portes des maisons et l’atelier de Brom, désormais ouvert vers la fontaine au nord-ouest. L’Arbre aux Étoiles, les façades à colombages, les lampadaires et le mobilier jalonnent les chemins dans la prairie. La maquette s’ouvre en troisième personne, à l’épaule de Carmine. Le clic droit oriente et incline la caméra. **G** donne une vue d’ensemble. [Essayer la maquette](essais/village-circulaire-brune/)
 
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 

@@ -13,9 +13,20 @@ func verifier() -> void:
 	await physics_frame
 
 	assert(not scene.has_node("Terrain/Plage"))
+	assert(scene.camera.projection == Camera3D.PROJECTION_PERSPECTIVE)
+	assert(is_equal_approx(scene.camera.rotation.x, Village.TANGAGE_INITIAL))
+	var joueur := scene.joueur
+	for hauteur in [0.0, 1.7]:
+		assert(scene.camera.is_position_in_frustum(joueur.position + Vector3.UP * hauteur))
+	touche(scene, KEY_G)
+	await physics_frame
+	await physics_frame
 	assert(scene.camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
 	assert(is_equal_approx(scene.camera.rotation.x, deg_to_rad(-55)))
-	var joueur := scene.joueur
+	touche(scene, KEY_G)
+	await physics_frame
+	await physics_frame
+	assert(scene.camera.projection == Camera3D.PROJECTION_PERSPECTIVE)
 	var volume := joueur.get_node("CollisionShape3D") as CollisionShape3D
 	var requete := PhysicsShapeQueryParameters3D.new()
 	requete.shape = volume.shape
@@ -50,13 +61,15 @@ func verifier() -> void:
 	assert(scene.fontaine_rejointe, str(joueur.position))
 	var avant_orbite := scene.lacet
 	var pivot := InputEventMouseMotion.new()
-	pivot.relative = Vector2(158, 0)
+	pivot.relative = Vector2(158, 19)
+	scene._unhandled_input(pivot)
+	assert(scene.tangage == Village.TANGAGE_INITIAL)
 	pivot.button_mask = MOUSE_BUTTON_MASK_RIGHT
 	scene._unhandled_input(pivot)
 	await physics_frame
 	await physics_frame
 	assert(not is_equal_approx(scene.lacet, avant_orbite))
-	assert(is_equal_approx(scene.camera.rotation.x, deg_to_rad(-55)))
+	assert(is_equal_approx(scene.camera.rotation.x, Village.TANGAGE_INITIAL - 19 * 0.005))
 	assert(absf(angle_difference(scene.camera.rotation.y, scene.lacet)) < 0.0001)
 
 	var forge := scene.brom.get_parent_node_3d()
@@ -81,6 +94,8 @@ func verifier() -> void:
 	await physics_frame
 	await physics_frame
 	var garde: CharacterBody3D = scene.duel.garde
+	assert(scene.camera.projection == Camera3D.PROJECTION_PERSPECTIVE)
+	assert(scene.camera.is_position_in_frustum(garde.position + Vector3.UP * 1.05))
 	scene.duel.tirer(joueur, scene.camera, scene.camera.unproject_position(garde.position + Vector3.UP * 1.05))
 	assert(scene.duel.dernier_tir_touche)
 	for i in 155:
@@ -101,6 +116,26 @@ func verifier() -> void:
 		await physics_frame
 	assert(scene.duel.phase == Duel.Phase.RECUPERATION)
 	assert(not scene.duel.touche)
+
+	touche(scene, KEY_R)
+	await physics_frame
+	var maison := scene.get_node("Volumes/Longère nord") as Node3D
+	var dos := maison.position - maison.basis.z * 2.7
+	joueur.position = Vector3(dos.x, 0, dos.z)
+	scene.lacet = maison.rotation.y
+	await physics_frame
+	await physics_frame
+	assert(scene.camera.position.y > 2.3, str(scene.camera.position))
+	assert(scene.camera.is_position_in_frustum(joueur.position + Vector3.UP))
+	touche(scene, KEY_R)
+	await physics_frame
+	await physics_frame
+	assert(scene.camera.position.distance_to(joueur.position) > 4.0)
+	for projection in [Camera3D.PROJECTION_ORTHOGONAL, Camera3D.PROJECTION_ORTHOGONAL, Camera3D.PROJECTION_PERSPECTIVE]:
+		touche(scene, KEY_C)
+		await physics_frame
+		await physics_frame
+		assert(scene.camera.projection == projection)
 	print("VILLAGE_CIRCULAIRE_OK")
 	quit()
 

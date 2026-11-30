@@ -18,7 +18,7 @@ La profondeur doit se percevoir en mouvement comme à l’arrêt sur les personn
 
 ## B13. Caméra
 
-**Conception** — La caméra orthographique inclinée à 55° remplace la verticale comme référence de la V1. **Développement** — Suivi et rotation disponibles dans la maquette. Le jeu public utilise encore la vue verticale. [Commandes, intégration et essai à l’épaule D47](../fondements/decisions-conception.md#d47-caméra)
+**Conception — Validée.** La vue en troisième personne à l’épaule de Carmine devient la référence de la V1. **Développement.** Elle s’ouvre par défaut dans la maquette circulaire de Brune. La vue orthographique à 55° sert à comparer le cadrage et à inspecter le village. [Commandes et état du développement D47](../fondements/decisions-conception.md#d47-caméra)
 
 ## B14. Proportions et échelle commune
 
