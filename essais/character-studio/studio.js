@@ -1,5 +1,6 @@
 import * as T from '../../assets/carmine-3d/web/moteur.js';
 
+import {chemiseDeBrom} from './chemise.js';
 import {habiller} from './references.js';
 const $ = id => document.getElementById(id);
 const noms = ['Brom', 'Carmine'];
@@ -31,6 +32,7 @@ function normaliser(value) {
     if (!Array.isArray(value.retires) || !value.retires.every(v => typeof v === 'string') ||
         typeof value.animation !== 'string') throw new Error('Tenue invalide.');
     return {version: catalogue.version, personnage: value.personnage,
+      chemise: value.chemise === 'forge' ? 'forge' : 'origine',
       morphologie: Object.hasOwn(catalogue.morphologie,value.morphologie) ? value.morphologie : 'standard',
       nom: String(value.nom || value.personnage).slice(0,60), retires: [...new Set(value.retires)], animation: value.animation};
   }
@@ -66,6 +68,8 @@ function afficherProfil(profile) {
   $('nom').value = current.nom;
   if (nomReference) {
     const animation = current.animation;
+    $('chemise').value = current.chemise;
+    $('chemise').dispatchEvent(new Event('change'));
     const retires = new Set(current.retires);
     $('morphologie').value = current.morphologie;
     reglerStature();
@@ -154,6 +158,7 @@ function creerCommandes() {
       afficherProfil({version: catalogue.version, ...catalogue.profils.villageois});
     } else if (nomReference) {
       current.retires = [...$('habits').querySelectorAll('input:not(:checked)')].map(input => input.value);
+      current.chemise = $('chemise').value;
       current.animation = $('prise').value;
       current.morphologie = $('morphologie').value;
       reglerStature();
@@ -328,7 +333,10 @@ try {
     $('cour').textContent = 'Ouvrir la maquette de Brune';
     $('tenue').hidden = false;
 
-    habiller(gltf, nomReference, $('habits'));
+    const ajustee = nomReference === 'Carmine';
+    const source = ajustee ? await new T.GLTFLoader().loadAsync(new URL('../../godot/maquette-brune/Brom.glb', import.meta.url).href) : gltf;
+    $('coupe').hidden = !ajustee;
+    habiller(gltf, nomReference, $('habits'), chemiseDeBrom(source, gltf, ajustee), $('chemise'));
     const clips = model.animations.filter(clip => clip.name !== 'RESET');
     options($('prise'), clips.map(clip => [clip.name, clip.name]));
     $('prise').value = clips.find(clip => clip.name.toLowerCase() === 'repos')?.name || clips[0].name;

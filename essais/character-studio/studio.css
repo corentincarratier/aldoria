@@ -32,3 +32,5 @@ button:hover,select:hover{border-color:#e9c38f}
 #habits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
 #habits label { display: flex; align-items: center; gap: .5rem; }
 #habits input { width: auto; }
+
+#coupe[hidden] { display: none; }
