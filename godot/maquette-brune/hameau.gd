@@ -11,7 +11,7 @@ const INCLINAISON_HAUTE := deg_to_rad(65.0)
 const DISTANCE_ROULADE := 4.20
 const DUREE_ROULADE := 33.0 / 60.0
 const REPRISE_ESQUIVE := 0.9
-const DISTANCE_SOURCE := 1.9
+
 const DISTANCE_BROM := 1.55
 
 @onready var joueur: CharacterBody3D = $Joueur
@@ -29,6 +29,7 @@ const DISTANCE_BROM := 1.55
 @onready var chaumiere_originale: StaticBody3D = $"Volumes/Chaumière est/Originale"
 @onready var chaumiere_agrandie: StaticBody3D = $"Volumes/Chaumière est/Agrandie"
 var cote := 32.0
+var distance_source := 1.9
 var angle := INCLINAISON_INITIALE
 var vue_dessus := false
 var lacet := 0.0
@@ -281,7 +282,7 @@ func proche_de(repere: Node3D, distance: float) -> bool:
 	return Vector2(ecart.x,ecart.z).length_squared() <= distance * distance
 
 func actualiser_trajet() -> void:
-	if proche_de(fontaine,DISTANCE_SOURCE):
+	if proche_de(fontaine,distance_source):
 		fontaine_rejointe = true
 	if proche_de(brom,DISTANCE_BROM):
 		etape_trajet.text = "Brom" if parole_brom.visible else "F · Parler à Brom"

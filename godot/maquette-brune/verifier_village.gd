@@ -53,6 +53,35 @@ func verifier() -> void:
 			var p := porte.global_position + direction * 0.65
 			assert(intersections(joueur, requete, Vector3(p.x, 0, p.z)).is_empty(), lot[0])
 
+	# Les chemins de façade rejoignent la place ou un axe principal.
+	var decor = scene.get_node("Décor du village")
+	for i in Village.BATIMENTS.size():
+		var chemin := scene.chemins[i]
+		var arrivee := chemin.sample_baked(chemin.get_baked_length())
+		var raccord := false
+		for axe in range(1 + scene.chemins.size() - Village.BATIMENTS.size()):
+			if Geometry2D.is_point_in_polygon(arrivee, decor.empreintes[axe]):
+				raccord = true
+				break
+		assert(raccord, str(Village.BATIMENTS[i][0]))
+
+	# Le bassin et ses collisions suivent la même échelle. Les caisses reposent hors des volumes bâtis.
+	var bassin := scene.fontaine.get_node("Bassin") as MeshInstance3D
+	var collision_bassin := scene.fontaine.get_node("CollisionSud") as CollisionShape3D
+	assert(is_equal_approx(bassin.scale.x, Village.ECHELLE_BASSIN))
+	assert(is_equal_approx((collision_bassin.shape as CylinderShape3D).radius, 0.90))
+	var caisses := get_nodes_in_group("caisses_brune")
+	assert(caisses.size() == 5)
+	for caisse: StaticBody3D in caisses:
+		var boite := caisse.get_child(0) as CollisionShape3D
+		var requete_caisse := PhysicsShapeQueryParameters3D.new()
+		requete_caisse.shape = boite.shape
+		requete_caisse.transform = boite.global_transform
+		requete_caisse.exclude = [caisse.get_rid()]
+		requete_caisse.collision_mask = 3
+		var contacts := scene.get_world_3d().direct_space_state.intersect_shape(requete_caisse, 1)
+		assert(contacts.is_empty(), str([caisse.global_position, contacts]))
+
 	# Rejoindre la source en marchant, puis rejoindre Brom par le parvis.
 	Input.action_press("maquette_nord")
 	for i in 200:

@@ -1,7 +1,8 @@
 extends "res://hameau.gd"
 
 const Decor = preload("res://village_decor.gd")
-const RAYON_PLACE := 6.45
+const RAYON_PLACE := 6.6
+const ECHELLE_BASSIN := 1.5
 const TANGAGE_INITIAL := deg_to_rad(-12.0)
 
 # Nom du bâti, avancement du seuil, signe du Z local de la façade et raccord à la place.
@@ -12,9 +13,9 @@ const BATIMENTS := [
 	["Maison près de la place", 2.0, 1, Vector2(3.1, -4.8)],
 	["Grande maison nord-est", 2.5, 1, Vector2(5.1, -3.2)],
 	["Chaumière est", 2.0, 1, Vector2(5.7, -0.9)],
-	["Chaumière sud-ouest", 2.0, -1, Vector2(-4.8, 3.9)],
-	["Maison sud-ouest", 1.9, -1, Vector2(-2.6, 7.4)],
-	["Longère sud-est", 2.05, -1, Vector2(-1.3, 7.3)],
+	["Chaumière sud-ouest", 2.0, -1, Vector2(-4.15, 3.5)],
+	["Maison sud-ouest", 1.9, -1, Vector2(-0.82, 8.85)],
+	["Longère sud-est", 2.05, -1, Vector2(-0.43, 7.65)],
 	["Forge de Brom", 2.05, -1, Vector2(4.7, 3.8)],
 ]
 
@@ -49,7 +50,8 @@ func _ready() -> void:
 		var seuil := centre + direction * float(lot[1])
 		var arrivee: Vector2 = lot[3]
 		var degagement := 4.5 if i == 9 else 2.4
-		ajouter_chemin(seuil - direction * 0.28, direction * degagement, arrivee, (seuil - arrivee).normalized(), 2.1 if i == 9 else 1.65)
+		var depart_seuil := seuil + direction * (-0.12 if i == 9 else 0.19)
+		ajouter_chemin(depart_seuil, direction * degagement, arrivee, (seuil - arrivee).normalized(), 2.1 if i == 9 else 1.65)
 		if i == 9:
 			decor.forge(volume)
 		elif i == 2:
@@ -60,11 +62,15 @@ func _ready() -> void:
 	ajouter_chemin(Vector2(-2.1, 24), Vector2(-2.7, -7.0), Vector2(0.35, 5.0), Vector2(-1.45, 6), 2.42)
 	ajouter_chemin(Vector2(0.5, -24), Vector2(5.2, 9.0), Vector2(0.0, -5.4), Vector2(1.6, -5.5), 2.2)
 	ajouter_chemin(Vector2(-24, 3.5), Vector2(8.5, -4.2), Vector2(-5.5, 0.75), Vector2(-5.9, -1.6), 2.15)
-	decor.sol(chemins, largeurs, RAYON_PLACE)
+	decor.sol(chemins, largeurs, Vector2(fontaine.position.x, fontaine.position.z), RAYON_PLACE, BATIMENTS.size())
+	decor.agrandir_fontaine(fontaine, ECHELLE_BASSIN)
+	distance_source = 2.4
 	# Les rochers conservent leurs volumes de collision existants.
 	for i in range(1, 4):
 		decor.rocher($Volumes.get_node("Rocher %d" % i))
 	decor.arbre_des_etoiles(fontaine)
+	for i in BATIMENTS.size():
+		decor.caisses_du_bati($Volumes.get_node(BATIMENTS[i][0]), i)
 	decor.mobilier()
 	configurer_duel()
 	zoom = zoom_jeu

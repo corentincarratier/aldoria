@@ -7,13 +7,15 @@ const PIERRE := Color("#9c917e")
 const FER := Color("#434047")
 const PLATRE := Color("#ddbf90")
 const VITRE := Color("#38434a")
-const PAS_PAVE := Vector2(0.52, 0.40)
+const PAS_PAVE := 0.33
+const JOINT := Color("#867b6e")
 const TOITS := ["#485572", "#ae5644", "#82624c", "#b56343", "#943e36", "#ba7543",
 	"#a75b46", "#536784", "#9d4642", "#813f39"]
 
 var alea := RandomNumberGenerator.new()
 var formes: Dictionary
 var lots: Dictionary = {}
+var empreintes: Array[PackedVector2Array] = []
 var materiau := StandardMaterial3D.new()
 
 func _init() -> void:
@@ -68,7 +70,7 @@ func surface(col: Color) -> StandardMaterial3D:
 	mat.roughness = 0.91
 	return mat
 
-func collision(parent: Node3D, p: Vector3, taille: Vector3, angle := 0.0) -> void:
+func collision(parent: Node3D, p: Vector3, taille: Vector3, angle := 0.0) -> StaticBody3D:
 	var obstacle := StaticBody3D.new()
 	obstacle.collision_mask = 0
 	obstacle.position = p
@@ -79,6 +81,7 @@ func collision(parent: Node3D, p: Vector3, taille: Vector3, angle := 0.0) -> voi
 	volume.shape = forme_collision
 	obstacle.add_child(volume)
 	parent.add_child(obstacle)
+	return obstacle
 
 func maison(corps: Node3D, signe: int, index: int) -> void:
 	var mur: MeshInstance3D = corps.get_node("Murs" if corps.has_node("Murs") else "Volume")
@@ -117,7 +120,7 @@ func maison(corps: Node3D, signe: int, index: int) -> void:
 	for i in range(-2, 3):
 		boite(Vector3(i * 0.175, bas + 1.19, avant + signe * 0.025), Vector3(0.163, 2.38, 0.07), CHENE.darkened(0.23 + 0.035 * (i % 3)))
 	boite(Vector3(0, bas + 2.47, avant), Vector3(1.25, 0.17, 0.25), BOIS)
-	boite(Vector3(0, bas + 0.055, avant + signe * 0.16), Vector3(1.28, 0.11, 0.43), PIERRE)
+	boite(Vector3(0, bas + 0.035, avant + signe * 0.19), Vector3(1.30, 0.07, 0.53), PIERRE)
 	forme(&"feuille", Vector3(0.32, bas + 1.02, avant + signe * 0.088), Vector3.ONE * 0.09, Color("#d5a660"))
 	var toit: MeshInstance3D = corps.get_node("Toit")
 	couvrir(toit, index)
@@ -168,6 +171,7 @@ func couvrir(toit: MeshInstance3D, index: int) -> void:
 			t * Vector3(taille.x * 0.48, -haut, extremite), 0.13, BOIS)
 
 func tour(volume: Node3D) -> void:
+	boite(Vector3(0, -3.064, 1.79), Vector3(1.30, 0.07, 0.52), PIERRE)
 	volume.get_node("Volume").material_override = surface(PIERRE)
 	var toit: MeshInstance3D = volume.get_node("Toit")
 	toit.material_override = surface(CHENE)
@@ -262,7 +266,7 @@ func lueur(parent: Node3D, p: Vector3, taille: float, couleur := Color("#ffc66b"
 	globe.scale = Vector3(taille * 0.64, taille, taille * 0.64)
 	parent.add_child(globe)
 
-func sol(chemins: Array[Curve2D], largeurs: Array[float], rayon: float) -> void:
+func sol(chemins: Array[Curve2D], largeurs: Array[float], centre: Vector2, rayon: float, seuils: int) -> void:
 	var prairie := MeshInstance3D.new()
 	prairie.name = "Prairie"
 	var plateau := PlaneMesh.new()
@@ -276,60 +280,141 @@ func sol(chemins: Array[Curve2D], largeurs: Array[float], rayon: float) -> void:
 		collision(self, Vector3(signe * 24.5, 1.5, 0), Vector3(1, 3, 50))
 		collision(self, Vector3(0, 1.5, signe * 24.5), Vector3(50, 3, 1))
 
-	# Une même grille irrégulière relie la place et les chemins sans superposer leurs pavés.
-	var cases := {}
-	for i in chemins.size():
-		var demi := largeurs[i] * 0.5
-		for point in chemins[i].get_baked_points():
-			var base := Vector2i((point / PAS_PAVE).floor())
-			for z in range(base.y - 4, base.y + 5):
-				for x in range(base.x - 3, base.x + 4):
-					var cle := Vector2i(x, z)
-					if centre_pave(cle).distance_to(point) <= demi:
-						cases[cle] = true
-	for z in range(-19, 20):
-		for x in range(-15, 16):
-			var cle := Vector2i(x, z)
-			var p := centre_pave(cle) - Vector2(0, 0.22)
-			var rebord := rayon + 0.16 * sin(atan2(p.y, p.x) * 5 + 0.7)
-			if p.length() < rebord:
-				cases[cle] = true
-
 	var pavage := SurfaceTool.new()
 	pavage.begin(Mesh.PRIMITIVE_TRIANGLES)
 	pavage.set_material(materiau)
-	for cle: Vector2i in cases:
-		var p := centre_pave(cle) + Vector2(alea.randf_range(-0.02, 0.02), alea.randf_range(-0.02, 0.02))
-		var teinte := Color("#ad9679").lightened(alea.randf_range(-0.115, 0.15))
-		var joint := teinte.darkened(0.36)
-		var a_joint := centre_pave(cle) - PAS_PAVE * 0.5
-		var b_joint := centre_pave(cle) + PAS_PAVE * 0.5
-		pave_triangle(pavage, a_joint, Vector2(b_joint.x, a_joint.y), b_joint, 0.003, 0.003, 0.003, joint)
-		pave_triangle(pavage, a_joint, b_joint, Vector2(a_joint.x, b_joint.y), 0.003, 0.003, 0.003, joint)
-		var h := alea.randf_range(0.026, 0.040)
-		var coins := PackedVector2Array([Vector2(-0.24, -0.12), Vector2(-0.18, -0.184),
-			Vector2(0.17, -0.188), Vector2(0.25, -0.10), Vector2(0.24, 0.108),
-			Vector2(0.17, 0.186), Vector2(-0.17, 0.183), Vector2(-0.247, 0.109)])
-		for i in coins.size():
-			var a := coins[i].rotated(0.10 * sin(cle.x + 3.14 * cle.y))
-			var b := coins[(i + 1) % coins.size()].rotated(0.10 * sin(cle.x + 3.14 * cle.y))
-			pave_triangle(pavage, p, p + a * 0.87, p + b * 0.87, h, h, h, teinte)
-			pave_triangle(pavage, p + a * 0.87, p + a, p + b, h, 0.007, 0.007, teinte.darkened(0.18))
-			pave_triangle(pavage, p + a * 0.87, p + b, p + b * 0.87, h, 0.007, h, teinte.darkened(0.18))
+	var disque := PackedVector2Array()
+	for i in 128:
+		disque.append(centre + Vector2.from_angle(TAU * i / 128.0) * rayon)
+	empreintes.append(disque)
+	daller(pavage, disque, 0.003, JOINT)
+	paver_place(pavage, centre, rayon)
+
+	# Les axes principaux reçoivent leurs rangs en premier. Les autres voies se raccordent dessus.
+	for groupe: Vector2i in [Vector2i(seuils, chemins.size()), Vector2i(0, seuils)]:
+		for i in range(groupe.x, groupe.y):
+			var largeur_seuil := largeurs[i]
+			if i < seuils:
+				largeur_seuil = 2.36 if i == seuils - 1 else 1.18
+			paver_chemin(pavage, chemins[i], largeurs[i], largeur_seuil)
 	var pierres := MeshInstance3D.new()
 	pierres.name = "Place et chemins pavés"
 	pierres.mesh = pavage.commit()
 	pierres.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(pierres)
 
-func centre_pave(cle: Vector2i) -> Vector2:
-	return (Vector2(cle) + Vector2(0.5 * (cle.y & 1), 0)) * PAS_PAVE
+func paver_place(pavage: SurfaceTool, centre: Vector2, rayon: float) -> void:
+	var rangs := ceili((rayon - 0.9) / PAS_PAVE)
+	for rang in rangs:
+		var r := lerpf(0.9, rayon, float(rang) / rangs)
+		var s := lerpf(0.9, rayon, float(rang + 1) / rangs)
+		var nombre := maxi(12, roundi(TAU * (r + s) * 0.5 / PAS_PAVE))
+		var bord := rang == rangs - 1
+		var nuance := Color("#7b736a") if bord else Color("#9e9285")
+		for i in nombre:
+			var a := TAU * (i + 0.5 * (rang % 2)) / nombre
+			var b := a + TAU / nombre
+			pave(pavage, PackedVector2Array([
+				centre + Vector2.from_angle(a) * r, centre + Vector2.from_angle(a) * s,
+				centre + Vector2.from_angle(b) * s, centre + Vector2.from_angle(b) * r,
+			]), nuance)
 
-func pave_triangle(outil: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, ha: float, hb: float, hc: float, col: Color) -> void:
-	for point in [Vector3(a.x, ha, a.y), Vector3(b.x, hb, b.y), Vector3(c.x, hc, c.y)]:
+func paver_chemin(pavage: SurfaceTool, courbe: Curve2D, largeur: float, seuil: float) -> void:
+	var longueur := courbe.get_baked_length()
+	var rangs := ceili(longueur / PAS_PAVE)
+	var coupe := PackedVector2Array()
+	var droite := PackedVector2Array()
+	var gauche := PackedVector2Array()
+	for i in range(rangs + 1):
+		var d := longueur * i / rangs
+		var point := courbe.sample_baked(d)
+		var tangent := courbe.sample_baked(minf(longueur, d + 0.16)) - courbe.sample_baked(maxf(0.0, d - 0.16))
+		var normale := tangent.orthogonal().normalized()
+		var demi := lerpf(seuil, largeur, smoothstep(0.0, 1.45, d)) * 0.5
+		droite.append(point + normale * demi)
+		gauche.append(point - normale * demi)
+		coupe.append(droite[i])
+	gauche.reverse()
+	coupe.append_array(gauche)
+	gauche.reverse()
+	var contours := empreintes.duplicate()
+	empreintes.append(coupe)
+	# Le mortier couvre les joints et les petits angles de raccord.
+	daller(pavage, coupe, 0.001 + empreintes.size() * 0.00006, JOINT)
+	var colonnes := maxi(3, roundi(largeur / PAS_PAVE))
+	for i in rangs:
+		var debut := -0.5 if i % 2 == 1 else 0.0
+		for j in range(colonnes + int(i % 2)):
+			var a := maxf(0.0, (j + debut) / colonnes)
+			var b := minf(1.0, (j + debut + 1.0) / colonnes)
+			var tuile := PackedVector2Array([droite[i].lerp(gauche[i], a),
+				droite[i + 1].lerp(gauche[i + 1], a), droite[i + 1].lerp(gauche[i + 1], b),
+				droite[i].lerp(gauche[i], b)])
+			var centre := (tuile[0] + tuile[1] + tuile[2] + tuile[3]) * 0.25
+			var morceaux: Array[PackedVector2Array] = [tuile]
+			for contour: PackedVector2Array in contours:
+				if not pres_du_contour(centre, contour, 0.35):
+					continue
+				var reste: Array[PackedVector2Array] = []
+				for morceau in morceaux:
+					reste.append_array(Geometry2D.clip_polygons(morceau, contour))
+				morceaux = reste
+			for morceau in morceaux:
+				pave(pavage, morceau, Color("#9c907f"))
+
+func pres_du_contour(p: Vector2, contour: PackedVector2Array, marge: float) -> bool:
+	if Geometry2D.is_point_in_polygon(p, contour):
+		return true
+	for i in contour.size():
+		var a := contour[i]
+		var b := contour[(i + 1) % contour.size()]
+		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_squared_to(p) < marge * marge:
+			return true
+	return false
+
+func pave(outil: SurfaceTool, cellule: PackedVector2Array, teinte: Color) -> void:
+	if cellule.size() < 3:
+		return
+	if Geometry2D.is_polygon_clockwise(cellule):
+		cellule.reverse()
+	var empreinte := Geometry2D.offset_polygon(cellule, -0.012, Geometry2D.JOIN_SQUARE)
+	var couleur := teinte.lerp(Color("#776d64"), alea.randf_range(0.0, 0.22))
+	var h := alea.randf_range(0.012, 0.020)
+	for bord in empreinte:
+		var coins := PackedVector2Array()
+		for i in bord.size():
+			var a := bord[i]
+			var b := bord[(i + 1) % bord.size()]
+			var chanfrein := minf(0.18, 0.029 / maxf(a.distance_to(b), 0.001))
+			coins.append(a.lerp(b, chanfrein))
+			coins.append(b.lerp(a, chanfrein))
+		var sommet := PackedVector2Array()
+		var centre := Vector2.ZERO
+		for coin in coins:
+			centre += coin
+		centre /= coins.size()
+		for coin in coins:
+			sommet.append(coin.move_toward(centre, 0.007))
+		daller(outil, sommet, h, couleur)
+		for i in coins.size():
+			var j := (i + 1) % coins.size()
+			var ombre := couleur.darkened(0.13)
+			pave_face(outil, [sommet[i], coins[i], coins[j]], [h, 0.004, 0.004], ombre)
+			pave_face(outil, [sommet[i], coins[j], sommet[j]], [h, 0.004, h], ombre)
+
+func pave_face(outil: SurfaceTool, points: Array[Vector2], hauteurs: Array[float], col: Color) -> void:
+	for i in 3:
 		outil.set_normal(Vector3.UP)
 		outil.set_color(col)
-		outil.add_vertex(point)
+		outil.add_vertex(Vector3(points[i].x, hauteurs[i], points[i].y))
+
+func daller(outil: SurfaceTool, contour: PackedVector2Array, hauteur: float, col: Color) -> void:
+	for i in Geometry2D.triangulate_polygon(contour):
+		var p := contour[i]
+		outil.set_normal(Vector3.UP)
+		outil.set_color(col)
+		outil.add_vertex(Vector3(p.x, hauteur, p.y))
+
 
 func rocher(volume: Node3D) -> void:
 	var bloc := volume.get_node("Volume") as MeshInstance3D
@@ -340,6 +425,19 @@ func rocher(volume: Node3D) -> void:
 	forme(&"feuille", Vector3(taille.x * 0.29, -taille.y * 0.21, 0.09), taille * Vector3(0.52, 0.66, 0.62),
 		Color("#ada08d"), Basis(Vector3.UP, -0.18))
 	installer(volume)
+
+func agrandir_fontaine(fontaine: Node3D, facteur: float) -> void:
+	var bassin = fontaine.get_node("Bassin")
+	bassin.construire(false)
+	bassin.scale = Vector3(facteur, 1.44, facteur)
+	for nom in ["CollisionEst", "CollisionOuest", "CollisionNord", "CollisionSud"]:
+		var volume := fontaine.get_node(nom) as CollisionShape3D
+		var cylindre := volume.shape.duplicate() as CylinderShape3D
+		cylindre.radius *= facteur
+		cylindre.height *= bassin.scale.y
+		var p := volume.position
+		volume.position = Vector3(p.x * facteur, -fontaine.position.y + cylindre.height * 0.5, p.z * facteur)
+		volume.shape = cylindre
 
 func arbre_des_etoiles(fontaine: Node3D) -> void:
 	var tronc: MeshInstance3D = fontaine.get_node("Tronc de l’Arbre aux Étoiles")
@@ -358,13 +456,20 @@ func arbre_des_etoiles(fontaine: Node3D) -> void:
 		poutre(pied + Vector3.UP * 0.19, pied + branche * 1.02 + Vector3.UP * 0.055, 0.22, BOIS, &"rond")
 		var sommet := noeud + branche * alea.randf_range(1.05, 2.32) + Vector3.UP * alea.randf_range(1.8, 2.62)
 		poutre(noeud, sommet, 0.31, CHENE, &"rond")
-		for grappe in 3:
-			var ecart := Vector3(alea.randf_range(-0.5, 0.5), grappe * 0.34, alea.randf_range(-0.52, 0.52))
-			var teinte := Color("#74538f").lightened(alea.randf_range(-0.1, 0.26))
-			forme(&"feuille", sommet + ecart, Vector3(2.12, 1.58, 2.05), teinte, Basis(Vector3.UP, angle + grappe))
+		for grappe in 5:
+			var a := angle + TAU * grappe / 5.0
+			var ecart := Vector3(cos(a) * 0.53, alea.randf_range(-0.15, 0.62), sin(a) * 0.55)
+			var teinte := Color("#774d8d").lerp(Color("#b98bc0"), alea.randf_range(0.0, 0.75))
+			var echelle := alea.randf_range(0.83, 1.15)
+			forme(&"feuille", sommet + ecart, Vector3(1.47, 1.08, 1.38) * echelle, teinte, Basis(Vector3.UP, a))
 		if i % 2 == 0:
-			etoile(fontaine, sommet + branche * 1.08 + Vector3.UP * 1.27, angle)
-	forme(&"feuille", pied + Vector3(-0.25, 5.55, 0.02), Vector3(2.7, 1.9, 2.45), Color("#aa79b0"))
+			etoile(fontaine, sommet + branche * 1.27 + Vector3.UP * 0.76, angle)
+	for i in 5:
+		var angle := TAU * i / 5.0
+		var p := pied + Vector3(cos(angle) * 0.63 - 0.16, 5.80 + 0.31 * sin(angle), sin(angle) * 0.65)
+		forme(&"feuille", p, Vector3(1.51, 1.15, 1.44), Color("#9865ad").lightened(0.08 * (i % 3)))
+
+	etoile(fontaine, pied + Vector3(0.58, 4.76, 2.03), 0.38)
 	installer(fontaine)
 
 func etoile(parent: Node3D, p: Vector3, angle: float) -> void:
@@ -377,12 +482,16 @@ func etoile(parent: Node3D, p: Vector3, angle: float) -> void:
 	var dessin := SurfaceTool.new()
 	dessin.begin(Mesh.PRIMITIVE_TRIANGLES)
 	dessin.set_material(mat)
-	for i in 8:
-		dessin.add_vertex(Vector3(0, 0, 0.11))
-		for j in [i, i + 1]:
-			var a: float = j * TAU / 8.0
-			var rayon := 0.33 if j % 2 == 0 else 0.10
-			dessin.add_vertex(Vector3(sin(a) * rayon, cos(a) * rayon, 0))
+	for axe in [0.0, PI * 0.5]:
+		var orientation := Basis(Vector3.UP, axe)
+		for profondeur in [-0.08, 0.08]:
+			for i in 8:
+				dessin.add_vertex(orientation * Vector3(0, 0, profondeur))
+				for j in [i, i + 1]:
+					var a: float = j * TAU / 8.0
+					var rayon := 0.28 if j % 2 == 0 else 0.088
+					dessin.add_vertex(orientation * Vector3(sin(a) * rayon, cos(a) * rayon, 0))
+
 	dessin.generate_normals()
 	etoile_mesh.mesh = dessin.commit()
 	etoile_mesh.position = p
@@ -404,9 +513,6 @@ func mobilier() -> void:
 	barriere([Vector3(0.8, 0, 17.9), Vector3(4.32, 0, 18.1), Vector3(6.12, 0, 16.4), Vector3(6.08, 0, 14.55)])
 	potager(Vector3(-13.15, 0, 14.5))
 	charrette(Vector3(6.4, 0, 8.75), -0.36)
-	for p: Vector3 in [Vector3(-4.65, 0, -12.10), Vector3(8.35, 0, -11.2),
-			Vector3(13.95, 0, 5.7), Vector3(-10.05, 0, -5.15), Vector3(4.1, 0, 11.3)]:
-		caisse(p)
 	for p: Vector3 in [Vector3(14.55, 0, 6.2), Vector3(14.9, 0, 6.77), Vector3(-11.5, 0, -5.65),
 			Vector3(4.7, 0, -6.5), Vector3(-14.9, 0, 6.8), Vector3(16.38, 0, -0.73)]:
 		tonneau(p)
@@ -457,14 +563,35 @@ func barriere(points: Array[Vector3]) -> void:
 		var cap := atan2(b.x - a.x, b.z - a.z)
 		collision(self, (a + b) / 2.0 + Vector3.UP * 0.43, Vector3(0.18, 0.86, a.distance_to(b)), cap)
 
-func caisse(p: Vector3) -> void:
-	boite(p + Vector3.UP * 0.28, Vector3(0.61, 0.56, 0.60), BOIS)
-	for signe in [-1, 1]:
-		for rang in [0.11, 0.28, 0.45]:
-			boite(p + Vector3(0, rang, 0.304 * signe), Vector3(0.60, 0.147, 0.044), CHENE)
-			boite(p + Vector3(0.304 * signe, rang, 0), Vector3(0.044, 0.147, 0.60), CHENE.darkened(0.09))
-		poutre(p + Vector3(-0.24, 0.08, 0.336 * signe), p + Vector3(0.24, 0.5, 0.336 * signe), 0.07, BOIS)
-	collision(self, p + Vector3.UP * 0.28, Vector3(0.64, 0.56, 0.64))
+func caisses_du_bati(batiment: Node3D, index: int) -> void:
+	# Les ancrages laissent 40 cm entre le bord des caisses et le soubassement.
+	var ancrages := {0: Vector2(-3.76, -0.75), 2: Vector2(-1.04, 2.30),
+		4: Vector2(-2.30, 3.24), 8: Vector2(1.92, -2.81), 9: Vector2(3.47, 2.05)}
+	if not ancrages.has(index):
+		return
+	var ancrage: Vector2 = ancrages[index]
+	var p := batiment.to_global(Vector3(ancrage.x, 0, ancrage.y))
+	p.y = 0.0
+	caisse(p, batiment.rotation.y)
+
+func caisse(p: Vector3, angle: float) -> void:
+	var pose := Transform3D(Basis(Vector3.UP, angle), p)
+	var cote := 0.59
+	boite(pose * (Vector3.UP * 0.28), Vector3(cote, 0.56, cote), BOIS, angle)
+	for i in 3:
+		var h := 0.096 + i * 0.18
+		var teinte := CHENE.darkened(0.08 + i * 0.025)
+		for signe in [-1, 1]:
+			boite(pose * Vector3(0, h, signe * 0.302), Vector3(0.61, 0.166, 0.034), teinte, angle)
+			boite(pose * Vector3(signe * 0.302, h, 0), Vector3(0.034, 0.166, 0.57), teinte.darkened(0.06), angle)
+	for x in [-0.20, 0.0, 0.20]:
+		boite(pose * Vector3(x, 0.566, 0), Vector3(0.192, 0.027, 0.62), CHENE, angle)
+	for sens in [-1, 1]:
+		var z: float = sens * 0.326
+		for x in [-0.255, 0.255]:
+			boite(pose * Vector3(x, 0.28, z), Vector3(0.064, 0.55, 0.024), BOIS, angle)
+		poutre(pose * Vector3(-0.22, 0.10, z), pose * Vector3(0.22, 0.46, z), 0.036, BOIS)
+	collision(self, pose * (Vector3.UP * 0.28), Vector3(0.64, 0.57, 0.65), angle).add_to_group("caisses_brune")
 
 func tonneau(p: Vector3) -> void:
 	forme(&"rond", p + Vector3.UP * 0.38, Vector3(0.58, 0.76, 0.58), CHENE)
@@ -521,10 +648,25 @@ func feuillu(p: Vector3, hauteur: float) -> void:
 			Color("#717d43").lightened(alea.randf_range(-0.1, 0.21)), Basis(Vector3.UP, a))
 
 func bouquet(p: Vector3) -> void:
-	for i in 8:
-		var decalage := Vector3(alea.randf_range(-0.62, 0.62), 0.13, alea.randf_range(-0.53, 0.53))
-		var t := alea.randf_range(0.14, 0.30)
-		forme(&"feuille", p + decalage, Vector3(t * 1.7, t, t), Color("#657b40").lightened(alea.randf_range(0.02, 0.24)))
+	for contour in empreintes:
+		if pres_du_contour(Vector2(p.x, p.z), contour, 0.66):
+			return
+	for i in 7:
+		var base := p + Vector3(alea.randf_range(-0.46, 0.46), 0.0, alea.randf_range(-0.43, 0.43))
+		var hauteur := alea.randf_range(0.12, 0.24)
+		var orientation := alea.randf() * TAU
+		var sommet := base + Vector3(cos(orientation) * 0.06, hauteur, sin(orientation) * 0.06)
+		var vert := Color("#647d45").lightened(alea.randf_range(0.03, 0.15))
+		poutre(base, sommet, 0.012, vert.darkened(0.06))
+		for sens in [-1, 1]:
+			var angle: float = orientation + sens * 1.15
+			var feuille := Vector3(cos(angle), 0.32, sin(angle)) * 0.077
+			forme(&"feuille", base.lerp(sommet, 0.43 + 0.11 * sens) + feuille * 0.5,
+				Vector3(0.145, 0.03, 0.055), vert, Basis(Vector3.UP, -angle) * Basis(Vector3.BACK, 0.36))
 		if i % 2 == 0:
-			var corolle := Color("#e0c760") if i < 4 else Color("#e1a3a2")
-			forme(&"feuille", p + decalage + Vector3.UP * (t * 0.5), Vector3(t * 0.58, t * 0.35, t * 0.64), corolle)
+			var col := Color("#e6d5aa") if i < 4 else Color("#bc858e")
+			for petale in 5:
+				var a := orientation + TAU * petale / 5.0
+				var p_petale := sommet + Vector3(cos(a) * 0.031, 0.004, sin(a) * 0.031)
+				forme(&"feuille", p_petale, Vector3(0.046, 0.019, 0.029), col, Basis(Vector3.UP, -a))
+			forme(&"feuille", sommet + Vector3.UP * 0.013, Vector3(0.034, 0.028, 0.034), Color("#d4a449"))
