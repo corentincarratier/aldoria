@@ -71,7 +71,7 @@ Ces objectifs évolutifs remplacent la cible unique de 5 à 15 heures. La durée
 
 **Conception** — Validé. **Développement** — En cours pour la V1. Les distributions téléchargeables Windows, macOS et Linux restent à développer.
 
-La V1 est conçue comme un jeu complet, autonome et abouti, avec son identité, son histoire complète, sa progression, ses combats, ses régions, ses créatures et ses interactions. Godot reste le moteur de référence. La structure 2D et le gameplay en vue du dessus accueillent une direction artistique donnant une véritable sensation de volume tridimensionnel. La qualité du contenu prime sur la quantité que peuvent produire de grands studios.
+La V1 est conçue comme un jeu complet, autonome et abouti, avec son identité, son histoire complète, sa progression, ses combats, ses régions, ses créatures et ses interactions. Godot reste le moteur de référence. La direction artistique et la caméra cibles sont décrites dans la [charte B11–B22](../direction-artistique/REFERENCES-VISUELLES.md) et en [D47](#d47-caméra). La réalisation publique actuelle repose sur le rendu hybride 2D. La qualité du contenu prime sur la quantité que peuvent produire de grands studios.
 
 La V1 reste prioritaire. La V2 sera un projet indépendant, entièrement en 3D et à la première personne. Préserver cette indépendance lors des développements futurs.
 
@@ -99,14 +99,7 @@ Le paysan inexpérimenté découvre progressivement ses pouvoirs de demi-dieu. R
 
 La variété des builds, des classes et spécialisations, les secrets, les choix narratifs, les relations, les façons d’explorer et de combattre donnent envie de recommencer. Le joueur reste libre de s’en tenir à une partie.
 
-| Mode cible | Conséquence d’une mort effective |
-| --- | --- |
-| Normal | Expérience principale. Le héros peut mourir et réapparaît selon le système de réapparition prévu. Sa partie continue sans remise à zéro complète. |
-| Hardcore | La tentative prend définitivement fin. Pour rejouer, il faut commencer une nouvelle partie depuis zéro, au niveau 1. La progression de la tentative terminée ne permet pas de la reprendre. |
-
-**En discussion** — Équilibrage, sauvegardes, succès, réinitialisation des compétences et interaction avec les capacités ou objets de résurrection. Le principe de la mort définitive est validé. Son articulation avec ces systèmes reste à décider.
-
-**Ancienne cible Facile / Difficile. Conception** — Remplacé. **Développement** — Intégré dans les règles actuelles de la V1. À la création de partie, Facile applique 85 % des PV et 75 % des dégâts des ennemis et permet la réinitialisation complète de l’arbre. Difficile applique 95 % des PV et 90 % des dégâts et demande confirmation des achats définitifs. Aucun des deux ne permet de retirer une compétence isolée. Changer de mode passe par une nouvelle partie. Ces réglages décrivent l’existant et ne fixent aucun paramètre de Normal ou Hardcore. [Règles V1](../../godot/aldoria/v1/regles.js) · [Paramètres](../../godot/aldoria/equilibrage/v1.tres)
+[Règles des modes Normal et Hardcore, résurrections et état de la V1 (M206–224)](../progression/recompenses-et-equilibrage/EQUILIBRAGE.md)
 
 ## Suite de la révision générale
 
@@ -118,7 +111,7 @@ Les points suivants couvrent les [armes et équipements (F74–F87)](#partie-f--
 
 **Conception** — Chantier lancé. Silhouettes, matières et prises définitives à arbitrer. **Développement** — Générateur et scène de comparaison en test.
 
-Comparer le villageois, le forgeron, le garde et le mage près de Carmine, depuis la vue à 90°, d’abord à l’arrêt puis au moment des gestes. Observer si le bonnet, le tablier, l’épaulière et le bâton lisent comme des repères de métier. Le test concerne la production des habitants. La décision C27 sur le héros prédéfini continue de s’appliquer. [Atelier et cour](../../essais/character-studio/README.md)
+Comparer le villageois, le forgeron, le garde et le mage près de Carmine, depuis la caméra de référence, d’abord à l’arrêt puis au moment des gestes. Observer si le bonnet, le tablier, l’épaulière et le bâton lisent comme des repères de métier. Le test concerne la production des habitants. La décision C27 sur le héros prédéfini continue de s’appliquer. [Atelier et cour](../../essais/character-studio/README.md)
 
 ## Partie D — Commandes et déplacements
 
@@ -132,13 +125,13 @@ Conserver ZQSD par défaut. Permettre au joueur de personnaliser ses commandes. 
 
 **Conception** — Validé. **Développement** — Intégré pour la visée, les attaques et les interfaces de la V1.
 
-Conserver la souris pour la visée, les attaques et les interfaces.
+Conserver la souris pour la visée, les attaques et les interfaces. Le clic droit maintenu et le mouvement horizontal pilotent la rotation de la caméra cible. Voir [D48](#d48-raccourcis) pour l’annulation de la visée.
 
 ### D39. Orientation
 
 **Conception** — Validé. **Développement** — Intégré pour la visée indépendante du déplacement en attaque. À développer pour l’orientation naturelle hors combat lorsque la souris est active.
 
-Dissocier la direction du déplacement et celle de la visée pendant les attaques. Hors combat, le héros regarde naturellement dans sa direction de déplacement. Les rotations du corps doivent rester crédibles. Le [test nº 8](../../essais/paves-camera/) applique cette orientation au modèle de Carmine et conserve le dernier cap à l’arrêt. Le curseur détermine la visée.
+Dissocier la direction du déplacement et celle de la visée pendant les attaques. Hors combat, le héros regarde naturellement dans sa direction de déplacement. Les rotations du corps doivent rester crédibles. Le [test nº 8](../../essais/paves-camera/) applique cette orientation au modèle de Carmine et conserve le dernier cap à l’arrêt. Le curseur détermine la visée. Le déplacement reste relatif à l’écran et la visée désigne le point du sol sous le curseur à chaque orientation de la caméra.
 
 ### D40. Vitesse
 
@@ -215,7 +208,7 @@ Ils doivent créer des possibilités stratégiques pour le héros et les monstre
 
 ### D46. Régions et transitions
 
-**Conception** — Validé pour l’ordre du chantier. Taille finale du monde en discussion. **Développement** — Intégré pour la grille actuelle et ses passages. À développer pour la refonte des transitions. L’extension reste envisagée.
+**Conception** — Validé pour l’ordre du chantier. Taille finale du monde en discussion. **Développement** — Intégré pour la grille actuelle et ses passages. À développer pour la refonte des transitions. [Conception du monde N225–244](../monde/MONDE.md#partie-n--carte-et-monde-ouvert) L’extension reste envisagée.
 
 Les 35 zones principales actuelles ne constituent plus une limite définitive. Elles représentent une base évolutive, susceptible d’être fortement modifiée. L’agrandissement du monde est envisagé. La refonte des transitions doit intervenir avant la généralisation des nouveaux décors à toute la carte. Ordre de développement validé pour ce chantier :
 
@@ -231,13 +224,11 @@ Aucun nombre définitif de régions supplémentaires n’est fixé.
 
 ### D47. Caméra
 
-**Conception** — Validé pour la verticale, le suivi et la stabilité de la visée. Distance finale en discussion. **Développement** — Intégré pour le suivi et le calcul de visée avant secousse. À tester pour la distance dans la future scène de référence.
+**Conception** — Caméra orthographique inclinée à 55° par rapport au sol, avec suivi du héros. Le clic droit maintenu et le mouvement horizontal font pivoter autour de lui. Les secousses laissent la visée stable. Distance à confirmer en situation de jeu.
 
-Conserver une vue strictement verticale à 90 degrés. La caméra suit naturellement le héros, avec fluidité et réactivité. Les secousses et les déplacements de caméra ne doivent pas perturber la visée. La distance définitive sera validée dans la future scène graphique de référence.
+**Développement** — Le jeu public utilise actuellement la verticale. L’[essai à l’échelle](../../essais/proportions-brune/) permet d’évaluer la caméra cible. Vérifier le déplacement et la visée sur plusieurs orientations, ainsi que la visibilité de Carmine quand les arbres, toits ou bâtiments passent au premier plan. Tester le masquage local de l’obstacle sans perdre les repères de collision. [Échelle de Brune](../direction-artistique/REFERENCES-VISUELLES.md#b14-proportions-et-échelle-commune)
 
-**Maquette Godot de Brune** — L’angle d’ouverture de la maquette est fixé à 55° par le concepteur. Elle permet de comparer 65° et 90° au même zoom. Le concepteur a validé la rotation au clic droit maintenu avec mouvement horizontal pour cette maquette. La référence de la V1 reste à 90°.
-
-Le [référentiel d’échelle de Brune](../direction-artistique/REFERENCES-VISUELLES.md#b14-proportions-et-échelle-commune) sert à comparer les personnages et les bâtiments sous les angles de jeu.
+**Expérimentation à l’épaule.** Le [test 13](https://github.com/corentincarratier/aldoria/pull/174) évalue la proximité avec Carmine, la visibilité près des murs, la lecture du duel et la relation entre le curseur et le tir. Il reste un essai autonome de caméra à la troisième personne. La caméra principale suit la référence orthographique. Le [projet historique V2 à la première personne](#aldoria-v2--projet-3d-distinct-validé-le-28-novembre-2026) est indépendant.
 
 ### D48. Raccourcis
 
@@ -248,7 +239,7 @@ Conserver actuellement :
 - ZQSD : déplacement.
 - Souris : visée.
 - Clic gauche : attaque de base.
-- Clic droit : annulation de la visée.
+- Clic droit maintenu et déplacement horizontal : rotation de la caméra cible. Dans la V1 publiée, le clic droit annule encore la visée.
 - Maj : discrétion.
 - Espace : roulade.
 - F : interaction et dialogue.
@@ -257,7 +248,7 @@ Conserver actuellement :
 - T : dépense des étoiles près d’une source.
 - Échap : pause.
 
-Le menu E conserve les onglets Profil, Inventaire, Arbre et Bestiaire. Supprimer à terme la touche I dédiée à l’inventaire. Les touches 1, 2, 3 et 4 restent provisoirement les raccourcis des compétences, mais leur ergonomie devra être revue. La touche A pourra recevoir une fonction spécifique ultérieurement. Aucune nouvelle attribution définitive n’est encore décidée.
+Le menu E conserve les onglets Profil, Inventaire, Arbre et Bestiaire. Supprimer à terme la touche I dédiée à l’inventaire. Les touches 1, 2, 3 et 4 restent provisoirement les raccourcis des compétences, mais leur ergonomie devra être revue. La touche A pourra recevoir une fonction spécifique ultérieurement. Aucune nouvelle attribution définitive n’est encore décidée. Pour la caméra rotative, essayer un clic droit bref pour annuler et un glissement maintenu pour tourner, avec un seuil de mouvement. Vérifier qu’un glissement seul ne fait ni partir ni perdre le sort, qu’un clic bref annule avant le relâchement de la touche et que la pause reste sur Échap. Cette piste ergonomique reste à tester avant validation.
 
 L’intégralité des raccourcis doit pouvoir être personnalisée.
 
@@ -554,7 +545,7 @@ Chaque fiche rassemble la description du sort, son animation, ses dégâts, sa p
 
 **Conception** — Validé. **Développement** — Maintien, relâchement et annulation intégrés. Concordance de la géométrie à vérifier par sort.
 
-Maintenir la touche pour viser, la relâcher pour lancer et utiliser le clic droit pour annuler. L’indicateur doit montrer exactement la zone, la trajectoire ou la cible réellement affectée. Pour un essai de Prison de glace, placer un garde de chaque côté de la limite visible et vérifier lequel est atteint au relâchement. [Méthode de comparaison](../../METHODES-DEVELOPPEMENT.md#comment-savoir-si-un-sort-touche-)
+Maintenir la touche pour viser, la relâcher pour lancer puis appliquer la commande d’annulation décrite en [D48](#d48-raccourcis). L’indicateur doit montrer exactement la zone, la trajectoire ou la cible réellement affectée. Pour un essai de Prison de glace, placer un garde de chaque côté de la limite visible et vérifier lequel est atteint au relâchement. [Méthode de comparaison](../../METHODES-DEVELOPPEMENT.md#comment-savoir-si-un-sort-touche-)
 
 ### G90. Incantations
 
@@ -800,11 +791,19 @@ Les villageois pourront reconstruire une maison incendiée après **environ une 
 | J150–165 | [Boss et arènes](../entites/boss/BOSS.md) |
 | K166–180 | [Compagnons, dressage et invocations](../entites/compagnons/COMPAGNONS.md) |
 
+## Parties L à N — Références de conception
+
+| Décisions | Source principale |
+| --- | --- |
+| L181–205 | [Progression et Arbre aux Étoiles](../progression/PROGRESSION.md) |
+| M206–224 | [Difficulté et équilibrage](../progression/recompenses-et-equilibrage/EQUILIBRAGE.md) |
+| N225–244 | [Carte et monde ouvert](../monde/MONDE.md#partie-n--carte-et-monde-ouvert) |
+
 ## Parties O à Q — Références de conception
 
 | Décisions | Source principale |
 | --- | --- |
-| O245–267 | [Monde, biomes et environnement](../monde/MONDE.md) |
+| O245–267 | [Monde, biomes et environnement](../monde/MONDE.md#partie-o--biomes-et-environnement) |
 | P268–280 | [Architecture et villages](../monde/lieux/ARCHITECTURE.md) |
 | Q281–299 | [Histoire et univers](../narration/LORE.md) |
 
@@ -816,7 +815,7 @@ Les villageois pourront reconstruire une maison incendiée après **environ une 
 
 La carte suit la marche du héros, y compris aux passages entre régions. Les collisions et les ralentissements du terrain s’appliquent. Le HUD reste masqué et le combat suspendu.
 
-**[Validé] Progression et carte, 28 novembre 2026.** La fin de campagne demande un build de haut niveau. Réglage initial : niveau 50 recommandé pour Gorvan, 55 pour le Dévoreur. Chaque niveau rapporte une étoile. La carte prend le premier plan et masque les commandes de combat.
+**Progression et carte.** Voir les [repères de progression](../progression/PROGRESSION.md) et les [décisions sur la carte du joueur](../monde/MONDE.md#carte-du-joueur). La carte actuelle prend le premier plan et masque les commandes de combat.
 
 > **[Validé]** indique un choix demandé ou validé par le concepteur. **[Proposition]** indique une idée en discussion, à valider par le concepteur. **[Plus tard]** indique un choix prévu.
 > **27 novembre 2026 : refonte en monde ouvert.** Les entrées sur la campagne, les étapes, la préparation, la vague unique et les anciens boss (Seren, Brann, Kael) ne s'appliquent plus. Le monde, les zones et l'histoire sont dans « histoire-et-niveaux » (v14). Une contradiction réelle oppose deux règles applicables incompatibles. Une règle validée peut rester à développer. Une idée pour plus tard reste en réserve et une question ouverte demande un arbitrage.
@@ -887,11 +886,8 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
   - **Orvain** : pluie d'étoiles à des moments décalés, rayon qui tourne et peut changer de sens (deux rayons en furie), combos, rappel d'Éteints.
 
 ## Progression : niveaux, étoiles, villages
-- **Niveaux** [Validé] : combattre donne de l'XP. **Chaque niveau gagné donne 1 étoile** (1 point d'arbre). [Proposition] XP pour passer au niveau suivant : 60 + 35 × niveau.
-- **Finir une zone donne des étoiles** [Validé]. [Proposition] Zone libérée (tous ses ennemis vaincus) : +1 étoile ; zone de boss : +3.
-- **Coffres cachés** [Validé] : peu nombreux ; torche, étoiles supplémentaires, plans de potions.
-- Remplace les 3 étoiles par étape (terminer, plus de 50 % de PV, sans perdre de PV), qui ne s'appliquent plus.
-- **Arbre et étoiles [Validé].** E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. T permet d’y dépenser les étoiles à la source. Les maisons des villages restent du décor.
+Les règles actuelles de conception et les valeurs de référence sont dans [Progression (L181–205)](../progression/PROGRESSION.md).
+
 - **Armurier dans chaque village** [Validé le 27 novembre] : voir Combat de base, « Changer d'arme ». **Brom** au Hameau de Brune, **Hilde** à Bourg-Lanterne.
 - **Défendre un village** [Validé] : à Bourg-Lanterne, des pillards attaquent les villageois. Si tous survivent, les villageois offrent une étoile.
   - [Proposition] Deux vagues (3 pillards et une archère, puis 2 pillards, une archère et Brak, le chef). Les pillards visent les villageois et ne s'en prennent au héros que s'il les frappe (la règle de poursuite s’applique alors). Les villageois fuient quand un pillard approche. Sans aide, un premier villageois tombe en une vingtaine de secondes. Récompense : +1 étoile pour la zone libérée, +1 si personne n'est tombé. Un villageois tombé ne revient pas.
@@ -957,7 +953,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 - **Changer d'arme** [Validé le 27 novembre, remplace « maintenir A + molette », qui remplaçait la touche R] : on ne change d'arme **que chez l'armurier d'un village** (Brom au Hameau de Brune, Hilde à Bourg-Lanterne, repérés par ⚒). F près de lui ouvre l'armurerie : les cinq armes, avec « Équipée », « Prendre » ou « Pas apprise ». L’arme reste équipée ailleurs. L’ancien rappel envisagé sur A ne fixe aucune nouvelle attribution (D48).
   - [Hypothèse prise] Ta toute première arme se prend seule quand tu apprends ta première classe. Ensuite, apprendre une nouvelle classe ne change plus ton arme : un message t'envoie chez l'armurier.
 - **4 emplacements** pour les capacités actives [Validé], touches 1 à 4 à titre provisoire (D48), chacune avec un temps de recharge.
-- **Visée des compétences** [Validé] : maintenir la touche affiche la zone, la trajectoire ou la cible sous la souris ; **relâcher la touche lance** ; **clic droit annule** (comme dans League of Legends). [Proposition] Les compétences sans cible (renforcements, sorts autour de soi) partent tout de suite.
+- **Visée des compétences** [Validé] : maintenir la touche affiche la zone, la trajectoire ou la cible sous la souris ; **relâcher la touche lance** ; l’annulation suit [D48](#d48-raccourcis). [Proposition] Les compétences sans cible (renforcements, sorts autour de soi) partent tout de suite.
 - **Portée des tirs du héros** [Repères antérieurs, à rééquilibrer selon E54] : attaque de base à distance 550 (au départ du prototype : 400) ; projectiles des sorts environ 1,7 fois plus loin ; sorts de zone lançables 1,45 fois plus loin.
 - **Sorts canalisés.** La V1 utilise 0,7 s pour Pluie mortelle, 0,6 s pour Météore, 0,5 s pour Séisme, 0,4 s pour Prison de glace et 1 s pour Annihilation. [Incantations proposées pour les essais en G90](#g90-incantations)
 - **Sacoche de potions** (Alchimiste) : 3 emplacements, 4 avec Sacoche élargie. [Validé] Deux potions secrètes, préparables seulement avec leur plan trouvé dans un coffre : [Proposition] **Élixir d'ombre** et **Tonique des étoiles**.
@@ -965,7 +961,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Apparence des personnages et créatures
 
-**[Validé]** La V1 adopte un style médiéval-fantastique semi-réaliste et stylisé, en vue verticale à 90°, avec une forte sensation de volume 3D. La silhouette humaine, les vêtements, les gestes et l’arme permettent de reconnaître les rôles. Les « ronds armés » sont une ancienne convention remplacée. [Charte et références B11 à B22](../direction-artistique/REFERENCES-VISUELLES.md)
+La direction de Carmine fixe le style de référence de la V1. [Charte et références B11 à B22](../direction-artistique/REFERENCES-VISUELLES.md)
 
 - Les **non-humains ont leur vraie silhouette** (loup, troll pour la brute et le golem de cristal, griffon, oiseau pour les chauves-souris…).
 - [Proposition] Le **héros** porte la cape carmin dans l’étude actuelle. Les couleurs par classe (C27) restent en discussion. Le costume sans couronne reste proposé. Il prend l'arme de sa classe principale, et une seconde s'il développe une deuxième classe.

@@ -1,5 +1,7 @@
 # Progression
 
+[Progression et Arbre aux Étoiles — L181–205](PROGRESSION.md) · [Difficulté et équilibrage — M206–224](recompenses-et-equilibrage/EQUILIBRAGE.md)
+
 ## Rubriques
 
 - [Niveaux et expérience](niveaux-et-experience/README.md)
