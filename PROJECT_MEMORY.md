@@ -151,7 +151,7 @@ Ce relevé distingue les données exécutées dans la V1, celles que montre l’
 | Terre | Feu, air |
 | Air | Eau |
 
-Les [références artistiques](jeu/REFERENCES-VISUELLES.md#b21-galerie-et-références-artistiques) distinguent le choix du concepteur et le champ `official` du [catalogue](essais/variantes-sortileges.js). Pour `TE8`, le rendu retenu par G99 existe dans l’atelier. L’absence de fiche dédiée lui fait encore hériter de la version 1 `originale` avec `official: null`. Synchroniser ce champ séparément. `AI8/originale` et `GL6/sillage` sont déjà marquées officielles.
+Les [références artistiques](jeu/direction-artistique/REFERENCES-VISUELLES.md#b21-galerie-et-références-artistiques) distinguent le choix du concepteur et le champ `official` du [catalogue](essais/variantes-sortileges.js). Pour `TE8`, le rendu retenu par G99 existe dans l’atelier. L’absence de fiche dédiée lui fait encore hériter de la version 1 `originale` avec `official: null`. Synchroniser ce champ séparément. `AI8/originale` et `GL6/sillage` sont déjà marquées officielles.
 
 ## Caméra expérimentale de la cour de Brune
 
@@ -189,7 +189,7 @@ La [scène de départ](godot/aldoria/jeu.tscn) utilise [jeu.gd](godot/aldoria/je
 | Scénario et progression | Dans `regles.js`, `startRaidTalk` et `updRaid` pilotent la défense du village, `atSource` et `openArmory` les interactions à la source et chez l’armurier, `gainXp` la progression en expérience. |
 | Sauvegardes | Dans `regles.js`, suivre `loadSave`, `saveNow` et `persist` jusqu’au [stockage de l’hôte](godot/aldoria/v1/hote.js). Dans `jeu.gd`, `_ready` choisit le fichier de partie et `receive` écrit les données. Vérifier la reprise d’une ancienne partie et la séparation entre partie officielle, essai et préproduction. |
 
-Le [workflow de vérification de la V1](.github/workflows/aldoria-godot.yml) construit l’export Web et lance les [vérifications de parcours avec Playwright](godot/outils-v1/verifier.cjs). Pour une intervention visuelle, consulter également les [références visuelles](jeu/REFERENCES-VISUELLES.md) et rejouer le parcours à l’échelle du jeu.
+Le [workflow de vérification de la V1](.github/workflows/aldoria-godot.yml) construit l’export Web et lance les [vérifications de parcours avec Playwright](godot/outils-v1/verifier.cjs). Pour une intervention visuelle, consulter également les [références visuelles](jeu/direction-artistique/REFERENCES-VISUELLES.md) et rejouer le parcours à l’échelle du jeu.
 
 ## Variantes de l’atelier des sortilèges
 
@@ -235,7 +235,7 @@ La comparaison des deux exports avec leur version de départ a aussi porté sur 
 
 Sur ce Mac, avec Chrome en rendu logiciel et en qualité élevée, deux mesures successives du même duel de Bastion donnent 43,7 images/s avant et 41,4 après, avec un 95e percentile de 36,0 puis 37,2 ms entre dessins. Les pics à l’impact atteignent 224,8 puis 219,5 ms. Ces mesures décrivent ce duel et cette machine. [Changement et vérifications sur GitHub](https://github.com/corentincarratier/aldoria/pull/125)
 
-L’[atelier du héros carmin](essais/heros-carmin/README.md) conserve son dessin dans `assets/heros-carmin/pieces.svg`. Le rendu consomme une observation de présentation et l’équipement visible. Le squelette relie les prises aux épaules et les chevilles au bassin. Les appuis plantés restent en coordonnées monde. Dans le premier dessin à plat, la cape compte trois attaches au col et douze points mobiles simulés à 120 Hz. La comparaison de fonds compose une pose une seule fois et réutilise ses pixels. L’atlas Godot et sa ressource SpriteFrames sont des exports de ce même dessin. B21 désigne le héros carmin comme modèle de travail. C23 réserve le statut de référence définitive à la version validée par le concepteur. Les variantes du studio restent en étude avant toute intégration jouable. [Références centrales](jeu/REFERENCES-VISUELLES.md#six-références-centrales-désignées-par-le-concepteur)
+L’[atelier du héros carmin](essais/heros-carmin/README.md) conserve son dessin dans `assets/heros-carmin/pieces.svg`. Le rendu consomme une observation de présentation et l’équipement visible. Le squelette relie les prises aux épaules et les chevilles au bassin. Les appuis plantés restent en coordonnées monde. Dans le premier dessin à plat, la cape compte trois attaches au col et douze points mobiles simulés à 120 Hz. La comparaison de fonds compose une pose une seule fois et réutilise ses pixels. L’atlas Godot et sa ressource SpriteFrames sont des exports de ce même dessin. B21 désigne le héros carmin comme modèle de travail. C23 réserve le statut de référence définitive à la version validée par le concepteur. Les variantes du studio restent en étude avant toute intégration jouable. [Références centrales](jeu/direction-artistique/REFERENCES-VISUELLES.md#six-références-centrales-désignées-par-le-concepteur)
 
 Dans le studio carmin, les pistes à mains nues traversent le squelette et le costume 3D dans une projection orthographique verticale. Le repère du pivot est un contact monde. La roulade utilise les sommets du costume pour poser exactement sa surface porteuse. Le drap se calcule à 120 Hz et le tampon de profondeur règle les recouvrements. Le lecteur et les médias partagent le rendu. [Dossier du studio](essais/heros-carmin/README.md)
 

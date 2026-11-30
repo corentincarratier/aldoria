@@ -16,7 +16,7 @@
 
 ## Monde de référence
 
-La grille actuelle comporte 5 colonnes et 7 rangées, soit 35 zones principales, auxquelles s’ajoutent les lieux secrets. Elle sert de base évolutive. Le nombre final de régions reste ouvert. L’ancienne carte de 15 zones et ses paliers 1–12 sont obsolètes. La refonte des transitions précède la généralisation des décors. [Ordre des sept étapes en D46](decisions-conception.md#d46-régions-et-transitions)
+La grille actuelle comporte 5 colonnes et 7 rangées, soit 35 zones principales, auxquelles s’ajoutent les lieux secrets. Elle sert de base évolutive. Le nombre final de régions reste ouvert. L’ancienne carte de 15 zones et ses paliers 1–12 sont obsolètes. La refonte des transitions précède la généralisation des décors. [Ordre des sept étapes en D46](../decisions-conception.md#d46-régions-et-transitions)
 
 ### Étape 1 : Hameau de Brune [Validé, jouable]
 - Village de départ, sans ennemis : la source (et l'Arbre aux Étoiles), Brom l'armurier sous l'auvent de sa forge (on lui parle avec F), et cinq villageois (Mère Ilda, Joran, Pia, et deux nouveaux : **Gaspard**, qui explique les trois routes, et **Lise**, qui parle des bois et du feu).
@@ -54,14 +54,14 @@ Haut de la carte en haut. [Hypothèse prise] Le Hameau est au centre de la rang�
 - Un passage part vers l'est. Vers l'extrême est de la zone, **un peu de sable** prévient le joueur que la suite est une plage.
 - **Étape 3, la plage :** on y découvre un **camp de pirates** qu'on peut combattre. Des dunes ; **le sable ralentit légèrement** et interdit les roulades et les ruées selon D45. Un petit passage montagneux sur le côté de la plage permet de rejoindre le boss secret à pied.
 - **Étape 3, la forêt :** si, à l'étape 2, on prend le nord au lieu de l'est, on arrive dans une **forêt dense**, avec la route au milieu et des **ennemis dissimulés dans les bois** (règle actuelle des forêts).
-- Le boss secret côtier occupe une étape à part. Les restrictions du terrain s’appliquent aux roulades et aux ruées physiques. Une véritable téléportation peut les ignorer si le sort le permet et que sa destination est valide. La traversée des murs solides reste ouverte. [Matrice D45](decisions-conception.md#d45-terrains)
+- Le boss secret côtier occupe une étape à part. Les restrictions du terrain s’appliquent aux roulades et aux ruées physiques. Une véritable téléportation peut les ignorer si le sort le permet et que sa destination est valide. La traversée des murs solides reste ouverte. [Matrice D45](../decisions-conception.md#d45-terrains)
 
 ### Étape 2, côté ouest : plaine, rivière et marais [Validé le 27 novembre, pas encore jouable]
 - Depuis le Hameau, on part vers l'ouest : une **grande plaine** avec un **petit bois** et la route qui continue. **Des chiens sont dans le bois** : ils attaquent si on s'approche.
 - Une **rivière** va du bas vers le haut. Elle n'est **pas tout droite** : tracé discontinu, irrégulier. Elle passe **aux deux tiers de la zone** : les deux premiers tiers sont de la **plaine** avec le petit bois, le dernier tiers est un **marais**, et la rivière les sépare. Un **pont** passe au-dessus de la rivière, du côté plaine au côté marais.
 - **Étape 3, le marais** (la zone à gauche) : entièrement un **marais**, avec une **cabane de sorcière**. **Aucun ennemi.** Un petit bois à côté de la cabane, sans danger. Dans le plan historique de cette rencontre, le marais ralentit le joueur sur toute la zone. Pour la refonte des régions, D45 privilégie les portions de terrain qui permettent un choix de trajet ou de position.
 - On peut s'approcher de la cabane et **faire du bruit** (appeler, crier). Si le joueur le fait, **la sorcière sort** et demande : « Qu'est-ce que vous voulez ? » Choix :
-  - **« Qui êtes-vous ? »** : elle répond, avec **plusieurs dialogues**. Bien menés, ils permettent de **se battre**, de **passer son chemin**, ou d'obtenir qu'elle donne un **objet important** : le **collier du phénix**, qui **ressuscite avec 100 % des PV** en cas de mort. **Usage unique, il ne se recharge pas.** Son interaction avec le futur mode Hardcore reste en discussion. [Décision A10](decisions-conception.md#a10-rejouabilité-et-difficultés)
+  - **« Qui êtes-vous ? »** : elle répond, avec **plusieurs dialogues**. Bien menés, ils permettent de **se battre**, de **passer son chemin**, ou d'obtenir qu'elle donne un **objet important** : le **collier du phénix**, qui **ressuscite avec 100 % des PV** en cas de mort. **Usage unique, il ne se recharge pas.** Son interaction avec le futur mode Hardcore reste en discussion. [Décision A10](../decisions-conception.md#a10-rejouabilité-et-difficultés)
   - **« Je vais vous tuer, comme tous les autres. »** : la sorcière **attaque automatiquement**. Si le joueur perd, il meurt. S'il quitte la zone puis revient, la sorcière est **définitivement un boss ennemi** : pour passer, il est **obligé de la combattre**. La sorcière est **puissante**. Elle **ne bouge pas** : elle lance des **projectiles** et des **bouteilles**, pendant que le marais ralentit le joueur.
   - **« Excusez-moi, désolé du dérangement. »** : on passe son chemin. Un **passage vers le haut** mène à une **étape 4**.
 
@@ -109,7 +109,7 @@ Le lien éventuel entre honneur et réputation reste à décider.
 
 **Conception** — Piste future à approfondir au point 266. **Développement** — À développer. La durée d’une journée, la progression du temps et les comportements précis restent ouverts.
 
-Prévoir une horloge commune au monde. Elle pourrait rythmer les activités des PNJ, l’apparition ou l’activité des créatures diurnes et nocturnes, les éclairages et la réparation d’une maison incendiée. Pour cette dernière, l’ordre de grandeur retenu est une journée dans le jeu. Les villageois passeraient par des états de bâtiment et des animations de réparation. Les forêts brûlées ou les passages secrets ouverts peuvent conserver leur état. [Conséquences persistantes et reconstruction en H122](decisions-conception.md#h122-destruction-et-reconstruction)
+Prévoir une horloge commune au monde. Elle pourrait rythmer les activités des PNJ, l’apparition ou l’activité des créatures diurnes et nocturnes, les éclairages et la réparation d’une maison incendiée. Pour cette dernière, l’ordre de grandeur retenu est une journée dans le jeu. Les villageois passeraient par des états de bâtiment et des animations de réparation. Les forêts brûlées ou les passages secrets ouverts peuvent conserver leur état. [Conséquences persistantes et reconstruction en H122](../decisions-conception.md#h122-destruction-et-reconstruction)
 
 ## Les villages : source, arbre et armurier [Validé le 27 novembre]
 - E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. T donne accès aux achats à la source. F permet de changer d’arme chez l’armurier.
@@ -151,9 +151,9 @@ Dans l’essai, Katniss réagit à une mort de villageois imputée à Aaron. La 
 - [Proposition] Les deux potions : **Élixir d'ombre** (invisible 4 s, les ennemis perdent ta trace) et **Tonique des étoiles** (recharge tes capacités et rend 25 % de tes PV). Elles demandent la sacoche d'alchimiste, qu'on remplit dans l'arbre, donc à une source.
 
 ## Commandes [Validé]
-- ZQSD se déplacer ; souris viser ; **clic gauche** attaquer (maintenir pour charger l'arc et la magie) ; **1 2 3 4** capacités ; **Maj** discrétion ; **Espace** esquiver ; **M** carte ; Échap pause. E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. Le clic droit annule la visée. Les touches 1 à 4 sont provisoires. I, ancien raccourci dédié à l’inventaire, est destiné au retrait. [Raccourcis D48](decisions-conception.md#d48-raccourcis)
+- ZQSD se déplacer ; souris viser ; **clic gauche** attaquer (maintenir pour charger l'arc et la magie) ; **1 2 3 4** capacités ; **Maj** discrétion ; **Espace** esquiver ; **M** carte ; Échap pause. E ouvre partout le menu du personnage (inventaire, profil, arbre de compétences et bestiaire). Les étoiles se dépensent uniquement près d’une source. Le clic droit annule la visée. Les touches 1 à 4 sont provisoires. I, ancien raccourci dédié à l’inventaire, est destiné au retrait. [Raccourcis D48](../decisions-conception.md#d48-raccourcis)
 - **Changer d'arme** : chez l'armurier d'un village (F). L’ancien « A maintenu + molette » est abandonné. Une future fonction de A reste en discussion.
 - F sert à interagir et à faire avancer les dialogues. Les interactions proposées comprennent aussi ouvrir, se reposer et accéder à l’armurerie. T permet de dépenser les étoiles seulement auprès d’une source.
-- Pour le combat et la réaction des créatures aux tirs depuis une cachette, consulter [le système de combat](decisions-conception.md#partie-e--système-de-combat) et [la discrétion](decisions-conception.md#d42-discrétion).
+- Pour le combat et la réaction des créatures aux tirs depuis une cachette, consulter [le système de combat](../decisions-conception.md#partie-e--système-de-combat) et [la discrétion](../decisions-conception.md#d42-discrétion).
 
-Le prototype de monde ouvert est répertorié dans les [archives des prototypes](../archives/prototypes.md).
+Le prototype de monde ouvert est répertorié dans les [archives des prototypes](../../archives/prototypes.md).
