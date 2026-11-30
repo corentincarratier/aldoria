@@ -30,6 +30,8 @@ Une caméra légèrement inclinée reste **en réserve** pour un éventuel ateli
 
 Le nouveau héros donne l’échelle. Construire progressivement autour de lui des proportions anatomiques communes au villageois, à l’archer, au guerrier et au magicien. À la verticale, silhouette, arme, accessoires et vêtements doivent permettre de reconnaître chacun. Un loup doit évoquer un véritable loup, un troll paraître naturellement imposant. Un dragon peut être gigantesque si son anatomie reste cohérente.
 
+**Échelle de Brune — Validée.** Carmine mesure 1,70 m, un PNJ moyen 1,75 m et Brom 1,95 m. Une porte d’habitation mesure 2,40 m et une entrée de forge 3 m. Les murs des maisons mesurent 3,50 m, leur faîte 5 à 6 m et les arbres adultes 6 à 10 m. Brom garde ses épaules larges et sa carrure, avec des jambes allongées, une tête légèrement réduite et des facettes adoucies sur les cheveux et les bras. Son nom flottant est retiré. La réduction maximale de la tête est fixée à 4 %. Brom et Carmine servent de références habillables dans le Character Studio. **Développement** — Appliqué et mesuré dans la [maquette Godot de Brune](godot/maquette-brune/README.md).
+
 ## B15. Anatomie, mouvement et architecture
 
 **Conception** — Validé. **Développement** — En test pour les gestes du héros en atelier. Les contrôles sur les créatures et le bâti restent à étendre.

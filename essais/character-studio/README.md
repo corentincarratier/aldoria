@@ -4,7 +4,7 @@
 
 Choisir un profil ou composer un personnage. Glisser sur le plateau ou utiliser le curseur pour tourner à 360°. La vue à 90° reprend le cadrage orthographique et la taille du modèle dans la cour. **Enregistrer** mémorise le profil dans le navigateur. Le JSON peut être importé dans un autre navigateur ou transmis au constructeur Blender.
 
-Les quatre profils de départ donnent des silhouettes à comparer en mouvement. Le villageois porte du lin et un bonnet, le forgeron un tablier et un marteau, le garde une épaulière et une épée, le mage une cape et un bâton. Dans la cour, le personnage apparaît près de Carmine à l’échelle du jeu et joue le geste choisi. Carmine reste le personnage contrôlé. La variante reprend le combat et les menus de la V1, les angles et la rotation du test nº 5, et les passages aller-retour entre la cour et le Hameau. Elle démarre en modérateur et utilise le créneau `user://aldoria_character_studio.json`.
+Les quatre profils de départ donnent des silhouettes à comparer en mouvement. Le villageois porte du lin et un bonnet, le chaudronnier un tablier et un marteau, le garde une épaulière et une épée, le mage une cape et un bâton. Dans la cour, le personnage apparaît près de Carmine à l’échelle du jeu et joue le geste choisi. Carmine reste le personnage contrôlé. La variante reprend le combat et les menus de la V1, les angles et la rotation du test nº 5, et les passages aller-retour entre la cour et le Hameau. Elle démarre en modérateur et utilise le créneau `user://aldoria_character_studio.json`.
 
 Les visages, coiffures, barbes, vêtements et gestes sont des propositions de comparaison. La lecture des silhouettes et des prises reste à arbitrer ensemble à 90°. Le choix définitif du modèle de Carmine reste en discussion selon C23.
 
@@ -33,3 +33,7 @@ node essais/character-studio/verifier.cjs http://127.0.0.1:8796/
 ```
 
 Le contrôle utilise Playwright. `CHROME` accepte le chemin d’une installation Chrome locale, `WEBKIT=1` choisit WebKit et `ALDORIA_CAPTURES` désigne un dossier existant pour les captures.
+
+## Références de Brune
+
+Le menu Profil propose Brom et Carmine parmi les habitants et ouvre chacun avec le modèle animé de la maquette. Les cases agissent sur les primitives de chaque vêtement. Des volumes de mannequin articulés complètent les parties cachées du corps pour les essayages. La lecture conserve sa position pendant le changement de tenue.
