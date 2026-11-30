@@ -19,6 +19,10 @@
 - [Critiques](../decisions-conception.md#e56-critiques)
 - [Combos](../decisions-conception.md#e65-combos)
 
+## Lancer des sorts
+
+- [Sorts et magie — incantations, écoles et interactions](sorts/README.md)
+
 ## Se défendre et riposter
 
 - [Esquive parfaite](../decisions-conception.md#e60-esquive-parfaite)
