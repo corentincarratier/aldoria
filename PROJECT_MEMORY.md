@@ -265,3 +265,7 @@ Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialo
 `dialogues-brune.js` contient les répliques et `dialogues.js` gère la session et les états narratifs. Une conversation interactive reste indépendante de `G.dlg`, réservé aux mises en scène héritées. Dans l’essai, les deux chemins entretiennent la simulation. Elle suspend les entrées volontaires et laisse l’actualisation du monde s’exécuter. Les dégâts absorbés, le recul et la proximité d’un poursuivant ferment la conversation. Le registre des morts de villageois causées par le joueur reste alimenté par `hurtV`.
 
 `node godot/outils-v1/verifier-dialogues.cjs` couvre les choix et les résultats narratifs en isolant les données de l’interface. Le navigateur et l’export Godot restent nécessaires pour vérifier les collisions, le visuel, les transitions, le combat et la persistance réelle.
+
+### Belvédère de Brune · test 15
+
+Variante du test 13 avec un sol physique, une rampe et un rebord franchissable en saut. La géométrie ajoutée se limite à deux volumes statiques. La physique verticale est appliquée à la copie temporaire du hameau pendant la construction.
