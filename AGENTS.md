@@ -27,23 +27,23 @@ Avant de développer une nouveauté, relis les prochaines étapes validées qui 
 
 Pour un avis, décris une situation de jeu qui départagerait les options. Pour une réalisation, essaie la modification dans cette situation, à l’échelle et à la vitesse du jeu. Observe l’action du joueur et sa conséquence, ajuste ce qui se lit ou se joue mal et indique ce que tu as effectivement vérifié.
 
-Pour le héros et ses animations, consulte les [décisions C23 à C36](REFERENCES-VISUELLES.md#partie-c--personnage-principal). Pour un déplacement ou un combat, vérifie les [règles D37 à E73](decisions-conception.md#suite-de-la-révision-générale). Évalue les choix de combat selon leur réactivité, l’impact perceptible des actions et la maîtrise qu’ils donnent au joueur.
+Pour le héros et ses animations, consulte les [décisions C23 à C36](jeu/REFERENCES-VISUELLES.md#partie-c--personnage-principal). Pour un déplacement ou un combat, vérifie les [règles D37 à E73](jeu/decisions-conception.md#suite-de-la-révision-générale). Évalue les choix de combat selon leur réactivité, l’impact perceptible des actions et la maîtrise qu’ils donnent au joueur.
 
 ## Retrouver ou enregistrer une décision
 
-Pour les règles, l’interface, le combat et les pistes à explorer, consulte [les décisions de conception](decisions-conception.md). Pour le monde, le récit et la progression, consulte [l’histoire et les niveaux](histoire-et-niveaux.md). Garde les statuts du document et classe chaque décision dans la rubrique concernée. Une demande d’avis reste une discussion. « On garde ça » valide la décision. « Fais-le » demande sa mise en œuvre et sa vérification.
+Pour les règles, l’interface, le combat et les pistes à explorer, consulte [les décisions de conception](jeu/decisions-conception.md). Pour le monde, le récit et la progression, consulte [l’histoire et les niveaux](jeu/histoire-et-niveaux.md). Garde les statuts du document et classe chaque décision dans la rubrique concernée. Une demande d’avis reste une discussion. « On garde ça » valide la décision. « Fais-le » demande sa mise en œuvre et sa vérification.
 
 Pour une demande d’avis, donne ta recommandation et attends la décision du concepteur avant de modifier les fichiers. Lorsqu’il valide un choix, inscris-le sur ta branche dans le document correspondant, puis vérifie sa présence sur `main` après fusion. Si tu ne peux pas l’enregistrer sur GitHub, indique ce qui reste à reporter.
 
-Pour les monstres et leur IA, consulter le [bestiaire](BESTIAIRE.md). Pour le dressage et les invocations, consulter les [compagnons](COMPAGNONS.md). Pour toute création de boss, appliquer la [règle permanente J159 de conception et de test avec son arène](BOSS.md#j159--concevoir-et-tester-le-boss-avec-son-arène).
+Pour les monstres et leur IA, consulter le [bestiaire](jeu/BESTIAIRE.md). Pour le dressage et les invocations, consulter les [compagnons](jeu/COMPAGNONS.md). Pour toute création de boss, appliquer la [règle permanente J159 de conception et de test avec son arène](jeu/BOSS.md#j159--concevoir-et-tester-le-boss-avec-son-arène).
 
 Réutiliser les systèmes existants lorsqu’ils permettent d’atteindre la qualité visée. Si leurs limites justifient une refonte importante, documenter ces limites, comparer la refonte à l’existant et vérifier le résultat avant intégration.
 
 ## Continuité et validation des créations
 
-Pour toute tâche, pars de [l’identité et des six piliers d’Aldoria](decisions-conception.md#partie-a--identité-et-ambition-du-jeu). Pour la V1, applique la [charte artistique B11 à B22](REFERENCES-VISUELLES.md). La vue de référence est verticale à 90°. Le nouveau héros guide les proportions et les animations. Consulte les références et leurs variantes avant de choisir une apparence.
+Pour toute tâche, pars de [l’identité et des six piliers d’Aldoria](jeu/decisions-conception.md#partie-a--identité-et-ambition-du-jeu). Pour la V1, applique la [charte artistique B11 à B22](jeu/REFERENCES-VISUELLES.md). La vue de référence est verticale à 90°. Le nouveau héros guide les proportions et les animations. Consulte les références et leurs variantes avant de choisir une apparence.
 
-Avant de créer une ressource ou d’écrire un système, cherche dans le dépôt les ressources, composants, fonctions et mécaniques qui répondent déjà au besoin. Réutilise-les ou adapte-les. Si une création est nécessaire, pars des références validées et applique les [règles de création et de comparaison](REFERENCES-VISUELLES.md#b22-charte-de-création-comparaison-et-validation).
+Avant de créer une ressource ou d’écrire un système, cherche dans le dépôt les ressources, composants, fonctions et mécaniques qui répondent déjà au besoin. Réutilise-les ou adapte-les. Si une création est nécessaire, pars des références validées et applique les [règles de création et de comparaison](jeu/REFERENCES-VISUELLES.md#b22-charte-de-création-comparaison-et-validation).
 
 Compare les variantes dans l’atelier, à l’échelle du jeu, puis en situation représentative. Conserve les variantes en discussion et demande l’autorisation avant de remplacer une création validée. La première validation du concepteur ouvre la préproduction. Sa validation finale autorise la publication du paquet testé selon la procédure ci-dessous. Consigne séparément le statut de conception et l’état réel du développement.
 
@@ -56,7 +56,7 @@ L’atelier des sortilèges est la référence de conception. Avant de retoucher
 3. Attendre la décision explicite du concepteur. En cas de validation, inscrire la variante retenue comme référence officielle et comme choix par défaut. Retirer les variantes rejetées ou remplacées. En cas de simple rejet, conserver le statut des survivantes. Garder les numéros attribués et vérifier les dépendances avant de supprimer une ressource.
 4. Consigner la décision dans les documents de référence. L’équilibrage et le portage dans le jeu principal font chacun l’objet d’une demande spécifique.
 
-Le format du catalogue est décrit dans la [mémoire technique](PROJECT_MEMORY.md#variantes-de-latelier-des-sortilèges). Les décisions du concepteur figurent dans les [décisions de conception](decisions-conception.md#atelier-des-sortilèges).
+Le format du catalogue est décrit dans la [mémoire technique](PROJECT_MEMORY.md#variantes-de-latelier-des-sortilèges). Les décisions du concepteur figurent dans les [décisions de conception](jeu/decisions-conception.md#atelier-des-sortilèges).
 
 ## Modifier et publier
 

@@ -1,6 +1,6 @@
 # Méthodes de développeurs pour Aldoria
 
-Ces lectures répondent à des questions qu’on rencontre dans Aldoria. Les essais proposés servent à évaluer une idée. Les choix retenus pour le jeu figurent dans les [décisions de conception](decisions-conception.md), les [références visuelles](REFERENCES-VISUELLES.md) et le [document sur l’histoire et les niveaux](histoire-et-niveaux.md).
+Ces lectures répondent à des questions qu’on rencontre dans Aldoria. Les essais proposés servent à évaluer une idée. Les choix retenus pour le jeu figurent dans les [décisions de conception](jeu/decisions-conception.md), les [références visuelles](jeu/REFERENCES-VISUELLES.md) et le [document sur l’histoire et les niveaux](jeu/histoire-et-niveaux.md).
 
 ## Comment faire sentir le poids d’une attaque ?
 

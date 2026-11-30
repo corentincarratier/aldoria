@@ -4,7 +4,7 @@
 
 **Validé.** Conserver la branche Dresseur et son répertoire : Loup et évolution Loup alpha, Ours, Sanglier, Troll, Oiseau tonnerre, Griffon, Wyverne, Dragon, Fenrir et Hræsvelg. Donner à chacun une identité, un rôle stratégique et des capacités spécifiques. Les compagnons légendaires doivent rester difficiles à obtenir.
 
-**Existant.** Dans [regles.js](godot/aldoria/v1/regles.js), le catalogue `COMP` distingue par exemple la provocation de l’Ours, la régénération du Troll et l’attaque à distance de la Wyverne. Dans `makeAllies`, Y9 renforce le Loup et YF le transforme en Fenrir. **Travaux futurs.** Approfondir les déblocages, évolutions et synergies lors de la refonte de [l’arbre de compétences](godot/aldoria/v1/competences.js).
+**Existant.** Dans [regles.js](../godot/aldoria/v1/regles.js), le catalogue `COMP` distingue par exemple la provocation de l’Ours, la régénération du Troll et l’attaque à distance de la Wyverne. Dans `makeAllies`, Y9 renforce le Loup et YF le transforme en Fenrir. **Travaux futurs.** Approfondir les déblocages, évolutions et synergies lors de la refonte de [l’arbre de compétences](../godot/aldoria/v1/competences.js).
 
 ## K176–177 — Commandes et intelligence
 
