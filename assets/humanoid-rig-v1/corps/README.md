@@ -26,6 +26,18 @@ blender -b "$rig_dir/Aldoria_Carmine_Animations_V2.blend" --python-exit-code 1 -
 
 La [scène de confection précédente](Aldoria_Carmine_Mannequin_V1.blend) et les [premières actions](Aldoria_Carmine_Animations_V1.blend) restent consultables.
 
+## Étude du visage de Carmine
+
+Le [visage Blender](Aldoria_Carmine_Visage_V1.blend) s’ouvre en gros plan sur le mannequin blanc. La [planche](Aldoria_Carmine_Visage_V1.jpg) montre de face, de trois quarts et de profil les joues anguleuses, les paupières, les sourcils inclinés, la petite bouche et le relief de la cicatrice gauche. Les yeux reposent sur deux os distincts. La collection **Visage de Carmine** contient les deux yeux, les sourcils et la cicatrice comme maillages sélectionnables. Le [fichier animé](Aldoria_Carmine_Visage_V1_Anime.blend) reprend la marche, la course et le salut V2 avec ce visage.
+
+Satoru Takizawa explique que les grands yeux de The Wind Waker ont mené Nintendo à donner plus de variété aux yeux et à la bouche. Ici, les yeux et les sourcils portent l’expression de départ et les yeux sont orientables indépendamment. Riot insiste sur la ressemblance du modèle vu à petite taille. Valve utilise des ombres et des contours éclairés pour faire lire les volumes. Ici, les traits principaux sont dans la géométrie et la planche utilise une lumière latérale sur un matériau blanc commun. [Nintendo](https://iwataasks.nintendo.com/interviews/wiiu/wind-waker/0/2/) · [Riot Games](https://www.riotgames.com/en/artedu/character-art) · [Valve](https://cdn.steamstatic.com/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf)
+
+Le contrôle Blender a vérifié la rotation d’un œil indépendamment de l’autre, la géométrie et les poids sous le col, puis les trois actions V2 avec la nouvelle tête. La prise de travail porte sur les volumes blancs et une expression de repos.
+
+```sh
+blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/construire_visage_carmine.py
+```
+
 ## Variante stylisée d’après Carmine
 
 Le [fichier Blender des corps stylisés](Aldoria_Corps_Stylises_V1.blend) et les rendus [de face](Aldoria_Corps_Stylises_V1.jpg) et [à 55°](Aldoria_Corps_Stylises_V1_55.jpg) présentent l’étude d’après l’image de Carmine fournie par le concepteur. La tête occupe environ un cinquième de la stature. Le volume de la mâchoire, le buste plus court, les avant-bras, les mains et les pieds reprennent les proportions de la référence. La chemise, la cape, les bottes et la coiffure restent à part de cette étude de corps blanc.

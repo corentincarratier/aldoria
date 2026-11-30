@@ -83,7 +83,7 @@ def trunk_section(z, width, depth, center, bevel=1.0, raised_hip=False):
         yield width*x, center + depth*y*(1 if x else bevel), elevation
 
 
-def torso_and_head(body):
+def torso_and_head(body, head=None):
     sections = (
         # z, demi-largeur, demi-épaisseur, profondeur du centre, poids.
         (.782, .159, .093, .015, (('Hips', 1),)),
@@ -106,6 +106,8 @@ def torso_and_head(body):
         (1.700, .110, .079, .010, (('Head', 1),)),
     )
     rings = []
+    if head is not None:
+        sections = sections[:11]
     for i, (z, width, depth, center, weights) in enumerate(sections):
         points = list(trunk_section(z, width, depth, center, raised_hip=i == 0))
         if i in (6, 7):
@@ -120,7 +122,10 @@ def torso_and_head(body):
     for i, (prev, curr) in enumerate(zip(rings, rings[1:])):
         opening = (2, 3, 4, 7, 8, 9) if i == 6 else ()
         body.join(prev, curr, opening)
-    body.cap(rings[-1])
+    if head is None:
+        body.cap(rings[-1])
+    else:
+        head(body, rings[-1])
     return rings
 
 

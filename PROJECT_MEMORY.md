@@ -24,6 +24,8 @@ Le [mannequin de confection cubique de Carmine](assets/humanoid-rig-v1/corps/REA
 
 Les trois [actions Blender V2 de Carmine](assets/humanoid-rig-v1/corps/README.md#marche-course-et-salut) travaillent sur une peau continue de la paume aux doigts. La marche et la course bouclent sur place. Le pied pivote autour du talon ou de l’avant-pied de la semelle. Le transfert du poids suit les contacts, avec une phase de suspension en course. Le salut anime le bras et la main droits. Le contrôle aux demi-images mesure les appuis sur sol plat et les intersections des mains.
 
+L’[étude du visage de Carmine](assets/humanoid-rig-v1/corps/README.md#étude-du-visage-de-carmine) relie les orbites, les joues et la mâchoire au mannequin blanc V2. Les yeux sont des maillages distincts liés à leurs propres pivots. Une copie animée réutilise les actions de marche, course et salut. Cette étude du visage est proposée à la comparaison.
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.
