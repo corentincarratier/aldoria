@@ -8,7 +8,7 @@ Le premier trajet mène du départ à la fontaine, repérable à l’Arbre aux �
 
 La touche T lance un essai au coin de la forge. Le garde annonce sa charge au sol, le clic gauche teste la visée et Espace permet d’esquiver dans la direction choisie. Le même essai peut être rejoué à 55° et à 65°.
 
-Le hameau carré s’explore à pied entre des volumes simples, avec un quadrillage et des distances en mètres. La caméra orthographique tourne à l’inclinaison choisie. La touche C compare 55° et 65° avec le même zoom, réglable à la molette. Les colliders Godot délimitent les maisons, la fontaine, la forge et le rivage. Les maisons, les longères, la forge et la tour ont des volumes distincts à l’échelle du héros. La touche B permet de retrouver le premier gabarit de la chaumière est. [Projet Godot](godot/maquette-brune/)
+Le hameau carré s’explore à pied entre des volumes simples, avec un quadrillage et des distances en mètres. Le clic droit maintenu avec un mouvement horizontal fait tourner la caméra orthographique à l’inclinaison choisie. La touche C compare 55° et 65° avec le même zoom, réglable à la molette. Les colliders Godot délimitent les maisons, la fontaine, la forge et le rivage. Les maisons, les longères, la forge et la tour ont des volumes distincts à l’échelle du héros. La touche B permet de retrouver le premier gabarit de la chaumière est. [Projet Godot](godot/maquette-brune/)
 
 ### Version test 9 — Dialogues, carnet et fabrication
 

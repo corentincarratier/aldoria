@@ -229,7 +229,7 @@ Aucun nombre définitif de régions supplémentaires n’est fixé.
 
 Conserver une vue strictement verticale à 90 degrés. La caméra suit naturellement le héros, avec fluidité et réactivité. Les secousses et les déplacements de caméra ne doivent pas perturber la visée. La distance définitive sera validée dans la future scène graphique de référence.
 
-**Maquette Godot de Brune** — L’angle d’ouverture de la maquette est fixé à 55° par le concepteur. Elle permet de comparer 65° et 90° au même zoom. La référence de la V1 reste à 90°.
+**Maquette Godot de Brune** — L’angle d’ouverture de la maquette est fixé à 55° par le concepteur. Elle permet de comparer 65° et 90° au même zoom. Le concepteur a validé la rotation au clic droit maintenu avec mouvement horizontal pour cette maquette. La référence de la V1 reste à 90°.
 
 ### D48. Raccourcis
 
