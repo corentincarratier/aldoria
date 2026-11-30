@@ -1,10 +1,21 @@
 # Mémoire technique
 
-### Refonte test 9 en développement
+### Portage des essais de Brune vers la V1
 
-La base de la PR 158 est intégrée au profil. Le sac 4 × 3 est transposé en 3 × 4. Une préparation et son résultat sont persistés dans S.alchemy. Le butin est identifié par région et créature. Les récoltes suivent le temps de jeu sauvegardé.
+Le jeu complet utilise les scènes `Node2D` de `godot/aldoria/regions/`, la projection de `v1/regles.js` et les règles de combat partagées. La maquette en mètres utilise des `Node3D`, un autre contrôleur du héros, des collisions 3D et une simulation de duel locale. Ces scènes servent de sources pour les modèles et les interactions à adapter aux régions existantes.
 
-La branche `codex/refonte-test9` part de `02dbd12`. Le profil Godot `--refonte-test9` active les dialogues libres et utilise `user://aldoria_refonte_test9.json`. Le constructeur Web est dans `essais/refonte/construire.cjs`. L’entrée sera ajoutée au catalogue après génération et vérification du paquet.
+| Source examinée | Réutilisation et dépendances |
+| --- | --- |
+| [Test 5](essais/brune-carmine/) | Le scénario utilise l’état de la V1 pour Carmine et le combat. Les WebP et modèles du fournil et de la halle, ainsi que l’atlas animé de la fontaine, sont réutilisables. Adapter leur ancrage, leur échelle et leur occlusion dans les régions officielles. Le décor composé actuel correspond à une seule cour. |
+| [Test 6](essais/dialogues-pnj/) et [test 9](essais/refonte/) | Le catalogue de dialogues et les conversations libres utilisent déjà le monde et les PNJ de la V1. Le premier portage les active dans l’export complet pour l’accès officiel et l’accès préproduction. Le carnet, l’inventaire, les armures, la récolte, le butin et la fabrication du test 9 dépendent ensemble de `S.alchemy`. Le portage demande une reprise des potions, plans, compétences et récompenses déjà enregistrés, avec une vérification des coffres déjà ouverts et des armes des anciennes parties. |
+| [Test 8](essais/paves-camera/) | Le sol pavé et l’orientation de Carmine fournissent des références de composition et de direction. 65° reste un angle de comparaison. |
+| [Test 11](essais/character-studio/README.md) et [test 12](essais/proportions-brune/) | Le Studio fournit les personnages habillés et les ressources modulaires. La [maquette Godot](godot/maquette-brune/README.md) fournit Carmine, Brom, la fontaine, la forge, les bâtiments et les mesures. Le portage à 55° exige une projection commune au monde, aux déplacements, à la visée et aux effets, puis un traitement des obstacles devant le héros. Garder les variantes et les outils du Studio dans l’espace concepteur. |
+| [Matériaux en étude](https://github.com/corentincarratier/aldoria/pull/148) et [trajet ouest](https://github.com/corentincarratier/aldoria/pull/164) | Les planches de matériaux restent en comparaison. Le trajet ouest exploite le passage entre régions V1 et le terrain interactif. Utiliser ses vérifications d’aller-retour pour la future reprise des raccords. |
+| [Épaule](https://github.com/corentincarratier/aldoria/pull/174), [vue subjective](https://github.com/corentincarratier/aldoria/pull/177) et [belvédère](https://github.com/corentincarratier/aldoria/pull/179) | Variantes autonomes de la maquette. La caméra à l’épaule permet de comparer la lecture du duel et le cadrage près des murs. |
+
+Dans la V1, M ouvre la carte, T ouvre l’arbre à une source et R lance la parade précise. C n’est pas un sélecteur de caméra dans le jeu officiel. Dans la maquette, M et C comparent les angles, T démarre le duel et R remet le trajet à zéro. Garder ces commandes de démonstration dans leur projet. [Commandes cibles D48](jeu/fondements/decisions-conception.md#d48-raccourcis)
+
+Les profils explicites `--dialogues-pnj` (test 6) et `--refonte-test9` gardent leurs créneaux. L’alchimie du test 9 garde la transposition du sac 4 × 3 en 3 × 4, les préparations et résultats persistants, le butin identifié par région et créature et les récoltes cadencées par le temps de jeu sauvegardé.
 
 La conversation conserve une seule échéance dans son état. La fermeture retire cet état avant le nettoyage du personnage temporaire. Le réglage provisoire est de 120 unités pour les interlocuteurs ordinaires et de 235 pour l’appel devant la cabane. Les interruptions sur impact joueur passent aussi par `absorb`, avant le calcul de la part absorbée.
 

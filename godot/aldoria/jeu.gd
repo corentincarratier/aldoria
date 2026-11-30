@@ -35,16 +35,17 @@ func _ready() -> void:
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
 	graphics.load(GRAPHICS_FILE)
-	var free_conversation := OS.get_cmdline_user_args().has("--refonte-test9")
-	var dialogues := free_conversation or OS.get_cmdline_user_args().has("--dialogues-pnj")
-	var preproduction := OS.has_feature("web") and OS.get_cmdline_user_args().has("--preproduction")
+	var arguments := OS.get_cmdline_user_args()
+	var refonte_test := arguments.has("--refonte-test9")
+	var dialogues_test := refonte_test or arguments.has("--dialogues-pnj")
+	var preproduction := OS.has_feature("web") and arguments.has("--preproduction")
 	var partie_officielle := false
-	if not dialogues and not preproduction and OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
+	if not dialogues_test and not preproduction and OS.has_feature("web") and save_file == "user://aldoria_v1_godot.json":
 		var adresse = JavaScriptBridge.get_interface("location")
 		if adresse != null:
 			partie_officielle = "partie=officielle" in str(adresse.search).trim_prefix("?").split("&")
-	if dialogues:
-		save_file = "user://aldoria_refonte_test9.json" if free_conversation else "user://aldoria_dialogues_pnj.json"
+	if dialogues_test:
+		save_file = "user://aldoria_refonte_test9.json" if refonte_test else "user://aldoria_dialogues_pnj.json"
 	elif preproduction:
 		save_file = "user://aldoria_preproduction.json"
 	elif partie_officielle:
@@ -69,7 +70,9 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"alchemy":free_conversation, "dialogues":dialogues, "freeConversation":free_conversation, "preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
+	# Les dialogues utilisent le monde V1. L’inventaire du test 9 reste dans son créneau d’essai.
+	var dialogues_v1 := (partie_officielle or preproduction) and not dialogues_test
+	var settings := {"alchemy":refonte_test, "dialogues":dialogues_test or dialogues_v1, "freeConversation":refonte_test or dialogues_v1, "preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"

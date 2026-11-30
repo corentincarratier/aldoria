@@ -2322,7 +2322,9 @@ function openArmory(v,weaponsOnly=false){if(!G||G.dlg||G.over)return;completeBro
 /* interactions : villageois, source, coffres */
 function interactables(){
   const z=G.l,p=G.p,out=settings.alchemy?alchemyInteractables():[];
-  for(const v of G.V||[])if(v.hp>0&&!(G.l.raid&&S.raid.st==='on'))out.push({x:v.x,y:v.y,r:72,label:settings.dialogues&&hasConversation(v)?`Parler à ${v.n}`:v.smith?`Changer d'arme avec ${v.n}`:`Parler à ${v.n}`,go:()=>v.smith&&!(settings.dialogues&&hasConversation(v))?openArmory(v):talkTo(v)});
+  const villagers=G.V||[];
+  const speakers=settings.freeConversation ? villagers.slice().sort((a,b)=>dist(p,a)-dist(p,b)) : villagers;
+  for(const v of speakers)if(v.hp>0&&!(G.l.raid&&S.raid.st==='on'))out.push({x:v.x,y:v.y,r:72,label:settings.dialogues&&hasConversation(v)?`Parler à ${v.n}`:v.smith?`Changer d'arme avec ${v.n}`:`Parler à ${v.n}`,go:()=>v.smith&&!(settings.dialogues&&hasConversation(v))?openArmory(v):talkTo(v)});
   for(const pt of z.portals||[])out.push({x:pt.x,y:pt.y,r:90,label:pt.label,go:()=>usePortal(pt)});
   for(const c1 of z.caves||[])out.push({x:c1.x,y:c1.y,r:90,label:'Entrer dans la grotte',go:()=>usePortal({to:c1.to,at:c1.at||{x:200,y:930}})});
   if(z.witch&&S.witch!=='hostile'&&z.houses&&z.houses[0])out.push({x:z.houses[0].x,y:z.houses[0].y+60,r:200,label:settings.dialogues?"Crier : « Il y a quelqu'un ? »":'Crier devant la cabane',go:callWitch});
