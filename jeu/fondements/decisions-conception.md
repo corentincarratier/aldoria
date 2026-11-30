@@ -790,7 +790,7 @@ Distinguer ce qui donne son apparence à une ressource, ses propriétés physiqu
 
 Conserver les traces qui comptent pour l’exploration, notamment une forêt brûlée ou un passage secret déjà ouvert. Les phénomènes magiques temporaires expirent normalement à la fin prévue. La destruction reste sélective et préserve les éléments indispensables à la progression.
 
-Les villageois pourront reconstruire une maison incendiée après **environ une journée de jeu**. Prévoir des états de bâtiment, un délai mesuré dans le temps du monde et des animations de réparation. Une simulation complète du chantier est superflue. Cette durée dépend du futur cycle jour-nuit. [Piste du point 266](../monde/histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
+Les villageois pourront reconstruire une maison incendiée après **environ une journée de jeu**. Prévoir des états de bâtiment, un délai mesuré dans le temps du monde et des animations de réparation. Une simulation complète du chantier est superflue. Cette durée dépend du futur cycle jour-nuit. [Cycle jour-nuit validé en O266](../monde/MONDE.md#o266--cycle-jour-nuit)
 
 ## Parties I à K — Références de conception
 
@@ -799,6 +799,16 @@ Les villageois pourront reconstruire une maison incendiée après **environ une 
 | I123–149 | [Bestiaire et intelligence des monstres](../entites/monstres/BESTIAIRE.md) |
 | J150–165 | [Boss et arènes](../entites/boss/BOSS.md) |
 | K166–180 | [Compagnons, dressage et invocations](../entites/compagnons/COMPAGNONS.md) |
+
+## Parties O à Q — Références de conception
+
+| Décisions | Source principale |
+| --- | --- |
+| O245–267 | [Monde, biomes et environnement](../monde/MONDE.md) |
+| P268–280 | [Architecture et villages](../monde/lieux/ARCHITECTURE.md) |
+| Q281–299 | [Histoire et univers](../narration/LORE.md) |
+
+À la clôture de la partie AB, reprendre les renvois entre rubriques et harmoniser les statuts. Vérifier en particulier les dépendances de la partie O avec la partie N, la portée des décisions de caméra et les écarts entre les décisions validées, la V1 et les essais.
 
 ## Affichage de la V1
 

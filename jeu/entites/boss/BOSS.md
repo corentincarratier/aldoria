@@ -16,6 +16,6 @@
 
 ## J160–165 — Progression et récompenses
 
-**Validé.** Conserver les boss facultatifs et secrets. Adapter la récompense à la difficulté et à l’importance du combat. Écarter l’ajustement automatique généralisé de la puissance au niveau du héros. Au château, le héros affronte Gorvan, maître d’armes du roi. Le roi s’enfuit. Le Dévoreur reste un boss secret facultatif. Le déroulement du récit relève de [l’histoire et des niveaux](../../monde/histoire-et-niveaux.md).
+**Validé.** Conserver les boss facultatifs et secrets. Adapter la récompense à la difficulté et à l’importance du combat. Écarter l’ajustement automatique généralisé de la puissance au niveau du héros. Pour le déroulement de l’affrontement au château et les identités des boss secrets, consulter [l’histoire et l’univers](../../narration/LORE.md).
 
 **À définir par combat.** Fixer le répertoire définitif, l’arène et l’équilibrage individuel lors du chantier de chaque boss, en appliquant J159.
