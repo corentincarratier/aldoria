@@ -36,4 +36,4 @@ Le contrôle utilise Playwright. `CHROME` accepte le chemin d’une installation
 
 ## Références de Brune
 
-Le sélecteur Modèle ouvre Brom ou Carmine avec le modèle animé de la maquette. Les cases agissent sur les primitives de chaque vêtement. Des volumes de mannequin articulés complètent les parties cachées du corps pour les essayages. La lecture conserve sa position pendant le changement de tenue.
+Le menu Profil propose Brom et Carmine parmi les habitants et ouvre chacun avec le modèle animé de la maquette. Les cases agissent sur les primitives de chaque vêtement. Des volumes de mannequin articulés complètent les parties cachées du corps pour les essayages. La lecture conserve sa position pendant le changement de tenue.

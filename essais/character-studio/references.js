@@ -119,6 +119,7 @@ export function habiller(gltf, nom, panneau) {
     const label = document.createElement('label');
     const caseHabit = document.createElement('input');
     caseHabit.type = 'checkbox';
+    caseHabit.value = habit;
     caseHabit.checked = true;
     caseHabit.addEventListener('change', () => {
       actifs.set(habit, caseHabit.checked);

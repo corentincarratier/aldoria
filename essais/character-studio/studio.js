@@ -2,15 +2,12 @@ import * as T from '../../assets/carmine-3d/web/moteur.js';
 
 import {habiller} from './references.js';
 const $ = id => document.getElementById(id);
-const reference = new URLSearchParams(location.search).get('reference');
-const nomReference = ['Brom', 'Carmine'].includes(reference) ? reference : '';
-$('reference').value = nomReference;
-$('reference').onchange = () => {
-  const url = new URL(location.href);
-  if ($('reference').value) url.searchParams.set('reference', $('reference').value);
-  else url.searchParams.delete('reference');
-  location.assign(url);
-};
+const noms = ['Brom', 'Carmine'];
+const params = new URLSearchParams(location.search);
+let initial;
+try { initial = JSON.parse(params.get('profil')); } catch {}
+const reference = initial?.personnage || params.get('reference');
+const nomReference = noms.includes(reference) ? reference : '';
 const assets = new URL('../../assets/character-studio/', import.meta.url);
 const canvas = $('vue');
 const cadre = $('cadre-3d');
@@ -30,6 +27,13 @@ const materials = new Map();
 const modules = new Set();
 
 function normaliser(value) {
+  if (value?.personnage && noms.includes(value.personnage) && value.version === catalogue.version) {
+    if (!Array.isArray(value.retires) || !value.retires.every(v => typeof v === 'string') ||
+        typeof value.animation !== 'string') throw new Error('Tenue invalide.');
+    return {version: catalogue.version, personnage: value.personnage,
+      morphologie: Object.hasOwn(catalogue.morphologie,value.morphologie) ? value.morphologie : 'standard',
+      nom: String(value.nom || value.personnage).slice(0,60), retires: [...new Set(value.retires)], animation: value.animation};
+  }
   if (value?.version !== catalogue.version || keys.some(k => typeof value[k] !== "string" || !Object.hasOwn(catalogue[k], value[k]))) {
     throw new Error('Ce fichier ne correspond pas au catalogue du studio.');
   }
@@ -45,15 +49,43 @@ function options(select, entries) {
 function listeProfils(selected = '') {
   options($('profil'), [['', 'Composition libre'],
     ...Object.entries(catalogue.profils).map(([key, p]) => ['metier:' + key, p.nom]),
+    ...noms.map(nom => ['personnage:' + nom, nom]),
     ...Object.values(saved).map(p => ['local:' + p.nom, p.nom])]);
   $('profil').value = selected;
 }
 
 function afficherProfil(profile) {
   current = normaliser(profile);
+  if ((current.personnage || '') !== nomReference) {
+    const url = new URL(location.href);
+    url.searchParams.delete('reference');
+    url.searchParams.set('profil', JSON.stringify(current));
+    location.assign(url);
+    return;
+  }
   $('nom').value = current.nom;
+  if (nomReference) {
+    const animation = current.animation;
+    const retires = new Set(current.retires);
+    $('morphologie').value = current.morphologie;
+    reglerStature();
+    for (const input of $('habits').querySelectorAll('input')) {
+      const visible = !retires.has(input.value);
+      if (visible !== input.checked) input.click();
+    }
+    if ([...$('prise').options].some(o => o.value === animation)) $('prise').value = animation;
+    current.animation = $('prise').value;
+    $('prise').onchange();
+    return;
+  }
   for (const key of keys) $(key).value = current[key];
   appliquer();
+}
+
+function reglerStature() {
+  const [x,y,z] = catalogue.morphologie[current.morphologie].echelle;
+  if (nomReference === 'Brom') model.scale.set(.44*x, .420535*y, .44*z);
+  else model.scale.set(.429974*x, .429974*y, .429974*z);
 }
 
 function appliquer() {
@@ -112,7 +144,20 @@ function creerCommandes() {
     if (id === 'profil' && event.target.value) {
       const [type, ...parts] = event.target.value.split(':');
       const key = parts.join(':');
+      if (type === 'personnage') {
+        afficherProfil({version: catalogue.version, personnage: key, nom: key, retires: [], animation: key === 'Brom' ? 'Repos' : 'repos'});
+        listeProfils('personnage:' + key);
+        return;
+      }
       afficherProfil(type === 'metier' ? {version: catalogue.version, ...catalogue.profils[key]} : saved[key]);
+    } else if (id === 'profil' && nomReference) {
+      afficherProfil({version: catalogue.version, ...catalogue.profils.villageois});
+    } else if (nomReference) {
+      current.retires = [...$('habits').querySelectorAll('input:not(:checked)')].map(input => input.value);
+      current.animation = $('prise').value;
+      current.morphologie = $('morphologie').value;
+      reglerStature();
+      current.nom = $('nom').value;
     } else if (keys.includes(id) || id === 'nom') {
       $('profil').value = '';
       current = normaliser({...current, [id]: event.target.value});
@@ -278,10 +323,11 @@ try {
   }
   creerCommandes();
   if (nomReference) {
-    $('composition').hidden = true;
+    for (const key of keys.filter(key => key !== 'morphologie')) $(key).parentElement.style.display = 'none';
+    $('cour').href = '../proportions-brune/';
+    $('cour').textContent = 'Ouvrir la maquette de Brune';
     $('tenue').hidden = false;
-    if (nomReference === 'Brom') model.scale.set(.44, .420535, .44);
-    else model.scale.setScalar(.429974);
+
     habiller(gltf, nomReference, $('habits'));
     const clips = model.animations.filter(clip => clip.name !== 'RESET');
     options($('prise'), clips.map(clip => [clip.name, clip.name]));
@@ -292,13 +338,15 @@ try {
       action.reset().play();
       mixer.update(0);
     };
-    $('prise').onchange();
+    afficherProfil(initial || {version: catalogue.version, personnage: nomReference, nom: nomReference, retires: [], animation: $('prise').value});
+    listeProfils(Object.hasOwn(saved,current.nom) ? 'local:' + current.nom : 'personnage:' + nomReference);
     status.textContent = '';
   } else {
   const urlProfile = new URLSearchParams(location.search).get('profil');
   try {
     afficherProfil(urlProfile ? JSON.parse(urlProfile) : {version: catalogue.version, ...catalogue.profils.villageois});
-    listeProfils(urlProfile ? '' : 'metier:villageois');
+    const preset = Object.keys(catalogue.profils).find(key => catalogue.profils[key].nom === current.nom);
+    listeProfils(Object.hasOwn(saved, current.nom) ? 'local:' + current.nom : preset ? 'metier:' + preset : '');
     status.textContent = '';
   } catch (error) {
     afficherProfil({version: catalogue.version, ...catalogue.profils.villageois});
