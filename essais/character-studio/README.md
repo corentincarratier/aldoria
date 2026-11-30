@@ -33,3 +33,7 @@ node essais/character-studio/verifier.cjs http://127.0.0.1:8796/
 ```
 
 Le contrôle utilise Playwright. `CHROME` accepte le chemin d’une installation Chrome locale, `WEBKIT=1` choisit WebKit et `ALDORIA_CAPTURES` désigne un dossier existant pour les captures.
+
+## Références de Brune
+
+Le sélecteur Modèle ouvre Brom ou Carmine avec le modèle animé de la maquette. Les cases agissent sur les primitives de chaque vêtement. Des volumes de mannequin articulés complètent les parties cachées du corps pour les essayages. La lecture conserve sa position pendant le changement de tenue.

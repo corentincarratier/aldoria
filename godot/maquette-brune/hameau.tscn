@@ -1096,7 +1096,7 @@ position = Vector3(0, 0.975, 0)
 shape = SubResource("CollisionBrom")
 
 [node name="Modele" parent="Volumes/Forge de Brom/Brom" instance=ExtResource("brom")]
-transform = Transform3D(-0.338902, 0, -0.280616, 0, 0.424287459, 0, 0.280616, 0, -0.338902, 0, -0.000546492025, 0)
+transform = Transform3D(-0.338902, 0, -0.280616, 0, 0.420535, 0, 0.280616, 0, -0.338902, 0, -0.000546492025, 0)
 
 [node name="Rocher 1" type="StaticBody3D" parent="Volumes"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.425, -1.45455)

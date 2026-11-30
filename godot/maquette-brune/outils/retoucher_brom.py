@@ -43,9 +43,9 @@ def deformation(points):
     jambe = np.clip((y - 0.12) / (1.79 - 0.12), 0, 1)
     raccord_tete = np.clip((y - 3.44) / (3.76 - 3.44), 0, 1)
     tete = raccord_tete * raccord_tete * (3 - 2 * raccord_tete)
-    return np.column_stack((x * (1 - 0.08 * tete),
-                            y + 0.24 * jambe - 0.08 * tete * (y - 3.44),
-                            z * (1 - 0.08 * tete)))
+    return np.column_stack((x * (1 - 0.04 * tete),
+                            y + 0.24 * jambe - 0.04 * tete * (y - 3.44),
+                            z * (1 - 0.04 * tete)))
 
 
 def normaliser(normales):

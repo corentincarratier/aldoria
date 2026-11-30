@@ -1,7 +1,17 @@
 import * as T from '../../assets/carmine-3d/web/moteur.js';
 
-const assets = new URL('../../assets/character-studio/', import.meta.url);
+import {habiller} from './references.js';
 const $ = id => document.getElementById(id);
+const reference = new URLSearchParams(location.search).get('reference');
+const nomReference = ['Brom', 'Carmine'].includes(reference) ? reference : '';
+$('reference').value = nomReference;
+$('reference').onchange = () => {
+  const url = new URL(location.href);
+  if ($('reference').value) url.searchParams.set('reference', $('reference').value);
+  else url.searchParams.delete('reference');
+  location.assign(url);
+};
+const assets = new URL('../../assets/character-studio/', import.meta.url);
 const canvas = $('vue');
 const cadre = $('cadre-3d');
 const status = $('etat');
@@ -233,7 +243,10 @@ try {
     return response.json();
   });
   decor();
-  const gltf = await new T.GLTFLoader().loadAsync(new URL('Humanoide.glb', assets).href);
+  const urlModele = nomReference
+    ? new URL('../../godot/maquette-brune/' + nomReference + '.glb', import.meta.url)
+    : new URL('Humanoide.glb', assets);
+  const gltf = await new T.GLTFLoader().loadAsync(urlModele.href);
   model = gltf.scene;
   model.animations = gltf.animations;
   model.traverse(node => {
@@ -264,6 +277,24 @@ try {
     saved = {};
   }
   creerCommandes();
+  if (nomReference) {
+    $('composition').hidden = true;
+    $('tenue').hidden = false;
+    if (nomReference === 'Brom') model.scale.set(.44, .420535, .44);
+    else model.scale.setScalar(.429974);
+    habiller(gltf, nomReference, $('habits'));
+    const clips = model.animations.filter(clip => clip.name !== 'RESET');
+    options($('prise'), clips.map(clip => [clip.name, clip.name]));
+    $('prise').value = clips.find(clip => clip.name.toLowerCase() === 'repos')?.name || clips[0].name;
+    $('prise').onchange = () => {
+      action?.stop();
+      action = mixer.clipAction(clips.find(clip => clip.name === $('prise').value));
+      action.reset().play();
+      mixer.update(0);
+    };
+    $('prise').onchange();
+    status.textContent = '';
+  } else {
   const urlProfile = new URLSearchParams(location.search).get('profil');
   try {
     afficherProfil(urlProfile ? JSON.parse(urlProfile) : {version: catalogue.version, ...catalogue.profils.villageois});
@@ -273,6 +304,7 @@ try {
     afficherProfil({version: catalogue.version, ...catalogue.profils.villageois});
     listeProfils('metier:villageois');
     status.textContent = 'Profil du lien invalide. Le villageois est affiché.';
+  }
   }
   image(performance.now());
 } catch (error) {

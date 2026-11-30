@@ -1,5 +1,7 @@
 # Historique
 
+Le Character Studio propose Brom et Carmine comme références animées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.
+
 ### Version test nº 12 — Brune à l’échelle
 
 Carmine, le garde et Brom respectent les nouvelles tailles de référence. Les murs, les toits, les portes et l’Arbre aux Étoiles suivent la même échelle. Brom a les jambes plus longues, une tête un peu plus petite et des facettes adoucies sur les cheveux et les bras. Son nom flottant a disparu. **F4** place les trois silhouettes côte à côte près de la forge. [Jouer au test](essais/proportions-brune/)
