@@ -792,6 +792,14 @@ Conserver les traces qui comptent pour l’exploration, notamment une forêt br�
 
 Les villageois pourront reconstruire une maison incendiée après **environ une journée de jeu**. Prévoir des états de bâtiment, un délai mesuré dans le temps du monde et des animations de réparation. Une simulation complète du chantier est superflue. Cette durée dépend du futur cycle jour-nuit. [Piste du point 266](histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
 
+## Parties I à K — Références de conception
+
+| Décisions | Source principale |
+| --- | --- |
+| I123–149 | [Bestiaire et intelligence des monstres](BESTIAIRE.md) |
+| J150–165 | [Boss et arènes](BOSS.md) |
+| K166–180 | [Compagnons, dressage et invocations](COMPAGNONS.md) |
+
 ## Affichage de la V1
 
 [Validé] Godot reste le moteur de la V1, avec pour objectif des versions téléchargeables Windows, macOS et Linux. Le joueur peut réduire le coût du dessin en gardant les zones de danger, les projectiles et les gestes de combat lisibles. Riot réserve les accents visuels aux événements qui demandent une réaction. Pour Aldoria, la réduction des particules porte donc sur la poussière de roulade. [Riot Games, La clarté dans League](https://www.leagueoflegends.com/fr-fr/news/dev/clarity-in-league/)
@@ -828,7 +836,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 - **Beaucoup moins d'ennemis, durs à tuer** [Validé] : 2 à 4 ennemis par zone.
 - **Jeu plus facile au début, difficulté croissante** [Validé, remplace les PV « environ 240 pour un Éteint du départ »] : chaque zone a un **niveau recommandé, affiché sur la carte** sous son nom et à l'entrée de la zone.
   - Paliers recommandés : voir [Histoire et niveaux](histoire-et-niveaux.md). Sur la carte, le niveau est vert si tu l'as atteint, orange s'il te manque 1 ou 2 niveaux, rouge au-delà.
-  - **PV des ennemis** [Validé] : un ennemi ordinaire a environ **100 à 110 PV**, une brute (troll) **600 à 800 PV**. [Proposition] Éteint 120, lancier et pillard 110, sorcier 95, archère 90, loup 85, chauve-souris 45, Brak 450, brute et griffon 800, golem 850 (avant le multiplicateur du mode historique Facile, ×0,85). +3 % de PV et +7 % de dégâts par niveau de zone ; dégâts de base à 60 % ; +15 % d'XP par niveau. Exemple historique en Facile : Éteint 102 PV au Bois de Saule, 135 à la Citadelle ; brute de la Plaine 781. Boss : 70 % de leurs PV et 75 % de leurs dégâts (Morwen environ 1 300 PV, Orvain environ 2 900).
+  - **PV des ennemis** [Repères provisoires, voir I123–131] : un ennemi ordinaire a environ **100 à 110 PV**, une brute (troll) **600 à 800 PV**. [Proposition] Éteint 120, lancier et pillard 110, sorcier 95, archère 90, loup 85, chauve-souris 45, Brak 450, brute et griffon 800, golem 850 (avant le multiplicateur du mode historique Facile, ×0,85). +3 % de PV et +7 % de dégâts par niveau de zone ; dégâts de base à 60 % ; +15 % d'XP par niveau. Exemple historique en Facile : Éteint 102 PV au Bois de Saule, 135 à la Citadelle ; brute de la Plaine 781. Boss : 70 % de leurs PV et 75 % de leurs dégâts (Morwen environ 1 300 PV, Orvain environ 2 900).
 - **Détection** [Validé, remplace le cône de vision] : un ennemi te repère dans une zone autour de lui, **qui n'est pas montrée au joueur** et qui dépend de l'ennemi (courte pour une brute, longue pour les loups). Trois distances :
   - normale : il te repère si tu marches normalement ;
   - discrète : plus courte, il te repère même en discrétion (Maj) ;
@@ -995,7 +1003,7 @@ Les descriptions et coûts de cette section documentent la v12. Pour les compét
 ## Questions ouvertes
 - **Zones cachées** [Plus tard] : où les placer sur les bords, et quels boss cachés.
 - **Multijoueur** [Plus tard, piste notée le 27 novembre] : coopération à 2 joueurs en ligne (l'hôte fait tourner le monde, l'ami le rejoint), à envisager seulement quand le jeu solo sera stable ; d'ici là, le jeu en équipe passe par les compagnons (`COMP`, `makeAllies`). Pistes : pas de pause partagée (un dialogue, l'arbre ou l'armurerie ne bloquent que celui qui les ouvre), étoiles et niveaux propres à chacun, ennemis à environ +60 % de PV, sauvegarde de l'hôte inchangée. À trancher : discrétion à deux, focus permanent et adaptation du nombre d’attaquants en coopération (voir E71), cercle du duel de Varek, partage des coffres, de la réputation et du mode de difficulté (ancienne mention Facile/Difficile remplacée en A10).
-- Les ennemis doivent-ils réapparaître pour permettre de gagner davantage d’XP ?
+- Ancienne question sur la réapparition des ennemis, tranchée pour les populations ordinaires en [I144](BESTIAIRE.md#i144--renouvellement-des-populations). La fréquence reste à équilibrer.
 - Les ennemis qui te chassent doivent-ils te suivre dans la zone voisine ?
 - Avec seulement deux sources (Hameau, Bourg-Lanterne), faut-il ajouter une source plus loin (par exemple la cabane de la Côte, ou près de la Caldeira) pour ne pas obliger à de longs allers-retours en fin de partie ?
 - Valider ou modifier les propositions ci-dessus (sources, recharge des défenses, valeurs de détection et de charge, table des éléments, détails de l'attaque du bourg et des dialogues).

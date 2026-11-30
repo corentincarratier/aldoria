@@ -35,6 +35,10 @@ Pour les règles, l’interface, le combat et les pistes à explorer, consulte [
 
 Pour une demande d’avis, donne ta recommandation et attends la décision du concepteur avant de modifier les fichiers. Lorsqu’il valide un choix, inscris-le sur ta branche dans le document correspondant, puis vérifie sa présence sur `main` après fusion. Si tu ne peux pas l’enregistrer sur GitHub, indique ce qui reste à reporter.
 
+Pour les monstres et leur IA, consulter le [bestiaire](BESTIAIRE.md). Pour le dressage et les invocations, consulter les [compagnons](COMPAGNONS.md). Pour toute création de boss, appliquer la [règle permanente J159 de conception et de test avec son arène](BOSS.md#j159--concevoir-et-tester-le-boss-avec-son-arène).
+
+Réutiliser les systèmes existants lorsqu’ils permettent d’atteindre la qualité visée. Si leurs limites justifient une refonte importante, documenter ces limites, comparer la refonte à l’existant et vérifier le résultat avant intégration.
+
 ## Continuité et validation des créations
 
 Pour toute tâche, pars de [l’identité et des six piliers d’Aldoria](decisions-conception.md#partie-a--identité-et-ambition-du-jeu). Pour la V1, applique la [charte artistique B11 à B22](REFERENCES-VISUELLES.md). La vue de référence est verticale à 90°. Le nouveau héros guide les proportions et les animations. Consulte les références et leurs variantes avant de choisir une apparence.
