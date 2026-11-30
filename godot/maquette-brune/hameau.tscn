@@ -1280,7 +1280,7 @@ mouse_filter = 2
 [node name="Touches" type="Label" parent="Interface/Aide/Lignes"]
 text = "Hameau de Brune
 ZQSD ou flèches · Déplacement
-Clic droit · Orbite  |  Molette · Zoom
+Clic droit maintenu · Orbite  |  Molette · Zoom
 M · Vue de dessus  |  R · Départ
 T · Tester la charge à la forge"
 

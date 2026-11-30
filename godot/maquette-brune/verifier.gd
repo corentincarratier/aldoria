@@ -95,6 +95,8 @@ func verifier_duel(scene: Node3D, zoom: float) -> bool:
 		assert(camera.size == zoom)
 		assert(is_equal_approx(camera.basis.z.y,sin(deg_to_rad(angle))))
 		var cible := duel.garde.global_position + Vector3.UP * DuelForge.HAUTEUR_TIR
+		await cliquer(camera.unproject_position(cible), MOUSE_BUTTON_RIGHT)
+		assert(not duel.dernier_tir_touche)
 		await cliquer(camera.unproject_position(cible))
 		assert(duel.dernier_tir_touche)
 		await cliquer(camera.unproject_position(cible + Vector3.FORWARD * 2.0))
@@ -125,9 +127,9 @@ func verifier_duel(scene: Node3D, zoom: float) -> bool:
 	assert(not duel.actif() and not duel.garde.visible)
 	return true
 
-func cliquer(position: Vector2) -> void:
+func cliquer(position: Vector2, bouton: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	var clic := InputEventMouseButton.new()
-	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.button_index = bouton
 	clic.position = position
 	clic.pressed = true
 	Input.parse_input_event(clic)
@@ -208,8 +210,14 @@ func verifier_orbite(scene: Node3D, degres: float, zoom: float) -> void:
 	var axe_avant := camera.basis.x
 	assert(is_equal_approx(camera.basis.z.y,sin(deg_to_rad(degres))))
 	var souris := InputEventMouseMotion.new()
-	souris.button_mask = MOUSE_BUTTON_MASK_RIGHT
 	souris.relative = Vector2(125,90)
+	for bouton in [0, MOUSE_BUTTON_MASK_MIDDLE]:
+		souris.button_mask = bouton
+		Input.parse_input_event(souris)
+		await physics_frame
+		await physics_frame
+		assert(camera.basis.x.is_equal_approx(axe_avant))
+	souris.button_mask = MOUSE_BUTTON_MASK_RIGHT
 	Input.parse_input_event(souris)
 	await physics_frame
 	await physics_frame

@@ -3,7 +3,7 @@
 Importe ce dossier comme projet dans Godot 4.4.1 et lance-le avec F5. La scène `hameau.tscn` expose les maisons, la forge, la fontaine, le réseau de chemins et leurs dimensions dans l’éditeur.
 
 - **ZQSD** ou **flèches** pour marcher. **Maj** ralentit le pas.
-- **Clic droit maintenu** et mouvement horizontal pour pivoter à angle fixe. **Molette** pour régler le zoom.
+- **Clic droit maintenu** et mouvement horizontal pour pivoter à angle fixe. **Molette** pour régler le zoom. Commande validée pour cette maquette.
 - La maquette s’ouvre à **55°**. **C** compare 55° et 65° au même zoom. **M** passe en vue de dessus à 90° puis retrouve l’angle choisi.
 - **R** pour quitter l’essai, revenir au départ et remettre le compteur à zéro.
 - **B** pour comparer la chaumière est d’origine à la version d’essai. L’essai a une emprise de 4,5 × 4 m, une porte de 2 m et un faîte à 3,8 m.
