@@ -18,6 +18,8 @@ Le [fichier maître Blender](assets/humanoid-rig-v1/Aldoria_Humanoid_Rig_V1.blen
 
 Les [corps blancs V1](assets/humanoid-rig-v1/corps/README.md) utilisent les maillages MakeHuman CC0 adaptés à la géométrie de repos des trois armatures. Le fichier de comparaison contient des corps éditables en T-pose et des poids normalisés, avec les proportions proposées pour le premier essayage. La matière blanche est commune aux trois variantes.
 
+La variante stylisée des corps blancs recale les positions de repos et les contrôleurs IK sur les volumes de l’image de Carmine fournie par le concepteur. Les trois tailles, les noms et la hiérarchie V1 sont communs. Les comparaisons de face et à 55° montrent la variante en discussion. [Corps stylisés](assets/humanoid-rig-v1/corps/README.md#variante-stylisée-daprès-carmine)
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.

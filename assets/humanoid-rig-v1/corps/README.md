@@ -1,5 +1,19 @@
 # Corps humanoïdes blancs V1
 
+## Variante stylisée d’après Carmine
+
+Le [fichier Blender des corps stylisés](Aldoria_Corps_Stylises_V1.blend) et les rendus [de face](Aldoria_Corps_Stylises_V1.jpg) et [à 55°](Aldoria_Corps_Stylises_V1_55.jpg) présentent l’étude d’après l’image de Carmine fournie par le concepteur. La tête occupe environ un cinquième de la stature. Le volume de la mâchoire, le buste plus court, les avant-bras, les mains et les pieds reprennent les proportions de la référence. La chemise, la cape, les bottes et la coiffure restent à part de cette étude de corps blanc.
+
+Les trois tailles restent 1,75 m, 1,65 m et 1,70 m. Les os sont recalés sur les nouveaux volumes dans cette scène, avec les mêmes noms, hiérarchie et contrôleurs V1. La flexion FK du coude et les cibles IK des mains et des pieds ont été vérifiées sur les nouveaux corps. Les actions et les exports V1 du rig d’origine conservent leur pose de repos propre.
+
+Pour reconstruire avec le fichier des corps blancs voisin.
+
+```sh
+blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/styliser_corps.py
+```
+
+## Première étude de proportions
+
 Le [fichier Blender](Aldoria_Corps_Humanoides_V1.blend) montre les trois corps en T-pose au sol. Le [rendu de face](Aldoria_Corps_Humanoides_V1.jpg) compare leurs proportions à la même échelle.
 
 | Corps | Stature | Envergure | Proportions proposées |
