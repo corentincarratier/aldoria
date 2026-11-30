@@ -21,4 +21,4 @@
 ## Habitants et dialogues
 
 - [Dialogues dans l’essai Godot](../../monde/histoire-et-niveaux.md#dialogues-dans-lessai-godot)
-- [Atelier de production des habitants](../../decisions-conception.md#atelier-de-production-des-habitants)
+- [Atelier de production des habitants](../../fondements/decisions-conception.md#atelier-de-production-des-habitants)

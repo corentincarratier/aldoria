@@ -1,13 +1,12 @@
 # Conception d’Aldoria
 
-## Fondements
-
-- [Vision, décisions et statuts](decisions-conception.md)
-
-## Domaines du jeu
-
-- [Entités — monstres, personnages, boss et compagnons](entites/README.md)
-- [Combat — attaques, défense et sorts](combat/README.md)
-- [Monde — régions, récit et temps](monde/README.md)
-- [Progression — compétences, équipement et récompenses](progression/README.md)
-- [Direction artistique — apparence, mouvement et environnement](direction-artistique/README.md)
+- [Fondements](fondements/README.md)
+- [Entités](entites/README.md)
+- [Combat](combat/README.md)
+- [Monde](monde/README.md)
+- [Narration](narration/README.md)
+- [Objets et équipement](objets-et-equipement/README.md)
+- [Progression](progression/README.md)
+- [Interface et commandes](interface-et-commandes/README.md)
+- [Direction artistique](direction-artistique/README.md)
+- [Audio](audio/README.md)

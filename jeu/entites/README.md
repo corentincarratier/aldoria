@@ -1,5 +1,14 @@
 # Entités
 
+## Rubriques
+
+- [Personnages](personnages/README.md)
+- [Monstres](monstres/README.md)
+- [Boss](boss/README.md)
+- [Compagnons](compagnons/README.md)
+- [Factions](factions/README.md)
+- [Comportements](comportements/README.md)
+
 ## Familles
 
 - [Monstres — espèces, perception et populations](monstres/BESTIAIRE.md)

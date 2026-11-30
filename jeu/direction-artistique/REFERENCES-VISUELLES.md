@@ -1,6 +1,6 @@
 # Références visuelles d’Aldoria V1
 
-Cette charte développe les points B11 à B22 de la révision. Elle accompagne [l’identité et les six piliers du jeu](../decisions-conception.md#partie-a--identité-et-ambition-du-jeu). Les statuts distinguent la décision du concepteur, les réalisations observables dans le dépôt et les travaux prévus.
+Cette charte développe les points B11 à B22 de la révision. Elle accompagne [l’identité et les six piliers du jeu](../fondements/decisions-conception.md#partie-a--identité-et-ambition-du-jeu). Les statuts distinguent la décision du concepteur, les réalisations observables dans le dépôt et les travaux prévus.
 
 ## B11. Style graphique général
 
@@ -65,7 +65,7 @@ Commencer par inventorier les ressources d’Aldoria et repérer celles à conse
 
 Donner aux chemins l’usure du passage, aux bâtiments des traces d’habitation et aux objets des traces d’usage. Éviter les raccords visibles, la répétition mécanique des textures, les angles excessivement géométriques et les surfaces uniformes.
 
-Les propriétés physiques et les états temporaires de ces matériaux sont définis séparément de leur apparence. [Usages communs du monde, des sorts, des collisions et des ateliers en H121](../decisions-conception.md#h121-bibliothèque-de-matériaux-et-environnement)
+Les propriétés physiques et les états temporaires de ces matériaux sont définis séparément de leur apparence. [Usages communs du monde, des sorts, des collisions et des ateliers en H121](../fondements/decisions-conception.md#h121-bibliothèque-de-matériaux-et-environnement)
 
 ## B18. Lumières et ombres
 
@@ -118,7 +118,7 @@ Le nouveau héros guide proportions, anatomie, vêtements, niveau de détail et 
 | Référence | Source identifiable et portée de la validation |
 | --- | --- |
 | Nouveau héros | L’Aventurier carmin, étude `heros-carmin`. Le corps en volume, ses appuis, ses gestes et son costume servent de références. Les ports d’arme et les prises comparées restent en atelier. La révision exacte à figer pour la préproduction attend la validation du concepteur. [Studio](../../essais/heros-carmin/) · [Comparaison avec le héros actuellement jouable](../../essais/heros-carmin/apercus/comparaison-v1.png) |
-| Séisme | `TE8`, **version 1 `originale` (« Originale »), référence artistique définitivement validée en G99**. Conserver les plaques de sol disjointes et leurs flancs visibles (dessin `fracture`). Le catalogue sert ce rendu par défaut et affiche encore « Non validé ». Sa synchronisation est un travail distinct. [Scène Séisme](../../essais/sortileges.html?scene=TE8&variante=originale) · [Identification et décision](../decisions-conception.md#g99-animations-et-références-officielles) |
+| Séisme | `TE8`, **version 1 `originale` (« Originale »), référence artistique définitivement validée en G99**. Conserver les plaques de sol disjointes et leurs flancs visibles (dessin `fracture`). Le catalogue sert ce rendu par défaut et affiche encore « Non validé ». Sa synchronisation est un travail distinct. [Scène Séisme](../../essais/sortileges.html?scene=TE8&variante=originale) · [Identification et décision](../fondements/decisions-conception.md#g99-animations-et-références-officielles) |
 | Tornade | `AI8`, version 1 `originale`, **officielle**. L’entonnoir historique de poussière sombre et dense jusqu’au sommet utilise le dessin `funnel`. [Scène Tornade](../../essais/sortileges.html?scene=AI8&variante=originale) |
 | Prison de glace | `GL6`, version 2 `sillage`, **officielle**, « Glace qui fend le sol ». Conserver les sept crêtes, leur mouvement de rabattement et le gel. La version 1 « Pic d’origine » a été rejetée. [Scène Prison de glace](../../essais/sortileges.html?scene=GL6&variante=sillage) |
 | Vague | `EW1` désigne la Vague actuelle dans la V1. L’ancien atelier montre le croissant d’eau sous `EA3`, version 1 `originale` par défaut. Dans la V1, `EA3` désigne désormais **Lame aqueuse**. Le relevé montre la lèvre claire qui avance sur le revers sombre. Le choix du rendu exact pour la galerie reste à confirmer. [Scène historique](../../essais/sortileges.html?scene=EA3&variante=originale) · [Relevé des sorts](../../essais/heros-carmin/RECHERCHE.md) |
@@ -165,7 +165,7 @@ Le retrait d’une référence de la sélection active conserve les ressources u
 
 ## Partie C — Personnage principal
 
-B14 et B21 désignent l’Aventurier carmin comme modèle de travail pour les proportions, le vêtement et les animations. C23 précise à quel moment une version de ce modèle fera référence pour tout le jeu. Les mentions « en test » ci-dessous désignent les prises observables dans l’atelier. Leur présence dans le studio ne vaut pas validation définitive ni intégration jouable. [Studio carmin](../../essais/heros-carmin/README.md) · [Relevé des prises](../../essais/heros-carmin/VERIFICATION.md) · [Commandes et déplacements](../decisions-conception.md#partie-d--commandes-et-déplacements)
+B14 et B21 désignent l’Aventurier carmin comme modèle de travail pour les proportions, le vêtement et les animations. C23 précise à quel moment une version de ce modèle fera référence pour tout le jeu. Les mentions « en test » ci-dessous désignent les prises observables dans l’atelier. Leur présence dans le studio ne vaut pas validation définitive ni intégration jouable. [Studio carmin](../../essais/heros-carmin/README.md) · [Relevé des prises](../../essais/heros-carmin/VERIFICATION.md) · [Commandes et déplacements](../fondements/decisions-conception.md#partie-d--commandes-et-déplacements)
 
 ### C23. Apparence physique
 
