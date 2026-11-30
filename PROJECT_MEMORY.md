@@ -22,6 +22,8 @@ La variante stylisée des corps blancs recale les positions de repos et les cont
 
 Le [mannequin de confection cubique de Carmine](assets/humanoid-rig-v1/corps/README.md#mannequin-de-confection-de-carmine) utilise l’armature stylisée et des sections polygonales fermées. La collection Repères de coupe donne les contours du col, de la carrure, de la taille, des hanches, des poignets et des chevilles en T-pose.
 
+Le mannequin de confection possède trois [actions Blender éditables](assets/humanoid-rig-v1/corps/README.md#mannequin-de-confection-de-carmine) dans un fichier dédié. La marche et la course bouclent sur place. Les cibles IK garantissent les appuis au sol pendant la phase de soutien et permettent la suspension en course. Le salut anime le bras et la main droits en FK.
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.

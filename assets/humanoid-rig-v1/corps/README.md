@@ -6,6 +6,14 @@ Le [mannequin Blender](Aldoria_Carmine_Mannequin_V1.blend) et la [planche de fac
 
 Dans l’Outliner, ouvrir l’œil de **Repères de coupe** pour afficher les courbes du col, de la carrure, de la taille, des hanches, des poignets et des chevilles. Ces courbes suivent les sections du corps en pose de repos. Dupliquer une courbe et l’élargir selon l’aisance souhaitée pour tracer une pièce. L’armature de Carmine permet de vérifier ensuite le placement en pose. Le maillage comporte 947 faces et un corps principal fermé, avec des doigts et des oreilles en volumes distincts. La vérification couvre la flexion du coude en FK et les cibles des mains et des pieds en IK.
 
+Le [fichier d’animations](Aldoria_Carmine_Animations_V1.blend) contient la marche, la course et le salut de la main sur ce mannequin. **Espace** lit l’enchaînement. Les repères de la chronologie ouvrent **Marche à l’image 1**, **Course à l’image 66** et **Salut à l’image 133**. La marche et la course sont des boucles sur place. Les cibles des pieds sont animées en IK et les bras en FK. Dans l’éditeur NLA, sélectionner une bande et appuyer sur **Tab** pour éditer son action. Le [clip vidéo](Aldoria_Carmine_Animations_V1.mp4) montre le résultat avec un déplacement de présentation pour la marche et la course.
+
+Pour régénérer les actions de Blender depuis la racine du dépôt.
+
+```sh
+blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/animer_mannequin_carmine.py
+```
+
 Thomas Vasseur décrit comment les volumes 3D simples de Dead Cells facilitent l’ajout d’une pièce d’armure. Ici, les pans plats et les contours de coupe fournissent la surface d’appui et les lignes de départ des vêtements. [Retour de Thomas Vasseur](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
 
 Pour reconstruire depuis la scène stylisée voisine.
