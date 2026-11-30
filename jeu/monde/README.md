@@ -1,5 +1,13 @@
 # Monde, récit et exploration
 
+## Rubriques
+
+- [Carte et régions](carte-et-regions/README.md)
+- [Biomes et terrains](biomes-et-terrains/README.md)
+- [Lieux](lieux/README.md)
+- [Temps et climat](temps-et-climat/README.md)
+- [Exploration](exploration/README.md)
+
 ## Lieux et parcours
 
 - [Monde de référence](histoire-et-niveaux.md#monde-de-référence)
@@ -18,4 +26,4 @@
 ## Temps
 
 - [Cycle jour-nuit — piste pour le point 266](histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
-- [Magie du Temps](../decisions-conception.md#h111-temps)
+- [Magie du Temps](../fondements/decisions-conception.md#h111-temps)

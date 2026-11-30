@@ -22,4 +22,4 @@
 
 ## K180 — Interactions avec les PNJ
 
-**Validé.** Selon [E73](../../decisions-conception.md#partie-e--système-de-combat), le héros ne peut pas blesser ses propres compagnons. **Reporté.** Les réactions particulières des PNJ et leurs conséquences narratives seront étudiées ultérieurement.
+**Validé.** Selon [E73](../../fondements/decisions-conception.md#partie-e--système-de-combat), le héros ne peut pas blesser ses propres compagnons. **Reporté.** Les réactions particulières des PNJ et leurs conséquences narratives seront étudiées ultérieurement.

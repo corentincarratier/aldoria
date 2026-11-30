@@ -1,5 +1,12 @@
 # Direction artistique
 
+## Rubriques
+
+- [Silhouettes et proportions](silhouettes-et-proportions/README.md)
+- [Décors et matériaux](decors-et-materiaux/README.md)
+- [Animations](animations/README.md)
+- [Effets visuels et lisibilité](effets-visuels-et-lisibilite/README.md)
+
 ## Cadrage et silhouettes
 
 - [Style graphique général](REFERENCES-VISUELLES.md#b11-style-graphique-général)
