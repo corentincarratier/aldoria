@@ -1,5 +1,9 @@
 # Historique
 
+### Préproduction — dialogues
+
+Les échanges enrichis avec les habitants et les conversations en mouvement sont essayés dans l’export complet. Brom propose toujours le changement d’arme. La V1 publique garde son instantané stable en attendant la validation du paquet.
+
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 
 Dans le Character Studio, le menu Profil propose Brom et Carmine aux côtés du Villageois et du Chaudronnier. Leurs tenues, morphologies et animations peuvent être enregistrées, exportées et rechargées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.
