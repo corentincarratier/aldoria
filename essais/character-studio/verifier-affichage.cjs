@@ -35,7 +35,17 @@ async function verifier() {
   } : {});
   try {
     const bureau = {width: 1240, height: 840};
-    const page = await navigateur.newPage({viewport: bureau, deviceScaleFactor: 2});
+    const contexte = await navigateur.newContext({viewport: bureau, deviceScaleFactor: 2});
+    // Safari suspend les rappels d’animation quand l’onglet s’ouvre en arrière-plan.
+    const ongletMasque = await contexte.newPage();
+    await ongletMasque.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+    await ongletMasque.goto(studio);
+    await ongletMasque.locator('#cour[href*="profil="]').waitFor({state: 'attached'});
+    assert.ok(await ongletMasque.locator('#vue').evaluate(canvas =>
+      canvas.width === canvas.clientWidth * 2 && canvas.height === canvas.clientHeight * 2
+    ), 'Le premier rendu doit précéder le premier rappel d’animation.');
+    await ongletMasque.close();
+    const page = await contexte.newPage();
     await page.goto(studio);
     await verifierCadre(page.mainFrame());
     await page.goto(portail);
