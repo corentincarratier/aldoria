@@ -224,11 +224,9 @@ Aucun nombre définitif de régions supplémentaires n’est fixé.
 
 ### D47. Caméra
 
-**Conception** — Caméra orthographique inclinée à 55° par rapport au sol, avec suivi du héros. Le clic droit maintenu et le mouvement horizontal font pivoter autour de lui. Les secousses laissent la visée stable. Distance à confirmer en situation de jeu.
+**Conception — Validée.** La caméra principale cible de la V1 est en troisième personne, à l’épaule de Carmine. Maintenir le clic droit et déplacer la souris règle l’orientation et l’inclinaison. Le cadrage doit garder Carmine visible près des obstacles et la visée stable. La distance et les réglages fins restent à éprouver en jeu.
 
-**Développement** — Le jeu public utilise actuellement la verticale. L’[essai à l’échelle](../../essais/proportions-brune/) permet d’évaluer la caméra cible. Vérifier le déplacement et la visée sur plusieurs orientations, ainsi que la visibilité de Carmine quand les arbres, toits ou bâtiments passent au premier plan. Tester le masquage local de l’obstacle sans perdre les repères de collision. [Échelle de Brune](../direction-artistique/REFERENCES-VISUELLES.md#b14-proportions-et-échelle-commune)
-
-**Expérimentation à l’épaule.** Le [test 13](https://github.com/corentincarratier/aldoria/pull/174) évalue la proximité avec Carmine, la visibilité près des murs, la lecture du duel et la relation entre le curseur et le tir. Il reste un essai autonome de caméra à la troisième personne. La caméra principale suit la référence orthographique. Le [projet historique V2 à la première personne](#aldoria-v2--projet-3d-distinct-validé-le-28-novembre-2026) est indépendant.
+**Développement.** Le [test 13](https://github.com/corentincarratier/aldoria/pull/174) a éprouvé la vue à l’épaule dans la maquette à l’échelle. Le [test 16](../../essais/village-circulaire-brune/) l’ouvre par défaut et conserve les vues orthographiques pour comparer et inspecter le village. Le jeu public utilise la verticale. Le [projet historique V2 à la première personne](#aldoria-v2--projet-3d-distinct-validé-le-28-novembre-2026) est indépendant.
 
 ### D48. Raccourcis
 
@@ -239,7 +237,7 @@ Conserver actuellement :
 - ZQSD : déplacement.
 - Souris : visée.
 - Clic gauche : attaque de base.
-- Clic droit maintenu et déplacement horizontal : rotation de la caméra cible. Dans la V1 publiée, le clic droit annule encore la visée.
+- Clic droit maintenu et déplacement de la souris : orientation et inclinaison de la caméra cible. Dans la V1 publiée, le clic droit annule encore la visée.
 - Maj : discrétion.
 - Espace : roulade.
 - F : interaction et dialogue.

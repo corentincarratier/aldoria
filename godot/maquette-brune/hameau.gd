@@ -1,6 +1,5 @@
 extends Node3D
 
-const COTE := 32.0
 const HAUTEUR_VUE := 16.0
 const DISTANCE_CAMERA := 48.0
 const VITESSE_MARCHE := 1.85
@@ -12,7 +11,7 @@ const INCLINAISON_HAUTE := deg_to_rad(65.0)
 const DISTANCE_ROULADE := 4.20
 const DUREE_ROULADE := 33.0 / 60.0
 const REPRISE_ESQUIVE := 0.9
-const DISTANCE_SOURCE := 1.9
+
 const DISTANCE_BROM := 1.55
 
 @onready var joueur: CharacterBody3D = $Joueur
@@ -29,6 +28,8 @@ const DISTANCE_BROM := 1.55
 @onready var parole_brom: Label = $Interface/Trajet/Lignes/Parole
 @onready var chaumiere_originale: StaticBody3D = $"Volumes/Chaumière est/Originale"
 @onready var chaumiere_agrandie: StaticBody3D = $"Volumes/Chaumière est/Agrandie"
+var cote := 32.0
+var distance_source := 1.9
 var angle := INCLINAISON_INITIALE
 var vue_dessus := false
 var lacet := 0.0
@@ -48,9 +49,10 @@ var brom_rencontre := false
 @onready var animation_carmine: AnimationPlayer = $Joueur/Carmine.find_children("*","AnimationPlayer",true,false)[0]
 
 @onready var collision_joueur: CollisionShape3D = $Joueur/CollisionShape3D
-var trace_hitbox := MeshInstance3D.new()
+var trace_hitbox: MeshInstance3D
 
 func preparer_trace_hitbox() -> void:
+	trace_hitbox = MeshInstance3D.new()
 	var demi := (collision_joueur.shape as BoxShape3D).size * 0.5
 	var ruban := ImmediateMesh.new()
 	var couleur := StandardMaterial3D.new()
@@ -169,7 +171,7 @@ func _physics_process(dt: float) -> void:
 			animation_carmine.advance(dt)
 
 	mesure.text = "%d × %d m  ·  Parcouru %.1f m  ·  Depuis le départ %.1f m" % [
-		COTE,COTE,marche,joueur.position.distance_to(depart.position)]
+		cote,cote,marche,joueur.position.distance_to(depart.position)]
 	cadrer()
 	duel.avancer(dt,joueur,ancien)
 	if not duel.actif():
@@ -229,7 +231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			joueur.rotation.y = -PI/2
 			duel.lancer()
 			panneau_trajet.hide()
-		elif event.physical_keycode == KEY_F and not duel.actif() and proche_de(brom,DISTANCE_BROM):
+		elif event.physical_keycode == KEY_F and not duel.actif() and peut_parler_a_brom():
 			brom_rencontre = true
 			parole_brom.show()
 		elif event.physical_keycode == KEY_SPACE:
@@ -251,18 +253,23 @@ func comparer_statures() -> void:
 		cadrage_avant_statures = Vector2(lacet, zoom)
 	duel.quitter()
 	var ligne: Vector3 = brom.global_position
-	replacer_joueur(ligne - Vector3(1.35, 0, 0))
-	joueur.rotation.y = 0.0
-	duel.garde.global_position = ligne - Vector3(2.7, 0, 0)
-	duel.garde.rotation.y = 0.0
+	var axe := axe_statures()
+	var azimut := atan2(axe.z, -axe.x)
+	replacer_joueur(ligne + axe * 1.35)
+	joueur.rotation.y = azimut
+	duel.garde.global_position = ligne + axe * 2.7
+	duel.garde.rotation.y = azimut
 	duel.silhouette.rotation.x = 0.0
 	duel.garde.show()
 	panneau_trajet.show()
-	lacet = PI
+	lacet = azimut + PI
 	zoom = 6.5
 	vue_dessus = false
 	indiquer_inclinaison()
 	cadrer()
+
+func axe_statures() -> Vector3:
+	return Vector3.LEFT
 
 func quitter_comparaison_statures() -> void:
 	if cadrage_avant_statures.is_finite():
@@ -274,10 +281,13 @@ func proche_de(repere: Node3D, distance: float) -> bool:
 	var ecart := joueur.global_position - repere.global_position
 	return Vector2(ecart.x,ecart.z).length_squared() <= distance * distance
 
+func peut_parler_a_brom() -> bool:
+	return proche_de(brom, DISTANCE_BROM)
+
 func actualiser_trajet() -> void:
-	if proche_de(fontaine,DISTANCE_SOURCE):
+	if proche_de(fontaine,distance_source):
 		fontaine_rejointe = true
-	if proche_de(brom,DISTANCE_BROM):
+	if peut_parler_a_brom():
 		etape_trajet.text = "Brom" if parole_brom.visible else "F · Parler à Brom"
 		return
 	parole_brom.hide()

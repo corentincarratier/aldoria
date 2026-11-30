@@ -1,5 +1,9 @@
 # Historique
 
+### Version test nº 16 — Le village de Brune
+
+La place pavée relie les portes des maisons et l’atelier de Brom, désormais ouvert vers la fontaine au nord-ouest. L’Arbre aux Étoiles, les façades à colombages, les lampadaires et le mobilier jalonnent les chemins dans la prairie. La maquette s’ouvre en troisième personne, à l’épaule de Carmine. Le clic droit oriente et incline la caméra. **G** donne une vue d’ensemble. La fontaine agrandie occupe le centre d’un hameau asymétrique bordé de sapins. Des murets encadrent des groupes de maisons espacés, avec des bosquets irréguliers et des fleurs basses dans l’herbe. Les pavés irréguliers se raccordent aux seuils, avec des arêtes ébréchées et des joints creusés par endroits. Brom se déplace entre l’atelier, le bois et le parvis. Il se tourne vers Carmine lors du dialogue et reprend ensuite sa routine. [Essayer la maquette](essais/village-circulaire-brune/)
+
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 
 Dans le Character Studio, le menu Profil propose Brom et Carmine aux côtés du Villageois et du Chaudronnier. Leurs tenues, morphologies et animations peuvent être enregistrées, exportées et rechargées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.

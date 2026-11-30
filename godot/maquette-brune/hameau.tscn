@@ -1086,7 +1086,8 @@ outline_size = 8
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.33, -2.45)
 mesh = SubResource("AuventForge")
 
-[node name="Brom" type="StaticBody3D" parent="Volumes/Forge de Brom"]
+[node name="Brom" type="CharacterBody3D" parent="Volumes/Forge de Brom"]
+motion_mode = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, -1.75, -2.99)
 collision_layer = 2
 collision_mask = 0

@@ -30,11 +30,11 @@ Adapter le bâti au biome, aux ressources disponibles et à sa fonction. Conserv
 
 Donner à chaque village une architecture, des habitants, des activités, une ambiance, une organisation géographique et des particularités narratives propres. Prévoir progressivement le travail, le repos, les déplacements, les conversations et les réactions des villageois aux événements, puis relier ces comportements au [cycle jour-nuit](../MONDE.md#o266--cycle-jour-nuit).
 
-Conserver les [sources, Arbres aux Étoiles, armuriers et forges](../histoire-et-niveaux.md#les-villages--source-arbre-et-armurier-validé-le-27-novembre) selon les décisions déjà enregistrées. Les interactions existantes de Brune donnent un premier exemple de parcours entre la fontaine et Brom.
+Conserver les [sources, Arbres aux Étoiles, armuriers et forges](../histoire-et-niveaux.md#les-villages--source-arbre-et-armurier-validé-le-27-novembre) selon les décisions déjà enregistrées. Les interactions existantes de Brune donnent un premier exemple de parcours entre la fontaine et Brom. Dans le test 16, Brom se déplace autour de sa forge et interrompt sa routine locale pour dialoguer. Cette routine pourra partager plus tard les contraintes d’horaires du village.
 
 ## Intérieurs
 
-**Réalisation reportée.** Prévoir des intérieurs pour une sélection de tavernes, boutiques, châteaux, habitations importantes et lieux liés aux quêtes. Étudier un masquage progressif du toit ou des éléments qui occultent le héros. Vérifier la lisibilité dans la [caméra de référence à 55°](../../fondements/decisions-conception.md#d47-caméra), en pivotant autour du bâtiment.
+**Réalisation reportée.** Prévoir des intérieurs pour une sélection de tavernes, boutiques, châteaux, habitations importantes et lieux liés aux quêtes. Étudier un masquage progressif du toit ou des éléments qui occultent le héros. Vérifier la lisibilité dans la [caméra de référence à l’épaule](../../fondements/decisions-conception.md#d47-caméra), en pivotant autour du bâtiment.
 
 ## Destruction et reconstruction
 

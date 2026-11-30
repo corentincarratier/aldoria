@@ -12,20 +12,24 @@ const FEUILLE := Color("#789552")
 var surface: SurfaceTool
 
 func _ready() -> void:
+	construire()
+
+func construire(parvis := true) -> void:
 	var modele := ArrayMesh.new()
 	var matiere := StandardMaterial3D.new()
 	matiere.vertex_color_use_as_albedo = true
 	matiere.vertex_color_is_srgb = true
 	matiere.roughness = 0.92
 	commencer(matiere)
-	# Trois assises de pavés décalés autour du bassin.
-	for rang in range(3):
-		var nombre := 24 + 6 * rang
-		for i in range(nombre):
-			var angle := TAU * (i + 0.5 * (rang % 2)) / nombre
-			var nuance := PAVE.darkened(0.12 + 0.10 * sin(i * 2.41 + rang))
-			var rayon := 0.89 + 0.24 * rang
-			secteur(rayon, rayon + 0.235, angle, angle + TAU / nombre - 0.007, 0.055, nuance)
+	if parvis:
+		# Trois assises de pavés décalés autour du bassin.
+		for rang in range(3):
+			var nombre := 24 + 6 * rang
+			for i in range(nombre):
+				var angle := TAU * (i + 0.5 * (rang % 2)) / nombre
+				var nuance := PAVE.darkened(0.12 + 0.10 * sin(i * 2.41 + rang))
+				var rayon := 0.89 + 0.24 * rang
+				secteur(rayon, rayon + 0.235, angle, angle + TAU / nombre - 0.007, 0.055, nuance)
 	# Profil extérieur, chanfrein supérieur et paroi intérieure du bassin.
 	profil([Vector2(0.95,0.052),Vector2(1,0.09),Vector2(0.99,0.23),
 		Vector2(1,0.255),Vector2(0.977,0.29),Vector2(0.864,0.29),
