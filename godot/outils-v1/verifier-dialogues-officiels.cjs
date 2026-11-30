@@ -89,6 +89,9 @@ const previousSave = {
     await ui.locator('#scr-game.on').waitFor();
     assert.equal(await game(()=>__aldoria.S.dialogues.seen['brom.depart']),true);
     if (process.env.ALDORIA_PREPRODUCTION === '1') {
+      await canvas.click({button:'right'});
+      await page.keyboard.press('Escape');
+      await ui.getByRole('heading',{name:'Pause'}).waitFor();
       const officialKey = await page.evaluate(suffix =>
         Object.keys(localStorage).find(key => key.endsWith(suffix)), officialSlot);
       const officialBefore = await page.evaluate(key => localStorage.getItem(key), officialKey);

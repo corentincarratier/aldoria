@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
   const driver = await new Builder().forBrowser('safari').build();
   try {
     await driver.get('http://127.0.0.1:8090/ateliers/');
-    await driver.wait(() => driver.findElements(By.css('.choix a')).then(a => a.length === 5), 15000);
+    await driver.wait(() => driver.findElements(By.css('.choix a[href$="atelier=concepteur"], .choix a[href$="atelier=character-studio"]')).then(links => links.length === 2), 15000);
     assert.equal(await driver.executeScript('return document.querySelectorAll("iframe").length'), 0);
     await driver.findElement(By.css('.choix button')).click();
     await driver.findElement(By.css('[data-graphics=preset] option[value=Faible]')).click();
