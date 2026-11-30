@@ -274,7 +274,7 @@ try {
     listeProfils('metier:villageois');
     status.textContent = 'Profil du lien invalide. Le villageois est affiché.';
   }
-  requestAnimationFrame(image);
+  image(performance.now());
 } catch (error) {
   status.textContent = 'Aperçu indisponible. ' + error.message;
 }
