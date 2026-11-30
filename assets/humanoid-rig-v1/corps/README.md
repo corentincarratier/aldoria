@@ -1,0 +1,19 @@
+# Corps humanoïdes blancs V1
+
+Le [fichier Blender](Aldoria_Corps_Humanoides_V1.blend) montre les trois corps en T-pose au sol. Le [rendu de face](Aldoria_Corps_Humanoides_V1.jpg) compare leurs proportions à la même échelle.
+
+| Corps | Stature | Envergure | Proportions proposées |
+| --- | ---: | ---: | --- |
+| Homme | 1,75 m | 1,782 m | Épaules larges, membres légèrement plus pleins |
+| Femme | 1,65 m | 1,623 m | Épaules plus étroites, différence plus marquée entre la taille et le bassin |
+| Carmine | 1,70 m | 1,717 m | Épaules intermédiaires, taille plus resserrée |
+
+Chaque maillage a un matériau blanc mat uni, 13 524 sommets et jusqu’à quatre influences normalisées par sommet. Le corps est lié au rig qui porte son nom. Pour afficher les os, activer les superpositions de la vue 3D et l’œil du rig dans l’Outliner. La portée de l’essai couvre les proportions et une flexion FK du coude sur chaque corps. Les poids constitueront un point de départ pour les poses extrêmes et l’habillage.
+
+Les trois corps reprennent la géométrie MakeHuman CC0 déjà utilisée dans le projet pour Carmine. Les sources communes sont dans [l’anatomie de Carmine](../../carmine-3d/sources/anatomie/SOURCES.md). La [cible anatomique féminine complémentaire](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-female-young.target) provient de la même révision et porte sa déclaration CC0. Les hauteurs, largeurs et articulations sont recalées dans Blender sur les trois rigs Aldoria. Dans la production de Dead Cells, Thomas Vasseur partait d’une planche de référence commune pour construire le corps et le squelette ensemble. Ici, la comparaison à échelle commune sert à juger les volumes avant la création de la tenue. [Retour de Thomas Vasseur](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
+
+Pour reconstruire depuis la racine du dépôt avec Blender 4.3 ou ultérieur.
+
+```sh
+blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/construire_corps.py
+```
