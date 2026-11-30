@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aldoria · Le village de Brune · Test nº 16</title>
+<link rel="icon" href="data:,">
+<style>
+html,body,canvas{margin:0;width:100%;height:100%;display:block;background:#172022;color:#eee4cf}
+canvas:focus{outline:none}
+#chargement{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:1rem system-ui;pointer-events:none}
+#chargement[hidden]{display:none}
+a{position:absolute;right:1rem;bottom:1rem;padding:.45rem .7rem;background:#172022;color:#eee4cf;font:.85rem system-ui}
+</style>
+<canvas id="canvas" tabindex="0" aria-label="Village circulaire de Brune en mode test"></canvas>
+<a href="../godot-brune/">Monde V1 · Modérateur</a>
+<div id="chargement" role="status">Chargement de Brune…</div>
+<script src="../godot-brune/index.js"></script>
+<script type="module">
+const canvas = document.querySelector('#canvas');
+const status = document.querySelector('#chargement');
+const executable = '../godot-brune/index';
+const engine = new Engine({executable, canvas, canvasResizePolicy: 2, focusCanvas: true});
+canvas.addEventListener('contextmenu', event => event.preventDefault());
+try {
+  await Promise.all([engine.init(executable), engine.preloadFile('brune.pck', 'brune.pck')]);
+  await engine.start({args: ['--main-pack', 'brune.pck', 'res://village_circulaire.tscn']});
+  status.hidden = true;
+} catch (error) {
+  status.textContent = 'Chargement interrompu. ' + error.message;
+}
+</script>

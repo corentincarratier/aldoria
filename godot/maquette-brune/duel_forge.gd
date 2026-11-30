@@ -28,6 +28,10 @@ var touche := false
 var dernier_tir_touche := false
 
 func _ready() -> void:
+	tracer_charge()
+	quitter()
+
+func tracer_charge() -> void:
 	var debut := depart_garde.position
 	var fin := fin_charge.position
 	var delta := fin - debut
@@ -40,7 +44,6 @@ func _ready() -> void:
 		var disque := extremite.mesh as CylinderMesh
 		disque.top_radius = rayon
 		disque.bottom_radius = rayon
-	quitter()
 
 func actif() -> bool:
 	return phase != Phase.HORS_ESSAI

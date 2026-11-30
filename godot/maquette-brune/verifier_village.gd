@@ -1,0 +1,136 @@
+extends SceneTree
+
+const Village = preload("res://village_circulaire.gd")
+const Duel = preload("res://duel_forge.gd")
+
+func _initialize() -> void:
+	verifier.call_deferred()
+
+func verifier() -> void:
+	var scene: Village = preload("res://village_circulaire.tscn").instantiate()
+	root.add_child(scene)
+	await physics_frame
+	await physics_frame
+
+	assert(not scene.has_node("Terrain/Plage"))
+	assert(scene.camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
+	assert(is_equal_approx(scene.camera.rotation.x, deg_to_rad(-55)))
+	var joueur := scene.joueur
+	var volume := joueur.get_node("CollisionShape3D") as CollisionShape3D
+	var requete := PhysicsShapeQueryParameters3D.new()
+	requete.shape = volume.shape
+	requete.collision_mask = joueur.collision_mask
+	requete.exclude = [joueur.get_rid()]
+
+	for i in Village.BATIMENTS.size():
+		var lot: Array = Village.BATIMENTS[i]
+		var maison: Node3D = scene.get_node("Volumes").get_node(lot[0])
+		var direction := maison.global_basis.z * float(lot[2])
+		var chemin := scene.chemins[i]
+		var sens := chemin.sample_baked(0.9) - chemin.sample_baked(0.0)
+		assert(Vector2(direction.x, direction.z).dot(sens.normalized()) > 0.99, str([lot[0], direction, sens, maison.position]))
+		if i == 9:
+			var vers_fontaine := scene.fontaine.position - maison.position
+			vers_fontaine.y = 0
+			assert(direction.dot(vers_fontaine.normalized()) > 0.999)
+		else:
+			var corps := scene.chaumiere_agrandie if i == 5 else maison
+			var porte := corps.get_node("Porte") as MeshInstance3D
+			assert(is_equal_approx((porte.mesh as BoxMesh).size.y, 2.4))
+			var murs := corps.get_node("CollisionShape3D") as CollisionShape3D
+			assert(i == 2 or is_equal_approx((murs.shape as BoxShape3D).size.y, 3.5))
+			var p := porte.global_position + direction * 0.65
+			assert(intersections(joueur, requete, Vector3(p.x, 0, p.z)).is_empty(), lot[0])
+
+	# Rejoindre la source en marchant, puis rejoindre Brom par le parvis.
+	Input.action_press("maquette_nord")
+	for i in 200:
+		await physics_frame
+	Input.action_release("maquette_nord")
+	assert(scene.fontaine_rejointe, str(joueur.position))
+	var avant_orbite := scene.lacet
+	var pivot := InputEventMouseMotion.new()
+	pivot.relative = Vector2(158, 0)
+	pivot.button_mask = MOUSE_BUTTON_MASK_RIGHT
+	scene._unhandled_input(pivot)
+	await physics_frame
+	await physics_frame
+	assert(not is_equal_approx(scene.lacet, avant_orbite))
+	assert(is_equal_approx(scene.camera.rotation.x, deg_to_rad(-55)))
+	assert(absf(angle_difference(scene.camera.rotation.y, scene.lacet)) < 0.0001)
+
+	var forge := scene.brom.get_parent_node_3d()
+	var parvis := forge.to_global(Vector3(-0.95, -forge.position.y, -4.13))
+	assert(intersections(joueur, requete, parvis).is_empty())
+	for point: Vector3 in [Vector3(-0.18, 0, 1.95), Vector3(3.6, 0, 2.45),
+			Vector3(5.85, 0, 3.8), parvis]:
+		assert(await marcher_vers(scene, point), str(point))
+	touche(scene, KEY_F)
+	assert(scene.brom_rencontre)
+	assert(scene.parole_brom.visible)
+
+	touche(scene, KEY_F4)
+	await physics_frame
+	assert(intersections(joueur, requete, joueur.position).is_empty())
+	touche(scene, KEY_R)
+	await physics_frame
+	assert(joueur.position.is_equal_approx(scene.depart.position))
+
+	# À l'arrêt, le tir atteint le garde, puis sa charge doit atteindre Carmine.
+	touche(scene, KEY_T)
+	await physics_frame
+	await physics_frame
+	var garde: CharacterBody3D = scene.duel.garde
+	scene.duel.tirer(joueur, scene.camera, scene.camera.unproject_position(garde.position + Vector3.UP * 1.05))
+	assert(scene.duel.dernier_tir_touche)
+	for i in 155:
+		await physics_frame
+	assert(scene.duel.phase == Duel.Phase.RECUPERATION)
+	assert(scene.duel.touche)
+	touche(scene, KEY_T)
+	var sud := Vector3.BACK.rotated(Vector3.UP, -scene.lacet)
+	tenir_direction(sud)
+	for i in 84:
+		await physics_frame
+	touche(scene, KEY_SPACE)
+	await physics_frame
+	await physics_frame
+	assert(scene.temps_esquive > 0)
+	tenir_direction(Vector3.ZERO)
+	for i in 85:
+		await physics_frame
+	assert(scene.duel.phase == Duel.Phase.RECUPERATION)
+	assert(not scene.duel.touche)
+	print("VILLAGE_CIRCULAIRE_OK")
+	quit()
+
+func intersections(joueur: CharacterBody3D, requete: PhysicsShapeQueryParameters3D, p: Vector3) -> Array:
+	var volume := joueur.get_node("CollisionShape3D") as CollisionShape3D
+	requete.transform = Transform3D(Basis.IDENTITY, p + volume.position)
+	return joueur.get_world_3d().direct_space_state.intersect_shape(requete, 1)
+
+func touche(scene: Village, code: Key) -> void:
+	var touche_clavier := InputEventKey.new()
+	touche_clavier.keycode = code
+	touche_clavier.physical_keycode = code
+	touche_clavier.pressed = true
+	scene._unhandled_input(touche_clavier)
+
+func marcher_vers(scene: Village, destination: Vector3) -> bool:
+	for i in 175:
+		var ecart := destination - scene.joueur.position
+		if ecart.length() < 0.16:
+			tenir_direction(Vector3.ZERO)
+			return true
+		tenir_direction(ecart.normalized().rotated(Vector3.UP, -scene.lacet))
+		await physics_frame
+	tenir_direction(Vector3.ZERO)
+	return false
+
+func tenir_direction(direction: Vector3) -> void:
+	for paire in [[&"maquette_nord", -direction.z], [&"maquette_sud", direction.z],
+			[&"maquette_ouest", -direction.x], [&"maquette_est", direction.x]]:
+		if paire[1] > 0.01:
+			Input.action_press(paire[0], paire[1])
+		else:
+			Input.action_release(paire[0])
