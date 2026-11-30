@@ -1,6 +1,7 @@
 extends "res://hameau.gd"
 
 const Decor = preload("res://village_decor.gd")
+const RoutineBrom = preload("res://routine_brom.gd")
 const ECHELLE_BASSIN := 2.12
 const PARVIS := [
 	Vector2(-7.009, -2.19), Vector2(-5.667, -3.79), Vector2(-2.739, -4.527),
@@ -29,6 +30,7 @@ var vue_epaule := true
 var tangage := TANGAGE_INITIAL
 var volume_camera := SphereShape3D.new()
 var zoom_jeu := 16.0
+var routine_brom: RoutineBrom
 var chemins: Array[Curve2D] = []
 var largeurs: Array[float] = []
 
@@ -104,6 +106,7 @@ func _ready() -> void:
 	touches.text = touches.text.replace("Clic droit maintenu · Orbite", "Clic droit + souris · Orienter la caméra")
 	$Interface/Aide/Lignes.add_child(aide)
 	super._ready()
+	routine_brom = RoutineBrom.new(brom)
 	indiquer_inclinaison()
 
 func ajouter_chemin(debut: Vector2, depart_tangent: Vector2, fin: Vector2, fin_tangent: Vector2, largeur: float) -> void:
@@ -122,6 +125,21 @@ func configurer_duel() -> void:
 
 func axe_statures() -> Vector3:
 	return brom.get_parent_node_3d().global_basis.x
+
+func peut_parler_a_brom() -> bool:
+	if not super.peut_parler_a_brom():
+		return false
+	var hauteur := Vector3.UP * 1.18
+	var rayon := PhysicsRayQueryParameters3D.create(joueur.global_position + hauteur, brom.global_position + hauteur, 1)
+	return get_world_3d().direct_space_state.intersect_ray(rayon).is_empty()
+
+func _physics_process(dt: float) -> void:
+	var interlocuteur: Node3D = joueur if parole_brom.visible and peut_parler_a_brom() else null
+	var suspendu: bool = duel.actif() or cadrage_avant_statures.is_finite()
+	routine_brom.avancer(dt, suspendu, interlocuteur if not suspendu else null)
+	super._physics_process(dt)
+	if parole_brom.visible:
+		etape_trajet.text = "Brom · F pour terminer"
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT and epaule_active():
@@ -152,10 +170,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				vue_dessus = false
 				indiquer_inclinaison()
 				return
-			KEY_R, KEY_T:
+			KEY_F:
+				if parole_brom.visible:
+					parole_brom.hide()
+					return
+			KEY_R:
 				quitter_vue_village()
+				routine_brom.reinitialiser()
+			KEY_T:
+				quitter_vue_village()
+				parole_brom.hide()
 		if event.keycode == KEY_F4:
 			quitter_vue_village()
+			parole_brom.hide()
+			routine_brom.reinitialiser()
 	super._unhandled_input(event)
 	if event is InputEventKey and event.pressed:
 		if event.physical_keycode == KEY_R and epaule_active():
@@ -202,7 +230,7 @@ func cadrer() -> void:
 	balayage.transform.origin = pivot
 	balayage.motion = bras
 	balayage.collision_mask = 3
-	balayage.exclude = [joueur.get_rid()]
+	balayage.exclude = [joueur.get_rid(), (brom as CharacterBody3D).get_rid()]
 	var espace := get_world_3d().direct_space_state
 	var placement := bras * espace.cast_motion(balayage)[0]
 	# Quand le mur prend la place du recul, le cadrage se relève dans l’espace libre.

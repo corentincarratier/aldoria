@@ -13,7 +13,7 @@ Importe ce dossier comme projet dans Godot 4.4.1 et lance-le avec F5. La scène 
 
 [Ouvrir la maquette circulaire dans le navigateur](../../essais/village-circulaire-brune/) ou lancer `village_circulaire.tscn` avec **F6** dans Godot 4.4.1. La maquette s’ouvre à l’épaule de Carmine. Maintiens le **clic droit** pour orienter et incliner la caméra avec la souris. **C** compare la vue à l’épaule et les vues orthographiques à 55° et 65°. **G** affiche l’ensemble du village et restitue le zoom de jeu au retour. **F1** masque ou réaffiche l’aide. La page du test donne aussi accès à la partie modérateur du monde V1.
 
-Depuis le départ au sud, suis le pavage jusqu’à la fontaine, puis prends le chemin du sud-est vers la forge. Le franchissement se fait par le parvis du côté de la place. **F** parle à Brom et **T** lance le duel sur le passage qui longe la forge. Pour examiner les trois portes au sud, utilise **G** et tourne autour de la place au clic droit.
+Depuis le départ au sud, suis le pavage jusqu’à la fontaine, puis prends le chemin du sud-est vers la forge. Le franchissement se fait par le parvis du côté de la place. Brom alterne des arrêts sous l’auvent, dans l’atelier, près du bois et sur le parvis. **F** l’arrête pour parler quand il est à portée et visible. Un second **F**, ou le départ de Carmine, le laisse reprendre son trajet. **T** lance le duel sur le passage qui longe la forge. Pour examiner les trois portes au sud, utilise **G** et tourne autour de la place au clic droit.
 
 Les orientations et les emplacements du bâti se règlent dans `village_circulaire.tscn`. Le premier tronçon de chaque chemin est calculé dans l’axe réel de son seuil. Le parvis suit un contour asymétrique. Le même pavage irrégulier couvre la place et les courbes des chemins, jusqu’aux seuils. Les nuances, joints et éclats varient d’une pierre à l’autre. Le bassin est environ 40 % plus large que dans la version précédente. La disposition élargit les passages entre les groupes de maisons. Les lisières et les murets encadrent leurs parcelles. Le décor et les collisions du mobilier sont construits au chargement depuis ces gabarits. Les limites de déplacement couvrent 60 × 60 m de prairie. Le test utilise Carmine, Brom et le garde repère de la maquette à l’échelle.
 
@@ -21,10 +21,12 @@ Pour distinguer les accès du décor, Gwenaël Massé règle d’abord la lisibi
 
 Travis McIntosh décrit la gestion de plusieurs types de cadrage dans *Uncharted 3*. À Brune, la vue de suivi sert à marcher et à viser. Le cadrage d’ensemble reste accessible le temps d’inspecter les toitures et les chemins. Près d’un mur, le recul de la caméra se réduit et la vue se relève. [Présentation de Travis McIntosh](https://www.naughtydog.com/blog/naughty_dog_at_gdc_2012)
 
+Charles Lefebvre décrit comment *Assassin’s Creed Origins* assigne aux habitants des objectifs liés à leurs activités. Brom reprend ce principe à l’échelle de sa forge avec quelques lieux, une durée de pause variable et la mémoire des deux derniers choix. [Retour d’expérience d’Ubisoft](https://news.ubisoft.com/en-us/article/1fBJdvSr4f7pMNH3EQ8Z2Y/assassins-creed-origins-building-living-worlds-through-artificial-intelligence)
+
 Vérification et export depuis la racine du dépôt.
 
 ```sh
-godot --headless --path godot/maquette-brune --fixed-fps 60 --quit-after 2000 --script res://verifier_village.gd
+godot --headless --path godot/maquette-brune --fixed-fps 60 --quit-after 4400 --script res://verifier_village.gd
 godot --headless --path godot/maquette-brune --export-pack Web "$PWD/essais/village-circulaire-brune/brune.pck"
 python3 -m http.server 8796 --bind 127.0.0.1
 ```

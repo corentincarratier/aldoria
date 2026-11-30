@@ -231,7 +231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			joueur.rotation.y = -PI/2
 			duel.lancer()
 			panneau_trajet.hide()
-		elif event.physical_keycode == KEY_F and not duel.actif() and proche_de(brom,DISTANCE_BROM):
+		elif event.physical_keycode == KEY_F and not duel.actif() and peut_parler_a_brom():
 			brom_rencontre = true
 			parole_brom.show()
 		elif event.physical_keycode == KEY_SPACE:
@@ -281,10 +281,13 @@ func proche_de(repere: Node3D, distance: float) -> bool:
 	var ecart := joueur.global_position - repere.global_position
 	return Vector2(ecart.x,ecart.z).length_squared() <= distance * distance
 
+func peut_parler_a_brom() -> bool:
+	return proche_de(brom, DISTANCE_BROM)
+
 func actualiser_trajet() -> void:
 	if proche_de(fontaine,distance_source):
 		fontaine_rejointe = true
-	if proche_de(brom,DISTANCE_BROM):
+	if peut_parler_a_brom():
 		etape_trajet.text = "Brom" if parole_brom.visible else "F · Parler à Brom"
 		return
 	parole_brom.hide()

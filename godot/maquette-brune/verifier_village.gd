@@ -2,6 +2,7 @@ extends SceneTree
 
 const Village = preload("res://village_circulaire.gd")
 const Duel = preload("res://duel_forge.gd")
+const Routine = preload("res://routine_brom.gd")
 
 func _initialize() -> void:
 	verifier.call_deferred()
@@ -82,7 +83,8 @@ func verifier() -> void:
 		var contacts := scene.get_world_3d().direct_space_state.intersect_shape(requete_caisse, 1)
 		assert(contacts.is_empty(), str([caisse.global_position, contacts]))
 
-	# Rejoindre la source en marchant, puis rejoindre Brom par le parvis.
+	# Le parcours de référence part avec Brom sous l’auvent. Ses déplacements sont éprouvés ensuite.
+	scene.routine_brom.pause = 120.0
 	Input.action_press("maquette_nord")
 	for i in 235:
 		await physics_frame
@@ -165,8 +167,90 @@ func verifier() -> void:
 		await physics_frame
 		await physics_frame
 		assert(scene.camera.projection == projection)
+	await verifier_routine(scene, requete)
 	print("VILLAGE_CIRCULAIRE_OK")
 	quit()
+
+func verifier_routine(scene: Village, requete: PhysicsShapeQueryParameters3D) -> void:
+	touche(scene, KEY_R)
+	await physics_frame
+	var routine := scene.routine_brom
+	var corps := routine.corps
+	routine.pause = 10.0
+	await physics_frame
+	var position_camera := scene.camera.position
+	var derriere := scene.joueur.position.lerp(position_camera, 0.39)
+	corps.global_position = Vector3(derriere.x, 0, derriere.z)
+	await physics_frame
+	await physics_frame
+	assert(scene.camera.position.is_equal_approx(position_camera))
+	routine.reinitialiser()
+	await physics_frame
+	var repere := corps.get_parent_node_3d().global_transform
+	for lien: Vector2i in Routine.LIAISONS:
+		var depart := repere * routine.navigation.get_point_position(lien.x)
+		var arrivee := repere * routine.navigation.get_point_position(lien.y)
+		var choc := KinematicCollision3D.new()
+		if corps.test_move(Transform3D(corps.global_basis, depart), arrivee - depart, choc, 0.01):
+			assert(false, str([lien, choc.get_collider()]))
+
+	routine.alea.seed = 2458
+	routine.reinitialiser()
+	var visites: Array[int] = [0]
+	var prochaine_visite := false
+	var animation_marche := false
+	for i in 2000:
+		if routine.trajet.is_empty():
+			if prochaine_visite:
+				assert(routine.objectif != visites[-1])
+				if visites.size() > 1:
+					assert(routine.objectif != visites[-2])
+				visites.append(routine.objectif)
+				prochaine_visite = false
+			if visites.size() == 5:
+				break
+			routine.pause = 0.0
+		else:
+			prochaine_visite = true
+			animation_marche = animation_marche or routine.animation.current_animation == &"Marche"
+		await physics_frame
+	assert(visites.size() == 5 and animation_marche, str(visites))
+
+	# Interrompre un déplacement pour parler, puis vérifier la reprise après F.
+	routine.pause = 0.0
+	for i in 32:
+		await physics_frame
+	assert(not routine.trajet.is_empty())
+	var emplacement := Vector3.INF
+	for cote: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var candidat := corps.global_position + cote * 1.18
+		var hauteur := Vector3.UP * 1.18
+		var rayon := PhysicsRayQueryParameters3D.create(candidat + hauteur, corps.global_position + hauteur, 1)
+		var en_vue := scene.get_world_3d().direct_space_state.intersect_ray(rayon).is_empty()
+		if en_vue and intersections(scene.joueur, requete, candidat).is_empty():
+			emplacement = candidat
+			break
+	assert(emplacement.is_finite())
+	scene.replacer_joueur(emplacement)
+	touche(scene, KEY_F)
+	assert(scene.parole_brom.visible and scene.brom_rencontre)
+	var position_dialogue := corps.global_position
+	for i in 55:
+		await physics_frame
+	assert(corps.global_position.is_equal_approx(position_dialogue))
+	assert(routine.animation.current_animation == &"Repos")
+	var modele := corps.get_node("Modele") as Node3D
+	var face := Vector2(modele.global_basis.z.x, modele.global_basis.z.z).normalized()
+	var vers_carmine := Vector2(emplacement.x - position_dialogue.x, emplacement.z - position_dialogue.z).normalized()
+	assert(face.dot(vers_carmine) > 0.99)
+	touche(scene, KEY_F)
+	assert(not scene.parole_brom.visible)
+	scene.replacer_joueur(scene.depart.position)
+	for i in 65:
+		await physics_frame
+	assert(corps.global_position.distance_to(position_dialogue) > 0.20)
+	print("ROUTINE_BROM_OK : ", visites)
+
 
 func intersections(joueur: CharacterBody3D, requete: PhysicsShapeQueryParameters3D, p: Vector3) -> Array:
 	var volume := joueur.get_node("CollisionShape3D") as CollisionShape3D
