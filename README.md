@@ -14,4 +14,4 @@ ChatGPT, Codex et les développeurs humains travaillent à partir du même dép�
 
 Pour reprendre une tâche sur un autre ordinateur, enregistre et pousse d’abord les changements sur sa branche. Sur le second ordinateur, récupère la branche avec `git fetch origin`, sélectionne-la avec `git switch <branche>`, puis lance `git pull --ff-only`. La demande de fusion regroupe le travail en cours et les vérifications.
 
-Le [sommaire du code](PROJECT_MEMORY.md#sommaire-du-code-godot) oriente vers les sources. Pour préparer un changement, consulte les [décisions de conception](jeu/decisions-conception.md), [l’histoire et les niveaux](jeu/histoire-et-niveaux.md), les [références visuelles](jeu/REFERENCES-VISUELLES.md) et les [méthodes de développement](METHODES-DEVELOPPEMENT.md).
+Le [sommaire du code](PROJECT_MEMORY.md#sommaire-du-code-godot) oriente vers les sources. Pour préparer un changement, consulte les [décisions de conception](jeu/decisions-conception.md), [l’histoire et les niveaux](jeu/monde/histoire-et-niveaux.md), les [références visuelles](jeu/direction-artistique/REFERENCES-VISUELLES.md) et les [méthodes de développement](METHODES-DEVELOPPEMENT.md).

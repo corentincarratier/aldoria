@@ -8,7 +8,7 @@ Le déplacement, le déroulement automatique des répliques et la sortie explici
 
 ## Partie A — Identité et ambition du jeu
 
-Les points A1 à A10 et [B11 à B22](REFERENCES-VISUELLES.md) ouvrent la révision des 500 décisions. Pour chaque point, la **conception** indique le choix du concepteur (validé, en discussion, en réserve, abandonné ou remplacé). Le **développement** indique l’état du travail concerné (à développer, en cours, en test, intégré, intégré et vérifié). Pour un principe éditorial, « intégré à la documentation » décrit uniquement son inscription dans les références. Pour le jeu, le périmètre figure à côté du statut.
+Les points A1 à A10 et [B11 à B22](direction-artistique/REFERENCES-VISUELLES.md) ouvrent la révision des 500 décisions. Pour chaque point, la **conception** indique le choix du concepteur (validé, en discussion, en réserve, abandonné ou remplacé). Le **développement** indique l’état du travail concerné (à développer, en cours, en test, intégré, intégré et vérifié). Pour un principe éditorial, « intégré à la documentation » décrit uniquement son inscription dans les références. Pour le jeu, le périmètre figure à côté du statut.
 
 ### A1. Identité générale
 
@@ -44,7 +44,7 @@ Le joueur commence relativement faible et devient capable d’exploits extraordi
 | Path of Exile | Profondeur de l’arbre de compétences. |
 | Baldur’s Gate 3 | Dialogues, choix et conséquences. |
 | Hades | Fluidité, dynamisme et réactivité des combats. |
-| Dead Cells | Animations, poses clés et lisibilité des actions. Le décor de la cour de Brune suit les références du village et de la maison au toit bleu retenues en [B21](REFERENCES-VISUELLES.md#cour-de-brune-version-test-5). |
+| Dead Cells | Animations, poses clés et lisibilité des actions. Le décor de la cour de Brune suit les références du village et de la maison au toit bleu retenues en [B21](direction-artistique/REFERENCES-VISUELLES.md#cour-de-brune-version-test-5). |
 | The Witcher 3 | Ambiance médiéval-fantastique et personnalité des créatures. |
 
 Ces jeux fournissent des méthodes de conception. Leur sélection ne crée aucune obligation de copier leurs mécaniques, leurs interfaces ou leur direction artistique.
@@ -110,7 +110,7 @@ La variété des builds, des classes et spécialisations, les secrets, les choix
 
 ## Suite de la révision générale
 
-Après les parties A et B, les points 23 à 73 couvrent le [personnage principal (C23–C36)](REFERENCES-VISUELLES.md#partie-c--personnage-principal), les [commandes et déplacements (D37–D49)](#partie-d--commandes-et-déplacements) et le [système de combat (E50–E73)](#partie-e--système-de-combat). La décision indique la cible. La mention de développement précise séparément ce qui existe dans la V1, ce qui s’essaie dans un atelier et ce qui reste à réaliser. [Écarts avec le code actuel](../PROJECT_MEMORY.md#commandes-terrains-et-combat-dans-les-sources-v1)
+Après les parties A et B, les points 23 à 73 couvrent le [personnage principal (C23–C36)](direction-artistique/REFERENCES-VISUELLES.md#partie-c--personnage-principal), les [commandes et déplacements (D37–D49)](#partie-d--commandes-et-déplacements) et le [système de combat (E50–E73)](#partie-e--système-de-combat). La décision indique la cible. La mention de développement précise séparément ce qui existe dans la V1, ce qui s’essaie dans un atelier et ce qui reste à réaliser. [Écarts avec le code actuel](../PROJECT_MEMORY.md#commandes-terrains-et-combat-dans-les-sources-v1)
 
 Les points suivants couvrent les [armes et équipements (F74–F87)](#partie-f--armes-et-équipements), les [sorts et compétences (G88–G102)](#partie-g--sorts-et-compétences) et la [magie et les interactions élémentaires (H103–H122)](#partie-h--magie-et-interactions-élémentaires).
 
@@ -237,7 +237,7 @@ Conserver une vue strictement verticale à 90 degrés. La caméra suit naturelle
 
 **Maquette Godot de Brune** — L’angle d’ouverture de la maquette est fixé à 55° par le concepteur. Elle permet de comparer 65° et 90° au même zoom. Le concepteur a validé la rotation au clic droit maintenu avec mouvement horizontal pour cette maquette. La référence de la V1 reste à 90°.
 
-Le [référentiel d’échelle de Brune](REFERENCES-VISUELLES.md#b14-proportions-et-échelle-commune) sert à comparer les personnages et les bâtiments sous les angles de jeu.
+Le [référentiel d’échelle de Brune](direction-artistique/REFERENCES-VISUELLES.md#b14-proportions-et-échelle-commune) sert à comparer les personnages et les bâtiments sous les angles de jeu.
 
 ### D48. Raccourcis
 
@@ -540,7 +540,7 @@ L’épée céleste sort des projets actifs. Seule une réouverture explicite du
 
 **Conception** — Identité humaine validée. **Développement** — Études visuelles en atelier. Équipement par spécialisation à approfondir.
 
-Les armes, les protections et les vêtements peuvent évoluer avec la classe ou la spécialisation. Même lorsqu’il découvre ses pouvoirs, le héros conserve une apparence humaine, sans transformation divine systématique. [Évolution visuelle en C35](REFERENCES-VISUELLES.md#c35-évolution-visuelle)
+Les armes, les protections et les vêtements peuvent évoluer avec la classe ou la spécialisation. Même lorsqu’il découvre ses pouvoirs, le héros conserve une apparence humaine, sans transformation divine systématique. [Évolution visuelle en C35](direction-artistique/REFERENCES-VISUELLES.md#c35-évolution-visuelle)
 
 ## Partie G — Sorts et compétences
 
@@ -624,7 +624,7 @@ Un objet caché, un lieu précis ou une victoire contre un boss pourraient condi
 
 Pour **Séisme (`TE8`)**, conserver la **version 1 `originale`**, nom affiché « Originale ». Les plaques de sol se disjoignent et leurs flancs deviennent visibles. L’atelier utilise le dessin `fracture`. Il sert cette unique version par défaut avec `official: null`. La mise à jour de ce champ relève d’un chantier technique distinct. [Scène Séisme](../essais/sortileges.html?scene=TE8&variante=originale) · [Dessin retenu à la révision examinée](https://github.com/corentincarratier/aldoria/blob/c48e07a74f8075c870b4aec24136f78cbb7f6f67/essais/matieres-sortileges.js#L150)
 
-**Tornade (`AI8`)** garde la version 1 `originale`, « Entonnoir de poussière sombre ». **Prison de glace (`GL6`)** garde la version 2 `sillage`, « Glace qui fend le sol ». La référence précédemment appelée « Faille temporelle » est **Faille spatiale (`SP`)**. Son identification ne confère pas de statut officiel à une variante. Toute nouvelle proposition suit la comparaison dans l’atelier. L’équilibrage et le portage gardent leurs validations propres. [Galerie B21](REFERENCES-VISUELLES.md#b21-galerie-et-références-artistiques)
+**Tornade (`AI8`)** garde la version 1 `originale`, « Entonnoir de poussière sombre ». **Prison de glace (`GL6`)** garde la version 2 `sillage`, « Glace qui fend le sol ». La référence précédemment appelée « Faille temporelle » est **Faille spatiale (`SP`)**. Son identification ne confère pas de statut officiel à une variante. Toute nouvelle proposition suit la comparaison dans l’atelier. L’équilibrage et le portage gardent leurs validations propres. [Galerie B21](direction-artistique/REFERENCES-VISUELLES.md#b21-galerie-et-références-artistiques)
 
 ### G100. Équilibrage
 
@@ -782,7 +782,7 @@ Décrire les interactions par des propriétés partagées. Les associations suiv
 
 **Conception** — Structure et usages communs validés. **Développement** — Bibliothèque commune à développer selon B17.
 
-Distinguer ce qui donne son apparence à une ressource, ses propriétés physiques et les états temporaires qui l’affectent. Prévoir l’inflammabilité, la conductivité, la friction, la solidité, la possibilité de geler et les réactions aux différents éléments. Le monde, les sorts, les collisions et les ateliers doivent consulter les mêmes données. Établir la bibliothèque avant de généraliser les interactions. [Bibliothèque visuelle en B17](REFERENCES-VISUELLES.md#b17-bibliothèque-commune-de-matériaux)
+Distinguer ce qui donne son apparence à une ressource, ses propriétés physiques et les états temporaires qui l’affectent. Prévoir l’inflammabilité, la conductivité, la friction, la solidité, la possibilité de geler et les réactions aux différents éléments. Le monde, les sorts, les collisions et les ateliers doivent consulter les mêmes données. Établir la bibliothèque avant de généraliser les interactions. [Bibliothèque visuelle en B17](direction-artistique/REFERENCES-VISUELLES.md#b17-bibliothèque-commune-de-matériaux)
 
 ### H122. Destruction et reconstruction
 
@@ -790,15 +790,15 @@ Distinguer ce qui donne son apparence à une ressource, ses propriétés physiqu
 
 Conserver les traces qui comptent pour l’exploration, notamment une forêt brûlée ou un passage secret déjà ouvert. Les phénomènes magiques temporaires expirent normalement à la fin prévue. La destruction reste sélective et préserve les éléments indispensables à la progression.
 
-Les villageois pourront reconstruire une maison incendiée après **environ une journée de jeu**. Prévoir des états de bâtiment, un délai mesuré dans le temps du monde et des animations de réparation. Une simulation complète du chantier est superflue. Cette durée dépend du futur cycle jour-nuit. [Piste du point 266](histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
+Les villageois pourront reconstruire une maison incendiée après **environ une journée de jeu**. Prévoir des états de bâtiment, un délai mesuré dans le temps du monde et des animations de réparation. Une simulation complète du chantier est superflue. Cette durée dépend du futur cycle jour-nuit. [Piste du point 266](monde/histoire-et-niveaux.md#cycle-jour-nuit--piste-pour-le-point-266)
 
 ## Parties I à K — Références de conception
 
 | Décisions | Source principale |
 | --- | --- |
-| I123–149 | [Bestiaire et intelligence des monstres](BESTIAIRE.md) |
-| J150–165 | [Boss et arènes](BOSS.md) |
-| K166–180 | [Compagnons, dressage et invocations](COMPAGNONS.md) |
+| I123–149 | [Bestiaire et intelligence des monstres](entites/monstres/BESTIAIRE.md) |
+| J150–165 | [Boss et arènes](entites/boss/BOSS.md) |
+| K166–180 | [Compagnons, dressage et invocations](entites/compagnons/COMPAGNONS.md) |
 
 ## Affichage de la V1
 
@@ -835,7 +835,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 ## Ennemis : peu nombreux, coriaces, imprévisibles
 - **Beaucoup moins d'ennemis, durs à tuer** [Validé] : 2 à 4 ennemis par zone.
 - **Jeu plus facile au début, difficulté croissante** [Validé, remplace les PV « environ 240 pour un Éteint du départ »] : chaque zone a un **niveau recommandé, affiché sur la carte** sous son nom et à l'entrée de la zone.
-  - Paliers recommandés : voir [Histoire et niveaux](histoire-et-niveaux.md). Sur la carte, le niveau est vert si tu l'as atteint, orange s'il te manque 1 ou 2 niveaux, rouge au-delà.
+  - Paliers recommandés : voir [Histoire et niveaux](monde/histoire-et-niveaux.md). Sur la carte, le niveau est vert si tu l'as atteint, orange s'il te manque 1 ou 2 niveaux, rouge au-delà.
   - **PV des ennemis** [Repères provisoires, voir I123–131] : un ennemi ordinaire a environ **100 à 110 PV**, une brute (troll) **600 à 800 PV**. [Proposition] Éteint 120, lancier et pillard 110, sorcier 95, archère 90, loup 85, chauve-souris 45, Brak 450, brute et griffon 800, golem 850 (avant le multiplicateur du mode historique Facile, ×0,85). +3 % de PV et +7 % de dégâts par niveau de zone ; dégâts de base à 60 % ; +15 % d'XP par niveau. Exemple historique en Facile : Éteint 102 PV au Bois de Saule, 135 à la Citadelle ; brute de la Plaine 781. Boss : 70 % de leurs PV et 75 % de leurs dégâts (Morwen environ 1 300 PV, Orvain environ 2 900).
 - **Détection** [Validé, remplace le cône de vision] : un ennemi te repère dans une zone autour de lui, **qui n'est pas montrée au joueur** et qui dépend de l'ennemi (courte pour une brute, longue pour les loups). Trois distances :
   - normale : il te repère si tu marches normalement ;
@@ -955,7 +955,7 @@ La carte suit la marche du héros, y compris aux passages entre régions. Les co
 
 ## Apparence des personnages et créatures
 
-**[Validé]** La V1 adopte un style médiéval-fantastique semi-réaliste et stylisé, en vue verticale à 90°, avec une forte sensation de volume 3D. La silhouette humaine, les vêtements, les gestes et l’arme permettent de reconnaître les rôles. Les « ronds armés » sont une ancienne convention remplacée. [Charte et références B11 à B22](REFERENCES-VISUELLES.md)
+**[Validé]** La V1 adopte un style médiéval-fantastique semi-réaliste et stylisé, en vue verticale à 90°, avec une forte sensation de volume 3D. La silhouette humaine, les vêtements, les gestes et l’arme permettent de reconnaître les rôles. Les « ronds armés » sont une ancienne convention remplacée. [Charte et références B11 à B22](direction-artistique/REFERENCES-VISUELLES.md)
 
 - Les **non-humains ont leur vraie silhouette** (loup, troll pour la brute et le golem de cristal, griffon, oiseau pour les chauves-souris…).
 - [Proposition] Le **héros** porte la cape carmin dans l’étude actuelle. Les couleurs par classe (C27) restent en discussion. Le costume sans couronne reste proposé. Il prend l'arme de sa classe principale, et une seconde s'il développe une deuxième classe.
@@ -1003,7 +1003,7 @@ Les descriptions et coûts de cette section documentent la v12. Pour les compét
 ## Questions ouvertes
 - **Zones cachées** [Plus tard] : où les placer sur les bords, et quels boss cachés.
 - **Multijoueur** [Plus tard, piste notée le 27 novembre] : coopération à 2 joueurs en ligne (l'hôte fait tourner le monde, l'ami le rejoint), à envisager seulement quand le jeu solo sera stable ; d'ici là, le jeu en équipe passe par les compagnons (`COMP`, `makeAllies`). Pistes : pas de pause partagée (un dialogue, l'arbre ou l'armurerie ne bloquent que celui qui les ouvre), étoiles et niveaux propres à chacun, ennemis à environ +60 % de PV, sauvegarde de l'hôte inchangée. À trancher : discrétion à deux, focus permanent et adaptation du nombre d’attaquants en coopération (voir E71), cercle du duel de Varek, partage des coffres, de la réputation et du mode de difficulté (ancienne mention Facile/Difficile remplacée en A10).
-- Ancienne question sur la réapparition des ennemis, tranchée pour les populations ordinaires en [I144](BESTIAIRE.md#i144--renouvellement-des-populations). La fréquence reste à équilibrer.
+- Ancienne question sur la réapparition des ennemis, tranchée pour les populations ordinaires en [I144](entites/monstres/BESTIAIRE.md#i144--renouvellement-des-populations). La fréquence reste à équilibrer.
 - Les ennemis qui te chassent doivent-ils te suivre dans la zone voisine ?
 - Avec seulement deux sources (Hameau, Bourg-Lanterne), faut-il ajouter une source plus loin (par exemple la cabane de la Côte, ou près de la Caldeira) pour ne pas obliger à de longs allers-retours en fin de partie ?
 - Valider ou modifier les propositions ci-dessus (sources, recharge des défenses, valeurs de détection et de charge, table des éléments, détails de l'attaque du bourg et des dialogues).

@@ -4,11 +4,11 @@
 
 **Validé.** Conserver la branche Dresseur et son répertoire : Loup et évolution Loup alpha, Ours, Sanglier, Troll, Oiseau tonnerre, Griffon, Wyverne, Dragon, Fenrir et Hræsvelg. Donner à chacun une identité, un rôle stratégique et des capacités spécifiques. Les compagnons légendaires doivent rester difficiles à obtenir.
 
-**Existant.** Dans [regles.js](../godot/aldoria/v1/regles.js), le catalogue `COMP` distingue par exemple la provocation de l’Ours, la régénération du Troll et l’attaque à distance de la Wyverne. Dans `makeAllies`, Y9 renforce le Loup et YF le transforme en Fenrir. **Travaux futurs.** Approfondir les déblocages, évolutions et synergies lors de la refonte de [l’arbre de compétences](../godot/aldoria/v1/competences.js).
+**Existant.** Dans [regles.js](../../../godot/aldoria/v1/regles.js), le catalogue `COMP` distingue par exemple la provocation de l’Ours, la régénération du Troll et l’attaque à distance de la Wyverne. Dans `makeAllies`, Y9 renforce le Loup et YF le transforme en Fenrir. **Travaux futurs.** Approfondir les déblocages, évolutions et synergies lors de la refonte de [l’arbre de compétences](../../../godot/aldoria/v1/competences.js).
 
 ## K176–177 — Commandes et intelligence
 
-**Validé pour la refonte du Dresseur.** Approfondir les commandes. Adapter les décisions de chaque compagnon à son espèce et à son rôle, en réutilisant les [comportements des monstres sauvages](BESTIAIRE.md) pertinents. Le compagnon doit laisser le passage au héros.
+**Validé pour la refonte du Dresseur.** Approfondir les commandes. Adapter les décisions de chaque compagnon à son espèce et à son rôle, en réutilisant les [comportements des monstres sauvages](../monstres/BESTIAIRE.md) pertinents. Le compagnon doit laisser le passage au héros.
 
 ## K178 — Mort et réinvocation
 
@@ -22,4 +22,4 @@
 
 ## K180 — Interactions avec les PNJ
 
-**Validé.** Selon [E73](decisions-conception.md#partie-e--système-de-combat), le héros ne peut pas blesser ses propres compagnons. **Reporté.** Les réactions particulières des PNJ et leurs conséquences narratives seront étudiées ultérieurement.
+**Validé.** Selon [E73](../../decisions-conception.md#partie-e--système-de-combat), le héros ne peut pas blesser ses propres compagnons. **Reporté.** Les réactions particulières des PNJ et leurs conséquences narratives seront étudiées ultérieurement.
