@@ -1035,6 +1035,20 @@ La maquette de l’arbre et les prototypes historiques du monde ouvert et de la 
 - [Proposition] La sélection du 28 novembre (réactions élémentaires eau/feu/glace/foudre, combat technique et IA, HUD, arbre et builds, exploration, météo, villages et réputation, quêtes, profil/carte/bestiaire, équipement, compagnons, art/audio, rejouabilité, coopération, paramètres et outils concepteur) constitue un catalogue de pistes à préciser individuellement, pas un ordre de réalisation ni une validation de leurs paramètres.
 - [Validé] Une petite expérience de test 3D indépendante est autorisée : Hameau de Brune simplifié, forêt, rivière, première personne, combat, sort de feu et interactions élémentaires, premiers ennemis et HUD. Aucun effet sur le code, la publication ou la progression de la V1. La V2 complète reste reportée.
 
+### Accessibilité matérielle d’Aldoria 3D
+
+**Conception** — Validé par le concepteur le 30 novembre 2026. L’accessibilité matérielle est une priorité de développement de la V2 et l’Acer du concepteur est la machine de référence. **Développement** — Priorité consignée, configuration de l’exemplaire et performances à vérifier.
+
+Évaluer le coût des choix de rendu et de simulation au fil du développement pour que le joueur puisse explorer, lire les actions des personnages et réagir en combat avec une cadence régulière sur cette machine.
+
+| Résolution de rendu | Qualité graphique | Cible provisoire sur l’Acer |
+| --- | --- | --- |
+| 1280 × 720 (720p) | Faible | 60 FPS |
+| 1600 × 900 | Faible à moyenne | 30–60 FPS |
+| 1920 × 1200 | Moyenne | 30 FPS |
+
+Ces cibles sont indicatives, à vérifier en jeu et à réévaluer à partir des mesures. Leur atteinte dépendra du contenu et des réglages testés. [Vérification du matériel et protocole de mesure](../../PROJECT_MEMORY.md#mesures-de-performance-daldoria-3d)
+
 ## Atelier des monstres et profils de référence
 
 **[Validé]** Dans l’atelier, le Lancier éteint reprend son apparence V1. Il combat à la pointe et offre son flanc pendant le Double estoc. Ses deux frappes partagent un axe fixe, avec 0,30 s entre elles et 0,70 s de récupération. La case « Exploiter une ouverture » reconnaît aussi une frappe de mêlée engagée que le monstre vient de voir.
