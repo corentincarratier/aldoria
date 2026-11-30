@@ -3,6 +3,7 @@ import * as T from '../../assets/carmine-3d/web/moteur.js';
 const assets = new URL('../../assets/character-studio/', import.meta.url);
 const $ = id => document.getElementById(id);
 const canvas = $('vue');
+const cadre = $('cadre-3d');
 const status = $('etat');
 const storageKey = 'aldoria.studio.profils.v1';
 const labels = {
@@ -199,7 +200,7 @@ function image(now) {
   const dt = then === undefined ? 0 : Math.min(.05, (now - then) / 1000);
   then = now;
   if (playing) mixer.update(dt);
-  const {clientWidth: w, clientHeight: h} = canvas;
+  const {clientWidth: w, clientHeight: h} = cadre;
   if (w && h) {
     const size = w + ':' + h;
     if (size !== dimensions) {

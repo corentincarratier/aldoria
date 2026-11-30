@@ -14,7 +14,9 @@
   </header>
   <div class="atelier">
     <section class="plateau" aria-label="Aperçu 3D">
-      <canvas id="vue" aria-label="Personnage en volume. Glissez pour le faire tourner."></canvas>
+      <div id="cadre-3d">
+        <canvas id="vue" aria-label="Personnage en volume. Glissez pour le faire tourner."></canvas>
+      </div>
       <div class="vues">
         <button id="lecture" type="button">Pause</button>
         <label>Rotation <input id="angle" type="range" min="0" max="360" value="24"></label>

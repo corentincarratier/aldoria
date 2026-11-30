@@ -1,6 +1,6 @@
 # Aldoria Character Studio
 
-[Ouvrir le studio](./) · [Cour de Brune, test nº 11](cour/) · [Comparer les Carmine](../heros-carmin/nouvelle-generation/)
+[Ouvrir le studio dans l’espace concepteur](../../ateliers/?atelier=character-studio) · [Cour de Brune, test nº 11](cour/) · [Comparer les Carmine](../heros-carmin/nouvelle-generation/)
 
 Choisir un profil ou composer un personnage. Glisser sur le plateau ou utiliser le curseur pour tourner à 360°. La vue à 90° reprend le cadrage orthographique et la taille du modèle dans la cour. **Enregistrer** mémorise le profil dans le navigateur. Le JSON peut être importé dans un autre navigateur ou transmis au constructeur Blender.
 
@@ -28,6 +28,7 @@ Pour créer un personnage individuel, ajouter `--profil profil.json --sortie per
 Le constructeur bloque l’export si des os ou des prises attendus manquent, si les poids dépassent quatre influences normalisées ou si un personnage peut dépasser 30 000 triangles. La bibliothèque compte 20 048 triangles et le calcul donne au plus 17 338 triangles visibles pour une combinaison. Le rapport échantillonne 17 poses par prise. Il mesure les hauteurs de semelle, les raccords de pose, l’écart de la prise d’épée avec son repère dans la main et les croisements de surface sur trois paires outil-vêtement. Sur la bibliothèque standard, aucun croisement n’a été détecté pour ces trois paires aux poses échantillonnées. L’écart maximal mesuré pour le repère de l’épée est de 4,47 cm. La marche, la course et les quatre gestes de métier reviennent à leur pose initiale après compensation de la translation horizontale. Une mesure géométrique sur quelques poses ne couvre ni toutes les tenues et morphologies, ni le glissement des appuis au sol, ni le contact de chaque doigt. La validation visuelle doit également départager les volumes et les matières.
 
 ```sh
+WEBKIT=1 node essais/character-studio/verifier-affichage.cjs http://127.0.0.1:8796/
 node essais/character-studio/verifier.cjs http://127.0.0.1:8796/
 ```
 

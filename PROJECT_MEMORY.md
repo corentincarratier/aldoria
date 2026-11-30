@@ -161,6 +161,8 @@ Le [test nº 8](essais/paves-camera/README.md) réutilise la scène caméra et l
 
 ## Aldoria Character Studio
 
+L’entrée `character-studio` du [portail concepteur](ateliers/?atelier=character-studio) ouvre le studio dans son cadre habituel. La grille dimensionne le cadre de l’aperçu 3D. Le moteur mesure ce cadre pour ajuster la résolution du canvas, dont les dimensions en pixels physiques ne participent pas au calcul de la hauteur de la page.
+
 Le [constructeur Blender](assets/character-studio/construire.py) dérive la bibliothèque de `Carmine-anime.blend`. Chaque profil versionné choisit les entrées du [catalogue](assets/character-studio/catalogue.json), qui porte aussi les groupes de maillages, les teintes et les échelles. Le navigateur et la scène Godot assemblent la même ressource GLB. Les prises en jeu retirent seulement la translation horizontale de Root. Le catalogue est l’interface à faire évoluer pour ajouter un métier ou un module. Les variantes de Carmine restent dans l’atelier du héros.
 
 Le [test nº 11](essais/character-studio/README.md) assemble sa cour sur la source du test caméra et la V1. Le profil JSON du lien configure l’acteur d’essai et le créneau modérateur `user://aldoria_character_studio.json` isole la partie. L’acteur sert à comparer les silhouettes et les gestes, sans collision ni IA. L’export Web réutilise le moteur publié de Brune. Le lien avec le Hameau repasse sur le rendu V1 en quittant la cour.

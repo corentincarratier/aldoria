@@ -2,6 +2,8 @@
 
 ### Version test nº 11 — Aldoria Character Studio
 
+Le menu de l’espace concepteur donne un accès direct au studio. Sur les écrans Retina, l’aperçu 3D garde sa place pendant l’animation et le redimensionnement de la fenêtre. [Ouvrir le studio](ateliers/?atelier=character-studio)
+
 Le studio assemble en 3D des morphologies, visages, coiffures, barbes, carnations, tenues et accessoires sur le rig de Carmine animé. Quatre profils de métier et leurs gestes servent de point de départ. Les compositions peuvent être sauvegardées ou échangées en JSON. Dans la cour de Brune, le profil choisi apparaît à côté de Carmine dans une partie modérateur indépendante. L’apparence définitive des personnages reste à valider. [Studio et fabrication](essais/character-studio/README.md)
 
 ### Version test 9 — Dialogues, carnet et fabrication
