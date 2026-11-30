@@ -265,3 +265,7 @@ Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialo
 `dialogues-brune.js` contient les répliques et `dialogues.js` gère la session et les états narratifs. Une conversation interactive reste indépendante de `G.dlg`, réservé aux mises en scène héritées. Dans l’essai, les deux chemins entretiennent la simulation. Elle suspend les entrées volontaires et laisse l’actualisation du monde s’exécuter. Les dégâts absorbés, le recul et la proximité d’un poursuivant ferment la conversation. Le registre des morts de villageois causées par le joueur reste alimenté par `hurtV`.
 
 `node godot/outils-v1/verifier-dialogues.cjs` couvre les choix et les résultats narratifs en isolant les données de l’interface. Le navigateur et l’export Godot restent nécessaires pour vérifier les collisions, le visuel, les transitions, le combat et la persistance réelle.
+
+### Brune en vue subjective · test 14
+
+La scène héritée conserve la collision de Carmine et masque son modèle en vue subjective. Les yeux suivent le corps physique à 1,59 m, indépendamment des animations. Le script `godot/brune-subjective/construire.sh` teste et exporte la variante dans un projet temporaire.
