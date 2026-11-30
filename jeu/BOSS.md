@@ -8,7 +8,7 @@
 
 **Validé.** Prévoir au moins deux phases pour chaque véritable boss. Une troisième est possible pour les boss majeurs. Chaque transition change la stratégie, le répertoire d’attaques ou le comportement de manière perceptible. Une hausse des dégâts et de la vitesse seule est insuffisante. Les attaques restent puissantes, variées et lisibles. Une transformation physique ou une modification temporaire du terrain peut matérialiser la transition si elle correspond à l’identité du boss.
 
-**Existant.** Dans [regles.js](godot/aldoria/v1/regles.js), la furie déclenche déjà des variantes comme le second rayon ou les projectiles supplémentaires. Les seuils de PV actuels sont des réglages de la V1. **À vérifier individuellement.** Pour chaque boss, identifier la décision de combat que le joueur doit changer entre deux phases.
+**Existant.** Dans [regles.js](../godot/aldoria/v1/regles.js), la furie déclenche déjà des variantes comme le second rayon ou les projectiles supplémentaires. Les seuils de PV actuels sont des réglages de la V1. **À vérifier individuellement.** Pour chaque boss, identifier la décision de combat que le joueur doit changer entre deux phases.
 
 ## J159 — Concevoir et tester le boss avec son arène
 

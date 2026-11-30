@@ -156,4 +156,4 @@ Dans l’essai, Katniss réagit à une mort de villageois imputée à Aaron. La 
 - F sert à interagir et à faire avancer les dialogues. Les interactions proposées comprennent aussi ouvrir, se reposer et accéder à l’armurerie. T permet de dépenser les étoiles seulement auprès d’une source.
 - Pour le combat et la réaction des créatures aux tirs depuis une cachette, consulter [le système de combat](decisions-conception.md#partie-e--système-de-combat) et [la discrétion](decisions-conception.md#d42-discrétion).
 
-Le prototype de monde ouvert est répertorié dans les [archives des prototypes](archives/prototypes.md).
+Le prototype de monde ouvert est répertorié dans les [archives des prototypes](../archives/prototypes.md).
