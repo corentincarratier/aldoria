@@ -7,8 +7,8 @@ const PIERRE := Color("#9c917e")
 const FER := Color("#434047")
 const PLATRE := Color("#ddbf90")
 const VITRE := Color("#38434a")
-const PAS_PAVE := 0.33
-const JOINT := Color("#867b6e")
+const PAS_PAVE := Vector2(0.56, 0.47)
+const JOINT := Color("#766956")
 const TOITS := ["#485572", "#ae5644", "#82624c", "#b56343", "#943e36", "#ba7543",
 	"#a75b46", "#536784", "#9d4642", "#813f39"]
 
@@ -28,7 +28,13 @@ func _init() -> void:
 	feuille.radial_segments = 7
 	feuille.rings = 2
 	feuille.height = 1.0
-	formes = {&"boite": BoxMesh.new(), &"rond": rond, &"feuille": feuille}
+	var branche := CylinderMesh.new()
+	branche.top_radius = 0.06
+	branche.bottom_radius = 0.5
+	branche.height = 1.0
+	branche.radial_segments = 8
+	branche.rings = 0
+	formes = {&"boite": BoxMesh.new(), &"rond": rond, &"feuille": feuille, &"sapin": branche}
 	materiau.vertex_color_use_as_albedo = true
 	materiau.vertex_color_is_srgb = true
 	materiau.roughness = 0.94
@@ -266,7 +272,7 @@ func lueur(parent: Node3D, p: Vector3, taille: float, couleur := Color("#ffc66b"
 	globe.scale = Vector3(taille * 0.64, taille, taille * 0.64)
 	parent.add_child(globe)
 
-func sol(chemins: Array[Curve2D], largeurs: Array[float], centre: Vector2, rayon: float, seuils: int) -> void:
+func sol(chemins: Array[Curve2D], largeurs: Array[float], place: PackedVector2Array, seuils: int) -> void:
 	var prairie := MeshInstance3D.new()
 	prairie.name = "Prairie"
 	var plateau := PlaneMesh.new()
@@ -277,90 +283,104 @@ func sol(chemins: Array[Curve2D], largeurs: Array[float], centre: Vector2, rayon
 	prairie.material_override = mat
 	add_child(prairie)
 	for signe in [-1, 1]:
-		collision(self, Vector3(signe * 24.5, 1.5, 0), Vector3(1, 3, 50))
-		collision(self, Vector3(0, 1.5, signe * 24.5), Vector3(50, 3, 1))
+		collision(self, Vector3(signe * 30.5, 1.5, 0), Vector3(1, 3, 62))
+		collision(self, Vector3(0, 1.5, signe * 30.5), Vector3(62, 3, 1))
 
 	var pavage := SurfaceTool.new()
 	pavage.begin(Mesh.PRIMITIVE_TRIANGLES)
 	pavage.set_material(materiau)
-	var disque := PackedVector2Array()
-	for i in 128:
-		disque.append(centre + Vector2.from_angle(TAU * i / 128.0) * rayon)
-	empreintes.append(disque)
-	daller(pavage, disque, 0.003, JOINT)
-	paver_place(pavage, centre, rayon)
-
-	# Les axes principaux reçoivent leurs rangs en premier. Les autres voies se raccordent dessus.
+	paver_zone(pavage, place, Color("#918578"))
 	for groupe: Vector2i in [Vector2i(seuils, chemins.size()), Vector2i(0, seuils)]:
 		for i in range(groupe.x, groupe.y):
 			var largeur_seuil := largeurs[i]
 			if i < seuils:
 				largeur_seuil = 2.36 if i == seuils - 1 else 1.18
-			paver_chemin(pavage, chemins[i], largeurs[i], largeur_seuil)
+			var contour := rive_chemin(chemins[i], largeurs[i], largeur_seuil)
+			paver_zone(pavage, contour, Color("#8e8170"))
 	var pierres := MeshInstance3D.new()
 	pierres.name = "Place et chemins pavés"
 	pierres.mesh = pavage.commit()
 	pierres.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(pierres)
 
-func paver_place(pavage: SurfaceTool, centre: Vector2, rayon: float) -> void:
-	var rangs := ceili((rayon - 0.9) / PAS_PAVE)
-	for rang in rangs:
-		var r := lerpf(0.9, rayon, float(rang) / rangs)
-		var s := lerpf(0.9, rayon, float(rang + 1) / rangs)
-		var nombre := maxi(12, roundi(TAU * (r + s) * 0.5 / PAS_PAVE))
-		var bord := rang == rangs - 1
-		var nuance := Color("#7b736a") if bord else Color("#9e9285")
-		for i in nombre:
-			var a := TAU * (i + 0.5 * (rang % 2)) / nombre
-			var b := a + TAU / nombre
-			pave(pavage, PackedVector2Array([
-				centre + Vector2.from_angle(a) * r, centre + Vector2.from_angle(a) * s,
-				centre + Vector2.from_angle(b) * s, centre + Vector2.from_angle(b) * r,
-			]), nuance)
-
-func paver_chemin(pavage: SurfaceTool, courbe: Curve2D, largeur: float, seuil: float) -> void:
+func rive_chemin(courbe: Curve2D, largeur: float, seuil: float) -> PackedVector2Array:
 	var longueur := courbe.get_baked_length()
-	var rangs := ceili(longueur / PAS_PAVE)
-	var coupe := PackedVector2Array()
-	var droite := PackedVector2Array()
+	var rangs := ceili(longueur / 0.64)
 	var gauche := PackedVector2Array()
+	var droite := PackedVector2Array()
 	for i in range(rangs + 1):
 		var d := longueur * i / rangs
 		var point := courbe.sample_baked(d)
 		var tangent := courbe.sample_baked(minf(longueur, d + 0.16)) - courbe.sample_baked(maxf(0.0, d - 0.16))
 		var normale := tangent.orthogonal().normalized()
 		var demi := lerpf(seuil, largeur, smoothstep(0.0, 1.45, d)) * 0.5
-		droite.append(point + normale * demi)
-		gauche.append(point - normale * demi)
-		coupe.append(droite[i])
-	gauche.reverse()
-	coupe.append_array(gauche)
-	gauche.reverse()
-	var contours := empreintes.duplicate()
-	empreintes.append(coupe)
-	# Le mortier couvre les joints et les petits angles de raccord.
-	daller(pavage, coupe, 0.001 + empreintes.size() * 0.00006, JOINT)
-	var colonnes := maxi(3, roundi(largeur / PAS_PAVE))
-	for i in rangs:
-		var debut := -0.5 if i % 2 == 1 else 0.0
-		for j in range(colonnes + int(i % 2)):
-			var a := maxf(0.0, (j + debut) / colonnes)
-			var b := minf(1.0, (j + debut + 1.0) / colonnes)
-			var tuile := PackedVector2Array([droite[i].lerp(gauche[i], a),
-				droite[i + 1].lerp(gauche[i + 1], a), droite[i + 1].lerp(gauche[i + 1], b),
-				droite[i].lerp(gauche[i], b)])
-			var centre := (tuile[0] + tuile[1] + tuile[2] + tuile[3]) * 0.25
-			var morceaux: Array[PackedVector2Array] = [tuile]
-			for contour: PackedVector2Array in contours:
-				if not pres_du_contour(centre, contour, 0.35):
+		var variation := sin(i * 2.37) * minf(0.085, d * 0.08)
+		gauche.append(point + normale * (demi + variation))
+		droite.append(point - normale * (demi - variation * 0.62))
+	droite.reverse()
+	gauche.append_array(droite)
+	return gauche
+
+func paver_zone(pavage: SurfaceTool, contour: PackedVector2Array, teinte: Color) -> void:
+	var limites := Rect2(contour[0], Vector2.ZERO)
+	for point in contour:
+		limites = limites.expand(point)
+	var min_case := Vector2i((limites.position / PAS_PAVE).floor()) - Vector2i.ONE
+	var max_case := Vector2i((limites.end / PAS_PAVE).ceil()) + Vector2i.ONE
+	var hauteur_joint := 0.001 + empreintes.size() * 0.00006
+	daller(pavage, contour, hauteur_joint, JOINT)
+	for x in range(min_case.x, max_case.x + 1):
+		for z in range(min_case.y, max_case.y + 1):
+			var indice := Vector2i(x, z)
+			var centre := ancrage_pave(indice)
+			if not pres_du_contour(centre, contour, 0.55):
+				continue
+			# Quelques pierres manquent et laissent affleurer le lit de pose.
+			if bruit_pave(indice, 19) < 0.045:
+				continue
+			var cellule := cellule_pave(indice, centre)
+			var morceaux := Geometry2D.intersect_polygons(cellule, contour)
+			for zone in empreintes:
+				if morceaux.is_empty() or not pres_du_contour(centre, zone, 0.62):
 					continue
 				var reste: Array[PackedVector2Array] = []
 				for morceau in morceaux:
-					reste.append_array(Geometry2D.clip_polygons(morceau, contour))
+					reste.append_array(Geometry2D.clip_polygons(morceau, zone))
 				morceaux = reste
 			for morceau in morceaux:
-				pave(pavage, morceau, Color("#9c907f"))
+				pave(pavage, morceau, teinte)
+	empreintes.append(contour)
+
+func ancrage_pave(indice: Vector2i) -> Vector2:
+	var variation := Vector2(bruit_pave(indice, 5), bruit_pave(indice, 13))
+	return (Vector2(indice) + (variation - Vector2.ONE * 0.5) * 0.94) * PAS_PAVE
+
+func bruit_pave(indice: Vector2i, graine: int) -> float:
+	return float(hash(Vector3i(indice.x, indice.y, graine)) & 65535) / 65535.0
+
+func cellule_pave(indice: Vector2i, centre: Vector2) -> PackedVector2Array:
+	# La médiatrice entre deux centres définit leur joint commun à travers toutes les zones.
+	var coins := PackedVector2Array([centre + Vector2(-1, -1), centre + Vector2(1, -1),
+		centre + Vector2(1, 1), centre + Vector2(-1, 1)])
+	for x in range(-2, 3):
+		for z in range(-2, 3):
+			if x == 0 and z == 0:
+				continue
+			var axe := ancrage_pave(indice + Vector2i(x, z)) - centre
+			var demi := axe.length_squared() * 0.5
+			var coupe := PackedVector2Array()
+			for i in coins.size():
+				var a := coins[i]
+				var b := coins[(i + 1) % coins.size()]
+				var da := (a - centre).dot(axe) - demi
+				var db := (b - centre).dot(axe) - demi
+				if da <= 0.0:
+					coupe.append(a)
+				if (da <= 0.0) != (db <= 0.0):
+					coupe.append(a.lerp(b, da / (da - db)))
+			coins = coupe
+	return coins
+
 
 func pres_du_contour(p: Vector2, contour: PackedVector2Array, marge: float) -> bool:
 	if Geometry2D.is_point_in_polygon(p, contour):
@@ -377,16 +397,20 @@ func pave(outil: SurfaceTool, cellule: PackedVector2Array, teinte: Color) -> voi
 		return
 	if Geometry2D.is_polygon_clockwise(cellule):
 		cellule.reverse()
-	var empreinte := Geometry2D.offset_polygon(cellule, -0.012, Geometry2D.JOIN_SQUARE)
-	var couleur := teinte.lerp(Color("#776d64"), alea.randf_range(0.0, 0.22))
-	var h := alea.randf_range(0.012, 0.020)
+	var empreinte := Geometry2D.offset_polygon(cellule, -alea.randf_range(0.013, 0.032), Geometry2D.JOIN_SQUARE)
+	var couleur := teinte.lerp(Color("#685f52"), alea.randf_range(0.0, 0.42))
+	var h := alea.randf_range(0.008, 0.023)
 	for bord in empreinte:
 		var coins := PackedVector2Array()
 		for i in bord.size():
 			var a := bord[i]
 			var b := bord[(i + 1) % bord.size()]
-			var chanfrein := minf(0.18, 0.029 / maxf(a.distance_to(b), 0.001))
+			var chanfrein := minf(0.30, alea.randf_range(0.022, 0.069) / maxf(a.distance_to(b), 0.001))
 			coins.append(a.lerp(b, chanfrein))
+			if a.distance_squared_to(b) > 0.08 and alea.randf() < 0.12:
+				coins.append(a.lerp(b, 0.43))
+				coins.append(a.lerp(b, 0.52).lerp(bord[(i + 2) % bord.size()], 0.10))
+				coins.append(a.lerp(b, 0.60))
 			coins.append(b.lerp(a, chanfrein))
 		var sommet := PackedVector2Array()
 		var centre := Vector2.ZERO
@@ -429,7 +453,7 @@ func rocher(volume: Node3D) -> void:
 func agrandir_fontaine(fontaine: Node3D, facteur: float) -> void:
 	var bassin = fontaine.get_node("Bassin")
 	bassin.construire(false)
-	bassin.scale = Vector3(facteur, 1.44, facteur)
+	bassin.scale = Vector3(facteur, 1.65, facteur)
 	for nom in ["CollisionEst", "CollisionOuest", "CollisionNord", "CollisionSud"]:
 		var volume := fontaine.get_node(nom) as CollisionShape3D
 		var cylindre := volume.shape.duplicate() as CylinderShape3D
@@ -444,7 +468,7 @@ func arbre_des_etoiles(fontaine: Node3D) -> void:
 	var cime: MeshInstance3D = fontaine.get_node("Cime de l’Arbre aux Étoiles")
 	tronc.hide()
 	cime.hide()
-	var pied := Vector3(-3.45, -fontaine.position.y, 0.65)
+	var pied := Vector3(-4.82, -fontaine.position.y, 0.87)
 	fontaine.get_node("CollisionTronc").position = pied + Vector3.UP * 2.3
 	var noeud := pied + Vector3(-0.14, 2.65, 0.12)
 	poutre(pied, pied + Vector3(0.27, 1.5, 0), 0.88, BOIS, &"rond")
@@ -499,37 +523,99 @@ func etoile(parent: Node3D, p: Vector3, angle: float) -> void:
 	parent.add_child(etoile_mesh)
 
 func mobilier() -> void:
-	for p: Vector3 in [Vector3(-4.45, 0, 2.85), Vector3(2.85, 0, -4.25), Vector3(4.2, 0, 6.1),
-			Vector3(-3.65, 0, 8.7), Vector3(-0.45, 0, -9.05), Vector3(10.2, 0, -0.85)]:
+	for p: Vector3 in [Vector3(-7.07, 0, 2.422), Vector3(4.032, 0, -4.281), Vector3(6.155, 0, 7.034),
+			Vector3(-2.312, 0, 9.187), Vector3(0.738, 0, -9.571), Vector3(9.339, 0, -4.65)]:
 		lampadaire(p)
-	banc(Vector3(-2.2, 0, 2.7), 0.12)
-	banc(Vector3(-1.85, 0, -4.1), -0.21)
-	banc(Vector3(4.68, 0, 1.1), 1.37)
-	barriere([Vector3(-16.8, 0, -2.0), Vector3(-16.4, 0, 0.65), Vector3(-14.65, 0, 1.68), Vector3(-12.2, 0, 1.65)])
-	barriere([Vector3(10.6, 0, -16.3), Vector3(13.45, 0, -16.8), Vector3(15.7, 0, -15.1), Vector3(16.45, 0, -12.5)])
-	barriere([Vector3(15.6, 0, -6.5), Vector3(17.5, 0, -5.0), Vector3(17.65, 0, -1.65), Vector3(16.9, 0, 0.32)])
-	barriere([Vector3(-14.85, 0, 9.0), Vector3(-14.4, 0, 11.15), Vector3(-11.8, 0, 11.48)])
-	barriere([Vector3(-10.2, 0, 14.7), Vector3(-9.0, 0, 17.0), Vector3(-6.6, 0, 17.5)])
-	barriere([Vector3(0.8, 0, 17.9), Vector3(4.32, 0, 18.1), Vector3(6.12, 0, 16.4), Vector3(6.08, 0, 14.55)])
-	potager(Vector3(-13.15, 0, 14.5))
-	charrette(Vector3(6.4, 0, 8.75), -0.36)
-	for p: Vector3 in [Vector3(14.55, 0, 6.2), Vector3(14.9, 0, 6.77), Vector3(-11.5, 0, -5.65),
-			Vector3(4.7, 0, -6.5), Vector3(-14.9, 0, 6.8), Vector3(16.38, 0, -0.73)]:
+	banc(Vector3(-3.959, 0, 3.677), 0.32)
+	banc(Vector3(-3.178, 0, -2.953), -0.21)
+	banc(Vector3(5.337, 0, 0.085), 1.37)
+	barriere([Vector3(-20.6, 0, 5.559), Vector3(-20.856, 0, 9.125), Vector3(-18.684, 0, 10.909), Vector3(-15.793, 0, 11.155)])
+	barriere([Vector3(-11.011, 0, 14.919), Vector3(-9.266, 0, 16.383), Vector3(-5.911, 0, 16.014)])
+	barriere([Vector3(8.79, 0, 17.723), Vector3(12.914, 0, 17.858), Vector3(14.756, 0, 15.657)])
+	barriere([Vector3(20.136, 0, 4.144), Vector3(22.454, 0, 3.16), Vector3(22.759, 0, 0.577)])
+	muret(Vector2(-19.697, -6.68), Vector2(-16.037, -7.356))
+	muret(Vector2(-5.301, -6.188), Vector2(-3.532, -6.434))
+	muret(Vector2(0.677, -6.372), Vector2(1.714, -6.188))
+	muret(Vector2(3.849, -5.942), Vector2(6.167, -6.532))
+	muret(Vector2(12.694, -7.111), Vector2(16.354, -6.459))
+	potager(Vector3(-14.756, 0, 13.086))
+	charrette(Vector3(15.073, 0, 8.756), 0.23)
+	for p: Vector3 in [Vector3(15.561, 0, 3.984), Vector3(16.354, 0, 3.566), Vector3(-9.449, 0, -5.819),
+			Vector3(4.191, 0, -7.578), Vector3(-19.087, 0, 9.913), Vector3(20.661, 0, 4.009)]:
 		tonneau(p)
-	for p: Vector3 in [Vector3(-17, 0, -11), Vector3(-15, 0, -16), Vector3(-8.5, 0, -17.5),
-			Vector3(5, 0, -18), Vector3(17.9, 0, -10.2), Vector3(21, 0, 5.1),
-			Vector3(15.1, 0, 16.4), Vector3(9.9, 0, 17.3), Vector3(-9, 0, 20.25),
-			Vector3(-17.8, 0, 16.6), Vector3(-20.4, 0, 7.1), Vector3(-19.1, 0, -4.4),
-			Vector3(20.3, 0, -17.7), Vector3(4.5, 0, 21.3)]:
-		feuillu(p, alea.randf_range(2.6, 4.65))
-	for p: Vector3 in [Vector3(-8.4, 0, -1.8), Vector3(-6.2, 0, -5.2), Vector3(6.6, 0, -7.3),
-			Vector3(6.5, 0, -3.2), Vector3(9.1, 0, -1.8), Vector3(-8.3, 0, 5.9),
-			Vector3(-5.4, 0, 8.95), Vector3(2.6, 0, 8.35), Vector3(7.7, 0, 10.1),
-			Vector3(-3.9, 0, -10.62), Vector3(-9.4, 0, 16.6), Vector3(4.9, 0, 16.6),
-			Vector3(0.75, 0, 17.6), Vector3(-7.3, 0, -15.0), Vector3(-18.2, 0, 3.9),
-			Vector3(16.2, 0, 11.5), Vector3(-17.8, 0, 9.5), Vector3(10.9, 0, 12.6)]:
+	foret()
+	for p: Vector3 in [Vector3(-8.9, 0, 4.39), Vector3(-7.741, 0, -2.129), Vector3(7.997, 0, -9.14),
+			Vector3(6.96, 0, -1.76), Vector3(8.607, 0, 4.329), Vector3(-15.061, 0, 4.205),
+			Vector3(-4.935, 0, 9.925), Vector3(3.117, 0, 7.649), Vector3(11.779, 0, 9.556),
+			Vector3(-4.813, 0, -13.224), Vector3(-9.937, 0, 15.583), Vector3(14.463, 0, 14.107),
+			Vector3(0.86, 0, 21.487), Vector3(-8.961, 0, -18.611), Vector3(-22.259, 0, 4.636),
+			Vector3(19.709, 0, 13.984), Vector3(-21.771, 0, 11.524), Vector3(13.243, 0, 15.337)]:
 		bouquet(p)
+	for p: Vector3 in [Vector3(-1.6, 0, 7.1), Vector3(1.38, 0, 7.05), Vector3(2.4, 0, 5.85),
+			Vector3(-2.39, 0, 8.44), Vector3(1.82, 0, 10.77), Vector3(-3.85, 0, 11.6),
+			Vector3(4.65, 0, 7.0), Vector3(4.65, 0, 9.4), Vector3(-6.3, 0, 6.05),
+			Vector3(-8.0, 0, 2.95), Vector3(-7.74, 0, 5.38), Vector3(-6.85, 0, -3.2),
+			Vector3(7.5, 0, -2.95), Vector3(6.95, 0, 2.65), Vector3(6.7, 0, 4.65),
+			Vector3(-3.9, 0, -4.95), Vector3(2.55, 0, -6.68), Vector3(-13.0, 0, 7.3),
+			Vector3(15.85, 0, 8.4), Vector3(15.65, 0, -5.3), Vector3(-16.8, 0, -9.0),
+			Vector3(-8.9, 0, 17.9), Vector3(9.8, 0, 18.9), Vector3(-1.2, 0, 18.5)]:
+		bouquet(p, true)
 	installer(self)
+
+func muret(debut: Vector2, fin: Vector2) -> void:
+	var direction := (fin - debut).normalized()
+	var angle := atan2(-direction.y, direction.x)
+	var longueur := debut.distance_to(fin)
+	var nombre := ceili(longueur / 0.56)
+	var largeur := longueur / nombre
+	for rang in 2:
+		var decalage := 0.0 if rang == 0 else -0.5
+		for i in range(nombre + rang):
+			var a := maxf(0.0, i + decalage)
+			var b := minf(float(nombre), i + 1.0 + decalage)
+			var p := debut + direction * largeur * (a + b) * 0.5
+			var pierre := PIERRE.lerp(Color("#635c54"), alea.randf_range(0.13, 0.44))
+			boite(Vector3(p.x, 0.13 + rang * 0.24, p.y), Vector3((b - a) * largeur - 0.027, 0.24, 0.47), pierre, angle)
+	var milieu := (debut + fin) * 0.5
+	collision(self, Vector3(milieu.x, 0.23, milieu.y), Vector3(longueur, 0.46, 0.48), angle)
+
+func foret() -> void:
+	# Les bosquets encadrent les constructions. Leurs clairières laissent lire les routes.
+	var bosquets := [
+		[Vector2(-25.8, -20.15), Vector2(-23.7, -25.5), Vector2(-21.0, -21.8),
+			Vector2(-19.1, -26.8), Vector2(-17.2, -22.9), Vector2(-15.6, -19.5), Vector2(-13.2, -24.8)],
+		[Vector2(-11.1, -27.1), Vector2(-8.8, -22.3), Vector2(-5.65, -26.4),
+			Vector2(-4.1, -20.0), Vector2(-8.7, -17.9)],
+		[Vector2(3.35, -25.8), Vector2(5.1, -21.15), Vector2(7.63, -27.1),
+			Vector2(9.4, -23.6), Vector2(11.25, -19.4), Vector2(13.45, -24.1)],
+		[Vector2(16.2, -27.0), Vector2(18.9, -23.15), Vector2(21.3, -26.15),
+			Vector2(21.45, -19.7), Vector2(25.15, -23.8), Vector2(26.56, -18.5), Vector2(22.7, -15.25)],
+		[Vector2(-26.1, -13.1), Vector2(-23.9, -10.0), Vector2(-27.2, 1.3),
+			Vector2(-24.4, 5.65), Vector2(-25.35, 10.4), Vector2(-21.9, 15.9)],
+		[Vector2(25.7, -10.8), Vector2(27.1, -6.75), Vector2(25.55, 2.66),
+			Vector2(27.6, 7.75), Vector2(23.95, 10.9), Vector2(21.1, 15.6)],
+		[Vector2(-17.4, 20.25), Vector2(-14.35, 23.6), Vector2(-8.4, 22.05),
+			Vector2(8.15, 23.15), Vector2(13.5, 21.3), Vector2(18.4, 19.65)],
+	]
+	for bosquet: Array in bosquets:
+		for p: Vector2 in bosquet:
+			sapin(Vector3(p.x, 0, p.y), alea.randf_range(3.25, 6.65))
+	for p: Vector3 in [Vector3(-20.2, 0, -13.4), Vector3(6.72, 0, -16.15), Vector3(-13.9, 0, 18.8),
+			Vector3(16.95, 0, 12.35), Vector3(20.8, 0, -6.4), Vector3(-18.3, 0, 2.2),
+			Vector3(3.8, 0, 15.85), Vector3(-4.1, 0, 15.36)]:
+		feuillu(p, alea.randf_range(2.55, 4.0))
+
+func sapin(p: Vector3, hauteur: float) -> void:
+	poutre(p, p + Vector3.UP * hauteur * 0.56, hauteur * 0.10, BOIS.darkened(0.16), &"rond")
+	collision(self, p + Vector3.UP * 0.62, Vector3(0.48, 1.25, 0.48))
+	var angle := alea.randf() * TAU
+	for i in 4:
+		var niveau := i / 3.0
+		var diametre := hauteur * lerpf(0.58, 0.25, niveau)
+		var vert := Color("#455638").lerp(Color("#74874a"), 0.55 * niveau + alea.randf_range(0.0, 0.28))
+		forme(&"sapin", p + Vector3.UP * hauteur * (0.34 + 0.159 * i),
+			Vector3(diametre, hauteur * 0.39, diametre), vert, Basis(Vector3.UP, angle + i * 0.25))
+
 
 func lampadaire(p: Vector3) -> void:
 	boite(p + Vector3.UP * 0.13, Vector3(0.43, 0.26, 0.42), PIERRE)
@@ -647,13 +733,13 @@ func feuillu(p: Vector3, hauteur: float) -> void:
 		forme(&"feuille", cime, Vector3(0.46, 0.53, 0.53) * hauteur,
 			Color("#717d43").lightened(alea.randf_range(-0.1, 0.21)), Basis(Vector3.UP, a))
 
-func bouquet(p: Vector3) -> void:
+func bouquet(p: Vector3, ras := false) -> void:
 	for contour in empreintes:
-		if pres_du_contour(Vector2(p.x, p.z), contour, 0.66):
+		if pres_du_contour(Vector2(p.x, p.z), contour, 0.63 if ras else 0.66):
 			return
-	for i in 7:
+	for i in (9 if ras else 7):
 		var base := p + Vector3(alea.randf_range(-0.46, 0.46), 0.0, alea.randf_range(-0.43, 0.43))
-		var hauteur := alea.randf_range(0.12, 0.24)
+		var hauteur := alea.randf_range(0.058, 0.135) if ras else alea.randf_range(0.12, 0.24)
 		var orientation := alea.randf() * TAU
 		var sommet := base + Vector3(cos(orientation) * 0.06, hauteur, sin(orientation) * 0.06)
 		var vert := Color("#647d45").lightened(alea.randf_range(0.03, 0.15))
@@ -663,7 +749,7 @@ func bouquet(p: Vector3) -> void:
 			var feuille := Vector3(cos(angle), 0.32, sin(angle)) * 0.077
 			forme(&"feuille", base.lerp(sommet, 0.43 + 0.11 * sens) + feuille * 0.5,
 				Vector3(0.145, 0.03, 0.055), vert, Basis(Vector3.UP, -angle) * Basis(Vector3.BACK, 0.36))
-		if i % 2 == 0:
+		if ras or i % 2 == 0:
 			var col := Color("#e6d5aa") if i < 4 else Color("#bc858e")
 			for petale in 5:
 				var a := orientation + TAU * petale / 5.0

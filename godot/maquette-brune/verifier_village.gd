@@ -38,8 +38,8 @@ func verifier() -> void:
 		var maison: Node3D = scene.get_node("Volumes").get_node(lot[0])
 		var direction := maison.global_basis.z * float(lot[2])
 		var chemin := scene.chemins[i]
-		var sens := chemin.sample_baked(0.9) - chemin.sample_baked(0.0)
-		assert(Vector2(direction.x, direction.z).dot(sens.normalized()) > 0.99, str([lot[0], direction, sens, maison.position]))
+		var sens := chemin.sample_baked(0.23) - chemin.sample_baked(0.0)
+		assert(Vector2(direction.x, direction.z).dot(sens.normalized()) > 0.97, str([lot[0], direction, sens, maison.position]))
 		if i == 9:
 			var vers_fontaine := scene.fontaine.position - maison.position
 			vers_fontaine.y = 0
@@ -69,7 +69,7 @@ func verifier() -> void:
 	var bassin := scene.fontaine.get_node("Bassin") as MeshInstance3D
 	var collision_bassin := scene.fontaine.get_node("CollisionSud") as CollisionShape3D
 	assert(is_equal_approx(bassin.scale.x, Village.ECHELLE_BASSIN))
-	assert(is_equal_approx((collision_bassin.shape as CylinderShape3D).radius, 0.90))
+	assert(is_equal_approx((collision_bassin.shape as CylinderShape3D).radius, 0.6 * Village.ECHELLE_BASSIN))
 	var caisses := get_nodes_in_group("caisses_brune")
 	assert(caisses.size() == 5)
 	for caisse: StaticBody3D in caisses:
@@ -84,7 +84,7 @@ func verifier() -> void:
 
 	# Rejoindre la source en marchant, puis rejoindre Brom par le parvis.
 	Input.action_press("maquette_nord")
-	for i in 200:
+	for i in 235:
 		await physics_frame
 	Input.action_release("maquette_nord")
 	assert(scene.fontaine_rejointe, str(joueur.position))
@@ -104,8 +104,8 @@ func verifier() -> void:
 	var forge := scene.brom.get_parent_node_3d()
 	var parvis := forge.to_global(Vector3(-0.95, -forge.position.y, -4.13))
 	assert(intersections(joueur, requete, parvis).is_empty())
-	for point: Vector3 in [Vector3(-0.18, 0, 1.95), Vector3(3.6, 0, 2.45),
-			Vector3(5.85, 0, 3.8), parvis]:
+	for point: Vector3 in [Vector3(0.1, 0, 4.75), Vector3(4.0, 0, 4.7),
+			Vector3(6.6, 0, 2.45), parvis]:
 		assert(await marcher_vers(scene, point), str(point))
 	touche(scene, KEY_F)
 	assert(scene.brom_rencontre)

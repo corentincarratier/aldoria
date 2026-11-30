@@ -1,24 +1,29 @@
 extends "res://hameau.gd"
 
 const Decor = preload("res://village_decor.gd")
-const RAYON_PLACE := 6.6
-const ECHELLE_BASSIN := 1.5
+const ECHELLE_BASSIN := 2.12
+const PARVIS := [
+	Vector2(-7.009, -2.19), Vector2(-5.667, -3.79), Vector2(-2.739, -4.527),
+	Vector2(0.189, -4.048), Vector2(3.117, -4.712), Vector2(5.679, -2.965),
+	Vector2(6.472, -0.468), Vector2(6.045, 2.582), Vector2(5.313, 4.488),
+	Vector2(2.568, 5.866), Vector2(-0.811, 5.817), Vector2(-3.996, 5.189),
+	Vector2(-6.741, 3.455), Vector2(-7.253, 0.639),
+]
 const TANGAGE_INITIAL := deg_to_rad(-12.0)
 
 # Nom du bâti, avancement du seuil, signe du Z local de la façade et raccord à la place.
 const BATIMENTS := [
-	["Longère nord", 2.05, 1, Vector2(-5.4, -1.6)],
-	["Maison nord-ouest", 1.95, 1, Vector2(-3.8, -4.7)],
-	["Tour", 1.6, 1, Vector2(-1.6, -5.7)],
-	["Maison près de la place", 2.0, 1, Vector2(3.1, -4.8)],
-	["Grande maison nord-est", 2.5, 1, Vector2(5.1, -3.2)],
-	["Chaumière est", 2.0, 1, Vector2(5.7, -0.9)],
-	["Chaumière sud-ouest", 2.0, -1, Vector2(-4.15, 3.5)],
-	["Maison sud-ouest", 1.9, -1, Vector2(-0.82, 8.85)],
-	["Longère sud-est", 2.05, -1, Vector2(-0.43, 7.65)],
-	["Forge de Brom", 2.05, -1, Vector2(4.7, 3.8)],
+	["Longère nord", 2.05, 1, Vector2(-5.911, -0.407)],
+	["Maison nord-ouest", 1.95, 1, Vector2(-13.292, -6.803)],
+	["Tour", 1.6, 1, Vector2(-5.057, -2.99)],
+	["Maison près de la place", 2.0, 1, Vector2(2.385, -3.236)],
+	["Grande maison nord-est", 2.5, 1, Vector2(5.008, -2.129)],
+	["Chaumière est", 2.0, 1, Vector2(12.389, -4.368)],
+	["Chaumière sud-ouest", 2.0, -1, Vector2(-5.972, 2.729)],
+	["Maison sud-ouest", 1.9, -1, Vector2(-3.837, 4.513)],
+	["Longère sud-est", 2.05, -1, Vector2(3.91, 4.944)],
+	["Forge de Brom", 2.05, -1, Vector2(5.618, 1.069)],
 ]
-
 var vue_village := false
 var vue_epaule := true
 var tangage := TANGAGE_INITIAL
@@ -35,7 +40,7 @@ func _ready() -> void:
 	for repere in $Repères.get_children():
 		if repere != depart:
 			repere.queue_free()
-	cote = 48.0
+	cote = 60.0
 	$"Volumes/Fontaine/Repère".hide()
 	$"Volumes/Forge de Brom/Repère".hide()
 	$"Volumes/Chaumière est/Repère".hide()
@@ -49,8 +54,8 @@ func _ready() -> void:
 		var direction := Vector2(volume.basis.z.x, volume.basis.z.z) * float(lot[2])
 		var seuil := centre + direction * float(lot[1])
 		var arrivee: Vector2 = lot[3]
-		var degagement := 4.5 if i == 9 else 2.4
 		var depart_seuil := seuil + direction * (-0.12 if i == 9 else 0.19)
+		var degagement := minf(3.0, depart_seuil.distance_to(arrivee) * 0.49)
 		ajouter_chemin(depart_seuil, direction * degagement, arrivee, (seuil - arrivee).normalized(), 2.1 if i == 9 else 1.65)
 		if i == 9:
 			decor.forge(volume)
@@ -59,12 +64,13 @@ func _ready() -> void:
 		else:
 			var corps := chaumiere_agrandie if i == 5 else volume
 			decor.maison(corps, lot[2], i)
-	ajouter_chemin(Vector2(-2.1, 24), Vector2(-2.7, -7.0), Vector2(0.35, 5.0), Vector2(-1.45, 6), 2.42)
-	ajouter_chemin(Vector2(0.5, -24), Vector2(5.2, 9.0), Vector2(0.0, -5.4), Vector2(1.6, -5.5), 2.2)
-	ajouter_chemin(Vector2(-24, 3.5), Vector2(8.5, -4.2), Vector2(-5.5, 0.75), Vector2(-5.9, -1.6), 2.15)
-	decor.sol(chemins, largeurs, Vector2(fontaine.position.x, fontaine.position.z), RAYON_PLACE, BATIMENTS.size())
+	ajouter_chemin(Vector2(1.897, 29.359), Vector2(-3.904, -8.61), Vector2(0.189, 5.005), Vector2(0.671, 7.38), 2.18)
+	ajouter_chemin(Vector2(-0.299, -29.681), Vector2(-2.44, 13.53), Vector2(-1.153, -3.236), Vector2(1.171, -7.011), 1.92)
+	ajouter_chemin(Vector2(-29.335, -4.712), Vector2(12.2, -2.276), Vector2(-5.667, -3.298), Vector2(-4.758, -5.781), 1.85)
+	ajouter_chemin(Vector2(12.694, -4.405), Vector2(-3.172, -1.107), Vector2(4.947, -1.698), Vector2(1.586, -0.738), 1.72)
+	decor.sol(chemins, largeurs, PackedVector2Array(PARVIS), BATIMENTS.size())
 	decor.agrandir_fontaine(fontaine, ECHELLE_BASSIN)
-	distance_source = 2.4
+	distance_source = 3.08
 	# Les rochers conservent leurs volumes de collision existants.
 	for i in range(1, 4):
 		decor.rocher($Volumes.get_node("Rocher %d" % i))
@@ -109,9 +115,9 @@ func ajouter_chemin(debut: Vector2, depart_tangent: Vector2, fin: Vector2, fin_t
 	largeurs.append(largeur)
 
 func configurer_duel() -> void:
-	duel.depart_heros.position = Vector3(8.0, 0, 4.0)
-	duel.depart_garde.position = Vector3(13.65, 0, 4.0)
-	duel.fin_charge.position = Vector3(6.6, 0, 4.0)
+	duel.depart_heros.position = Vector3(9.50, 0, 6.3)
+	duel.depart_garde.position = Vector3(15.15, 0, 6.3)
+	duel.fin_charge.position = Vector3(8.10, 0, 6.3)
 	duel.tracer_charge()
 
 func axe_statures() -> Vector3:
@@ -130,7 +136,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					quitter_vue_village()
 				else:
 					zoom_jeu = zoom
-					zoom = 40.0
+					zoom = 45.0
 					vue_village = true
 				indiquer_inclinaison()
 				return
@@ -178,7 +184,7 @@ func cadrer() -> void:
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		super.cadrer()
 		if vue_village:
-			camera.position = Vector3(0, 0, 0.8) + camera.basis.z * DISTANCE_CAMERA
+			camera.position = Vector3(0, 0, 0.0) + camera.basis.z * DISTANCE_CAMERA
 		return
 
 	if InputMap.has_action("pivoter_gauche") and absf(Input.get_axis("pivoter_droite", "pivoter_gauche")) > 0.01:

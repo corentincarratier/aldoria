@@ -7,34 +7,34 @@
 script = ExtResource("2_village")
 
 [node name="Longère nord" parent="Volumes"]
-transform = Transform3D(0.28000000, 0, 0.96000000, 0, 1, 0, -0.96000000, 0, 0.28000000, -12.4, 1.75, -2.6)
+transform = Transform3D(0.31021723, 0, 0.95066570, 0, 1, 0, -0.95066570, 0, 0.31021723, -10.303, 1.75, -1.637)
 
 [node name="Maison nord-ouest" parent="Volumes"]
-transform = Transform3D(0.81641564, 0, 0.57746472, 0, 1, 0, -0.57746472, 0, 0.81641564, -11.2, 1.75, -11.2)
+transform = Transform3D(0.89241278, 0, 0.45121994, 0, 1, 0, -0.45121994, 0, 0.89241278, -15.183, 1.75, -11.969)
 
 [node name="Tour" parent="Volumes"]
-transform = Transform3D(0.94354495, 0, 0.33124450, 0, 1, 0, -0.33124450, 0, 0.94354495, -3.6, 3.1, -14.8)
+transform = Transform3D(0.97547566, 0, 0.22010733, 0, 1, 0, -0.22010733, 0, 0.97547566, -7.192, 3.1, -10.247)
 
 [node name="Maison près de la place" parent="Volumes"]
-transform = Transform3D(0.96835519, 0, -0.24957608, 0, 1, 0, 0.24957608, 0, 0.96835519, 4.5, 1.75, -9.6)
+transform = Transform3D(0.99273378, 0, -0.12033137, 0, 1, 0, 0.12033137, 0, 0.99273378, 2.873, 1.75, -10.739)
 
 [node name="Grande maison nord-est" parent="Volumes"]
-transform = Transform3D(0.86701394, 0, -0.49828388, 0, 1, 0, 0.49828388, 0, 0.86701394, 12.0, 1.75, -12.1)
+transform = Transform3D(0.92916413, 0, -0.36966745, 0, 1, 0, 0.36966745, 0, 0.92916413, 12.633, 1.75, -13.322)
 
 [node name="Chaumière est" parent="Volumes"]
-transform = Transform3D(0.12033137, 0, -0.99273378, 0, 1, 0, 0.99273378, 0, 0.12033137, 14.2, 0, -2.2)
+transform = Transform3D(-0.90230382, 0, -0.43110071, 0, 1, 0, 0.43110071, 0, -0.90230382, 18.55, 0, 1.5)
 
 [node name="Chaumière sud-ouest" parent="Volumes"]
-transform = Transform3D(0.41905818, 0, -0.90795938, 0, 1, 0, 0.90795938, 0, 0.41905818, -12.5, 1.75, 7.3)
+transform = Transform3D(0.45915135, 0, -0.88835805, 0, 1, 0, 0.88835805, 0, 0.45915135, -17.013, 1.75, 7.096)
 
 [node name="Maison sud-ouest" parent="Volumes"]
-transform = Transform3D(0.61116231, 0, -0.79150529, 0, 1, 0, 0.79150529, 0, 0.61116231, -7.6, 1.75, 13.5)
+transform = Transform3D(0.87720661, 0, -0.48011308, 0, 1, 0, 0.48011308, 0, 0.87720661, -8.107, 1.75, 12.139)
 
 [node name="Longère sud-est" parent="Volumes"]
-transform = Transform3D(0.87789557, 0, 0.47885213, 0, 1, 0, -0.47885213, 0, 0.87789557, 2.1, 1.75, 14.7)
+transform = Transform3D(0.93678035, 0, 0.34991795, 0, 1, 0, -0.34991795, 0, 0.93678035, 10.071, 1.75, 13.861)
 
 [node name="Forge de Brom" parent="Volumes"]
-transform = Transform3D(0.61919555, 0, 0.78523682, 0, 1, 0, -0.78523682, 0, 0.61919555, 12.0, 1.75, 8.5)
+transform = Transform3D(0.03824950, 0, 0.99926822, 0, 1, 0, -0.99926822, 0, 0.03824950, 12.999, 1.75, 1.192)
 
 [node name="Terrain" parent="."]
 visible = false
@@ -46,16 +46,16 @@ visible = false
 visible = false
 
 [node name="Depart" parent="Repères"]
-position = Vector3(-0.18, 0, 6.85)
+position = Vector3(0.067, 0, 9.864)
 
 [node name="Fontaine" parent="Volumes"]
-position = Vector3(0.65, 0.48, -0.45)
+position = Vector3(0.25, 0.48, 0.7)
 
 [node name="Rocher 1" parent="Volumes"]
-position = Vector3(-17.3, 0.425, -1.45455)
+position = Vector3(-21.161, 0.425, -1.95)
 
 [node name="Rocher 2" parent="Volumes"]
-position = Vector3(-15.9, 0.45, 13.1)
+position = Vector3(-19.453, 0.45, 15.952)
 
 [node name="Rocher 3" parent="Volumes"]
-position = Vector3(17.2, 0.5125, 13.6)
+position = Vector3(20.929, 0.5125, 16.567)
