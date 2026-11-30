@@ -265,3 +265,7 @@ Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialo
 `dialogues-brune.js` contient les répliques et `dialogues.js` gère la session et les états narratifs. Une conversation interactive reste indépendante de `G.dlg`, réservé aux mises en scène héritées. Dans l’essai, les deux chemins entretiennent la simulation. Elle suspend les entrées volontaires et laisse l’actualisation du monde s’exécuter. Les dégâts absorbés, le recul et la proximité d’un poursuivant ferment la conversation. Le registre des morts de villageois causées par le joueur reste alimenté par `hurtV`.
 
 `node godot/outils-v1/verifier-dialogues.cjs` couvre les choix et les résultats narratifs en isolant les données de l’interface. Le navigateur et l’export Godot restent nécessaires pour vérifier les collisions, le visuel, les transitions, le combat et la persistance réelle.
+
+### Brune à la troisième personne · test 13
+
+Le script `godot/brune-epaule/construire.sh` assemble la scène héritée avec le projet du test 12 dans un dossier temporaire, vérifie le parcours et le duel, puis exporte le paquet Web. La variante reprend les outils modérateur dès l’entrée et fonctionne sans sauvegarde. Le rayon du curseur désigne le point visé et le tir physique part de Carmine. Une sphère de 20 cm balaie le bras de caméra contre le décor.
