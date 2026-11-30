@@ -26,7 +26,7 @@ const previousSave = {
     await page.addInitScript(({save,suffix,base})=>{
       if(window !== window.top)return;
       const prefix = new URL(base, location.origin).pathname.replace(/\/$/, '');
-      const key = 'aldoria-godot' + prefix + suffix;
+      const key = 'aldoria-godot/' + prefix + suffix;
       if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(save));
     }, {save:previousSave,suffix:officialSlot,base});
 
@@ -48,11 +48,15 @@ const previousSave = {
       const g=__aldoria.G;
       const smith=g.V.find(v=>v.id==='brom');
       g.p.x=smith.x;
-      g.p.y=smith.y+32;
+      g.p.y=smith.y+24;
+      const wanderer=g.V.find(v=>v.id==='vieux-fou');
+      wanderer.x=smith.x;
+      wanderer.y=smith.y+68;
     });
     await canvas.click({button:'right'});
     await page.keyboard.press('KeyF');
     await ui.locator('#conversation.free-conversation').waitFor();
+    assert.equal(await game(()=>__aldoria.G.conversation.npc.id),'brom');
     await ui.locator('#conversation-choices button').filter({hasText:/armes/i}).click();
     await ui.locator('[data-m="arm-S"]').waitFor();
     await page.keyboard.press('KeyE');
@@ -84,6 +88,24 @@ const previousSave = {
     await ui.locator('#hContinue').click({timeout:90000});
     await ui.locator('#scr-game.on').waitFor();
     assert.equal(await game(()=>__aldoria.S.dialogues.seen['brom.depart']),true);
+    if (process.env.ALDORIA_PREPRODUCTION === '1') {
+      const officialKey = await page.evaluate(suffix =>
+        Object.keys(localStorage).find(key => key.endsWith(suffix)), officialSlot);
+      const officialBefore = await page.evaluate(key => localStorage.getItem(key), officialKey);
+      await page.goto(new URL('essais/preproduction/',base).href);
+      const preview = page.frameLocator('#aldoria-interface');
+      const previewCanvas = preview.locator('#cv');
+      await preview.locator('#scr-game.on').waitFor({timeout:90000});
+      assert.deepEqual(await previewCanvas.evaluate(node=>{
+        const win = node.ownerDocument.defaultView;
+        return [win.__aldoria.S.test,win.aldoriaSettings.freeConversation,win.aldoriaSettings.webSlot];
+      }),[true,true,'user://aldoria_preproduction.json']);
+      await previewCanvas.click({button:'right'});
+      await page.keyboard.press('Escape');
+      await preview.locator('[data-m="dialogue-tools"]').waitFor();
+      assert.equal(await page.evaluate(key => localStorage.getItem(key), officialKey),officialBefore);
+      console.log('Instantané de préproduction : profil indépendant et sauvegarde officielle préservée.');
+    }
     assert.deepEqual(errors,[]);
     console.log('Jeu complet : sauvegarde V1 reprise, dialogue libre, choix mémorisé, armurerie, M/T/R et accès joueur vérifiés.');
   } finally {

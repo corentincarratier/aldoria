@@ -68,6 +68,7 @@ jobs:
           cp essais/godot-v1/index.* essais/stable-v1/
           python3 -m http.server 8090 --bind 127.0.0.1 > "$RUNNER_TEMP/http-v1.log" 2>&1 &
           node godot/outils-v1/verifier.cjs godot/outils-v1/capacites.json
+          node godot/outils-v1/verifier-dialogues-officiels.cjs
           node godot/outils-v1/verifier-sols.cjs chrome
           node godot/outils-v1/verifier-presentation.cjs
           node godot/outils-v1/verifier-graphismes.cjs
@@ -90,7 +91,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Publier les scènes, la copie jouable et l’éditeur Godot vérifiés"
             for attempt in 1 2 3; do
-              git pull --rebase origin "$BRANCHE"
+              git pull --rebase --autostash origin "$BRANCHE"
               if git push origin "HEAD:refs/heads/$BRANCHE"; then exit 0; fi
             done
             exit 1
