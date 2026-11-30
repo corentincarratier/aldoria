@@ -5,6 +5,7 @@ const {chromium, webkit} = require('playwright');
 const base = process.argv[2] || 'http://127.0.0.1:8796/';
 const studio = new URL('essais/character-studio/', base);
 const moteur = process.env.WEBKIT ? webkit : chromium;
+const catalogue = require('../../assets/character-studio/catalogue.json');
 const captures = process.env.ALDORIA_CAPTURES;
 const essais = [
   ['villageois', 'accueil'], ['forgeron', 'forge'], ['garde', 'veille'], ['mage', 'rituel'],
@@ -45,6 +46,22 @@ async function verifier() {
     await capture('studio-90');
     await element('echelle').click();
 
+    for (const [id, animation] of essais) {
+      const profil = catalogue.profils[id];
+      const lien = new URL('cour/?controle-camera=1', studio);
+      lien.searchParams.set('profil', JSON.stringify({version: catalogue.version, ...profil}));
+      await page.goto(lien.href);
+      await page.waitForFunction(() => window.aldoriaStudioPose?.phase > .15, null, {timeout: 90000});
+      const actif = await page.evaluate(() => window.aldoriaStudioPret);
+      assert.equal(actif.geste, animation);
+      for (const categorie of ['coiffure', 'barbe', 'vetement', 'accessoire']) {
+        for (const piece of catalogue[categorie][profil[categorie]].objets) {
+          assert.ok(actif.actifs.includes(piece), id + ' : ' + piece);
+        }
+      }
+    }
+    await page.goto(studio.href);
+    await attendreStudio();
     await element('profil').selectOption('metier:forgeron');
     await element('nom').fill('Forge de Brune');
     await element('garder').click();

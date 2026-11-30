@@ -80,7 +80,7 @@ def ajouter_modules(rig):
         "CarmineAnime_Cheveux_Meches": "Meches",
         "Carmine_Baudrier": "Baudrier", "Carmine_Epaulière": "Epauliere",
         "Carmine_Cape": "Cape", "Carmine_Ourlet_et_broderie": "Ourlet",
-        "Carmine_Col_ivoire_six_attaches": "Col", "Carmine_Bourse": "Bourse",
+        "Carmine_Col_ivoire_six_attaches": "ColMage", "Carmine_Bourse": "Bourse",
     }
     for ancien, nom in objets.items():
         bpy.data.objects[ancien].name = "Studio_" + nom
@@ -383,8 +383,8 @@ def main():
         obj.select_set(True)
     bpy.context.view_layer.objects.active = rig
     if options.blend:
-        scene = bpy.context.scene
-        scene.render.fps = 100
+        if options.profil:
+            rig.animation_data.action = bpy.data.actions[profil["animation"]]
         bpy.ops.wm.save_as_mainfile(filepath=str(options.blend), compress=True)
     bpy.ops.export_scene.gltf(filepath=str(options.sortie), export_format="GLB", use_selection=True,
                              export_extras=True, export_animation_mode="ACTIONS",

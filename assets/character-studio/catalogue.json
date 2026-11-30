@@ -32,7 +32,7 @@
     "lin": {"nom": "Tunique de lin", "objets": [], "teintes": {"Studio_Lin": "#8d9674"}},
     "tablier": {"nom": "Tablier de forge", "objets": ["Studio_Tablier"], "teintes": {"Studio_Lin": "#b4a591"}},
     "armure": {"nom": "Surcot et épaulière", "objets": ["Studio_Epauliere", "Studio_Baudrier"], "teintes": {"Studio_Lin": "#526879"}},
-    "cape": {"nom": "Cape et col de mage", "objets": ["Studio_Cape", "Studio_Ourlet", "Studio_Col"], "teintes": {"Studio_Lin": "#656484", "Studio_Drap": "#384764", "Studio_Envers": "#293147"}}
+    "cape": {"nom": "Cape et col de mage", "objets": ["Studio_Cape", "Studio_Ourlet", "Studio_ColMage"], "teintes": {"Studio_Lin": "#656484", "Studio_Drap": "#384764", "Studio_Envers": "#293147"}}
   },
   "accessoire": {
     "bourse": {"nom": "Bourse", "objets": ["Studio_Bourse"]},

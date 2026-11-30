@@ -51,8 +51,8 @@ func _ready() -> void:
 		controle_web = JavaScriptBridge.eval("new URLSearchParams(location.search).has('controle-camera')")
 	if controle_web:
 		var actifs: Array = []
-		for node in personnage.find_children("Studio_*", "MeshInstance3D", true, false):
-			if node.visible:
+		for node in personnage.find_children("*", "MeshInstance3D", true, false):
+			if node.visible and (str(node.name).begins_with("Studio_") or node.name == &"Carmine_Sword"):
 				actifs.append(str(node.name))
 		JavaScriptBridge.eval("window.aldoriaStudioPret = " + JSON.stringify({
 			"geste": geste, "actifs": actifs, "echelle": [personnage.scale.x, personnage.scale.y, personnage.scale.z],
