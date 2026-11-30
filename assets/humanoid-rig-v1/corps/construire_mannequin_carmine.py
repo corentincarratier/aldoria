@@ -10,7 +10,7 @@ import bpy
 from mathutils import Quaternion, Vector
 
 HERE = Path(__file__).resolve().parent
-STEM = 'Aldoria_Carmine_Mannequin_V1'
+STEM = 'Aldoria_Carmine_Mannequin_V2'
 CONTOUR = ((0, -1), (.68, -1), (.98, -.66), (1, -.24), (1, .24), (.98, .66),
            (0, 1), (-.98, .66), (-1, .24), (-1, -.24), (-.98, -.66), (-.68, -1))
 LEG_SHAPE = ((-.65, -1), (.55, -1), (1, -.60), (1, 0), (1, .61),
@@ -138,20 +138,13 @@ def build_arm(body, rings, side, sign):
         (.522, .008, 1.272, .056, .053, (('Forearm', 1),)),
         (.590, .001, 1.272, .045, .040, (('Forearm', 1),)),
         (.618, 0, 1.272, .043, .035, (('Forearm', 1), ('Hand', 1))),
-        (.653, -.003, 1.270, .055, .036, (('Hand', 1),)),
-        (.699, -.001, 1.267, .063, .035, (('Hand', 1),)),
-        (.720, -.002, 1.263, .049, .025, (('Hand', 1),)),
     )
-    wrist = None
-    for i, (x, y, z, width, height, weights) in enumerate(sections):
+    for x, y, z, width, height, weights in sections:
         new = body.ring(((x*sign, y+a*width, z+b*height) for a,b in ARM_SHAPE),
                         tuple((bone+suffix, weight) for bone, weight in weights))
         body.join(previous, new)
         previous = new
-        if i == 7:
-            wrist = new
-    body.cap(previous)
-    return wrist
+    return previous
 
 
 def build_leg(body, hip, crotch, side, sign):
@@ -192,30 +185,94 @@ def build_leg(body, hip, crotch, side, sign):
     return ankle
 
 
-def fingers(mesh, rig, side):
+def align_ring(mesh, opening, ring):
+    """Oriente la section du doigt dans le même ordre que son ouverture."""
+    candidates = [coords[shift:]+coords[:shift]
+                  for coords in (ring, list(reversed(ring))) for shift in range(4)]
+    return min(candidates, key=lambda coords: sum(
+        (Vector(mesh.vertices[a])-Vector(mesh.vertices[b])).length_squared
+        for a,b in zip(opening, coords)))
+
+
+def finger(mesh, rig, digit, suffix, opening):
+    bones = [rig.data.bones[f'{digit}{i}{suffix}'] for i in (1, 2, 3)]
+    lengthwise = (bones[-1].tail_local-bones[0].head_local).normalized()
+    across = Vector((0, 0, 1)).cross(lengthwise).normalized()
+    up = lengthwise.cross(across)
+    width = {'Thumb': .012, 'Index': .011, 'Middle': .012,
+             'Ring': .0105, 'Pinky': .0095}[digit]
+    section = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    first = bones[0].head_local.lerp(bones[0].tail_local, .34)
+    if digit == 'Thumb':
+        first = bones[0].head_local.lerp(bones[0].tail_local, .58)
+    stations = (
+        (first, 1, ((bones[0].name, 4), ('Hand'+suffix, 1))),
+        (bones[1].head_local, .90, ((bones[0].name, 1), (bones[1].name, 1))),
+        (bones[2].head_local, .80, ((bones[1].name, 1), (bones[2].name, 1))),
+        (bones[2].tail_local, .58, ((bones[2].name, 1),)),
+    )
+    previous = opening
+    for i, (center, scale, weights) in enumerate(stations):
+        ring = mesh.ring((center + across*(a*width*scale) + up*(b*width*.81*scale)
+                          for a,b in section), weights)
+        if i == 0:
+            ring = align_ring(mesh, opening, ring)
+            start = min(ring)
+            order = [node-start for node in ring]
+            section = tuple(section[j] for j in order)
+        mesh.join(previous, ring)
+        previous = ring
+    mesh.cap(previous)
+
+
+def hand(mesh, rig, wrist, side, sign):
     suffix = '.' + side
-    for digit in DIGITS:
-        bones = [rig.data.bones[f'{digit}{i}{suffix}'] for i in (1, 2, 3)]
-        width = .016 if digit == 'Thumb' else (.012 if digit == 'Pinky' else .014)
-        sections = []
-        along = (bones[-1].tail_local-bones[0].head_local).normalized()
-        across = Vector((0, 0, 1)).cross(along).normalized()
-        high = along.cross(across)
-        stations = (
-            (bones[0].head_local-along*.016, 1.03, ((bones[0].name, 1), ('Hand'+suffix, 1))),
-            (bones[0].head_local+along*.016, 1, ((bones[0].name, 1),)),
-            (bones[1].head_local, .90, ((bones[0].name, 1), (bones[1].name, 1))),
-            (bones[2].head_local, .79, ((bones[1].name, 1), (bones[2].name, 1))),
-            (bones[2].tail_local, .58, ((bones[2].name, 1),)),
-        )
-        for center, scale, weights in stations:
-            ring = mesh.ring((center + across*(a*width*scale) + high*(b*width*.85*scale)
-                              for a,b in BEVEL), weights)
-            if sections:
-                mesh.join(sections[-1], ring)
-            sections.append(ring)
-        mesh.cap(sections[0])
-        mesh.cap(sections[-1])
+    # Une seule peau pour le poignet, la paume et les cinq doigts.
+    def palm_ring(x_values, y_values, z, thickness, weights):
+        ends = (.73, .94, 1, .94, .72)
+        indices = ((i, -1) for i in range(5))
+        top = ((i, 1) for i in reversed(range(5)))
+        return [mesh.node((sign*x_values[i], y_values[i], z+vertical*thickness*ends[i]), weights)
+                for i,vertical in (*indices, *top)]
+
+    width = (-1, -.5, 0, .5, 1)
+    palm = ((f'Hand{suffix}', 1),)
+    wrist_palm = ((f'Hand{suffix}', 5), (f'Forearm{suffix}', 1))
+    base = palm_ring([.639]*5, [.041*p for p in width], 1.269, .027, wrist_palm)
+    middle = palm_ring([.673]*5, [.052*p for p in width], 1.267, .025, palm)
+    tip = palm_ring([.703, .707, .709, .698, .688], [-.053, -.026, .002, .029, .054],
+                    1.267, .015, palm)
+
+    # La paume ajoute deux points aux arêtes longues du poignet.
+    seams = (0, 1, 3, 4, 5, 6, 8, 9, 10)
+    for i, (start, end) in enumerate(zip(seams, seams[1:])):
+        span = [base[j % 10] for j in range(start, end+1)]
+        mesh.faces.append((wrist[i], wrist[(i+1) % 8], *reversed(span)))
+    mesh.join(base, middle, (9,))
+    mesh.join(middle, tip)
+    thumb_opening = [base[9], base[0], middle[0], middle[9]]
+    finger(mesh, rig, 'Thumb', suffix, thumb_opening)
+    for i,digit in enumerate(DIGITS[1:]):
+        opening = [tip[i], tip[i+1], tip[8-i], tip[9-i]]
+        finger(mesh, rig, digit, suffix, opening)
+
+
+def thumb_rest(rig):
+    bpy.ops.object.select_all(action='DESELECT')
+    rig.hide_set(False)
+    rig.select_set(True)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    for side, sign in (('L', 1), ('R', -1)):
+        stations = ((.655, -.052, 1.260), (.675, -.082, 1.249),
+                    (.699, -.094, 1.243), (.717, -.101, 1.240))
+        for i, (head, tail) in enumerate(zip(stations, stations[1:]), 1):
+            joint = rig.data.edit_bones[f'Thumb{i}.{side}']
+            joint.head = (head[0]*sign, *head[1:])
+            joint.tail = (tail[0]*sign, *tail[1:])
+            joint.align_roll(Vector((0, 0, 1)))
+    bpy.ops.object.mode_set(mode='OBJECT')
+    rig.hide_set(True)
 
 
 def ears(mesh):
@@ -287,6 +344,7 @@ def main():
         bpy.data.collections.remove(group)
     rig = bpy.data.objects['Rig_Carmine']
     rig.location.x = 0
+    thumb_rest(rig)
     bpy.data.objects.remove(bpy.data.objects['Corps_Carmine'], do_unlink=True)
     mesh = Mesh()
     rings = torso_and_head(mesh)
@@ -295,7 +353,7 @@ def main():
     for side, sign in (('L', 1), ('R', -1)):
         loops['Poignet.'+side] = build_arm(mesh, rings, side, sign)
         loops['Cheville.'+side] = build_leg(mesh, rings[0], slit, side, sign)
-        fingers(mesh, rig, side)
+        hand(mesh, rig, loops['Poignet.'+side], side, sign)
     ears(mesh)
     body = mesh.solid('Carmine • Corps de confection', rig.users_collection[0], rig,
                       bpy.data.materials['Blanc mat'])

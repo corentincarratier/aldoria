@@ -2,25 +2,29 @@
 
 ## Mannequin de confection de Carmine
 
-Le [mannequin Blender](Aldoria_Carmine_Mannequin_V1.blend) et la [planche de face, trois quarts et profil](Aldoria_Carmine_Mannequin_V1.jpg) montrent Carmine en blanc mat et en T-pose. Les proportions sont relevées d’après l’image du concepteur. La coupe pose une tête large à pans plats sur un cou court et donne au torse une carrure plus large que la taille. La cape et les bottes masquent une partie de la silhouette sur l’image. Leur volume est interprété ici comme un corps à habiller, avec un pied large et une cheville définie.
+Le [mannequin Blender V2](Aldoria_Carmine_Mannequin_V2.blend) et la [planche de face, trois quarts et profil](Aldoria_Carmine_Mannequin_V2.jpg) montrent Carmine en blanc mat et en T-pose. Les proportions suivent l’image du concepteur. La silhouette sous la cape et les bottes a été estimée. Le corps principal est fermé et la peau des mains relie chaque doigt à sa paume. Le corps et ses oreilles comptent 781 faces.
 
-Dans l’Outliner, ouvrir l’œil de **Repères de coupe** pour afficher les courbes du col, de la carrure, de la taille, des hanches, des poignets et des chevilles. Ces courbes suivent les sections du corps en pose de repos. Dupliquer une courbe et l’élargir selon l’aisance souhaitée pour tracer une pièce. L’armature de Carmine permet de vérifier ensuite le placement en pose. Le maillage comporte 947 faces et un corps principal fermé, avec des doigts et des oreilles en volumes distincts. La vérification couvre la flexion du coude en FK et les cibles des mains et des pieds en IK.
+Dans l’Outliner, ouvrir l’œil de **Repères de coupe** pour afficher les courbes du col, de la carrure, de la taille, des hanches, des poignets et des chevilles. Les courbes suivent les sections du corps en pose de repos. Dupliquer une courbe et l’élargir selon l’aisance souhaitée pour tracer une pièce. L’armature de Carmine permet de vérifier ensuite le placement en pose.
 
-Le [fichier d’animations](Aldoria_Carmine_Animations_V1.blend) contient la marche, la course et le salut de la main sur ce mannequin. **Espace** lit l’enchaînement. Les repères de la chronologie ouvrent **Marche à l’image 1**, **Course à l’image 66** et **Salut à l’image 133**. La marche et la course sont des boucles sur place. Les cibles des pieds sont animées en IK et les bras en FK. Dans l’éditeur NLA, sélectionner une bande et appuyer sur **Tab** pour éditer son action. Le [clip vidéo](Aldoria_Carmine_Animations_V1.mp4) montre le résultat avec un déplacement de présentation pour la marche et la course.
+### Marche, course et salut
 
-Pour régénérer les actions de Blender depuis la racine du dépôt.
+Le [fichier d’animations V2](Aldoria_Carmine_Animations_V2.blend) contient la marche, la course et le salut sur ce mannequin. **Espace** lit l’enchaînement. Les repères de la chronologie ouvrent **Marche à l’image 1**, **Course à l’image 66** et **Salut à l’image 133**. Dans l’éditeur NLA, sélectionner une bande et appuyer sur **Tab** pour éditer son action.
 
-```sh
-blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/animer_mannequin_carmine.py
-```
+Les doigts de la course forment un poing souple, avec une opposition du pouce et des axes de flexion propres à chaque phalange. Le coude plie dans son axe et le poignet prolonge l’avant-bras. En marche, le pied déroule du talon à l’avant-pied. En course, le bassin absorbe la réception puis remonte à la poussée et les deux pieds quittent le sol. Le salut commence et se termine dans la même pose. [Voir les trois mouvements](Aldoria_Carmine_Animations_V2.mp4)
 
-Thomas Vasseur décrit comment les volumes 3D simples de Dead Cells facilitent l’ajout d’une pièce d’armure. Ici, les pans plats et les contours de coupe fournissent la surface d’appui et les lignes de départ des vêtements. [Retour de Thomas Vasseur](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
+Jason Zirpolo construit la course en partant du bassin et du contre-balancement des bras, puis affine les mains et les doigts. Insomniac faisait défiler un repère de sol à la vitesse prévue pour vérifier les appuis de ses boucles sur place. Pour Carmine, les cycles Blender restent sur place et la vidéo avance le rig au rythme de chaque cycle sur des traits de sol fixes. [Jason Zirpolo sur la course](https://www.gamedeveloper.com/art/animating-the-run-cycle) · [Le Walk Guide de Ratchet & Clank](https://www.gamedeveloper.com/programming/giving-life-to-ratchet-clank-enabling-complex-character-animations-by-streamlining-processes)
 
-Pour reconstruire depuis la scène stylisée voisine.
+Le contrôle à chaque demi-image vérifie les contacts, les doigts et les intersections des mains avec le corps. La dérive longitudinale maximale sur les appuis est de 0,25 mm en marche et de 1,87 mm en course, sur sol plat avec le déplacement de référence.
 
 ```sh
-blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/construire_mannequin_carmine.py
+rig_dir="$PWD/assets/humanoid-rig-v1/corps"
+blender -b --python-exit-code 1 --python "$rig_dir/construire_mannequin_carmine.py"
+blender -b --python-exit-code 1 --python "$rig_dir/animer_mannequin_carmine.py"
+blender -b "$rig_dir/Aldoria_Carmine_Animations_V2.blend" --python-exit-code 1 --python "$rig_dir/verifier_animations_carmine.py"
+blender -b "$rig_dir/Aldoria_Carmine_Animations_V2.blend" --python-exit-code 1 --python "$rig_dir/apercu_animations_carmine.py"
 ```
+
+La [scène de confection précédente](Aldoria_Carmine_Mannequin_V1.blend) et les [premières actions](Aldoria_Carmine_Animations_V1.blend) restent consultables.
 
 ## Variante stylisée d’après Carmine
 

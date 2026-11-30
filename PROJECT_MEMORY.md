@@ -22,7 +22,7 @@ La variante stylisée des corps blancs recale les positions de repos et les cont
 
 Le [mannequin de confection cubique de Carmine](assets/humanoid-rig-v1/corps/README.md#mannequin-de-confection-de-carmine) utilise l’armature stylisée et des sections polygonales fermées. La collection Repères de coupe donne les contours du col, de la carrure, de la taille, des hanches, des poignets et des chevilles en T-pose.
 
-Le mannequin de confection possède trois [actions Blender éditables](assets/humanoid-rig-v1/corps/README.md#mannequin-de-confection-de-carmine) dans un fichier dédié. La marche et la course bouclent sur place. Les cibles IK garantissent les appuis au sol pendant la phase de soutien et permettent la suspension en course. Le salut anime le bras et la main droits en FK.
+Les trois [actions Blender V2 de Carmine](assets/humanoid-rig-v1/corps/README.md#marche-course-et-salut) travaillent sur une peau continue de la paume aux doigts. La marche et la course bouclent sur place. Le pied pivote autour du talon ou de l’avant-pied de la semelle. Le transfert du poids suit les contacts, avec une phase de suspension en course. Le salut anime le bras et la main droits. Le contrôle aux demi-images mesure les appuis sur sol plat et les intersections des mains.
 
 ## Accueils et versions jouables
 

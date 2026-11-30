@@ -1,0 +1,133 @@
+"""Contrôle la scène enregistrée aux images et aux demi-images."""
+
+from math import degrees
+from pathlib import Path
+import sys
+
+import bmesh
+import bpy
+from mathutils.bvhtree import BVHTree
+
+HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(HERE))
+from animer_mannequin_carmine import CLIPS, GAITS, HEEL_Y, SIDES, TOE_Y, stride
+
+TOLERANCE = .002  # marge d'interpolation à la demi-image, en mètres
+
+
+def check_topology(mesh):
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    assert all(v.is_manifold for v in bm.verts)
+    assert all(e.is_manifold for e in bm.edges)
+    bm.free()
+
+
+class SceneCheck:
+    def __init__(self):
+        self.scene = bpy.context.scene
+        self.rig = bpy.data.objects['Rig_Carmine']
+        self.body = bpy.data.objects['Carmine • Corps de confection'].data
+        self.object = bpy.data.objects['Carmine • Corps de confection']
+        self.deps = bpy.context.evaluated_depsgraph_get()
+        self.body.calc_loop_triangles()
+        tris = [tuple(t.vertices) for t in self.body.loop_triangles]
+        self.hands = {side: [tri for tri in tris if all(self.body.vertices[i].co.x*sign>.64 for i in tri)]
+                      for side, sign, _ in SIDES}
+        self.torso = [tri for tri in tris if all(abs(self.body.vertices[i].co.x)<.21 for i in tri)]
+        self.sole = {side: [v.index for v in self.body.vertices if v.co.z == 0 and v.co.x*sign>.04]
+                     for side, sign, _ in SIDES}
+
+    def at(self, frame, subframe=0):
+        self.scene.frame_set(frame, subframe=subframe)
+        return self.rig.evaluated_get(self.deps).pose.bones, self.object.evaluated_get(self.deps).data
+
+    def hand_clearance(self, mesh, frame):
+        positions = [v.co for v in mesh.vertices]
+        torso = BVHTree.FromPolygons(positions, self.torso, all_triangles=True)
+        for side, triangles in self.hands.items():
+            hand = BVHTree.FromPolygons(positions, triangles, all_triangles=True)
+            assert not hand.overlap(torso), ('Main contre le corps', frame, side)
+            assert not any(a < b and set(triangles[a]).isdisjoint(triangles[b])
+                           for a,b in hand.overlap(hand)), ('Surface de main', frame, side)
+
+
+def compare_loop(check, start, duration):
+    start_bones, _ = check.at(start)
+    first = [bone.matrix.copy() for bone in start_bones]
+    end, _ = check.at(start+duration)
+    delta = max(abs(a[i][j]-b.matrix[i][j]) for a,b in zip(first,end) for i in range(4) for j in range(4))
+    assert delta < 1e-4, (start, delta)
+
+
+def locomotion(check, label, duration, start):
+    stance, _ = GAITS[label]
+    in_air = 0
+    worst_ik = worst_floor = worst_slide = wrist = 0
+    min_knee, max_knee = 180, 0
+    for i in range(2*duration):
+        subframe = (i%2)*.5
+        bones, mesh = check.at(start+i//2, subframe)
+        check.hand_clearance(mesh, start+i/2)
+        heights = []
+        for side, _, offset in SIDES:
+            suffix = '.'+side
+            leg = bones['IK_Leg'+suffix]
+            foot = bones['Foot'+suffix]
+            thigh, shin = bones['Thigh'+suffix], bones['Shin'+suffix]
+            forearm, hand = bones['Forearm'+suffix], bones['Hand'+suffix]
+            worst_ik = max(worst_ik, (foot.head-leg.head).length)
+            knee = degrees((thigh.tail-thigh.head).angle(shin.tail-shin.head))
+            min_knee, max_knee = min(min_knee, knee), max(max_knee, knee)
+            wrist = max(wrist, degrees((forearm.tail-forearm.head).angle(hand.tail-hand.head)))
+            phase = (i/(2*duration)+offset)%1
+            by, _, pitch = stride(phase, label)
+            sole = check.sole[side]
+            height = min(mesh.vertices[j].co.z for j in sole)
+            assert height > -TOLERANCE, (label, i, side, height)
+            heights.append(height)
+            if phase < stance:
+                pivot = TOE_Y if pitch >= 0 else HEEL_Y
+                contact = [j for j in sole if abs(check.body.vertices[j].co.y-pivot)<1e-5]
+                assert contact
+                for j in contact:
+                    worst_floor = max(worst_floor, abs(mesh.vertices[j].co.z))
+                    worst_slide = max(worst_slide, abs(mesh.vertices[j].co.y-pivot-by))
+        in_air += int(min(heights) > .007)
+    print(f'{label} : dérive {1000*worst_slide:.2f} mm, sol {1000*worst_floor:.2f} mm, '
+          f'IK {1000*worst_ik:.2f} mm, genoux {min_knee:.1f}–{max_knee:.1f}°, poignet {wrist:.1f}°, '
+          f'{in_air} demi-images en suspension')
+    assert max(worst_ik, worst_floor, worst_slide) < TOLERANCE, label
+    assert wrist < 12 and 8 < min_knee < max_knee < 132
+    assert (in_air == 0 if label == 'Marche' else in_air >= 6), label
+    compare_loop(check, start, duration)
+
+
+def wave(check, duration, start):
+    raised = 0
+    both_soles = check.sole['L'] + check.sole['R']
+    for i in range(2*duration+1):
+        bones, mesh = check.at(start+i//2, (i%2)*.5)
+        check.hand_clearance(mesh, start+i/2)
+        assert max(abs(mesh.vertices[j].co.z) for j in both_soles) < .001
+        raised = max(raised, bones['Hand.R'].head.z-bones['UpperArm.R'].head.z)
+    assert raised > .14
+    compare_loop(check, start, duration)
+    print('Salut : les deux pieds restent au sol et la main droite revient au repos.')
+
+
+def main():
+    check = SceneCheck()
+    check_topology(check.body)
+    track, = check.rig.animation_data.nla_tracks
+    assert [s.name for s in track.strips] == [clip[0] for clip in CLIPS]
+    for label, duration, start, _ in CLIPS:
+        if label == 'Salut':
+            wave(check, duration, start)
+        else:
+            locomotion(check, label, duration, start)
+
+
+if __name__ == '__main__':
+    main()
