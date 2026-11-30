@@ -1,5 +1,19 @@
 # Corps humanoïdes blancs V1
 
+## Mannequin de confection de Carmine
+
+Le [mannequin Blender](Aldoria_Carmine_Mannequin_V1.blend) et la [planche de face, trois quarts et profil](Aldoria_Carmine_Mannequin_V1.jpg) montrent Carmine en blanc mat et en T-pose. Les proportions sont relevées d’après l’image du concepteur. La coupe pose une tête large à pans plats sur un cou court et donne au torse une carrure plus large que la taille. La cape et les bottes masquent une partie de la silhouette sur l’image. Leur volume est interprété ici comme un corps à habiller, avec un pied large et une cheville définie.
+
+Dans l’Outliner, ouvrir l’œil de **Repères de coupe** pour afficher les courbes du col, de la carrure, de la taille, des hanches, des poignets et des chevilles. Ces courbes suivent les sections du corps en pose de repos. Dupliquer une courbe et l’élargir selon l’aisance souhaitée pour tracer une pièce. L’armature de Carmine permet de vérifier ensuite le placement en pose. Le maillage comporte 947 faces et un corps principal fermé, avec des doigts et des oreilles en volumes distincts. La vérification couvre la flexion du coude en FK et les cibles des mains et des pieds en IK.
+
+Thomas Vasseur décrit comment les volumes 3D simples de Dead Cells facilitent l’ajout d’une pièce d’armure. Ici, les pans plats et les contours de coupe fournissent la surface d’appui et les lignes de départ des vêtements. [Retour de Thomas Vasseur](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-)
+
+Pour reconstruire depuis la scène stylisée voisine.
+
+```sh
+blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/construire_mannequin_carmine.py
+```
+
 ## Variante stylisée d’après Carmine
 
 Le [fichier Blender des corps stylisés](Aldoria_Corps_Stylises_V1.blend) et les rendus [de face](Aldoria_Corps_Stylises_V1.jpg) et [à 55°](Aldoria_Corps_Stylises_V1_55.jpg) présentent l’étude d’après l’image de Carmine fournie par le concepteur. La tête occupe environ un cinquième de la stature. Le volume de la mâchoire, le buste plus court, les avant-bras, les mains et les pieds reprennent les proportions de la référence. La chemise, la cape, les bottes et la coiffure restent à part de cette étude de corps blanc.
