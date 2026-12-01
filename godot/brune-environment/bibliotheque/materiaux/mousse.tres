@@ -1,7 +1,9 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://bibliotheque/materiaux/mousse-brune.png" id="1_texture"]
+
 [resource]
 resource_name = "Mousse"
-albedo_color = Color(0.32157, 0.42353, 0.32157, 1)
+albedo_texture = ExtResource("1_texture")
 roughness = 0.96
 metallic = 0

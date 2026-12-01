@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aldoria Environment Studio</title>
-  <link rel="stylesheet" href="studio.css">
-  <script type="module" src="studio.js?v=texture-detail"></script>
+  <link rel="stylesheet" href="studio.css?v=pieces-texturees">
+  <script type="module" src="studio.js?v=pieces-texturees"></script>
 </head>
 <body>
   <header class="entete">
@@ -36,6 +36,7 @@
       </div>
       <div class="plateau" id="plateau">
         <canvas id="vue" tabindex="0" aria-label="Aperçu 3D. Flèches pour tourner, plus ou moins pour zoomer"></canvas>
+        <div id="echantillon" class="echantillon" hidden></div>
         <div class="planche"><span id="nom-vue"></span><span id="nom-comparaison"></span></div>
         <div id="etat" role="status">Chargement du catalogue…</div>
         <span class="repere">X · Z&nbsp; / &nbsp;mètres</span>

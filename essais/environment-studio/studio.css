@@ -66,6 +66,10 @@ input[type=search] { width: 100%; }
 .plateau { position: relative; height: clamp(310px, 58vh, 700px); border: 1px solid #4d5e51; border-radius: 10px; overflow: hidden; background: #27382f; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 canvas:active { cursor: grabbing; }
+.plateau:has(.echantillon:not([hidden])) > :is(canvas, .repere) { visibility: hidden; }
+.echantillon { position: absolute; inset: 52px 7% 42px; display: grid; place-items: center; }
+.echantillon[hidden] { display: none; }
+.echantillon > :is(img, .pastille) { width: min(100%, 560px); height: min(100%, 360px); object-fit: contain; }
 .planche, .repere, #etat { position: absolute; pointer-events: none; }
 .planche { display: flex; justify-content: space-between; top: 12px; left: 12px; right: 12px; gap: 8px; }
 .planche span:not(:empty), .repere, #etat:not(:empty) { background: #161d1bdc; border-radius: 5px; padding: 4px 8px; }

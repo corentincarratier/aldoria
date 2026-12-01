@@ -102,15 +102,16 @@ def main():
             box = origin == "finitions-maison" or id in {"maison","maison-brune","maison-sans-debords","fournil","halle","fontaine","fontaine-abimee","mur-auvent","soubassement"}
             collision = "Boîte statique" if box else "Aucune"
             scene(id, name, size, low, high, points, box)
-        if origin == "finitions-maison":
+        if origin in {"finitions-maison", "finitions-pieces"}:
             blender = "assets/environment-studio/sources/maisons-textures-discretes.blend"
-            url += "?v=texture-detail"
+            url += "?v=pieces-texturees" if origin == "finitions-pieces" else "?v=texture-detail"
         elif origin in {"godot", "village"}:
             blender = "assets/environment-studio/blender/brune.blend"
         else:
             blender = f"assets/environment-studio/sources/{origin}.blend"
+        version_miniature = "?v=pieces-texturees" if origin == "finitions-pieces" else ""
         assets.append(dict(id=id, nom=name, categorie=category, sousCategorie=subcategory, niveau=level, url=url,
-                           miniature=f"miniatures/{id}.webp", dimensions=size, bornes=[low,high],
+                           miniature=f"miniatures/{id}.webp{version_miniature}", dimensions=size, bornes=[low,high],
                            triangles=triangles, materiaux=materials, statut=source.get("statuts", {}).get(id, "À tester" if procedural else "Proposition"),
                            collision=collision, connexions=points, famille=extras[1] if len(extras)>1 else None,
                            blender=blender,
@@ -119,14 +120,27 @@ def main():
                                         if id == "maison" else [])))
     materials_dir = GODOT / "materiaux"
     materials_dir.mkdir(exist_ok=True)
+    swatches = []
     for id,name,color,roughness,metallic in source["materials"]:
         channels = [round(int(color[i:i+2],16)/255,5) for i in (1,3,5)]
-        values = ", ".join(str(x) for x in channels)
-        (materials_dir / f"{id}.tres").write_text(f'[gd_resource type="StandardMaterial3D" format=3]\n\n[resource]\n'
-                f'resource_name = "{name}"\nalbedo_color = Color({values}, 1)\nroughness = {roughness}\nmetallic = {metallic}\n')
-    (WEB / "catalogue.json").write_text(json.dumps(dict(categories=source["categories"], assets=assets, materiaux=[
-        dict(id=id, nom=name, couleur=color, rugosite=rough, metal=metal) for id,name,color,rough,metal in source["materials"]
-    ]), indent=2, ensure_ascii=False) + "\n")
+        filename = f"{id}-brune.png"
+        image = REPO / "assets/materiaux/brune" / filename
+        sample = dict(id=id, nom=name, couleur=color, rugosite=roughness, metal=metallic)
+        resource = f'[resource]\nresource_name = "{name}"\n'
+        if image.is_file():
+            path = f"bibliotheque/materiaux/{filename}"
+            sample["miniature"] = f"../../assets/materiaux/brune/{filename}"
+            (materials_dir / filename).write_bytes(image.read_bytes())
+            resource = (f'[ext_resource type="Texture2D" path="res://{path}" id="1_texture"]\n\n'
+                        + resource + 'albedo_texture = ExtResource("1_texture")\n')
+        else:
+            values = ", ".join(str(x) for x in channels)
+            resource += f'albedo_color = Color({values}, 1)\n'
+        (materials_dir / f"{id}.tres").write_text('[gd_resource type="StandardMaterial3D" format=3]\n\n'
+                + resource + f'roughness = {roughness}\nmetallic = {metallic}\n')
+        swatches.append(sample)
+    (WEB / "catalogue.json").write_text(json.dumps(dict(categories=source["categories"], assets=assets,
+                                                        materiaux=swatches), indent=2, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

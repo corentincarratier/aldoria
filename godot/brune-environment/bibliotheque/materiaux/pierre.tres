@@ -1,7 +1,9 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://bibliotheque/materiaux/pierre-brune.png" id="1_texture"]
+
 [resource]
 resource_name = "Pierre de Brune"
-albedo_color = Color(0.61176, 0.56863, 0.49412, 1)
+albedo_texture = ExtResource("1_texture")
 roughness = 0.94
 metallic = 0

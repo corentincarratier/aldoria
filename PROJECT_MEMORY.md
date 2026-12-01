@@ -8,6 +8,8 @@ Le [studio d’environnement](essais/environment-studio/) est une entrée du por
 
 Les quatre fiches de Brune dérivent de la source Blender `maisons-textures-discretes.blend`. Le script `texturer_maisons.py` produit le GLB de référence, les trois variantes et un atlas Web sRGB de 2 048² et sa réduction linéaire de 1 024² pour Godot. Le placement UV réserve au moins 48 texels au côté des sections visibles des solives afin de conserver leurs cernes en gros plan. Les huit habitations de la maquette emploient le même maillage de 8 324 triangles, un atlas linéaire partagé et quatre matériaux de palette. Leur GLB est exporté avant l’attachement de l’image Web de 2 048², pour que le jeu charge seulement la texture de 1 024². Le paquet Web du test 16 exporte le projet du village. Cela embarque notamment les scripts du décor et de la routine de Brom, omis par la sélection de scène seule au premier export.
 
+Le même export extrait quatorze composants et assemblages de la maison Chêne et prune, avec leurs UV et leur identifiant de catalogue d’origine. Les cinq assemblages de la maison se partagent les 8 324 triangles du modèle. La visionneuse réutilise la même texture d’atlas entre les pièces et les maisons. Le script extrait aussi huit échantillons de surface depuis cet atlas. Les deux ateliers Web et les ressources `.tres` de la bibliothèque Godot réutilisent ces échantillons.
+
 ### Refonte test 9 en développement
 
 La base de la PR 158 est intégrée au profil. Le sac 4 × 3 est transposé en 3 × 4. Une préparation et son résultat sont persistés dans S.alchemy. Le butin est identifié par région et créature. Les récoltes suivent le temps de jeu sauvegardé.
