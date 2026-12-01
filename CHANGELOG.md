@@ -34,6 +34,8 @@ Carmine, le garde et Brom respectent les nouvelles tailles de référence. Les m
 
 ### Maquette jouable de Brune dans Godot
 
+La fontaine de grès patinée prend place près de l’Arbre aux Étoiles. L’eau garde son mouvement et le bassin a une collision circulaire. [Jouer à Brune](essais/village-circulaire-brune/)
+
 La maquette s’ouvre à 55°, l’angle retenu pour poursuivre le travail sur Brune.
 
 Le premier trajet mène du départ à la fontaine, repérable à l’Arbre aux Étoiles, puis à Brom devant l’auvent de la forge. La touche F permet de lui parler à proximité. Les bâtiments restent des volumes éditables.

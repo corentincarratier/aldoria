@@ -1,5 +1,6 @@
 shader_type spatial;
 varying vec3 point;
+uniform bool bassin_patine = false;
 uniform vec4 profond : source_color = vec4(0.085, 0.55, 0.55, 1.0);
 uniform vec4 reflet : source_color = vec4(0.34, 0.78, 0.73, 1.0);
 
@@ -20,4 +21,8 @@ void fragment() {
 	ALBEDO = mix(profond.rgb, reflet.rgb, 0.19 + 0.21*smoothstep(0.64,1.0,rides));
 	ALBEDO = mix(ALBEDO, vec3(0.72,0.93,0.88), clamp(ecume,0.0,1.0));
 	ROUGHNESS = 0.36;
+	if (bassin_patine) {
+		ALBEDO = mix(profond.rgb, reflet.rgb, 0.06 + 0.12 * smoothstep(0.55, 1.0, rides));
+		ROUGHNESS = 0.48;
+	}
 }
