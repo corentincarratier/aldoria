@@ -11,6 +11,7 @@ REPO = ROOT.parent.parent
 WEB = REPO / "essais/environment-studio/modeles"
 DATA = json.loads((ROOT / "catalogue-source.json").read_text())
 LIBRARY = ROOT / "blender"
+FROM_GLTF = {"godot", "village", "finitions-maison", "finitions-pieces"}
 
 
 def identifier(category):
@@ -94,7 +95,7 @@ def importer_brune():
     bpy.context.preferences.filepaths.save_version = 0
     bpy.context.scene.unit_settings.system = "METRIC"
     for asset_id, name, category, _, _, source, *_ in DATA["assets"]:
-        if source not in {"godot", "village", "finitions-maison"}:
+        if source not in FROM_GLTF:
             continue
         before = set(bpy.data.objects)
         path = (WEB if source == "godot" else REPO / "godot/brune-environment/bibliotheque/modeles") / f"{asset_id}.glb"
@@ -116,6 +117,11 @@ def importer_brune():
         shader.inputs["Base Color"].default_value = mat.diffuse_color
         shader.inputs["Roughness"].default_value = roughness
         shader.inputs["Metallic"].default_value = metallic
+        texture_path = REPO / f"assets/materiaux/brune/{material_id}-brune.png"
+        if texture_path.is_file():
+            texture = mat.node_tree.nodes.new("ShaderNodeTexImage")
+            texture.image = bpy.data.images.load(str(texture_path), check_existing=True)
+            mat.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
         mat.asset_mark()
         mat.asset_data.catalog_id = identifier("Matériaux")
         mat.asset_data.description = f"Aldoria · {material_id}"
@@ -129,6 +135,6 @@ if __name__ == "__main__":
     WEB.mkdir(exist_ok=True, parents=True)
     (LIBRARY / "blender_assets.cats.txt").write_text("VERSION 1\n" + "\n".join(
         f"{identifier(c)}:{c}:{c}" for c in DATA["categories"]) + "\n")
-    for file in dict.fromkeys(entry[5] for entry in DATA["assets"] if entry[5] not in {"godot", "village", "finitions-maison"}):
+    for file in dict.fromkeys(entry[5] for entry in DATA["assets"] if entry[5] not in FROM_GLTF):
         exporter([entry for entry in DATA["assets"] if entry[5] == file], file)
     importer_brune()

@@ -1,7 +1,9 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://bibliotheque/materiaux/enduit-brune.png" id="1_texture"]
+
 [resource]
 resource_name = "Enduit"
-albedo_color = Color(0.86667, 0.74902, 0.56471, 1)
+albedo_texture = ExtResource("1_texture")
 roughness = 0.94
 metallic = 0

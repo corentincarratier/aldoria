@@ -64,18 +64,18 @@ function preview(material, appearance, scale, mode, repeat) {
   figure.style.setProperty('--width', width * scale);
   figure.style.setProperty('--height', height * scale);
   figure.style.setProperty('--zoom', scale);
-  const label = mode === 'large' ? 'Gros plan' : scale === 1 ? '×1 · Jeu' : `×${scale}`;
+  const label = mode === 'large' ? 'Gros plan' : scale === 1 && !appearance.echantillon ? '×1 · Jeu' : `×${scale}`;
   figure.append(element('figcaption', label));
   const field = element('div', '', 'field');
   const strip = element('div', '', 'strip');
   for (let index = 0; index < (repeat ? 3 : 1); index++) {
     const image = new Image(width * scale, height * scale);
     image.src = new URL(appearance.texture, directory);
-    image.alt = index === 0 ? `${material.nom}, vue verticale` : '';
+    image.alt = index === 0 ? material.nom + (appearance.echantillon ? '' : ', vue verticale') : '';
     image.addEventListener('error', () => report(`L’aperçu « ${material.nom} » est indisponible.`));
     strip.append(image);
   }
-  if (mode !== 'large') {
+  if (mode !== 'large' && !appearance.echantillon) {
     const canvas = element('canvas', '', material.categorie === 'architecture' ? 'beside' : '');
     canvas.hidden = true;
     canvas.dataset.scale = scale;
@@ -97,14 +97,14 @@ function card(material, version, catalogue, mode) {
   const label = element('div');
   const title = element('h3');
   if (mode === 'board') title.append(link(material.nom, `?matiere=${material.id}`));
-  else title.textContent = mode === 'versions' ? `Version ${numero}` : material.nom;
+  else title.textContent = mode === 'versions' ? version.nom || `Version ${numero}` : material.nom;
   const identity = mode === 'versions' ? category.nom : `${category.nom} · V${numero}`;
-  label.append(title, element('p', `${identity} · ${appearance.dimensions.join(' × ')} u`, 'metadata'));
+  label.append(title, element('p', appearance.echantillon ? identity : `${identity} · ${appearance.dimensions.join(' × ')} u`, 'metadata'));
   header.append(label, element('span', statut, 'status'));
   article.append(header);
   if (mode === 'board') {
     article.append(preview(material, appearance, 2, 'large', false));
-    article.append(preview(material, appearance, 1, 'game', false));
+    if (!appearance.echantillon) article.append(preview(material, appearance, 1, 'game', false));
   } else {
     const stage = preview(material, appearance, Number(zoom.value), 'stage',
       Boolean(appearance.repetition && repeatToggle.checked));
@@ -141,7 +141,7 @@ function makeNavigation(catalogue, selected) {
 }
 
 async function start() {
-  const catalogue = await read(new URL('catalogue.json', directory), 'json');
+  const catalogue = await read(new URL('catalogue.json?v=brune-texturee', directory), 'json');
   const params = new URLSearchParams(location.search);
   const selection = catalogue.materiaux.find(item => item.id === params.get('matiere'));
   const overview = !selection;
@@ -171,7 +171,7 @@ async function start() {
     byId('zoom-control').hidden = false;
     byId('version-control').hidden = !canCompare;
     if (canCompare) versionChoice.add(new Option('Côte à côte', 'compare'));
-    for (const version of selection.versions) versionChoice.add(new Option(`V${version.numero}`, version.numero));
+    for (const version of selection.versions) versionChoice.add(new Option(version.nom || `V${version.numero}`, version.numero));
     versionChoice.value = compareFirst ? 'compare' : (requested ?? selection.versions.at(-1)).numero;
   }
   function render() {

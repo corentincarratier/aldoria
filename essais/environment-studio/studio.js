@@ -1,4 +1,4 @@
-import {creerVue, pose, vecteur} from './vue.js';
+import {creerVue, pose, vecteur} from './vue.js?v=pieces-texturees';
 
 const $ = id => document.getElementById(id);
 const etiquette = (tag, contenu) => Object.assign(document.createElement(tag), {textContent: contenu});
@@ -116,7 +116,6 @@ function choisir(id) {
   if (mode === 'compare') mode = 'apercu';
   cartes();
   actualiser(true);
-  if (!assets.has(selection) && mode !== 'assemblage') $('etat').textContent = 'Ajoutez un objet à la scène pour appliquer cette finition.';
 }
 
 function details(asset, actif) {
@@ -156,13 +155,28 @@ function details(asset, actif) {
 }
 
 function affichage(recentrer) {
-  if (!vue) return;
   const asset = assets.get(selection);
+  const materiau = mode === 'apercu' ? materiaux.get(selection) : null;
+  const echantillon = $('echantillon');
+  echantillon.hidden = !materiau;
+  echantillon.replaceChildren();
+  if (materiau?.miniature) {
+    const image = new Image();
+    image.src = materiau.miniature;
+    image.alt = 'Texture · ' + materiau.nom;
+    echantillon.append(image);
+  } else if (materiau) {
+    const fond = etiquette('div', '');
+    fond.className = 'pastille';
+    fond.style.background = materiau.couleur;
+    echantillon.append(fond);
+  }
+  for (const id of ['camera','grille','carmine','cadrer']) $(id).disabled = !!materiau;
   const afficher = mode === 'assemblage' ? items : asset ? [initial(asset.id)] : [];
   const compare = mode === 'compare' && variante ? initial(variante) : null;
-  $('nom-vue').textContent = mode === 'assemblage' ? 'Scène de construction' : asset?.nom || '';
+  $('nom-vue').textContent = mode === 'assemblage' ? 'Scène de construction' : (asset || materiau)?.nom || '';
   $('nom-comparaison').textContent = compare ? assets.get(variante).nom : '';
-  vue.afficher(afficher, compare, assets, recentrer, mode !== "assemblage" && asset?.id === "forge" ? Math.PI + .59 : undefined);
+  vue?.afficher(afficher, compare, assets, recentrer, mode !== "assemblage" && asset?.id === "forge" ? Math.PI + .59 : undefined);
 }
 
 function actualiser(recentrer = false) {
@@ -375,7 +389,7 @@ function exporter() {
 }
 
 async function lancer() {
-  const response = await fetch('catalogue.json?v=texture-detail');
+  const response = await fetch('catalogue.json?v=pieces-texturees');
   if (!response.ok) throw new Error('Catalogue HTTP ' + response.status);
   const catalogue = await response.json();
   for (const a of [...catalogue.assets, ...projet.assemblages]) assets.set(a.id, a);
@@ -389,7 +403,7 @@ async function lancer() {
   sousCategories();
   construireChamps();
   const demande = new URLSearchParams(location.search).get('asset');
-  if (assets.has(demande)) selection = demande;
+  if (assets.has(demande) || materiaux.has(demande)) selection = demande;
   cartes();
   try {
     vue = await creerVue($('vue'), $('plateau'), $('etat'));

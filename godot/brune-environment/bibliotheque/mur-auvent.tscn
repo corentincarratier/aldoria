@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://bibliotheque/modeles/mur-auvent.glb" id="1_modele"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_asset"]
-size = Vector3(3.38, 3.0186, 1.3888)
+size = Vector3(3.38, 3.0014, 1.3888)
 
 [node name="Mur à colombages et auvent" type="Node3D"]
 metadata/aldoria_asset = "mur-auvent"
@@ -13,7 +13,7 @@ metadata/aldoria_asset = "mur-auvent"
 [node name="Corps" type="StaticBody3D" parent="."]
 
 [node name="Volume" type="CollisionShape3D" parent="Corps"]
-position = Vector3(0.0, 1.5093, 0.0)
+position = Vector3(0.0, 1.5007, 0.0)
 shape = SubResource("BoxShape3D_asset")
 
 [node name="Connexions" type="Node3D" parent="."]

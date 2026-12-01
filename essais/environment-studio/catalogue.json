@@ -15,8 +15,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Cheminées",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/cheminee.glb",
-      "miniature": "miniatures/cheminee.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/cheminee.glb?v=pieces-texturees",
+      "miniature": "miniatures/cheminee.webp?v=pieces-texturees",
       "dimensions": [
         1.24,
         2.9,
@@ -36,13 +36,13 @@
       ],
       "triangles": 856,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/cheminee.tscn",
       "dependances": []
     },
@@ -52,11 +52,11 @@
       "categorie": "Architecture",
       "sousCategorie": "Murs",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/mur-auvent.glb",
-      "miniature": "miniatures/mur-auvent.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/mur-auvent.glb?v=pieces-texturees",
+      "miniature": "miniatures/mur-auvent.webp?v=pieces-texturees",
       "dimensions": [
         3.38,
-        3.0186,
+        3.0014,
         1.3888
       ],
       "bornes": [
@@ -67,13 +67,13 @@
         ],
         [
           1.69,
-          3.0186,
+          3.0014,
           0.6944
         ]
       ],
-      "triangles": 876,
+      "triangles": 816,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Boîte statique",
@@ -108,7 +108,7 @@
         }
       ],
       "famille": null,
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/mur-auvent.tscn",
       "dependances": []
     },
@@ -118,8 +118,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Portes",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/porte-arche.glb",
-      "miniature": "miniatures/porte-arche.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/porte-arche.glb?v=pieces-texturees",
+      "miniature": "miniatures/porte-arche.webp?v=pieces-texturees",
       "dimensions": [
         2.21,
         2.78,
@@ -128,7 +128,7 @@
       "bornes": [
         [
           -1.105,
-          -0.0,
+          0.0,
           -0.3735
         ],
         [
@@ -139,13 +139,13 @@
       ],
       "triangles": 512,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/porte-arche.tscn",
       "dependances": []
     },
@@ -155,8 +155,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Fenêtres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-haute.glb",
-      "miniature": "miniatures/fenetre-haute.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-haute.glb?v=pieces-texturees",
+      "miniature": "miniatures/fenetre-haute.webp?v=pieces-texturees",
       "dimensions": [
         1.13,
         1.739,
@@ -165,7 +165,7 @@
       "bornes": [
         [
           -0.565,
-          -0.0,
+          0.0,
           -0.21
         ],
         [
@@ -176,13 +176,13 @@
       ],
       "triangles": 612,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/fenetre-haute.tscn",
       "dependances": []
     },
@@ -192,8 +192,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Fenêtres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-carree.glb",
-      "miniature": "miniatures/fenetre-carree.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-carree.glb?v=pieces-texturees",
+      "miniature": "miniatures/fenetre-carree.webp?v=pieces-texturees",
       "dimensions": [
         1.15,
         1.099,
@@ -202,7 +202,7 @@
       "bornes": [
         [
           -0.575,
-          -0.0,
+          0.0,
           -0.21
         ],
         [
@@ -213,13 +213,13 @@
       ],
       "triangles": 252,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/fenetre-carree.tscn",
       "dependances": []
     },
@@ -229,11 +229,11 @@
       "categorie": "Architecture",
       "sousCategorie": "Toitures",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/toit-pignon.glb",
-      "miniature": "miniatures/toit-pignon.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/toit-pignon.glb?v=pieces-texturees",
+      "miniature": "miniatures/toit-pignon.webp?v=pieces-texturees",
       "dimensions": [
         5.2308,
-        3.772,
+        3.776,
         3.34
       ],
       "bornes": [
@@ -244,19 +244,19 @@
         ],
         [
           2.6154,
-          3.772,
+          3.776,
           1.67
         ]
       ],
-      "triangles": 2040,
+      "triangles": 2044,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/toit-pignon.tscn",
       "dependances": []
     },
@@ -266,8 +266,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Poutres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-courte.glb",
-      "miniature": "miniatures/poutre-courte.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-courte.glb?v=pieces-texturees",
+      "miniature": "miniatures/poutre-courte.webp?v=pieces-texturees",
       "dimensions": [
         1.57,
         0.212,
@@ -276,7 +276,7 @@
       "bornes": [
         [
           -0.785,
-          -0.0,
+          0.0,
           -0.135
         ],
         [
@@ -287,7 +287,7 @@
       ],
       "triangles": 12,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
@@ -322,7 +322,7 @@
         }
       ],
       "famille": "poutre",
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/poutre-courte.tscn",
       "dependances": []
     },
@@ -332,8 +332,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Poutres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-moyenne.glb",
-      "miniature": "miniatures/poutre-moyenne.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-moyenne.glb?v=pieces-texturees",
+      "miniature": "miniatures/poutre-moyenne.webp?v=pieces-texturees",
       "dimensions": [
         2.99,
         0.212,
@@ -353,7 +353,7 @@
       ],
       "triangles": 12,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
@@ -388,7 +388,7 @@
         }
       ],
       "famille": "poutre",
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/poutre-moyenne.tscn",
       "dependances": []
     },
@@ -398,8 +398,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Poutres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-longue.glb",
-      "miniature": "miniatures/poutre-longue.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-longue.glb?v=pieces-texturees",
+      "miniature": "miniatures/poutre-longue.webp?v=pieces-texturees",
       "dimensions": [
         3.78,
         0.212,
@@ -408,7 +408,7 @@
       "bornes": [
         [
           -1.89,
-          -0.0,
+          0.0,
           -0.135
         ],
         [
@@ -419,7 +419,7 @@
       ],
       "triangles": 12,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
@@ -454,7 +454,7 @@
         }
       ],
       "famille": "poutre",
-      "blender": "assets/environment-studio/sources/kit.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/poutre-longue.tscn",
       "dependances": []
     },
@@ -464,18 +464,18 @@
       "categorie": "Architecture",
       "sousCategorie": "Façades",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/facade.glb",
-      "miniature": "miniatures/facade.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/facade.glb?v=pieces-texturees",
+      "miniature": "miniatures/facade.webp?v=pieces-texturees",
       "dimensions": [
         4.842,
         4.5224,
-        0.8901
+        0.8902
       ],
       "bornes": [
         [
           -2.421,
           0.0,
-          -0.445
+          -0.4451
         ],
         [
           2.421,
@@ -485,7 +485,7 @@
       ],
       "triangles": 1784,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
@@ -520,7 +520,7 @@
         }
       ],
       "famille": null,
-      "blender": "assets/environment-studio/sources/maison.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/facade.tscn",
       "dependances": []
     },
@@ -530,8 +530,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Murs",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/murs-lateraux.glb",
-      "miniature": "miniatures/murs-lateraux.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/murs-lateraux.glb?v=pieces-texturees",
+      "miniature": "miniatures/murs-lateraux.webp?v=pieces-texturees",
       "dimensions": [
         5.5804,
         2.77,
@@ -551,13 +551,13 @@
       ],
       "triangles": 1764,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/maison.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/murs-lateraux.tscn",
       "dependances": []
     },
@@ -567,8 +567,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Façades",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/facade-arriere.glb",
-      "miniature": "miniatures/facade-arriere.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/facade-arriere.glb?v=pieces-texturees",
+      "miniature": "miniatures/facade-arriere.webp?v=pieces-texturees",
       "dimensions": [
         4.8698,
         6.102,
@@ -588,7 +588,7 @@
       ],
       "triangles": 1516,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
@@ -623,7 +623,7 @@
         }
       ],
       "famille": null,
-      "blender": "assets/environment-studio/sources/maison.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/facade-arriere.tscn",
       "dependances": []
     },
@@ -633,8 +633,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Toitures",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/toiture.glb",
-      "miniature": "miniatures/toiture.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/toiture.glb?v=pieces-texturees",
+      "miniature": "miniatures/toiture.webp?v=pieces-texturees",
       "dimensions": [
         5.2308,
         3.776,
@@ -643,7 +643,7 @@
       "bornes": [
         [
           -2.6154,
-          -0.0,
+          0.0,
           -2.6887
         ],
         [
@@ -654,13 +654,13 @@
       ],
       "triangles": 2900,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Aucune",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/maison.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/toiture.tscn",
       "dependances": []
     },
@@ -670,8 +670,8 @@
       "categorie": "Architecture",
       "sousCategorie": "Fondations",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/soubassement.glb",
-      "miniature": "miniatures/soubassement.webp",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/soubassement.glb?v=pieces-texturees",
+      "miniature": "miniatures/soubassement.webp?v=pieces-texturees",
       "dimensions": [
         4.861,
         0.276,
@@ -691,13 +691,13 @@
       ],
       "triangles": 360,
       "materiaux": [
-        "Kit Aldoria · couleurs mates"
+        "Finition mate · textures discrètes"
       ],
       "statut": "Proposition",
       "collision": "Boîte statique",
       "connexions": [],
       "famille": null,
-      "blender": "assets/environment-studio/sources/maison.blend",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/soubassement.tscn",
       "dependances": []
     },
@@ -1831,35 +1831,48 @@
       "nom": "Bois de chêne",
       "couleur": "#af7243",
       "rugosite": 0.91,
-      "metal": 0
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/bois-brune.png"
     },
     {
       "id": "bois-fonce",
       "nom": "Bois sombre",
       "couleur": "#77462c",
       "rugosite": 0.94,
-      "metal": 0
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/bois-fonce-brune.png"
     },
     {
       "id": "pierre",
       "nom": "Pierre de Brune",
       "couleur": "#9c917e",
       "rugosite": 0.94,
-      "metal": 0
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/pierre-brune.png"
     },
     {
       "id": "ardoise",
       "nom": "Ardoise",
       "couleur": "#405b76",
       "rugosite": 0.91,
-      "metal": 0
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/ardoise-brune.png"
+    },
+    {
+      "id": "tuile-prune",
+      "nom": "Tuile prune",
+      "couleur": "#704a52",
+      "rugosite": 0.91,
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/tuile-prune-brune.png"
     },
     {
       "id": "terre-cuite",
       "nom": "Terre cuite",
       "couleur": "#ae5644",
       "rugosite": 0.91,
-      "metal": 0
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/terre-cuite-brune.png"
     },
     {
       "id": "metal",
@@ -1873,7 +1886,8 @@
       "nom": "Enduit",
       "couleur": "#ddbf90",
       "rugosite": 0.94,
-      "metal": 0
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/enduit-brune.png"
     },
     {
       "id": "verre",
@@ -1887,7 +1901,8 @@
       "nom": "Mousse",
       "couleur": "#526c52",
       "rugosite": 0.96,
-      "metal": 0
+      "metal": 0,
+      "miniature": "../../assets/materiaux/brune/mousse-brune.png"
     }
   ]
 }

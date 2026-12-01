@@ -12,6 +12,23 @@ export const pose = ({position, rotation, echelle}) => {
 
 export async function creerVue(canvas, plateau, etat) {
   const chargeur = new T.GLTFLoader();
+  const atlas = new Map();
+  chargeur.register(parseur => ({
+    name: 'AldoriaBruneAtlas',
+    loadTexture(index) {
+      const def = parseur.json.textures[index];
+      const uri = parseur.json.images?.[def.source]?.uri;
+      if (uri !== 'finition-brune-detail.png') return null;
+      const url = new URL(uri, parseur.options.path).href;
+      if (!atlas.has(url)) {
+        atlas.set(url, parseur.loadTexture(index).then(texture => {
+          if (!texture) atlas.delete(url);
+          return texture;
+        }));
+      }
+      return atlas.get(url);
+    },
+  }));
   const camera = (await chargeur.parseAsync(JSON.stringify({
     asset: {version: '2.0'}, scene: 0, scenes: [{nodes: [0]}],
     nodes: [{camera: 0}], cameras: [{

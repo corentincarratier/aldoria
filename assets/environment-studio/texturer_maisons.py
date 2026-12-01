@@ -7,7 +7,7 @@ from collections import defaultdict
 
 import bpy
 import numpy as np
-from mathutils import Vector, geometry
+from mathutils import Matrix, Vector, geometry
 
 root = Path(__file__).resolve().parents[2]
 output = root / 'godot/brune-environment/bibliotheque/modeles'
@@ -26,6 +26,32 @@ variant_ids = {
     'maison-brune-terre-cuite': 'Brun fumé et terre cuite',
 }
 variant_colors = {id: [] for id in variant_ids}
+piece_groups = {
+    'cheminee': ('Cheminée en grès sur le versant ouest',),
+    'mur-auvent': ('Mur à deux fenêtres et auvent · ouest',),
+    'porte-arche': ('Entrée · porte sous arche',),
+    'fenetre-haute': ('Fenêtre haute · grenier',),
+    'fenetre-carree': ('Fenêtre carrée · façade gauche',),
+    'toit-pignon': ('Toiture · pignon, chevrons et tuiles',),
+    'poutre-courte': ('Poutre courte · allège arrière',),
+    'poutre-moyenne': ('Poutre moyenne · rive latérale ouest',),
+    'poutre-longue': ('Poutre longue · sablière sur rue',),
+    'facade': ('Entrée · porte sous arche', 'Fenêtre carrée · façade gauche',
+               'Fenêtre carrée · façade droite', 'Fenêtre haute · grenier', 'Poutre longue · sablière sur rue',
+               'Remplissages et colombages de façade'),
+    'facade-arriere': ('Poutre longue · sablière arrière', 'Poutre courte · allège arrière',
+                       'Fenêtre haute · pignon arrière', 'Fenêtre carrée · arrière gauche',
+                       'Fenêtre carrée · arrière droite', 'Enduit et colombages arrière',
+                       'Remplissage du pignon arrière'),
+    'murs-lateraux': ('Mur à deux fenêtres et auvent · ouest', 'Poutre moyenne · rive latérale ouest',
+                      'Poutre moyenne · rive latérale est', 'Bardage, enduit et ossature des côtés',
+                      'Fenêtre latérale est · avant', 'Fenêtre latérale est · centre', 'Fenêtre latérale est · arrière'),
+    'toiture': ('Toiture · pignon, chevrons et tuiles', 'Cheminée en grès sur le versant ouest'),
+    'soubassement': ('Socle de grès et deux marches',),
+}
+assembly_pieces = {'facade', 'facade-arriere', 'murs-lateraux', 'toiture', 'soubassement'}
+source_parts = {}
+house_center = Vector((0, 2.079, 0))
 ATLAS_SCALE = .96
 ATLAS_SIZE = 2048
 ATLAS_PADDING = 3
@@ -60,7 +86,8 @@ for obj in parts:
     offset = len(vertices)
     matrix = pivot.matrix_world.inverted() @ obj.matrix_world
     normal_matrix = matrix.to_3x3().inverted().transposed()
-    vertices.extend(matrix @ v.co - Vector((0,2.079,0)) for v in mesh.vertices)
+    vertices.extend(matrix @ v.co - house_center for v in mesh.vertices)
+    source_parts[obj.name.rsplit('.', 1)[0]] = (range(len(faces), len(faces) + len(mesh.polygons)), matrix)
     source_color = mesh.color_attributes.active_color
     for polygon in mesh.polygons:
         faces.append(tuple(index+offset for index in polygon.vertices))
@@ -153,6 +180,7 @@ def allocate_uv(mesh):
     for loop in atlas.data:
         loop.uv = neutral
     islands = []
+    timber_faces, _ = source_parts['Poutre longue · sablière sur rue']
     for faces in atlas_islands(mesh):
         normal = faces[0].normal
         family = int(uv_metadata[faces[0].loop_start][0] * 6)
@@ -183,7 +211,11 @@ def allocate_uv(mesh):
         density = (155, 34, 42, 38)[family]
         minimum = 48 if end else 8 if family == 0 else 4
         projected = [((u-left)/width, (v-bottom)/height) for u,v in coords]
-        islands.append((corners, projected, width*density, height*density, minimum, end))
+        # A four-corner rectangle supplies an edge-free patch for the material sheets.
+        rectangular = (len({(round(u), round(v)) for u, v in projected}) == 4 and
+                       all(min(u, 1-u) < 1e-4 and min(v, 1-v) < 1e-4 for u, v in projected))
+        along_timber = family == 0 and faces[0].index in timber_faces and width >= 3*height
+        islands.append((corners, projected, width*density, height*density, minimum, end, family, rectangular, along_timber))
 
     for factor in (1, .95, .90, .85, .80, .74, .68, .62, .55, .48, .44, .40, .35, .30):
         rectangles = [[0, 0, min(ATLAS_SIZE-20, max(item[4], int(item[2]*factor+.5))) + 2*ATLAS_PADDING,
@@ -194,15 +226,24 @@ def allocate_uv(mesh):
             break
     else:
         raise RuntimeError(f'Atlas trop grand : {w} × {h}')
-    for (corners, coords, _, _, _, _), (x, y, w, h) in zip(islands, rectangles):
+    patches = {}
+    for (corners, coords, _, _, _, end, family, rectangular, timber), (x, y, w, h) in zip(islands, rectangles):
         for corner,(u,v) in zip(corners, coords):
             atlas.data[corner].uv=((x+ATLAS_PADDING+u*(w-2*ATLAS_PADDING))/ATLAS_SIZE,
                                   (y+ATLAS_PADDING+v*(h-2*ATLAS_PADDING))/ATLAS_SIZE)
-    ends = [min(rect[2:]) - 2*ATLAS_PADDING for island,rect in zip(islands,rectangles) if island[-1]]
+        if rectangular and not end:
+            left, bottom = round(x) + ATLAS_PADDING + 1, round(y) + ATLAS_PADDING + 1
+            width, height = round(w) - 2*(ATLAS_PADDING + 1), round(h) - 2*(ATLAS_PADDING + 1)
+            score = (timber, min(width, height * (3 if family == 0 else 1)))
+            if min(width, height) >= 1 and score > patches.get(family, ((False, 0),))[0]:
+                patches[family] = (score, left, bottom, width, height)
+    ends = [min(rect[2:]) - 2*ATLAS_PADDING for island,rect in zip(islands,rectangles) if island[5]]
     assert len(ends) >= 5 and min(ends) >= 48, ends
     print('UV', len(islands), 'îlots ; bois de bout au moins', min(ends), 'texels sur la tranche ; densité ×', factor, flush=True)
 
-allocate_uv(mesh)
+    return patches
+
+patches = allocate_uv(mesh)
 
 bake = reference_mat.copy()
 mesh.materials.append(bake)
@@ -238,13 +279,14 @@ bpy.ops.object.bake(type='EMIT')
 def chunk(tag, data):
     return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
 
-def write_gray_png(path, pixels):
-    height, width = pixels.shape
-    filtered = np.empty((height, width+1), dtype=np.uint8)
+def write_png(path, pixels):
+    height, width, channels = pixels.shape
+    filtered = np.empty((height, 1 + width * channels), dtype=np.uint8)
     filtered[:, 0] = 1
-    filtered[:, 1] = pixels[::-1, 0]
-    filtered[:, 2:] = pixels[::-1, 1:] - pixels[::-1, :-1]
-    head = chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0))
+    scanlines = filtered[:, 1:].reshape(height, width, channels)
+    scanlines[:, 0] = pixels[::-1, 0]
+    scanlines[:, 1:] = pixels[::-1, 1:] - pixels[::-1, :-1]
+    head = chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0 if channels == 1 else 2, 0, 0, 0))
     path.write_bytes(b'\x89PNG\r\n\x1a\n' + head +
                      chunk(b'IDAT', zlib.compress(filtered.tobytes(), 9)) + chunk(b'IEND', b''))
 
@@ -254,8 +296,27 @@ values = np.clip(samples[:, :, :3] @ np.array(luma, dtype=np.float32), 0, 1)
 web = np.where(values <= .0031308, values * 12.92, 1.055 * values**(1/2.4) - .055)
 game = values.reshape(ATLAS_SIZE//2, 2, ATLAS_SIZE//2, 2).mean(axis=(1,3))
 assert np.ptp(web) > .08
-write_gray_png(output / 'finition-brune-detail.png', np.rint(web*255).astype(np.uint8))
-write_gray_png(output.parent.parent / 'colombages/bois.png', np.rint(game*255).astype(np.uint8))
+write_png(output / 'finition-brune-detail.png', np.rint(web[:, :, None]*255).astype(np.uint8))
+write_png(output.parent.parent / 'colombages/bois.png', np.rint(game[:, :, None]*255).astype(np.uint8))
+materials = json.loads(Path(__file__).with_name('catalogue-source.json').read_text())['materials']
+piece_families = {'bois': 0, 'bois-fonce': 0, 'ardoise': 1, 'tuile-prune': 1, 'terre-cuite': 1,
+                  'mousse': 1, 'enduit': 2, 'pierre': 3}
+swatch_dir = root / 'assets/materiaux/brune'
+swatch_dir.mkdir(exist_ok=True)
+for id, _, tint, _, _ in materials:
+    if id not in piece_families:
+        continue
+    _, x, y, w, h = patches[piece_families[id]]
+    if piece_families[id] == 0 and w > 3*h:
+        x += (w - 3*h) // 2
+        w = 3*h
+    patch = values[y:y+h, x:x+w] / ATLAS_SCALE
+    print('MATIÈRE', id, w, h, 'écart', np.ptp(patch), flush=True)
+    assert np.ptp(patch) > .005, id
+    rgb = np.array([to_linear(c) for c in tuple_srgb(tint[1:])])
+    colored = np.clip(patch[:, :, None]*rgb, 0, 1)
+    encoded = np.where(colored <= .0031308, 12.92*colored, 1.055*colored**(1/2.4)-.055)
+    write_png(swatch_dir / f'{id}-brune.png', np.rint(encoded*255).astype(np.uint8))
 print('BAKED', len(mesh.polygons), 'faces · 2 048² Web, 1 024² en jeu', flush=True)
 
 light_material=bpy.data.materials.new('Palette mate')
@@ -287,19 +348,69 @@ def attach_texture(path):
     remaining = raw[20+size:]
     path.write_bytes(struct.pack('<4sIIII', b'glTF', 2, 20+len(header)+len(remaining), len(header), 0x4e4f534a) + header + remaining)
 
+def export_gltf(obj, filepath):
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.export_scene.gltf(
+        filepath=str(filepath), export_format='GLB', use_selection=True,
+        export_materials='EXPORT', export_vertex_color='MATERIAL', export_texcoords=True,
+        export_animations=False, export_lights=False, export_cameras=False,
+    )
+
 for id, colors in variant_colors.items():
     palette = mesh.color_attributes['Palette']
     for i, tint in enumerate(colors):
         palette.data[i].color=tint
     mesh.update()
     filepath = output / (id + '.glb')
-    bpy.ops.export_scene.gltf(
-        filepath=str(filepath), export_format='GLB', use_selection=True,
-        export_materials='EXPORT', export_vertex_color='MATERIAL', export_texcoords=True,
-        export_animations=False, export_lights=False, export_cameras=False,
-    )
+    export_gltf(obj, filepath)
     if id == 'maison-brune':
         # The village shader reads the 1 024² atlas directly.
         (output.parent.parent / 'colombages/maison-jeu.glb').write_bytes(filepath.read_bytes())
     attach_texture(filepath)
     print('EXPORTED', id, len(mesh.loop_triangles), 'triangles', flush=True)
+
+
+def export_piece(id, names):
+    polys = [mesh.polygons[index] for name in names for index in source_parts[name][0]]
+    indices = sorted({index for face in polys for index in face.vertices})
+    remap = {index: new_index for new_index, index in enumerate(indices)}
+    matrix = Matrix.Identity(4)
+    if id not in assembly_pieces:
+        _, local_to_house = source_parts[names[0]]
+        matrix = local_to_house.inverted() @ Matrix.Translation(house_center)
+    points = [matrix @ mesh.vertices[index].co for index in indices]
+    center = Vector([(min(p[axis] for p in points) + max(p[axis] for p in points)) / 2
+                     for axis in (0, 1)] + [min(p.z for p in points)])
+    result = bpy.data.meshes.new(id)
+    result.from_pydata([point - center for point in points], [],
+                       [tuple(remap[index] for index in face.vertices) for face in polys])
+    result.update()
+    result.materials.append(light_material)
+    palette = result.color_attributes.new(name='Palette', type='BYTE_COLOR', domain='CORNER')
+    target_uv = result.uv_layers.new(name='Atlas des finitions')
+    source_uv = mesh.uv_layers['Atlas des finitions']
+    normal_matrix = matrix.to_3x3().inverted().transposed()
+    result_normals = []
+    for face, old in zip(result.polygons, polys):
+        face.use_smooth = old.use_smooth
+        for index, source in zip(face.loop_indices, old.loop_indices):
+            palette.data[index].color = variant_colors['maison-brune'][source]
+            target_uv.data[index].uv = source_uv.data[source].uv
+            result_normals.append((normal_matrix @ normals[source]).normalized())
+    result.normals_split_custom_set(result_normals)
+    piece = bpy.data.objects.new(id, result)
+    scene.collection.objects.link(piece)
+    filepath = output / f'{id}.glb'
+    export_gltf(piece, filepath)
+    attach_texture(filepath)
+    result.calc_loop_triangles()
+    print('EXPORTED', id, len(result.loop_triangles), 'triangles', flush=True)
+    bpy.data.objects.remove(piece, do_unlink=True)
+
+
+assembled_names = [name for id in assembly_pieces for name in piece_groups[id]]
+assert sorted(assembled_names) == sorted(source_parts), 'Les assemblages doivent reconstituer la maison'
+for id, names in piece_groups.items():
+    export_piece(id, names)

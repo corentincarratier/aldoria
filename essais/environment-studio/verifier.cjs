@@ -14,6 +14,10 @@ const dossier = resolve(__dirname);
   const errors = [];
   try {
     const page = await browser.newPage({viewport:{width:1440,height:940}, acceptDownloads:true});
+    let atlasRequests = 0;
+    page.on('request', request => {
+      if (request.url().endsWith('/finition-brune-detail.png')) atlasRequests++;
+    });
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) console.log(m.text()); });
     const atlasBrune = page.waitForResponse(response => response.url().endsWith('/finition-brune-detail.png') && response.ok());
@@ -34,6 +38,23 @@ const dossier = resolve(__dirname);
     await frame.getByRole('button', {name:'Remplacer la pièce'}).click();
     await frame.locator('#objets').getByText('Maison de Brune · Noyer et ardoise', {exact:true}).waitFor();
     await frame.locator('#supprimer').click();
+    await frame.locator('#apercu').click();
+    await frame.locator('#recherche').fill('façade sur rue');
+    const facade = page.waitForResponse(response => response.url().includes('/facade.glb?v=pieces-texturees') && response.ok());
+    await frame.locator('#cartes').getByRole('button', {name:'Façade sur rue',exact:true}).click();
+    const model = await (await facade).body();
+    const gltf = JSON.parse(model.subarray(20,20+model.readUInt32LE(12)));
+    assert.equal(gltf.images[0].uri, 'finition-brune-detail.png');
+    assert.ok(gltf.meshes[0].primitives[0].attributes.TEXCOORD_0 !== undefined);
+    await frame.locator('#nom-vue').getByText('Façade sur rue', {exact:true}).waitFor();
+    await frame.locator('#etat:empty').waitFor({state:'attached'});
+    assert.equal(atlasRequests, 1, 'Maisons et pièces doivent partager le même atlas');
+    await frame.locator('#recherche').fill('bois de chêne');
+    await frame.locator('#cartes').getByRole('button', {name:'Bois de chêne',exact:true}).click();
+    const sample = frame.locator('#echantillon img');
+    await sample.waitFor();
+    assert.ok(await sample.evaluate(async image => { await image.decode(); return image.naturalWidth > 10; }));
+    assert.ok(await frame.locator('#ajouter').isDisabled());
     await frame.locator('#recherche').fill('poutre courte');
     const result = frame.locator('#cartes').getByRole('button',{name:'Poutre courte',exact:true});
     await frame.getByRole('button', {name:'Favori · Poutre courte'}).click();
@@ -69,12 +90,21 @@ const dossier = resolve(__dirname);
     await page.screenshot({path:join(tmpdir(), 'aldoria-env-' + (compat ? 'webkit' : 'chromium') + '.png')});
     await page.setViewportSize({width:390,height:844});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(url + 'ateliers/?atelier=materiaux');
+    await frame.getByRole('link', {name:'Tuiles des maisons',exact:true}).first().click();
+    await frame.locator('#titre-vue').getByText('Tuiles des maisons', {exact:true}).waitFor();
+    await frame.locator('#etudes img').nth(3).waitFor();
+    assert.deepEqual(await frame.locator('#etudes img').evaluateAll(async images =>
+      Promise.all(images.map(async image => { await image.decode(); return image.src.split('/').pop(); }))),
+      ['tuile-prune-brune.png','ardoise-brune.png','mousse-brune.png','terre-cuite-brune.png']);
     assert.deepEqual(errors, []);
-    if (process.argv.includes('--miniatures')) {
+    const miniatures = process.argv.find(arg => arg === '--miniatures' || arg === '--miniatures=brune');
+    if (miniatures) {
       const catalogue = JSON.parse(await fs.readFile(join(dossier, 'catalogue.json'),'utf8'));
       await fs.mkdir(join(dossier, 'miniatures'),{recursive:true});
       await page.setViewportSize({width:1220,height:600});
       for (const asset of catalogue.assets) {
+        if (miniatures.endsWith('=brune') && !asset.url.endsWith('?v=pieces-texturees')) continue;
         await page.goto(url + 'essais/environment-studio/?asset=' + asset.id);
         await page.locator('#nom-vue').getByText(asset.nom,{exact:true}).waitFor();
         await page.locator('#etat:empty').waitFor({state:'attached'});
@@ -86,7 +116,7 @@ const dossier = resolve(__dirname);
           image.getContext('2d').drawImage(canvas, (canvas.width-width)/2, 0, width, canvas.height, 0, 0, 300, 202);
           resolve(image.toDataURL('image/webp',.85).split(',')[1]);
         }))));
-        await fs.writeFile(join(dossier, asset.miniature), Buffer.from(data, 'base64'));
+        await fs.writeFile(join(dossier, asset.miniature.split('?')[0]), Buffer.from(data, 'base64'));
         console.log(asset.id);
       }
     }

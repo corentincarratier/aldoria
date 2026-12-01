@@ -10,6 +10,8 @@ L’espace concepteur donne accès au catalogue 3D des décors, à la comparaiso
 
 Les maisons de Brune sont proposées en quatre palettes aux textures discrètes. Le veinage et les cernes des solives se lisent en gros plan dans l’Environment Studio. Le [test nº 16](essais/village-circulaire-brune/) permet de les voir en parcourant le village. L’[Atelier des matériaux et textures](ateliers/?atelier=materiaux) réunit les comparaisons de sentiers, pavés et tuiles.
 
+Les façades, portes, fenêtres, murs, poutres, toits, cheminées et socles reprennent les finitions mates des maisons de Brune dans l’Environment Studio. Les textures de bois, de tuiles, d’enduit et de grès sont aussi consultables en gros plan. [Finitions de Brune](essais/materiaux/?matiere=bois-brune)
+
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 
 Dans le Character Studio, le menu Profil propose Brom et Carmine aux côtés du Villageois et du Chaudronnier. Leurs tenues, morphologies et animations peuvent être enregistrées, exportées et rechargées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.
