@@ -3,8 +3,8 @@ import * as T from '../../assets/carmine-3d/web/moteur.js';
 const $ = id => document.getElementById(id);
 const canvas = $('vue');
 const cadre = $('cadre-3d');
-const controles = { chemise: $('chemise'), pantalon: $('pantalon'), veste: $('veste') };
-const nomsPieces = { chemise: 'Chemise', pantalon: 'Pantalon', veste: 'Veste' };
+const nomsPieces = { chemise: 'Chemise', pantalon: 'Pantalon', veste: 'Veste', chaussures: 'Chaussures' };
+const controles = Object.fromEntries(Object.keys(nomsPieces).map(id => [id, $(id)]));
 const caches = new Map();
 const tenues = new Map();
 const loader = new T.GLTFLoader();
@@ -91,7 +91,7 @@ async function charger(nom) {
   });
   const clips = new Map(animations.map(clip => [clip.name, clip]));
   if (Object.values(pieces).some(piece => !piece) ||
-      !['Peau_Chemise', 'Peau_Pantalon', 'Peau_Commune'].every(id => peau.has(id)) ||
+      !['Peau_Chemise', 'Peau_Pantalon', 'Peau_Commune', 'Peau_Chaussures'].every(id => peau.has(id)) ||
       !['Marche', 'Course', 'Salut'].every(id => clips.has(id))) {
     throw new Error('Le mannequin ou ses prises sont incomplets.');
   }
@@ -106,6 +106,7 @@ function appliquerTenue() {
   actif.peau.get('Peau_Chemise').visible = !tenue.chemise;
   actif.peau.get('Peau_Pantalon').visible = !tenue.pantalon;
   actif.peau.get('Peau_Commune').visible = !tenue.chemise && !tenue.pantalon;
+  actif.peau.get('Peau_Chaussures').visible = !tenue.chaussures;
   dessiner();
 }
 

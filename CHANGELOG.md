@@ -10,6 +10,8 @@ Les genoux des trois mannequins gardent plus de volume en flexion. Le buste fém
 
 La veste et les manches sont ajustées pour le sprint sur les trois mannequins. Les appuis et les genoux de l’homme sont resserrés latéralement. Pendant le sprint, les pans avant du pourpoint se replient chacun vers l’extérieur quand la cuisse remonte. La ceinture suit la veste à la taille.
 
+Carmine, l’homme et la femme disposent chacun de bottines en cuir facetté. La case **Chaussures** permet de les retirer et de les remettre pendant les animations.
+
 ### Aldoria Environment Studio
 
 L’espace concepteur donne accès au catalogue 3D des décors, à la comparaison des variantes et à l’assemblage de pièces exportables vers Godot. La perspective à la troisième personne en vue d’épaule devient la référence des nouvelles créations. La maquette à colombages de Brune permet de parcourir le village à cette échelle. [Ouvrir l’atelier](ateliers/?atelier=environment-studio)
