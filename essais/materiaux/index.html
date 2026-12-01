@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Comparer le sentier de terre, la route pavée et le pan de toiture à l’échelle du héros carmin.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="atelier.css">
+  <script type="module" src="atelier.js"></script>
+  <title>Atelier des matériaux et textures · Aldoria</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell masthead">
+      <span class="brand">Aldoria</span>
+      <a href="../../ateliers/">Espace concepteur</a>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="introduction">
+      <h1>Atelier des matériaux<br class="title-break"> et textures</h1>
+      <p>Trois études en vue verticale à 90°. Comparez leur relief en gros plan et leur taille avec l’Aventurier carmin.</p>
+    </header>
+    <div class="workbench">
+      <nav id="navigation" aria-label="Échantillons"></nav>
+      <section class="workspace" aria-labelledby="titre-vue">
+        <header class="toolbar">
+          <h2 id="titre-vue">Planche comparative</h2>
+          <div class="controls">
+            <label>Fond
+              <select id="fond"></select>
+            </label>
+            <label id="zoom-control" hidden>Zoom
+              <select id="zoom">
+                <option value="1">×1 · Jeu</option>
+                <option value="2" selected>×2</option>
+                <option value="4">×4</option>
+              </select>
+            </label>
+            <label id="version-control" hidden>Version
+              <select id="version"></select>
+            </label>
+            <label class="check"><input id="heros" type="checkbox" checked> Héros carmin</label>
+            <label class="check" id="repeat-control" hidden><input id="repeat" type="checkbox"> Répéter le sol</label>
+          </div>
+        </header>
+        <p id="notice" role="status" hidden></p>
+        <div id="etudes" class="studies" aria-busy="true">
+          <p>Chargement des échantillons…</p>
+        </div>
+        <footer class="workspace-footer">
+          <span>×1 correspond à une unité du studio carmin par pixel CSS.</span>
+          <span>Le fond vert sert de terrain provisoire.</span>
+        </footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

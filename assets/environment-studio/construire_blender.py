@@ -94,7 +94,7 @@ def importer_brune():
     bpy.context.preferences.filepaths.save_version = 0
     bpy.context.scene.unit_settings.system = "METRIC"
     for asset_id, name, category, _, _, source, *_ in DATA["assets"]:
-        if source not in {"godot", "village"}:
+        if source not in {"godot", "village", "finitions-maison"}:
             continue
         before = set(bpy.data.objects)
         path = (WEB if source == "godot" else REPO / "godot/brune-environment/bibliotheque/modeles") / f"{asset_id}.glb"
@@ -129,6 +129,6 @@ if __name__ == "__main__":
     WEB.mkdir(exist_ok=True, parents=True)
     (LIBRARY / "blender_assets.cats.txt").write_text("VERSION 1\n" + "\n".join(
         f"{identifier(c)}:{c}:{c}" for c in DATA["categories"]) + "\n")
-    for file in dict.fromkeys(entry[5] for entry in DATA["assets"] if entry[5] not in {"godot", "village"}):
+    for file in dict.fromkeys(entry[5] for entry in DATA["assets"] if entry[5] not in {"godot", "village", "finitions-maison"}):
         exporter([entry for entry in DATA["assets"] if entry[5] == file], file)
     importer_brune()

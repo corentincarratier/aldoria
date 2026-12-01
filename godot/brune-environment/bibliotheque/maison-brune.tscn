@@ -5,7 +5,7 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_asset"]
 size = Vector3(5.5898, 6.7265, 5.4272)
 
-[node name="Maison du village de Brune" type="Node3D"]
+[node name="Maison de Brune · Chêne et prune" type="Node3D"]
 metadata/aldoria_asset = "maison-brune"
 
 [node name="Modele" parent="." instance=ExtResource("1_modele")]

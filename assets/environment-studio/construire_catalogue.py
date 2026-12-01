@@ -99,15 +99,20 @@ def main():
             native = (GODOT / f"{id}.tscn").read_text()
             collision = "Volumes simplifiés de Brune" if "CollisionShape3D" in native else "Aucune"
         else:
-            box = id in {"maison","maison-brune","maison-sans-debords","fournil","halle","fontaine","fontaine-abimee","mur-auvent","soubassement"}
+            box = origin == "finitions-maison" or id in {"maison","maison-brune","maison-sans-debords","fournil","halle","fontaine","fontaine-abimee","mur-auvent","soubassement"}
             collision = "Boîte statique" if box else "Aucune"
             scene(id, name, size, low, high, points, box)
+        if origin == "finitions-maison":
+            blender = "assets/environment-studio/sources/maisons-textures-discretes.blend"
+        elif origin in {"godot", "village"}:
+            blender = "assets/environment-studio/blender/brune.blend"
+        else:
+            blender = f"assets/environment-studio/sources/{origin}.blend"
         assets.append(dict(id=id, nom=name, categorie=category, sousCategorie=subcategory, niveau=level, url=url,
                            miniature=f"miniatures/{id}.webp", dimensions=size, bornes=[low,high],
                            triangles=triangles, materiaux=materials, statut=source.get("statuts", {}).get(id, "À tester" if procedural else "Proposition"),
                            collision=collision, connexions=points, famille=extras[1] if len(extras)>1 else None,
-                           blender=f"assets/environment-studio/sources/{origin}.blend" if origin not in {"godot","village"} else
-                           "assets/environment-studio/blender/brune.blend",
+                           blender=blender,
                            godot=f"res://bibliotheque/{id}.tscn",
                            dependances=(["facade","facade-arriere","murs-lateraux","toiture","soubassement"]
                                         if id == "maison" else [])))

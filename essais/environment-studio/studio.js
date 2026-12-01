@@ -14,7 +14,7 @@ const assets = new Map(), materiaux = new Map();
 const annulations = [], retablissements = [];
 let items = projet.items;
 let cases = new Set();
-let selection = 'maison', cible = null, variante = '', mode = 'apercu', categorie = '';
+let selection = 'maison-brune', cible = null, variante = '', mode = 'apercu', categorie = '';
 let vue;
 
 function lireProjet() {

@@ -31,6 +31,10 @@ Le pavage historique suit les courbes des bâtiments et de la place. Éditer **C
 - Réutiliser les surfaces et matériaux existants. Pour une nouvelle finition, dupliquer le matériau partagé et garder le même modèle. Les collisions des accessoires suivent leur usage. Vérifier les ouvertures et les passages après changement d’échelle.
 - Examiner les coutures de matière et leur densité le long des parcours. Posila explique comment Wube a atténué la perception de la grille en travaillant le revêtement et les transitions à plusieurs échelles. À Brune, la place conserve ses pierres irrégulières et le générateur suit les courbes et des rives légèrement décalées. [Posila, Concrete rendering](https://www.factorio.com/blog/post/fff-214)
 
+## Finitions des maisons de Brune
+
+Les quatre palettes aux textures discrètes proviennent de [la source approuvée](sources/maisons-textures-discretes.blend). Ouvrir cette source en arrière-plan avec `blender -b assets/environment-studio/sources/maisons-textures-discretes.blend --python-exit-code 1 -P assets/environment-studio/texturer_maisons.py` pour reconstruire les quatre modèles et leurs atlas. Le modèle de référence et l’atlas linéaire sont partagés par les huit maisons du [village jouable](../../essais/village-circulaire-brune/).
+
 ## Mettre à jour la bibliothèque
 
 1. Éditer une copie de la source ou une collection Blender et conserver les matériaux et les objets séparés quand ils doivent rester réutilisables.

@@ -17,7 +17,10 @@
     ["soubassement","Soubassement et seuil","Architecture","Fondations",1,"maison","05"],
     ["maison","Maison à colombages","Bâtiments","Maisons",3,"maison","*","maison"],
     ["maison-sans-debords","Maison sans débords","Bâtiments","Maisons",3,"maison-sans-debords","*","maison"],
-    ["maison-brune","Maison du village de Brune","Bâtiments","Maisons",3,"village","*","maison"],
+    ["maison-brune","Maison de Brune · Chêne et prune","Bâtiments","Maisons",3,"finitions-maison","*","maison-brune"],
+    ["maison-brune-noyer","Maison de Brune · Noyer et ardoise","Bâtiments","Maisons",3,"finitions-maison","*","maison-brune"],
+    ["maison-brune-mousse","Maison de Brune · Chêne clair et mousse","Bâtiments","Maisons",3,"finitions-maison","*","maison-brune"],
+    ["maison-brune-terre-cuite","Maison de Brune · Brun fumé et terre cuite","Bâtiments","Maisons",3,"finitions-maison","*","maison-brune"],
     ["fournil","Fournil aux ardoises","Bâtiments","Fournils",3,"fournil-et-halle","scene:01"],
     ["halle","Halle du marché","Bâtiments","Halles",3,"fournil-et-halle","scene:02"],
     ["fontaine","Fontaine de grès","Structures extérieures","Fontaines",3,"fontaine","fontaine","fontaines"],
@@ -39,6 +42,14 @@
     ["bouquet","Bouquet du hameau","Nature","Fleurs et herbes",1,"godot"],
     ["rocher","Rocher de Brune","Nature","Rochers",1,"godot"]
   ],
+  "statuts": {
+    "maison": "Obsolète",
+    "maison-sans-debords": "Obsolète",
+    "maison-brune": "Validé",
+    "maison-brune-noyer": "Validé",
+    "maison-brune-mousse": "Validé",
+    "maison-brune-terre-cuite": "Validé"
+  },
   "materials": [
     ["bois","Bois de chêne","#af7243",0.91,0],
     ["bois-fonce","Bois sombre","#77462c",0.94,0],

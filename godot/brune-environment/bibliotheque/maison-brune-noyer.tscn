@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://bibliotheque/modeles/maison-brune-noyer.glb" id="1_modele"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_asset"]
+size = Vector3(5.5898, 6.7265, 5.4272)
+
+[node name="Maison de Brune · Noyer et ardoise" type="Node3D"]
+metadata/aldoria_asset = "maison-brune-noyer"
+
+[node name="Modele" parent="." instance=ExtResource("1_modele")]
+
+[node name="Corps" type="StaticBody3D" parent="."]
+
+[node name="Volume" type="CollisionShape3D" parent="Corps"]
+position = Vector3(-0.2017, 3.3628, 0.1706)
+shape = SubResource("BoxShape3D_asset")

@@ -730,7 +730,7 @@
       "materiaux": [
         "Kit Aldoria · couleurs mates"
       ],
-      "statut": "Proposition",
+      "statut": "Obsolète",
       "collision": "Boîte statique",
       "connexions": [],
       "famille": "maison",
@@ -773,7 +773,7 @@
       "materiaux": [
         "Kit Aldoria · couleurs mates"
       ],
-      "statut": "Proposition",
+      "statut": "Obsolète",
       "collision": "Boîte statique",
       "connexions": [],
       "famille": "maison",
@@ -783,7 +783,7 @@
     },
     {
       "id": "maison-brune",
-      "nom": "Maison du village de Brune",
+      "nom": "Maison de Brune · Chêne et prune",
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
@@ -808,14 +808,125 @@
       ],
       "triangles": 8324,
       "materiaux": [
-        "Palette mate"
+        "Finition mate · textures discrètes"
       ],
-      "statut": "Proposition",
+      "statut": "Validé",
       "collision": "Boîte statique",
       "connexions": [],
-      "famille": "maison",
-      "blender": "assets/environment-studio/blender/brune.blend",
+      "famille": "maison-brune",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
       "godot": "res://bibliotheque/maison-brune.tscn",
+      "dependances": []
+    },
+    {
+      "id": "maison-brune-noyer",
+      "nom": "Maison de Brune · Noyer et ardoise",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Maisons",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-noyer.glb",
+      "miniature": "miniatures/maison-brune-noyer.webp",
+      "dimensions": [
+        5.5898,
+        6.7265,
+        5.4272
+      ],
+      "bornes": [
+        [
+          -2.9966,
+          -0.0005,
+          -2.543
+        ],
+        [
+          2.5932,
+          6.726,
+          2.8842
+        ]
+      ],
+      "triangles": 8324,
+      "materiaux": [
+        "Finition mate · textures discrètes"
+      ],
+      "statut": "Validé",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "maison-brune",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
+      "godot": "res://bibliotheque/maison-brune-noyer.tscn",
+      "dependances": []
+    },
+    {
+      "id": "maison-brune-mousse",
+      "nom": "Maison de Brune · Chêne clair et mousse",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Maisons",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-mousse.glb",
+      "miniature": "miniatures/maison-brune-mousse.webp",
+      "dimensions": [
+        5.5898,
+        6.7265,
+        5.4272
+      ],
+      "bornes": [
+        [
+          -2.9966,
+          -0.0005,
+          -2.543
+        ],
+        [
+          2.5932,
+          6.726,
+          2.8842
+        ]
+      ],
+      "triangles": 8324,
+      "materiaux": [
+        "Finition mate · textures discrètes"
+      ],
+      "statut": "Validé",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "maison-brune",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
+      "godot": "res://bibliotheque/maison-brune-mousse.tscn",
+      "dependances": []
+    },
+    {
+      "id": "maison-brune-terre-cuite",
+      "nom": "Maison de Brune · Brun fumé et terre cuite",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Maisons",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-terre-cuite.glb",
+      "miniature": "miniatures/maison-brune-terre-cuite.webp",
+      "dimensions": [
+        5.5898,
+        6.7265,
+        5.4272
+      ],
+      "bornes": [
+        [
+          -2.9966,
+          -0.0005,
+          -2.543
+        ],
+        [
+          2.5932,
+          6.726,
+          2.8842
+        ]
+      ],
+      "triangles": 8324,
+      "materiaux": [
+        "Finition mate · textures discrètes"
+      ],
+      "statut": "Validé",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "maison-brune",
+      "blender": "assets/environment-studio/sources/maisons-textures-discretes.blend",
+      "godot": "res://bibliotheque/maison-brune-terre-cuite.tscn",
       "dependances": []
     },
     {

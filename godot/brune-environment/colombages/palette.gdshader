@@ -19,7 +19,7 @@ vec3 en_srgb(vec3 teinte) {
 }
 
 void fragment() {
-	// Le premier UV porte le détail du bois. Le second contient la famille et sa nuance locale.
+	// Le premier UV porte le détail des surfaces. Le second contient la famille et sa nuance locale.
 	int famille = int(UV2.x * 6.0);
 	vec3 couleur = COLOR.rgb;
 	if (!palette_originale && famille < 5) {
@@ -33,11 +33,9 @@ void fragment() {
 		} else if (famille == 4) {
 			teinte = verre;
 		}
-		couleur = en_lineaire(clamp(teinte + UV2.y - 0.5, 0.0, 1.0));
+		couleur = en_lineaire(clamp(teinte + UV2.y - 0.5, 0.0, 1.0)) / 0.96;
 	}
-	if (famille == 0) {
-		couleur *= texture(texture_bois, UV).r / 0.84;
-	}
+	couleur *= texture(texture_bois, UV).r;
 	ALBEDO = OUTPUT_IS_SRGB ? en_srgb(max(couleur, vec3(0.0))) : couleur;
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.07;
