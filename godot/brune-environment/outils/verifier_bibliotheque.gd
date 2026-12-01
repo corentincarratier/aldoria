@@ -93,9 +93,17 @@ func verifier_mobilier() -> void:
 	decor.lots.clear()
 	decor.banc(Vector3.ZERO, 0)
 	decor.lampadaire(Vector3(2, 0, 0))
-	assert(decor.lots[&"pierre"].size() == 4)
+	var socles: Array = decor.lots[&"pierre"]
+	assert(socles.size() == 6)
+	for i in [0, 2, 4]:
+		var assise: Transform3D = socles[i][0]
+		var couronnement: Transform3D = socles[i + 1][0]
+		assert(Vector2(assise.origin.x, assise.origin.z).is_equal_approx(Vector2(couronnement.origin.x, couronnement.origin.z)))
+		assert(assise.origin.y < couronnement.origin.y)
+		assert(assise.basis.x.length() > couronnement.basis.x.length())
+		assert(assise.basis.z.length() > couronnement.basis.z.length())
 	for forme: StringName in [&"bois_x", &"bois_y", &"bois_z", &"bois_rond", &"pierre"]:
 		var materiau: StandardMaterial3D = decor.formes[forme].surface_get_material(0)
 		assert(materiau.albedo_texture.get_size() == Vector2(128, 128))
 	decor.free()
-	print("MOBILIER_OK cerclages=2 clous_barriere=8 socles=4 atlas=128×128")
+	print("MOBILIER_OK cerclages=2 clous_barriere=8 socles=6 atlas=128×128")

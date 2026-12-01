@@ -1326,17 +1326,17 @@
       "categorie": "Mobilier",
       "sousCategorie": "Bancs",
       "niveau": 1,
-      "url": "modeles/banc.glb?v=mobilier-brune",
-      "miniature": "miniatures/banc.webp?v=mobilier-brune",
+      "url": "modeles/banc.glb?v=mobilier-brune-socles-etages",
+      "miniature": "miniatures/banc.webp?v=mobilier-brune-socles-etages",
       "dimensions": [
         1.82,
-        0.9471,
+        0.9481,
         0.543
       ],
       "bornes": [
         [
           -0.91,
-          0.001,
+          0.0,
           -0.2983
         ],
         [
@@ -1345,7 +1345,7 @@
           0.2447
         ]
       ],
-      "triangles": 604,
+      "triangles": 812,
       "materiaux": [
         "Finition incorporée",
         "Mobilier de Brune"

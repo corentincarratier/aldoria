@@ -8,6 +8,9 @@ const FER := Color("#434047")
 const PLATRE := Color("#ddbf90")
 const VITRE := Color("#38434a")
 const Pavage = preload("res://village_pavage.gd")
+const BANC = preload("res://bibliotheque/banc.tscn")
+const LAMPADAIRE = preload("res://bibliotheque/lampadaire.tscn")
+const CIBLE_LAMPADAIRES := Vector3(0.25, 0, 0.7)
 const FinitionMobilier = preload("res://mobilier_finitions.gd")
 const MaisonColombages = preload("res://colombages/maison-jeu.glb")
 const TextureBois = preload("res://colombages/bois.png")
@@ -546,11 +549,10 @@ func etoile(parent: Node3D, p: Vector3, angle: float) -> void:
 
 func mobilier(placements: Node3D, arbres: bool) -> void:
 	for repere in placements.get_node("Lampadaires").get_children():
-		if not repere.placer(self):
-			lampadaire(repere.global_position)
+		# La scène du studio conserve l’angle du modèle extrait à l’origine.
+		repere.placer(self, LAMPADAIRE, angle_lampadaire(repere.global_position) - angle_lampadaire(Vector3.ZERO))
 	for repere in placements.get_node("Bancs").get_children():
-		if not repere.placer(self):
-			banc(repere.global_position, repere.azimut())
+		repere.placer(self, BANC)
 	for ligne in placements.get_node("Barrières").get_children():
 		var points: Array[Vector3] = []
 		for repere: Marker3D in ligne.get_children():
@@ -654,21 +656,33 @@ func sapin(p: Vector3, hauteur: float) -> void:
 			Vector3(diametre, hauteur * 0.39, diametre), vert, Basis(Vector3.UP, angle + i * 0.25))
 
 
+func angle_lampadaire(p: Vector3) -> float:
+	var direction := CIBLE_LAMPADAIRES - p
+	return atan2(-direction.z, direction.x)
+
+
+func socle_etage(p: Vector3, angle: float, echelle := Vector3.ONE) -> void:
+	socle_pierre(p + Vector3.UP * 0.075 * echelle.y, Vector3(0.41, 0.15, 0.39) * echelle, PIERRE.darkened(0.15), angle)
+	socle_pierre(p + Vector3.UP * 0.181 * echelle.y, Vector3(0.36, 0.085, 0.35) * echelle, PIERRE, angle)
+
+
+func ferrure_poteau(t: Transform3D, hauteur: float, taille: Vector3) -> void:
+	forme(&"boite", t * Vector3(0, hauteur, 0), taille, FER, t.basis)
+	for cote: float in [-1, 1]:
+		forme(&"rond", t * Vector3(cote * (taille.x * 0.5 + 0.01), hauteur, 0),
+			Vector3(0.035, 0.020, 0.035), FER.lightened(0.22), t.basis * Basis(Vector3.BACK, PI * 0.5))
+
+
 func lampadaire(p: Vector3) -> void:
-	var direction := Vector3(0.25, 0, 0.7) - p
-	var angle := atan2(-direction.z, direction.x)
+	var angle := angle_lampadaire(p)
 	var t := Transform3D(Basis(Vector3.UP, angle), p)
-	socle_pierre(t * Vector3(0, 0.075, 0), Vector3(0.41, 0.15, 0.39), PIERRE.darkened(0.15), angle)
-	socle_pierre(t * Vector3(0, 0.181, 0), Vector3(0.36, 0.085, 0.35), PIERRE, angle)
+	socle_etage(p, angle)
 	boite_bois(t * Vector3(0, 1.18, 0), Vector3(0.19, 2.2, 0.20), BOIS, angle)
 	boite_bois(t * Vector3(0, 2.294, 0), Vector3(0.224, 0.076, 0.235), CHENE.darkened(0.20), angle)
 	boite_bois(t * Vector3(0.22, 2.182, 0), Vector3(0.68, 0.12, 0.145), CHENE.darkened(0.17), angle)
 	poutre(t * Vector3(0, 1.80, 0), t * Vector3(0.44, 2.14, 0), 0.082, BOIS, &"bois_y")
 	for hauteur: float in [0.27, 1.81, 2.12]:
-		boite(t * Vector3(0, hauteur, 0), Vector3(0.21, 0.043, 0.218), FER, angle)
-		for cote: float in [-1, 1]:
-			forme(&"rond", t * Vector3(cote * 0.115, hauteur, 0), Vector3(0.035, 0.020, 0.035),
-				FER.lightened(0.22), t.basis * Basis(Vector3.BACK, PI * 0.5))
+		ferrure_poteau(t, hauteur, Vector3(0.21, 0.043, 0.218))
 	for x: float in [-0.032, 0.032]:
 		boite_bois(t * Vector3(x, 1.24 + x * 2.1, 0.102), Vector3(0.007, 0.85, 0.006), CHENE.darkened(0.23), angle)
 	boite(t * Vector3(0.505, 2.085, 0), Vector3(0.037, 0.117, 0.037), FER, angle)
@@ -684,8 +698,10 @@ func lampadaire(p: Vector3) -> void:
 func banc(p: Vector3, angle: float) -> void:
 	var t := Transform3D(Basis(Vector3.UP, angle), p)
 	for x: float in [-0.69, 0.69]:
-		socle_pierre(t * Vector3(x, 0.050, 0.015), Vector3(0.234, 0.098, 0.43), PIERRE.darkened(0.16), angle)
-		boite_bois(t * Vector3(x, 0.25, -0.01), Vector3(0.154, 0.42, 0.224), BOIS, angle)
+		var pied := Transform3D(t.basis, t * Vector3(x, 0, -0.01))
+		socle_etage(pied.origin, angle, Vector3(0.73, 0.64, 0.99))
+		boite_bois(pied * Vector3(0, 0.30, 0), Vector3(0.154, 0.32, 0.224), BOIS, angle)
+		ferrure_poteau(pied, 0.174, Vector3(0.177, 0.035, 0.245))
 		poutre(t * Vector3(x, 0.22, -0.125), t * Vector3(x, 0.939, -0.243), 0.112, BOIS.darkened(0.07), &"bois_y")
 		poutre(t * Vector3(x, 0.22, 0.035), t * Vector3(x, 0.433, 0.223), 0.058, CHENE.darkened(0.15), &"bois_y")
 	boite_bois(t * Vector3(0, 0.267, -0.042), Vector3(1.48, 0.084, 0.087), BOIS, angle)

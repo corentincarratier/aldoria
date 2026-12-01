@@ -399,7 +399,7 @@ function exporter() {
 }
 
 async function lancer() {
-  const response = await fetch('catalogue.json?v=mobilier-brune');
+  const response = await fetch('catalogue.json?v=socles-etages');
   if (!response.ok) throw new Error('Catalogue HTTP ' + response.status);
   const catalogue = await response.json();
   for (const a of [...catalogue.assets, ...projet.assemblages]) assets.set(a.id, a);
