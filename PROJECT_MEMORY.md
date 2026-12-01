@@ -10,6 +10,8 @@ Les quatre fiches de Brune dérivent de la source Blender `maisons-textures-disc
 
 Le même export extrait quatorze composants et assemblages de la maison Chêne et prune, avec leurs UV et leur identifiant de catalogue d’origine. Les cinq assemblages de la maison se partagent les 8 324 triangles du modèle. La visionneuse réutilise la même texture d’atlas entre les pièces et les maisons. Le script extrait aussi huit échantillons de surface depuis cet atlas. Les deux ateliers Web et les ressources `.tres` de la bibliothèque Godot réutilisent ces échantillons.
 
+Le bois de bout est repéré à partir du fil du bois de la source Blender. Les faces qui coupent ce fil reprennent les UV d’une solive déjà validée, dans les pièces, les quatre maisons et le modèle du village. Les liens et assemblages locaux des deux maisons abandonnées pointent vers Maison de Brune · Chêne et prune. Leurs scènes Godot restent disponibles pour les assemblages exportés antérieurement.
+
 ### Refonte test 9 en développement
 
 La base de la PR 158 est intégrée au profil. Le sac 4 × 3 est transposé en 3 × 4. Une préparation et son résultat sont persistés dans S.alchemy. Le butin est identifié par région et créature. Les récoltes suivent le temps de jeu sauvegardé.

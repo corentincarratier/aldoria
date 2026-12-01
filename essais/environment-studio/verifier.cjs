@@ -24,6 +24,9 @@ const dossier = resolve(__dirname);
     await page.goto(url + 'ateliers/?atelier=environment-studio');
     const frame = page.frameLocator('iframe');
     await frame.locator('#nom-vue').getByText('Maison de Brune · Chêne et prune', {exact:true}).waitFor();
+    for (const nom of ['Maison à colombages', 'Maison sans débords']) {
+      assert.equal(await frame.locator('#cartes').getByRole('button', {name:nom,exact:true}).count(), 0);
+    }
     const texture = await (await atlasBrune).body();
     assert.equal(texture.readUInt32BE(16), 2048);
     assert.equal(texture.readUInt32BE(20), 2048);
@@ -40,7 +43,7 @@ const dossier = resolve(__dirname);
     await frame.locator('#supprimer').click();
     await frame.locator('#apercu').click();
     await frame.locator('#recherche').fill('façade sur rue');
-    const facade = page.waitForResponse(response => response.url().includes('/facade.glb?v=pieces-texturees') && response.ok());
+    const facade = page.waitForResponse(response => response.url().includes('/facade.glb?v=bois-de-bout') && response.ok());
     await frame.locator('#cartes').getByRole('button', {name:'Façade sur rue',exact:true}).click();
     const model = await (await facade).body();
     const gltf = JSON.parse(model.subarray(20,20+model.readUInt32LE(12)));
@@ -83,6 +86,20 @@ const dossier = resolve(__dirname);
     await frame.locator('#assemblage').click();
     assert.equal(await frame.locator('#objets input').count(), 3);
     await frame.locator('#etat:empty').waitFor({state:'attached'});
+    await page.goto(url + 'essais/environment-studio/?asset=maison-sans-debords');
+    await page.locator('#nom-vue').getByText('Maison de Brune · Chêne et prune', {exact:true}).waitFor();
+    await page.locator('canvas[data-rendu="1"]').waitFor();
+    await page.evaluate(() => {
+      const ancien = {asset:'maison', id:'ancienne', position:[8,0,0], rotation:[0,0,0], echelle:[1,1,1], matiere:null};
+      localStorage.setItem('aldoria.environment.studio.v1', JSON.stringify({
+        version:1, items:[ancien], favoris:['maison-sans-debords'], assemblages:[],
+      }));
+    });
+    await page.reload();
+    await page.locator('#assemblage').click();
+    await page.locator('#objets').getByText('Maison de Brune · Chêne et prune', {exact:true}).waitFor();
+    await page.locator('#objets input').check();
+    assert.equal(await page.getByRole('spinbutton',{name:'Position · m X'}).inputValue(), '8');
     await page.goto(url + 'essais/environment-studio/?asset=forge');
     await page.locator('#nom-vue').getByText('Forge de Brom').waitFor();
     await page.locator('#etat:empty').waitFor({state:'attached'});
@@ -104,7 +121,7 @@ const dossier = resolve(__dirname);
       await fs.mkdir(join(dossier, 'miniatures'),{recursive:true});
       await page.setViewportSize({width:1220,height:600});
       for (const asset of catalogue.assets) {
-        if (miniatures.endsWith('=brune') && !asset.url.endsWith('?v=pieces-texturees')) continue;
+        if (miniatures.endsWith('=brune') && !asset.url.endsWith('?v=bois-de-bout')) continue;
         await page.goto(url + 'essais/environment-studio/?asset=' + asset.id);
         await page.locator('#nom-vue').getByText(asset.nom,{exact:true}).waitFor();
         await page.locator('#etat:empty').waitFor({state:'attached'});

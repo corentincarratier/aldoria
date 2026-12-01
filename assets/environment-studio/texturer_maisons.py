@@ -79,8 +79,27 @@ base_luma = [sum(sum(a*b for a,b in zip(tuple_srgb(code),luma)) for code in line
 categories = {}
 
 vertices, faces, normals, smooth, uv_metadata, wood_end = [], [], [], [], [], []
+timber_caps = []
 scalars = {'Bois': [], 'Présence des nœuds': []}
 vectors = {'Fil du bois': [], 'Coordonnées des nœuds': [], 'Masques · tuiles, enduit, pierre': []}
+
+
+def cuts_grain(mesh, polygon):
+    """Find a transverse cut from the same longitudinal coordinate used by Blender."""
+    grain = mesh.attributes['Fil du bois'].data
+    a, b, c = polygon.loop_indices[:3]
+    points = [mesh.vertices[mesh.loops[index].vertex_index].co for index in (a, b, c)]
+    first, second = points[1] - points[0], points[2] - points[0]
+    cross = first.cross(second)
+    if cross.length < 1e-8:
+        return False
+    x, y, z = (grain[index].vector.x for index in (a, b, c))
+    gradient = (second.cross(cross) * (y - x) + cross.cross(first) * (z - x)) / cross.length_squared
+    # The baked Blender longitudinal coordinate advances 1.28 per metre.
+    # A transverse or mitred end has a smaller gradient within its own plane.
+    return gradient.length < 1.28 * .78
+
+
 for obj in parts:
     mesh = obj.data
     offset = len(vertices)
@@ -111,6 +130,8 @@ for obj in parts:
                 values.append(mesh.attributes[key].data[corner].value)
             for key, values in vectors.items():
                 values.append(tuple(mesh.attributes[key].data[corner].vector))
+        family = int(uv_metadata[-len(polygon.loop_indices)][0] * 6)
+        timber_caps.append(family == 0 and cuts_grain(mesh, polygon))
 
 mesh = bpy.data.meshes.new('Maison à colombages')
 mesh.from_pydata(vertices,[],faces)
@@ -215,7 +236,9 @@ def allocate_uv(mesh):
         rectangular = (len({(round(u), round(v)) for u, v in projected}) == 4 and
                        all(min(u, 1-u) < 1e-4 and min(v, 1-v) < 1e-4 for u, v in projected))
         along_timber = family == 0 and faces[0].index in timber_faces and width >= 3*height
-        islands.append((corners, projected, width*density, height*density, minimum, end, family, rectangular, along_timber))
+        caps = [corner for face in faces if timber_caps[face.index] for corner in face.loop_indices]
+        islands.append((corners, projected, width*density, height*density, minimum, end, family,
+                        rectangular, along_timber, caps))
 
     for factor in (1, .95, .90, .85, .80, .74, .68, .62, .55, .48, .44, .40, .35, .30):
         rectangles = [[0, 0, min(ATLAS_SIZE-20, max(item[4], int(item[2]*factor+.5))) + 2*ATLAS_PADDING,
@@ -227,10 +250,18 @@ def allocate_uv(mesh):
     else:
         raise RuntimeError(f'Atlas trop grand : {w} × {h}')
     patches = {}
-    for (corners, coords, _, _, _, end, family, rectangular, timber), (x, y, w, h) in zip(islands, rectangles):
+    end_uv = None
+    additional_ends = []
+    for (corners, coords, _, _, _, end, family, rectangular, timber, caps), (x, y, w, h) in zip(islands, rectangles):
         for corner,(u,v) in zip(corners, coords):
             atlas.data[corner].uv=((x+ATLAS_PADDING+u*(w-2*ATLAS_PADDING))/ATLAS_SIZE,
                                   (y+ATLAS_PADDING+v*(h-2*ATLAS_PADDING))/ATLAS_SIZE)
+        if end and end_uv is None:
+            end_uv = tuple(value / ATLAS_SIZE for value in
+                           (x + ATLAS_PADDING, y + ATLAS_PADDING, w - 2*ATLAS_PADDING, h - 2*ATLAS_PADDING))
+        if caps and not end:
+            cap_corners = set(caps)
+            additional_ends.append([(index, uv) for index, uv in zip(corners, coords) if index in cap_corners])
         if rectangular and not end:
             left, bottom = round(x) + ATLAS_PADDING + 1, round(y) + ATLAS_PADDING + 1
             width, height = round(w) - 2*(ATLAS_PADDING + 1), round(h) - 2*(ATLAS_PADDING + 1)
@@ -241,9 +272,9 @@ def allocate_uv(mesh):
     assert len(ends) >= 5 and min(ends) >= 48, ends
     print('UV', len(islands), 'îlots ; bois de bout au moins', min(ends), 'texels sur la tranche ; densité ×', factor, flush=True)
 
-    return patches
+    return patches, end_uv, additional_ends
 
-patches = allocate_uv(mesh)
+patches, end_uv, additional_ends = allocate_uv(mesh)
 
 bake = reference_mat.copy()
 mesh.materials.append(bake)
@@ -318,6 +349,14 @@ for id, _, tint, _, _ in materials:
     encoded = np.where(colored <= .0031308, 12.92*colored, 1.055*colored**(1/2.4)-.055)
     write_png(swatch_dir / f'{id}-brune.png', np.rint(encoded*255).astype(np.uint8))
 print('BAKED', len(mesh.polygons), 'faces · 2 048² Web, 1 024² en jeu', flush=True)
+
+# All cross-cuts share the existing cap texture, including in the in-game atlas.
+atlas = mesh.uv_layers['Atlas des finitions'].data
+for corners in additional_ends:
+    u, v, w, h = end_uv
+    for index, (x, y) in corners:
+        atlas[index].uv = (u + w*x, v + h*y)
+print('BOIS DE BOUT', len(additional_ends), 'coupes supplémentaires', flush=True)
 
 light_material=bpy.data.materials.new('Palette mate')
 light_material.use_nodes=True
