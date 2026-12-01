@@ -104,6 +104,7 @@ def main():
             scene(id, name, size, low, high, points, box)
         if origin == "finitions-maison":
             blender = "assets/environment-studio/sources/maisons-textures-discretes.blend"
+            url += "?v=texture-detail"
         elif origin in {"godot", "village"}:
             blender = "assets/environment-studio/blender/brune.blend"
         else:

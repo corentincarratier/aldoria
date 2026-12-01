@@ -1,13 +1,13 @@
 """À lancer sur la source maisons-textures-discretes.blend, via Blender en arrière-plan."""
 from pathlib import Path
-import math
 import json
 import struct
 import zlib
-from array import array
+from collections import defaultdict
 
 import bpy
-from mathutils import Vector
+import numpy as np
+from mathutils import Vector, geometry
 
 root = Path(__file__).resolve().parents[2]
 output = root / 'godot/brune-environment/bibliotheque/modeles'
@@ -27,6 +27,8 @@ variant_ids = {
 }
 variant_colors = {id: [] for id in variant_ids}
 ATLAS_SCALE = .96
+ATLAS_SIZE = 2048
+ATLAS_PADDING = 3
 
 color_codes = [
     'B46A3F BD7143 A65A37 C0784A 874C37 B86D40 A95B36 C17949 B56A3E 945436',
@@ -50,10 +52,9 @@ luma = (.2126,.7152,.0722)
 base_luma = [sum(sum(a*b for a,b in zip(tuple_srgb(code),luma)) for code in line.split())/len(line.split()) for line in color_codes]
 categories = {}
 
-vertices, faces, normals, smooth, palettes, uv_metadata = [], [], [], [], [], []
+vertices, faces, normals, smooth, uv_metadata, wood_end = [], [], [], [], [], []
 scalars = {'Bois': [], 'Présence des nœuds': []}
 vectors = {'Fil du bois': [], 'Coordonnées des nœuds': [], 'Masques · tuiles, enduit, pierre': []}
-wood_faces = []
 for obj in parts:
     mesh = obj.data
     offset = len(vertices)
@@ -64,10 +65,10 @@ for obj in parts:
     for polygon in mesh.polygons:
         faces.append(tuple(index+offset for index in polygon.vertices))
         smooth.append(polygon.use_smooth)
-        wood_faces.append(mesh.attributes['Bois'].data[polygon.loop_start].value > .95)
+        wood_end.append(obj.name.startswith('Toiture') and polygon.normal.y < -.999
+                        and abs(polygon.center.y + .33) < .0002)
         for corner in polygon.loop_indices:
             tint = tuple(source_color.data[corner].color)
-            palettes.append(tint)
             for id, layer in variant_ids.items():
                 sample = mesh.color_attributes[layer].data[corner].color if layer else tint
                 variant_colors[id].append((*[min(1.0, c / ATLAS_SCALE) for c in sample[:3]], 1.0))
@@ -88,21 +89,17 @@ mesh = bpy.data.meshes.new('Maison à colombages')
 mesh.from_pydata(vertices,[],faces)
 mesh.update()
 assert not mesh.validate()
-for poly,is_smooth,is_wood in zip(mesh.polygons,smooth,wood_faces):
+for poly, is_smooth in zip(mesh.polygons, smooth):
     poly.use_smooth = is_smooth
-    poly.select = True
 mesh.normals_split_custom_set(normals)
 mesh.calc_loop_triangles()
 assert len(mesh.loop_triangles)==8324
-uv = mesh.uv_layers.new(name='Atlas du bois')
+mesh.uv_layers.new(name='Atlas des finitions')
 for key in scalars:
     mesh.attributes.new(key,'FLOAT','CORNER')
 for key in vectors:
     mesh.attributes.new(key,'FLOAT_VECTOR','CORNER')
 mesh.color_attributes.new(name='Palette',type='BYTE_COLOR',domain='CORNER')
-color_attr = mesh.color_attributes['Palette']
-for index,tint in enumerate(palettes):
-    color_attr.data[index].color=tint
 for key,values in scalars.items():
     attr = mesh.attributes[key]
     for index,value in enumerate(values):
@@ -117,14 +114,95 @@ scene.collection.objects.link(obj)
 bpy.ops.object.select_all(action='DESELECT')
 obj.select_set(True)
 bpy.context.view_layer.objects.active=obj
-bpy.context.tool_settings.mesh_select_mode=(False,False,True)
-bpy.context.tool_settings.use_uv_select_sync=True
-bpy.ops.object.mode_set(mode='EDIT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(65), island_margin=.0024,
-                         margin_method='FRACTION', correct_aspect=False)
-bpy.ops.object.mode_set(mode='OBJECT')
-indexed_uv = mesh.uv_layers['Atlas du bois']
-assert max(indexed_uv.data[index].uv.length for p in mesh.polygons if p.select for index in p.loop_indices) > .5
+def atlas_islands(mesh):
+    """Assemble the coplanar faces of each surface before allocating texels."""
+    parents = {}
+    owners = defaultdict(list)
+
+    def root(index):
+        while parents[index] != index:
+            parents[index] = parents[parents[index]]
+            index = parents[index]
+        return index
+
+    for face in mesh.polygons:
+        family = int(uv_metadata[face.loop_start][0] * 6)
+        if family > 3 or face.area < 1e-8:
+            continue
+        parents[face.index] = face.index
+        normal = face.normal
+        first = mesh.vertices[face.vertices[0]].co
+        plane = (family, *[round(v, 5) for v in normal], round(normal.dot(first), 5))
+        points = [tuple(round(v, 5) for v in mesh.vertices[index].co) for index in face.vertices]
+        for a,b in zip(points, points[1:] + points[:1]):
+            edge = (plane, a, b)
+            opposite = owners[(plane, b, a)]
+            if opposite:
+                parents[root(opposite.pop())] = root(face.index)
+            else:
+                owners[edge].append(face.index)
+    grouped = defaultdict(list)
+    for index in parents:
+        grouped[root(index)].append(mesh.polygons[index])
+    return grouped.values()
+
+
+def allocate_uv(mesh):
+    atlas = mesh.uv_layers['Atlas des finitions']
+    neutral = (1 - 4.0 / ATLAS_SIZE,) * 2
+    for loop in atlas.data:
+        loop.uv = neutral
+    islands = []
+    for faces in atlas_islands(mesh):
+        normal = faces[0].normal
+        family = int(uv_metadata[faces[0].loop_start][0] * 6)
+        corners = [index for face in faces for index in face.loop_indices]
+        points = [mesh.vertices[mesh.loops[index].vertex_index].co for index in corners]
+        # A horizontal projected timber keeps long boards narrow in the atlas.
+        grain = mesh.attributes['Fil du bois'].data
+        if family == 0:
+            along = [grain[index].vector.x for index in corners]
+            middle = sum(along) / len(along)
+            center = sum(points, Vector()) / len(points)
+            axis = sum(((p - center) * (v - middle) for p,v in zip(points, along)), Vector())
+        else:
+            axis = Vector((1, 0, 0))
+        axis -= normal * axis.dot(normal)
+        if axis.length_squared < 1e-8:
+            reference = Vector((0, 1, 0)) if abs(normal.y) < .95 else Vector((0, 0, 1))
+            axis = reference - normal * reference.dot(normal)
+        axis.normalize()
+        cross = normal.cross(axis).normalized()
+        coords = [(p.dot(axis), p.dot(cross)) for p in points]
+        left, bottom = (min(point[i] for point in coords) for i in (0, 1))
+        width, height = (max(point[i] for point in coords) - start
+                         for i,start in ((0, left), (1, bottom)))
+        if min(width, height) < 1e-7:
+            continue
+        end = family == 0 and any(wood_end[face.index] for face in faces)
+        density = (155, 34, 42, 38)[family]
+        minimum = 48 if end else 8 if family == 0 else 4
+        projected = [((u-left)/width, (v-bottom)/height) for u,v in coords]
+        islands.append((corners, projected, width*density, height*density, minimum, end))
+
+    for factor in (1, .95, .90, .85, .80, .74, .68, .62, .55, .48, .44, .40, .35, .30):
+        rectangles = [[0, 0, min(ATLAS_SIZE-20, max(item[4], int(item[2]*factor+.5))) + 2*ATLAS_PADDING,
+                       min(ATLAS_SIZE-20, max(item[4], int(item[3]*factor+.5))) + 2*ATLAS_PADDING]
+                      for item in islands]
+        w, h = geometry.box_pack_2d(rectangles)
+        if max(w, h) <= ATLAS_SIZE - 12:
+            break
+    else:
+        raise RuntimeError(f'Atlas trop grand : {w} × {h}')
+    for (corners, coords, _, _, _, _), (x, y, w, h) in zip(islands, rectangles):
+        for corner,(u,v) in zip(corners, coords):
+            atlas.data[corner].uv=((x+ATLAS_PADDING+u*(w-2*ATLAS_PADDING))/ATLAS_SIZE,
+                                  (y+ATLAS_PADDING+v*(h-2*ATLAS_PADDING))/ATLAS_SIZE)
+    ends = [min(rect[2:]) - 2*ATLAS_PADDING for island,rect in zip(islands,rectangles) if island[-1]]
+    assert len(ends) >= 5 and min(ends) >= 48, ends
+    print('UV', len(islands), 'îlots ; bois de bout au moins', min(ends), 'texels sur la tranche ; densité ×', factor, flush=True)
+
+allocate_uv(mesh)
 
 bake = reference_mat.copy()
 mesh.materials.append(bake)
@@ -141,7 +219,7 @@ links.new(shader.inputs['Base Color'].links[0].from_socket,multiply.inputs[0])
 emit=nodes.new('ShaderNodeEmission')
 links.new(multiply.outputs['Vector'],emit.inputs['Color'])
 links.new(emit.outputs[0],nodes.get('Material Output').inputs['Surface'])
-image=bpy.data.images.new('Bois de la maison',width=1024,height=1024,alpha=False,float_buffer=True)
+image=bpy.data.images.new('Bois de la maison',width=ATLAS_SIZE,height=ATLAS_SIZE,alpha=False,float_buffer=True)
 image.colorspace_settings.name='Non-Color'
 image.generated_color=(ATLAS_SCALE,)*3+(1,)
 target=nodes.new('ShaderNodeTexImage')
@@ -153,33 +231,32 @@ for other in list(scene.objects):
         bpy.data.objects.remove(other,do_unlink=True)
 scene.render.engine='CYCLES'
 scene.cycles.samples=6
-scene.render.bake.margin=5
+scene.render.bake.margin=ATLAS_PADDING
 scene.render.bake.margin_type='EXTEND'
 scene.render.bake.use_clear=False
 bpy.ops.object.bake(type='EMIT')
 def chunk(tag, data):
     return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
 
-def write_gray_png(path, samples, size, lookup):
-    filtered = bytearray()
-    for y in range(size - 1, -1, -1):
-        start = y * size * 4
-        row = bytes(lookup[min(4095, max(0, round(sum(samples[i+k] * luma[k] for k in range(3)) * 4095)))]
-                    for i in range(start, start + size * 4, 4))
-        filtered.extend([1, row[0]])
-        filtered.extend((b-a) & 255 for a, b in zip(row, row[1:]))
-    pixels = chunk(b'IDAT', zlib.compress(filtered, 9))
-    head = chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 0, 0, 0, 0))
-    path.write_bytes(b'\x89PNG\r\n\x1a\n' + head + pixels + chunk(b'IEND', b''))
+def write_gray_png(path, pixels):
+    height, width = pixels.shape
+    filtered = np.empty((height, width+1), dtype=np.uint8)
+    filtered[:, 0] = 1
+    filtered[:, 1] = pixels[::-1, 0]
+    filtered[:, 2:] = pixels[::-1, 1:] - pixels[::-1, :-1]
+    head = chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0))
+    path.write_bytes(b'\x89PNG\r\n\x1a\n' + head +
+                     chunk(b'IDAT', zlib.compress(filtered.tobytes(), 9)) + chunk(b'IEND', b''))
 
-samples = array('f', [0]) * len(image.pixels)
-image.pixels.foreach_get(samples)
-values = {round(samples[i] * 255) for i in range(0, len(samples), 4)}
-assert len(values) >= 20 and min(values) < 225, (len(values), min(values), max(values))
-size = image.size[0]
-write_gray_png(output / 'finition-brune.png', samples, size, [round(to_srgb(i/4095)*255) for i in range(4096)])
-write_gray_png(output.parent.parent / 'colombages/bois.png', samples, size, [round(i/4095*255) for i in range(4096)])
-print('BAKED', len(mesh.polygons), 'faces · 1 024²', flush=True)
+samples = np.empty((ATLAS_SIZE, ATLAS_SIZE, 4), dtype=np.float32)
+image.pixels.foreach_get(samples.ravel())
+values = np.clip(samples[:, :, :3] @ np.array(luma, dtype=np.float32), 0, 1)
+web = np.where(values <= .0031308, values * 12.92, 1.055 * values**(1/2.4) - .055)
+game = values.reshape(ATLAS_SIZE//2, 2, ATLAS_SIZE//2, 2).mean(axis=(1,3))
+assert np.ptp(web) > .08
+write_gray_png(output / 'finition-brune-detail.png', np.rint(web*255).astype(np.uint8))
+write_gray_png(output.parent.parent / 'colombages/bois.png', np.rint(game*255).astype(np.uint8))
+print('BAKED', len(mesh.polygons), 'faces · 2 048² Web, 1 024² en jeu', flush=True)
 
 light_material=bpy.data.materials.new('Palette mate')
 light_material.use_nodes=True
@@ -190,10 +267,9 @@ swatch=light_material.node_tree.nodes.new('ShaderNodeVertexColor')
 swatch.layer_name='Palette'
 light_material.node_tree.links.new(swatch.outputs['Color'],shader.inputs['Base Color'])
 mesh.materials[0]=light_material
-atlas=mesh.uv_layers['Atlas du bois']
 mesh.uv_layers.new(name='Familles de matériaux')
-mesh.uv_layers.active=mesh.uv_layers['Atlas du bois']
-mesh.uv_layers['Atlas du bois'].active_render=True
+mesh.uv_layers.active=mesh.uv_layers['Atlas des finitions']
+mesh.uv_layers['Atlas des finitions'].active_render=True
 data=mesh.uv_layers['Familles de matériaux'].data
 for index,point in enumerate(uv_metadata):
     data[index].uv=point
@@ -201,7 +277,7 @@ def attach_texture(path):
     raw = path.read_bytes()
     size, = struct.unpack_from('<I', raw, 12)
     model = json.loads(raw[20:20+size])
-    model['images'] = [{'uri': 'finition-brune.png'}]
+    model['images'] = [{'uri': 'finition-brune-detail.png'}]
     model['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}]
     model['textures'] = [{'source': 0, 'sampler': 0}]
     model['materials'][0]['pbrMetallicRoughness']['baseColorTexture'] = {'index': 0}
@@ -222,5 +298,8 @@ for id, colors in variant_colors.items():
         export_materials='EXPORT', export_vertex_color='MATERIAL', export_texcoords=True,
         export_animations=False, export_lights=False, export_cameras=False,
     )
+    if id == 'maison-brune':
+        # The village shader reads the 1 024² atlas directly.
+        (output.parent.parent / 'colombages/maison-jeu.glb').write_bytes(filepath.read_bytes())
     attach_texture(filepath)
     print('EXPORTED', id, len(mesh.loop_triangles), 'triangles', flush=True)
