@@ -11,20 +11,21 @@ scene = bpy.context.scene
 
 def decouper_peau(corps):
     mesh = corps.data
-    chemise = mesh.attributes["couvert_chemise"].data
-    pantalon = mesh.attributes["couvert_pantalon"].data
-    indices = {(False, False): 0}
+    couvertures = [mesh.attributes["couvert_" + nom].data
+                   for nom in ("chemise", "pantalon", "chaussures")]
+    indices = {(False, False, False): 0}
     for key, name in (
-        ((True, False), "Peau_Chemise"),
-        ((False, True), "Peau_Pantalon"),
-        ((True, True), "Peau_Commune"),
+        ((True, False, False), "Peau_Chemise"),
+        ((False, True, False), "Peau_Pantalon"),
+        ((True, True, False), "Peau_Commune"),
+        ((False, False, True), "Peau_Chaussures"),
     ):
         material = mesh.materials[0].copy()
         material.name = name
         indices[key] = len(mesh.materials)
         mesh.materials.append(material)
-    for face, haut, bas in zip(mesh.polygons, chemise, pantalon, strict=True):
-        face.material_index = indices[haut.value, bas.value]
+    for face, *masques in zip(mesh.polygons, *couvertures, strict=True):
+        face.material_index = indices[tuple(masque.value for masque in masques)]
     for modifier in list(corps.modifiers):
         if modifier.type == "NODES":
             corps.modifiers.remove(modifier)
@@ -46,17 +47,19 @@ def prises_separees(objet_anime):
 
 def exporter(nom):
     corps = bpy.data.objects[f"Corps blanc • {nom}"]
+    veste = bpy.data.objects[f"Pourpoint de cuir • {nom}"]
     pieces = (
         (corps, "Corps"),
         (bpy.data.objects[f"Chemise manches longues • {nom}"], "Chemise"),
         (bpy.data.objects[f"Pantalon de lin • {nom}"], "Pantalon"),
-        (bpy.data.objects[f"Pourpoint de cuir • {nom}"], "Veste"),
+        (veste, "Veste"),
+        (bpy.data.objects[f"Bottines de cuir • {nom}"], "Chaussures"),
     )
     rig = corps.parent
     rig.location.x = 0
     decouper_peau(corps)
     prises_separees(rig)
-    formes_veste = pieces[-1][0].data.shape_keys
+    formes_veste = veste.data.shape_keys
     if formes_veste:
         prises_separees(formes_veste)
     scene.frame_set(-1)
