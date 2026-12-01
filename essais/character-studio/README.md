@@ -13,12 +13,16 @@ Depuis la racine du dépôt, avec Blender 4.5.
 ```sh
 "$BLENDER" -b assets/character-studio/rpg/Garde-robe.blend --python-exit-code 1 \
   --python assets/character-studio/rpg/exporter.py
+"$BLENDER" -b assets/character-studio/rpg/Garde-robe.blend --python-exit-code 1 \
+  --python assets/character-studio/rpg/verifier_sprint.py
 python3 -m http.server 8796 --bind 127.0.0.1
 WEBKIT=1 node essais/character-studio/verifier-affichage.cjs http://127.0.0.1:8796/
 node essais/character-studio/verifier-tenue.cjs http://127.0.0.1:8796/
 ```
 
 Le contrôle Playwright compare les huit combinaisons de vêtements pour chacun des trois mannequins et vérifie la rotation, l’animation et le retour à l’état initial. Le contrôle d’affichage passe par l’URL directe et le portail, y compris au chargement sans rappel d’animation et au redimensionnement. `CHROME` accepte le chemin d’une installation Chrome locale et `WEBKIT=1` utilise WebKit.
+
+Le contrôle Blender vérifie les contacts entre la veste et les autres maillages par quarts d’image sur le cycle de sprint, y compris avec la peau entière visible. Il vérifie aussi la largeur des appuis et des genoux de l’homme.
 
 ## Cour de Brune, test nº 11
 
