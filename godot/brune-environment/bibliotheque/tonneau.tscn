@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ont25"]
+size = Vector3(0.57, 0.76, 0.57)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kspx3"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dwi3e"]
+height = 1.0
+radial_segments = 10
+rings = 0
+
+[sub_resource type="MultiMesh" id="MultiMesh_x8mu7"]
+transform_format = 1
+use_colors = true
+instance_count = 3
+mesh = SubResource("CylinderMesh_dwi3e")
+buffer = PackedFloat32Array(0.55, 0, 0, 0, 0, 0.76, 0, 0.38, 0, 0, 0.55, 0, 0.359131, 0.211304, 0.132812, 1, 0.621, 0, 0, 0, 0, 0.055, 0, 0.155, 0, 0, 0.621, 0, 0.262695, 0.250977, 0.27832, 1, 0.621, 0, 0, 0, 0, 0.055, 0, 0.609, 0, 0, 0.621, 0, 0.262695, 0.250977, 0.27832, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lt887"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_mrajs"]
+transform_format = 1
+use_colors = true
+instance_count = 18
+mesh = SubResource("BoxMesh_lt887")
+buffer = PackedFloat32Array(0.137, 0, 0, 0, 0, 0.735, 0, 0.384, 0, 0, 0.043, 0.277, 0.51709, 0.336914, 0.197998, 1, 0.118645, 0, 0.0215, 0.1385, 0, 0.735, 0, 0.384, -0.0685, 0, 0.0372391, 0.239889, 0.518066, 0.337402, 0.198364, 1, 0.0685, 0, 0.0372391, 0.239889, 0, 0.735, 0, 0.384, -0.118645, 0, 0.0215, 0.1385, 0.597656, 0.38916, 0.22876, 1, -5.98846e-09, 0, 0.043, 0.277, 0, 0.735, 0, 0.384, -0.137, 0, -1.87959e-09, 1.69614e-17, 0.575684, 0.375, 0.220337, 1, -0.0685, 0, 0.0372391, 0.239889, 0, 0.735, 0, 0.384, -0.118645, 0, -0.0215, -0.1385, 0.588867, 0.383789, 0.225464, 1, -0.118645, 0, 0.0215, 0.1385, 0, 0.735, 0, 0.384, -0.0685, 0, -0.0372391, -0.239889, 0.551758, 0.359619, 0.211304, 1, -0.137, 0, -3.75918e-09, 3.39227e-17, 0, 0.735, 0, 0.384, 1.19769e-08, 0, -0.043, -0.277, 0.568848, 0.370605, 0.217773, 1, -0.118645, 0, -0.0215, -0.1385, 0, 0.735, 0, 0.384, 0.0685, 0, -0.0372391, -0.239889, 0.547852, 0.356689, 0.209717, 1, -0.0685, 0, -0.0372391, -0.239889, 0, 0.735, 0, 0.384, 0.118645, 0, -0.0215, -0.1385, 0.565918, 0.368652, 0.216675, 1, 1.63371e-09, 0, -0.043, -0.277, 0, 0.735, 0, 0.384, 0.137, 0, 5.1277e-10, -5.08841e-17, 0.522461, 0.340332, 0.199951, 1, 0.0685, 0, -0.0372391, -0.239889, 0, 0.735, 0, 0.384, 0.118645, 0, 0.0215, 0.1385, 0.522461, 0.340332, 0.199951, 1, 0.118645, 0, -0.0215, -0.1385, 0, 0.735, 0, 0.384, 0.0685, 0, 0.0372391, 0.239889, 0.612793, 0.39917, 0.234619, 1, 0.091, 0, 0, 0, 0, 0.049, 0, 0.155, 0, 0, 0.031, 0.315, 0.365723, 0.355713, 0.379395, 1, 0.091, 0, 0, 0, 0, 0.049, 0, 0.609, 0, 0, 0.031, 0.315, 0.365723, 0.355713, 0.379395, 1, 0.109, 0, 0, -0.175, 0, 0.018, 0, 0.759, 0, 0, 0.43, 0, 0.587402, 0.382568, 0.224854, 1, 0.109, 0, 0, -0.06, 0, 0.018, 0, 0.759, 0, 0, 0.51, 0, 0.575684, 0.375244, 0.220459, 1, 0.109, 0, 0, 0.06, 0, 0.018, 0, 0.759, 0, 0, 0.51, 0, 0.554688, 0.361328, 0.21228, 1, 0.109, 0, 0, 0.175, 0, 0.018, 0, 0.759, 0, 0, 0.43, 0, 0.59375, 0.386719, 0.227295, 1)
+
+[node name="Tonneau" type="Node3D"]
+metadata/aldoria_asset = "tonneau"
+
+[node name="@StaticBody3D@851" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+collision_mask = 0
+
+[node name="@CollisionShape3D@850" type="CollisionShape3D" parent="@StaticBody3D@851"]
+shape = SubResource("BoxShape3D_ont25")
+
+[node name="@MultiMeshInstance3D@852" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_kspx3")
+multimesh = SubResource("MultiMesh_x8mu7")
+
+[node name="@MultiMeshInstance3D@853" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_kspx3")
+multimesh = SubResource("MultiMesh_mrajs")

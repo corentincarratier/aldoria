@@ -1,6 +1,6 @@
 # Architecture et villages
 
-**Révision P268–280.** Les orientations décrites ici sont validées. La maquette de Brune sert à vérifier l’échelle et les références du bâti. La bibliothèque modulaire, les comportements étendus des villageois, les intérieurs et la reconstruction restent des travaux futurs.
+**Révision P268–280.** Les orientations décrites ici sont validées. La maquette de Brune sert à vérifier l’échelle et les références du bâti. Les comportements étendus des villageois, les intérieurs et la reconstruction restent des travaux futurs.
 
 ## Proportions et références de Brune
 
@@ -20,6 +20,8 @@ Les bâtiments doivent paraître crédibles, habités et conçus pour leur usage
 
 ## Bibliothèque modulaire
 
+[Aldoria Environment Studio](../../../essais/environment-studio/) catalogue les pièces, assemblages et structures. Commencer par les sources existantes et vérifier les raccords à l’échelle de Carmine en vue d’épaule. Les variantes des références validées restent des ressources distinctes. [Sources, conventions et vérification](../../../assets/environment-studio/README.md)
+
 Commencer par les murs. Ajouter selon les besoins des portes, fenêtres, toitures, poutres, charpentes, fondations et accessoires architecturaux. Les composants réutilisables doivent permettre de varier les bâtiments avec une production progressive. Réemployer la bibliothèque de [matériaux B17](../../direction-artistique/REFERENCES-VISUELLES.md#b17-bibliothèque-commune-de-matériaux) et les propriétés communes de [H121](../../fondements/decisions-conception.md#h121-bibliothèque-de-matériaux-et-environnement).
 
 ## Diversité architecturale
@@ -34,7 +36,7 @@ Conserver les [sources, Arbres aux Étoiles, armuriers et forges](../histoire-et
 
 ## Intérieurs
 
-**Réalisation reportée.** Prévoir des intérieurs pour une sélection de tavernes, boutiques, châteaux, habitations importantes et lieux liés aux quêtes. Étudier un masquage progressif du toit ou des éléments qui occultent le héros. Vérifier la lisibilité dans la [caméra de référence à 55°](../../fondements/decisions-conception.md#d47-caméra), en pivotant autour du bâtiment.
+**Réalisation reportée.** Prévoir des intérieurs pour une sélection de tavernes, boutiques, châteaux, habitations importantes et lieux liés aux quêtes. Étudier un masquage progressif du toit ou des éléments qui occultent le héros. Vérifier la lisibilité dans la [caméra de référence à l’épaule](../../fondements/decisions-conception.md#d47-caméra), en pivotant autour du bâtiment.
 
 ## Destruction et reconstruction
 

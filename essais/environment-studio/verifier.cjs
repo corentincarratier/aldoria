@@ -1,0 +1,91 @@
+const fs = require('node:fs/promises');
+const assert = require('node:assert/strict');
+const {join, resolve} = require('node:path');
+const {tmpdir} = require('node:os');
+const {chromium, webkit} = require('playwright');
+const url = process.env.ALDORIA_URL || 'http://127.0.0.1:8792/';
+const dossier = resolve(__dirname);
+(async () => {
+  const compat = process.argv.includes('--webkit');
+  const browser = compat ? await webkit.launch() : await chromium.launch({
+    executablePath: process.env.CHROME,
+    args:['--enable-unsafe-swiftshader']
+  });
+  const errors = [];
+  try {
+    const page = await browser.newPage({viewport:{width:1440,height:940}, acceptDownloads:true});
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) console.log(m.text()); });
+    await page.goto(url + 'ateliers/?atelier=environment-studio');
+    const frame = page.frameLocator('iframe');
+    await frame.locator('#nom-vue').getByText('Maison de Brune · Chêne et prune', {exact:true}).waitFor();
+    await frame.locator('#etat:empty').waitFor({state:'attached'});
+    await frame.locator('#compare').click();
+    await frame.locator('#nom-comparaison').getByText('Maison de Brune · Noyer et ardoise', {exact:true}).waitFor();
+    await frame.locator('#camera').selectOption('epaule');
+    await frame.locator('#carmine').check();
+    await frame.locator('canvas[data-carmine="true"]').waitFor();
+    await frame.locator('#grille').uncheck();
+    await frame.locator('#ajouter').click();
+    await frame.getByRole('button', {name:'Remplacer la pièce'}).click();
+    await frame.locator('#objets').getByText('Maison de Brune · Noyer et ardoise', {exact:true}).waitFor();
+    await frame.locator('#supprimer').click();
+    await frame.locator('#recherche').fill('poutre courte');
+    const result = frame.locator('#cartes').getByRole('button',{name:'Poutre courte',exact:true});
+    await frame.getByRole('button', {name:'Favori · Poutre courte'}).click();
+    await frame.locator('#favoris').check();
+    await result.click();
+    await frame.locator('#ajouter').click();
+    await frame.locator('#ajouter').click();
+    await frame.getByRole('button',{name:'Raccorder',exact:true}).click();
+    const x = frame.getByRole('spinbutton',{name:'Position · m X'});
+    assert(Number(await x.inputValue()) > 1);
+    await frame.locator('#miroir').click();
+    assert.equal(await frame.getByRole('spinbutton',{name:'Échelle X'}).inputValue(), '-1');
+    await frame.locator('#annuler').click();
+    assert.equal(await frame.getByRole('spinbutton',{name:'Échelle X'}).inputValue(), '1');
+    await frame.locator('#retablir').click();
+    await frame.locator('#finition').selectOption('bois');
+    await frame.locator('#nom-assemblage').fill('Poutre d’essai');
+    await frame.locator('#sauver').click();
+    await frame.locator('#cartes').getByRole('button',{name:'Poutre d’essai',exact:true}).waitFor();
+    await frame.locator('#ajouter').click();
+    const download = page.waitForEvent('download');
+    await frame.locator('#export').click();
+    const resultFile = await download;
+    await resultFile.saveAs(join(tmpdir(), 'aldoria-env-' + (compat ? 'webkit' : 'chromium') + '.tscn'));
+    await page.reload();
+    await frame.locator('#assemblage').click();
+    assert.equal(await frame.locator('#objets input').count(), 3);
+    await frame.locator('#etat:empty').waitFor({state:'attached'});
+    await page.goto(url + 'essais/environment-studio/?asset=forge');
+    await page.locator('#nom-vue').getByText('Forge de Brom').waitFor();
+    await page.locator('#etat:empty').waitFor({state:'attached'});
+    await page.locator('canvas[data-rendu="1"]').waitFor();
+    await page.screenshot({path:join(tmpdir(), 'aldoria-env-' + (compat ? 'webkit' : 'chromium') + '.png')});
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.deepEqual(errors, []);
+    if (process.argv.includes('--miniatures')) {
+      const catalogue = JSON.parse(await fs.readFile(join(dossier, 'catalogue.json'),'utf8'));
+      await fs.mkdir(join(dossier, 'miniatures'),{recursive:true});
+      await page.setViewportSize({width:1220,height:600});
+      for (const asset of catalogue.assets) {
+        await page.goto(url + 'essais/environment-studio/?asset=' + asset.id);
+        await page.locator('#nom-vue').getByText(asset.nom,{exact:true}).waitFor();
+        await page.locator('#etat:empty').waitFor({state:'attached'});
+        await page.locator('canvas[data-rendu="1"]').waitFor();
+        const data = await page.locator('canvas').evaluate(canvas => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+          const image = document.createElement('canvas');
+          image.width = 300; image.height = 202;
+          const width = Math.min(canvas.width, Math.round(canvas.height * 300 / 202));
+          image.getContext('2d').drawImage(canvas, (canvas.width-width)/2, 0, width, canvas.height, 0, 0, 300, 202);
+          resolve(image.toDataURL('image/webp',.85).split(',')[1]);
+        }))));
+        await fs.writeFile(join(dossier, asset.miniature), Buffer.from(data, 'base64'));
+        console.log(asset.id);
+      }
+    }
+    console.log(compat ? 'WebKit OK' : 'Chromium OK');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

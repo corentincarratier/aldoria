@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j4rgm"]
+size = Vector3(0.18, 0.86, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_40ijn"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="BoxMesh_myj84"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_l0h5o"]
+transform_format = 1
+use_colors = true
+instance_count = 12
+mesh = SubResource("BoxMesh_myj84")
+buffer = PackedFloat32Array(0.17, 0, 0, -1, 0, 0.83, 0, 0.42, 0, 0, 0.17, 0, 0.466553, 0.274414, 0.172485, 1, 0.213476, 0, 0.0145481, -1, 0, 0.061, 0, 0.854, -0.0149678, 0, 0.207491, 0, 0.624023, 0.406738, 0.239014, 1, 0.158611, 0, 0.0108411, -1, 0, 0.034, 0, 0.887, -0.0111209, 0, 0.15462, 0, 0.530273, 0.361328, 0.271729, 1, 0.016, 0, 0, -0.908, 0, 0.039, 0, 0.29, 0, 0, 0.042, 0, 0.262695, 0.250977, 0.27832, 1, 0.016, 0, 0, -0.908, 0, 0.039, 0, 0.62, 0, 0, 0.042, 0, 0.262695, 0.250977, 0.27832, 1, 0.17, 0, 0, 1, 0, 0.83, 0, 0.42, 0, 0, 0.17, 0, 0.466553, 0.274414, 0.172485, 1, 0.213476, 0, 0.0145481, 1, 0, 0.061, 0, 0.854, -0.0149678, 0, 0.207491, 0, 0.624023, 0.406738, 0.239014, 1, 0.158611, 0, 0.0108411, 1, 0, 0.034, 0, 0.887, -0.0111209, 0, 0.15462, 0, 0.530273, 0.361328, 0.271729, 1, 0.016, 0, 0, 1.092, 0, 0.039, 0, 0.29, 0, 0, 0.042, 0, 0.262695, 0.250977, 0.27832, 1, 0.016, 0, 0, 1.092, 0, 0.039, 0, 0.62, 0, 0, 0.042, 0, 0.262695, 0.250977, 0.27832, 1, 0, 2, 0, 0, 0, 0, -0.115, 0.29, -0.115, 0, 0, 0, 0.686035, 0.447021, 0.262695, 1, 0, 2, 0, 0, 0, 0, -0.115, 0.62, -0.115, 0, 0, 0, 0.686035, 0.447021, 0.262695, 1)
+
+[node name="Barriere" type="Node3D"]
+metadata/aldoria_asset = "barriere"
+
+[node name="@StaticBody3D@933" type="StaticBody3D" parent="."]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0, 0.43, 0)
+collision_mask = 0
+
+[node name="@CollisionShape3D@932" type="CollisionShape3D" parent="@StaticBody3D@933"]
+shape = SubResource("BoxShape3D_j4rgm")
+
+[node name="@MultiMeshInstance3D@934" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_40ijn")
+multimesh = SubResource("MultiMesh_l0h5o")

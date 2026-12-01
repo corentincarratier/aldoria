@@ -1,0 +1,52 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fefhy"]
+size = Vector3(0.48, 1.25, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4ygyq"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1ihv0"]
+height = 1.0
+radial_segments = 10
+rings = 0
+
+[sub_resource type="MultiMesh" id="MultiMesh_taxmk"]
+transform_format = 1
+use_colors = true
+instance_count = 1
+mesh = SubResource("CylinderMesh_1ihv0")
+buffer = PackedFloat32Array(0.3, 0, 0, 0, 0, 1.68, 0, 0.84, 0, 0, 0.3, 0, 0.391846, 0.230469, 0.144897, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ouw53"]
+top_radius = 0.06
+height = 1.0
+radial_segments = 8
+rings = 0
+
+[sub_resource type="MultiMesh" id="MultiMesh_oubkr"]
+transform_format = 1
+use_colors = true
+instance_count = 4
+mesh = SubResource("CylinderMesh_ouw53")
+buffer = PackedFloat32Array(0.151682, 0, -1.73338, 0, 0, 1.17, 0, 1.02, 1.73338, 0, 0.151682, 0, 0.295898, 0.363525, 0.229248, 1, 0.466605, 0, -1.33056, 0, 0, 1.17, 0, 1.497, 1.33056, 0, 0.466605, 0, 0.317871, 0.386475, 0.237671, 1, 0.59843, 0, -0.899045, 0, 0, 1.17, 0, 1.974, 0.899045, 0, 0.59843, 0, 0.362793, 0.43335, 0.254883, 1, 0.557121, 0, -0.502112, 0, 0, 1.17, 0, 2.451, 0.502112, 0, 0.557121, 0, 0.411621, 0.484375, 0.273682, 1)
+
+[node name="Sapin" type="Node3D"]
+metadata/aldoria_asset = "sapin"
+
+[node name="@StaticBody3D@1025" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+collision_mask = 0
+
+[node name="@CollisionShape3D@1024" type="CollisionShape3D" parent="@StaticBody3D@1025"]
+shape = SubResource("BoxShape3D_fefhy")
+
+[node name="@MultiMeshInstance3D@1026" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_4ygyq")
+multimesh = SubResource("MultiMesh_taxmk")
+
+[node name="@MultiMeshInstance3D@1027" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_4ygyq")
+multimesh = SubResource("MultiMesh_oubkr")

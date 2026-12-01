@@ -1,5 +1,13 @@
 # Mémoire technique
 
+## Environment Studio et caméra de référence
+
+Le [studio d’environnement](essais/environment-studio/) est une entrée du portail concepteur. Le catalogue mesuré dérive des GLB et garde les scènes Godot et les sources éditables par identifiant. Les assemblages enregistrés localement exportent un TSCN qui référence des PackedScene. Les corrections de modèle restent dans le fichier partagé au même chemin. Les aperçus Web de Brune substituent un matériau statique aux shaders Godot non exportables. La maquette et les ressources natives gardent les matériaux, les collisions et les lots historiques.
+
+[D47](jeu/fondements/decisions-conception.md#d47-caméra) fixe la perspective à la troisième personne en vue d’épaule. Le projet `godot/brune-environment` conserve le village à colombages et le trajet de Carmine. Cette copie évite de modifier en parallèle le projet `godot/maquette-brune` de la version test 16. Le modèle commun des maisons et les placements éditables de mobilier sont dans la bibliothèque Godot du nouveau projet. Le pavage de la place garde la recette polygonale historique. `chemin-pave.tscn` réemploie le pavé issu de cette recette par lots de 10 m. [Inventaire, conventions et procédures](assets/environment-studio/README.md)
+
+Les quatre fiches de Brune dérivent de la source Blender `maisons-textures-discretes.blend`. Le script `texturer_maisons.py` produit le GLB de référence, les trois variantes et les deux encodages du même atlas 1 024². Le visualiseur Web reçoit l’encodage sRGB. Les huit habitations de la maquette emploient le même maillage de 8 324 triangles, un atlas linéaire partagé et quatre matériaux de palette. Le paquet du test 16 exporte la scène du village et ses dépendances.
+
 ### Refonte test 9 en développement
 
 La base de la PR 158 est intégrée au profil. Le sac 4 × 3 est transposé en 3 × 4. Une préparation et son résultat sont persistés dans S.alchemy. Le butin est identifié par région et créature. Les récoltes suivent le temps de jeu sauvegardé.

@@ -224,11 +224,11 @@ Aucun nombre définitif de régions supplémentaires n’est fixé.
 
 ### D47. Caméra
 
-**Conception** — Caméra orthographique inclinée à 55° par rapport au sol, avec suivi du héros. Le clic droit maintenu et le mouvement horizontal font pivoter autour de lui. Les secousses laissent la visée stable. Distance à confirmer en situation de jeu.
+**Conception validée le 1er décembre 2026** — Caméra perspective à la troisième personne, décalée au-dessus de l’épaule de Carmine. Traverser les lieux à hauteur de personnage et examiner murs, entrées, mobilier et sols à proximité. Le bras de caméra tient compte des obstacles. Vérifier la lisibilité de Carmine et de la visée après pivotement et près des bâtiments.
 
-**Développement** — Le jeu public utilise actuellement la verticale. L’[essai à l’échelle](../../essais/proportions-brune/) permet d’évaluer la caméra cible. Vérifier le déplacement et la visée sur plusieurs orientations, ainsi que la visibilité de Carmine quand les arbres, toits ou bâtiments passent au premier plan. Tester le masquage local de l’obstacle sans perdre les repères de collision. [Échelle de Brune](../direction-artistique/REFERENCES-VISUELLES.md#b14-proportions-et-échelle-commune)
+**Développement** — La maquette du [village de Brune](../../godot/brune-environment/) fournit le parcours de référence, depuis le départ jusqu’à la fontaine puis à la forge. Le jeu public utilise encore son rendu hybride en vue verticale. Les essais orthographiques à 55°, 65° et 70° documentent l’évolution du projet. Les conserver avec leurs commandes d’origine. La caméra libre du studio sert à inspecter et assembler. [Échelle de Brune](../direction-artistique/REFERENCES-VISUELLES.md#b14-proportions-et-échelle-commune)
 
-**Expérimentation à l’épaule.** Le [test 13](https://github.com/corentincarratier/aldoria/pull/174) évalue la proximité avec Carmine, la visibilité près des murs, la lecture du duel et la relation entre le curseur et le tir. Il reste un essai autonome de caméra à la troisième personne. La caméra principale suit la référence orthographique. Le [projet historique V2 à la première personne](#aldoria-v2--projet-3d-distinct-validé-le-28-novembre-2026) est indépendant.
+Le [test 13](https://github.com/corentincarratier/aldoria/pull/174) documente la première expérimentation à l’épaule. Le [projet historique V2 à la première personne](#aldoria-v2--projet-3d-distinct-validé-le-28-novembre-2026) est indépendant.
 
 ### D48. Raccourcis
 

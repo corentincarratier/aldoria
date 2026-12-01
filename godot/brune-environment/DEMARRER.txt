@@ -1,0 +1,6 @@
+Ouvrir project.godot dans Godot 4.4.1 et appuyer sur F5.
+
+ZQSD ou flèches : déplacement. Maj : marche/course.
+Clic droit maintenu + souris : orientation et inclinaison de la vue à l’épaule.
+Molette : zoom. G : vue d’ensemble. C : comparer les cadrages. F1 : aide.
+F près de Brom : dialogue. T : duel. Espace : esquive. R : retour au départ.

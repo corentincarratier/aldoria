@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Mousse"
+albedo_color = Color(0.32157, 0.42353, 0.32157, 1)
+roughness = 0.96
+metallic = 0

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Bois sombre"
+albedo_color = Color(0.46667, 0.27451, 0.17255, 1)
+roughness = 0.94
+metallic = 0

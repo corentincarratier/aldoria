@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://bibliotheque/modeles/toit-pignon.glb" id="1_modele"]
+
+[node name="Toit à pignon et tuiles" type="Node3D"]
+metadata/aldoria_asset = "toit-pignon"
+
+[node name="Modele" parent="." instance=ExtResource("1_modele")]

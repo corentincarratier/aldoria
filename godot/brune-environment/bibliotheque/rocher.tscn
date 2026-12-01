@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="BoxShape3D" id="C95"]
+size = Vector3(1.5, 0.85, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="Rochers"]
+albedo_color = Color(0.37, 0.4, 0.39, 1)
+
+[sub_resource type="BoxMesh" id="M96"]
+material = SubResource("Rochers")
+size = Vector3(1.5, 0.85, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kqvcb"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.94
+
+[sub_resource type="SphereMesh" id="SphereMesh_vrf2s"]
+radial_segments = 7
+rings = 2
+
+[sub_resource type="MultiMesh" id="MultiMesh_5geus"]
+transform_format = 1
+use_colors = true
+instance_count = 2
+mesh = SubResource("SphereMesh_vrf2s")
+buffer = PackedFloat32Array(1.24409, 0, 0.5864, -0.15, 0, 0.986, 0, -0.068, -0.663583, 0, 1.09939, 0.04, 0.568359, 0.517578, 0.470459, 1, 0.767398, 0, -0.155398, 0.435, 0, 0.561, 0, -0.1785, 0.139643, 0, 0.853976, 0.09, 0.678223, 0.627441, 0.552734, 1)
+
+[node name="Rocher" type="Node3D"]
+metadata/aldoria_asset = "rocher"
+
+[node name="Corps" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Corps"]
+shape = SubResource("C95")
+
+[node name="Volume" type="MeshInstance3D" parent="Corps"]
+visible = false
+mesh = SubResource("M96")
+
+[node name="_MultiMeshInstance3D_99" type="MultiMeshInstance3D" parent="Corps"]
+material_override = SubResource("StandardMaterial3D_kqvcb")
+multimesh = SubResource("MultiMesh_5geus")
