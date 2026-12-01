@@ -375,7 +375,7 @@ function exporter() {
 }
 
 async function lancer() {
-  const response = await fetch('catalogue.json');
+  const response = await fetch('catalogue.json?v=texture-detail');
   if (!response.ok) throw new Error('Catalogue HTTP ' + response.status);
   const catalogue = await response.json();
   for (const a of [...catalogue.assets, ...projet.assemblages]) assets.set(a.id, a);

@@ -787,7 +787,7 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune.glb",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune.glb?v=texture-detail",
       "miniature": "miniatures/maison-brune.webp",
       "dimensions": [
         5.5898,
@@ -824,7 +824,7 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-noyer.glb",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-noyer.glb?v=texture-detail",
       "miniature": "miniatures/maison-brune-noyer.webp",
       "dimensions": [
         5.5898,
@@ -861,7 +861,7 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-mousse.glb",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-mousse.glb?v=texture-detail",
       "miniature": "miniatures/maison-brune-mousse.webp",
       "dimensions": [
         5.5898,
@@ -898,7 +898,7 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-terre-cuite.glb",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-terre-cuite.glb?v=texture-detail",
       "miniature": "miniatures/maison-brune-terre-cuite.webp",
       "dimensions": [
         5.5898,
