@@ -30,16 +30,18 @@ def decouper_peau(corps):
             corps.modifiers.remove(modifier)
 
 
-def prises_separees(rig):
-    tracks = rig.animation_data.nla_tracks
+def prises_separees(objet_anime):
+    tracks = objet_anime.animation_data.nla_tracks
     original = tracks[0]
-    clips = [(strip.name, strip.action, strip.action_slot) for strip in original.strips]
+    clips = [(strip.name, strip.action, strip.action_slot, strip.extrapolation)
+             for strip in original.strips]
     tracks.remove(original)
-    for name, action, slot in clips:
+    for name, action, slot, extrapolation in clips:
         track = tracks.new()
         track.name = name
         strip = track.strips.new(name, 0, action)
         strip.action_slot = slot
+        strip.extrapolation = extrapolation
 
 
 def exporter(nom):
@@ -54,24 +56,36 @@ def exporter(nom):
     rig.location.x = 0
     decouper_peau(corps)
     prises_separees(rig)
+    formes_veste = pieces[-1][0].data.shape_keys
+    if formes_veste:
+        prises_separees(formes_veste)
     scene.frame_set(-1)
 
     bpy.ops.object.select_all(action="DESELECT")
     rig.hide_set(False)
     rig.select_set(True)
-    bpy.context.view_layer.objects.active = rig
     for obj, nom_web in pieces:
         obj.name = nom_web
         obj.select_set(True)
+        if formes_veste:
+            # Fige les diagonales des pièces sans supprimer les formes animées de la veste.
+            bpy.context.view_layer.objects.active = obj
+            for mod in tuple(obj.modifiers):
+                if mod.type == "TRIANGULATE":
+                    bpy.ops.object.modifier_move_up(modifier=mod.name)
+                    bpy.ops.object.modifier_apply(modifier=mod.name)
         assert not any(face.use_smooth for face in obj.data.polygons), obj.name
         assert all(math.isclose(sum(g.weight for g in v.groups), 1, abs_tol=1e-5)
                    for v in obj.data.vertices if v.groups), obj.name
 
+    bpy.context.view_layer.objects.active = rig
     try:
         bpy.ops.export_scene.gltf(
             filepath=str(HERE / f"{nom.lower()}.glb"),
             use_selection=True,
-            export_apply=True,
+            export_apply=formes_veste is None,
+            # À l’image -1, la piste de pli ne déforme pas la silhouette de repos.
+            export_current_frame=formes_veste is not None,
             export_def_bones=True,
             export_force_sampling=True,
             export_animation_mode="NLA_TRACKS",
