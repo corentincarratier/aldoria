@@ -111,15 +111,19 @@ def vec(values):
 def scene(id, name, size, low, high, points, collision):
     header = '[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://bibliotheque/modeles/' + id + '.glb" id="1_modele"]\n'
     blocks = [header]
-    if collision:
+    if collision == "Cylindre statique":
+        blocks.append('[sub_resource type="CylinderShape3D" id="Shape_asset"]\nradius = 2.37\nheight = 1.49\n')
+    elif collision:
         blocks.append('[sub_resource type="BoxShape3D" id="BoxShape3D_asset"]\nsize = ' + vec(size) + '\n')
     blocks.append(f'[node name="{name.replace("/", "-")}" type="Node3D"]\nmetadata/aldoria_asset = "{id}"\n')
     blocks.append('[node name="Modele" parent="." instance=ExtResource("1_modele")]\n')
     if collision:
-        center = [round((a+b)/2,4) for a,b in zip(low, high)]
+        cylinder = collision == "Cylindre statique"
+        center = [0, .745, 0] if cylinder else [round((a+b)/2,4) for a,b in zip(low, high)]
+        shape = "Shape_asset" if cylinder else "BoxShape3D_asset"
         blocks.append('[node name="Corps" type="StaticBody3D" parent="."]\n')
         blocks.append('[node name="Volume" type="CollisionShape3D" parent="Corps"]\nposition = ' +
-                      vec(center) + '\nshape = SubResource("BoxShape3D_asset")\n')
+                      vec(center) + f'\nshape = SubResource("{shape}")\n')
     if points:
         blocks.append('[node name="Connexions" type="Node3D" parent="."]\n')
         for p in points:
@@ -145,8 +149,8 @@ def main():
             collision = "Volumes simplifiés de Brune" if "CollisionShape3D" in native else "Aucune"
         else:
             box = origin == "finitions-maison" or id in {"fournil","halle","fontaine","fontaine-abimee","mur-auvent","soubassement"}
-            collision = "Boîte statique" if box else "Aucune"
-            scene(id, name, size, low, high, points, box)
+            collision = "Cylindre statique" if id == "fontaine-patinee" else "Boîte statique" if box else "Aucune"
+            scene(id, name, size, low, high, points, collision if collision != "Aucune" else None)
         if origin in {"finitions-maison", "finitions-pieces"}:
             blender = "assets/environment-studio/sources/maisons-textures-discretes.blend"
             url += "?v=bois-de-bout"

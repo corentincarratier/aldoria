@@ -23,6 +23,7 @@
     ["halle","Halle du marché","Bâtiments","Halles",3,"fournil-et-halle","scene:02"],
     ["fontaine","Fontaine de grès","Structures extérieures","Fontaines",3,"fontaine","fontaine","fontaines"],
     ["fontaine-abimee","Fontaine de grès abîmée","Structures extérieures","Fontaines",3,"fontaine-abimee","fontaine","fontaines"],
+    ["fontaine-patinee","Fontaine de grès patinée","Structures extérieures","Fontaines",3,"fontaine-patinee","fontaine","fontaines"],
     ["fontaine-brune","Fontaine de la place de Brune","Structures extérieures","Fontaines",3,"godot"],
     ["arbre-etoiles","Arbre aux Étoiles","Structures extérieures","Arbres aux Étoiles",3,"godot"],
     ["forge","Forge de Brom","Bâtiments","Forges",3,"godot"],
@@ -44,7 +45,8 @@
     "maison-brune": "Validé",
     "maison-brune-noyer": "Validé",
     "maison-brune-mousse": "Validé",
-    "maison-brune-terre-cuite": "Validé"
+    "maison-brune-terre-cuite": "Validé",
+    "fontaine-patinee": "Validé"
   },
   "materials": [
     ["bois","Bois de chêne","#af7243",0.91,0],

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://bibliotheque/modeles/fontaine-patinee.glb" id="1_modele"]
+
+[sub_resource type="CylinderShape3D" id="Shape_asset"]
+radius = 2.37
+height = 1.49
+
+[node name="Fontaine de grès patinée" type="Node3D"]
+metadata/aldoria_asset = "fontaine-patinee"
+
+[node name="Modele" parent="." instance=ExtResource("1_modele")]
+
+[node name="Corps" type="StaticBody3D" parent="."]
+
+[node name="Volume" type="CollisionShape3D" parent="Corps"]
+position = Vector3(0, 0.745, 0)
+shape = SubResource("Shape_asset")
