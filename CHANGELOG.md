@@ -6,6 +6,8 @@ Le studio présente les trois mannequins RPG facettés. Le menu permet de retire
 
 Le mannequin féminin passe à 1,60 m. Le buste, la carrure et le bassin sont différenciés, et les trois vêtements suivent ces proportions.
 
+Les genoux des trois mannequins gardent plus de volume en flexion. Le buste féminin est moins pointu, sur le corps comme sur les vêtements.
+
 ### Aldoria Environment Studio
 
 L’espace concepteur donne accès au catalogue 3D des décors, à la comparaison des variantes et à l’assemblage de pièces exportables vers Godot. La perspective à la troisième personne en vue d’épaule devient la référence des nouvelles créations. La maquette à colombages de Brune permet de parcourir le village à cette échelle. [Ouvrir l’atelier](ateliers/?atelier=environment-studio)
