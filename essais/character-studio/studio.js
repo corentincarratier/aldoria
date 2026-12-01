@@ -79,6 +79,7 @@ function animer(temps) {
 
 async function charger(nom) {
   const url = new URL('../../assets/character-studio/rpg/' + nom + '.glb', import.meta.url);
+  if (nom === 'femme') url.search = new URL(import.meta.url).search;
   const { scene: modele, animations } = await loader.loadAsync(url.href);
   const pieces = Object.fromEntries(Object.entries(nomsPieces).map(([id, label]) => [id, modele.getObjectByName(label)]));
   const peau = new Map();

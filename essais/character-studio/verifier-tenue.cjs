@@ -15,9 +15,12 @@ async function verifier() {
     const modeles = new Set();
     page.on('pageerror', error => erreurs.push(error.message));
     page.on('request', request => {
-      if (request.url().endsWith('.glb')) modeles.add(request.url());
+      const url = new URL(request.url());
+      if (url.pathname.endsWith('.glb')) modeles.add(url.pathname);
     });
     await page.goto(studio.href);
+    assert.equal(await page.getByRole('radio', { name: /Femme/ }).getAttribute('value'), 'femme');
+    assert.equal(await page.getByRole('radio', { name: /Femme 1,60 m/ }).count(), 1);
     const cadre = page.locator('#vue');
     const habits = ['chemise', 'pantalon', 'veste'].map(id => page.locator('#' + id));
     const pret = () => page.waitForFunction(() => !document.getElementById('habits').disabled);
