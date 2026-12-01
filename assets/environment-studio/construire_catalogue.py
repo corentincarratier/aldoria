@@ -160,6 +160,8 @@ def main():
                 url += "?v=mobilier-brune"
         else:
             blender = f"assets/environment-studio/sources/{origin}.blend"
+        if id == "fontaine-patinee":
+            url += "?v=atlas-patine"
         version_miniature = "?v=pieces-texturees" if origin == "finitions-pieces" else ""
         if id in MOBILIER_BRUNE:
             version_miniature = "?v=mobilier-brune"
