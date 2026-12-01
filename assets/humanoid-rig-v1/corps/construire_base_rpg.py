@@ -234,7 +234,7 @@ def make_body(rig,group,white):
     return body
 
 
-def animation(scene,rig):
+def animation(scene,rig, *, markers=True):
     from animer_mannequin_carmine import CLIPS_RPG,FPS,action
     scene.render.fps=FPS
     scene.frame_start=0
@@ -251,7 +251,8 @@ def animation(scene,rig):
         bone.matrix_basis.identity()
     track=rig.animation_data.nla_tracks.new()
     track.name='Vérification • marche, course et salut'
-    scene.timeline_markers.new('T-pose',frame=0)
+    if markers:
+        scene.timeline_markers.new('T-pose',frame=0)
     for label,start,repeat,act,slot in clips:
         strip=track.strips.new(label,start,act)
         strip.name=label
@@ -259,7 +260,8 @@ def animation(scene,rig):
             strip.action_slot=slot
         strip.repeat=repeat
         strip.extrapolation='NOTHING'
-        scene.timeline_markers.new(label,frame=start)
+        if markers:
+            scene.timeline_markers.new(label,frame=start)
     scene.frame_set(0)
 
 
@@ -294,7 +296,7 @@ def render_sheet(scene,body,rig):
     bpy.ops.render.render(write_still=True)
 
 
-def main():
+def create_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
     scene.name='Aldoria • Base humanoïde RPG'
@@ -348,6 +350,11 @@ def main():
     scene.render.image_settings.file_format='JPEG'
     scene.render.image_settings.quality=94
     scene.render.filepath='//'+STEM+'.jpg'
+    return scene, rig, body, widgets
+
+
+def main():
+    scene, rig, body, _ = create_scene()
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(HERE/(STEM+'.blend')),compress=True)
     if "--save-only" not in sys.argv:

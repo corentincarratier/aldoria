@@ -136,3 +136,31 @@ d’Aldoria transpose ces principes à ses proportions et à son rythme.
 
 Rejouer le rendu avec Blender en arrière-plan sur le fichier de la base RPG et
 `--python apercu_course_rpg.py`.
+
+## Trois corps RPG animés
+
+La [scène Blender](Aldoria_Corps_RPG_Animes.blend) présente côte à côte trois
+bases blanches et facettées. Le gabarit homme de 1,75 m a les épaules et le
+buste plus larges. Le gabarit femme de 1,65 m a une carrure plus étroite,
+une taille plus marquée et un bassin plus large en proportion. Carmine
+conserve le gabarit neutre de 1,70 m. Chaque corps est lié à une armature
+éditable qui partage la hiérarchie des 55 os déformants.
+
+Les repères de la chronologie ouvrent la T-pose à l’image 0, la marche à 1,
+le sprint à 66 et le salut à 133. Les actions de marche et de sprint de
+Carmine reprennent les matrices de la version retenue. Les deux autres
+armatures rejouent les mêmes cycles à leur stature. Le dégagement du bras
+au sprint est adapté au bassin du gabarit femme.
+
+L’avant-bras droit pivote pour présenter la paume à la personne saluée.
+Le mouvement du poignet bascule la main de côté. La
+[planche générée par Blender](Aldoria_Corps_RPG_Animes.jpg) montre les trois
+paumes à la même image. La méthode de Jason Zirpolo consiste à réutiliser
+l’armature de référence et à vérifier les poses. Ici, les pivots sont
+recalés sur chaque morphologie et la lisibilité du salut est vérifiée de
+face. [Jason Zirpolo, Game Developer](https://www.gamedeveloper.com/art/animating-the-run-cycle)
+
+Pour régénérer la scène et la planche, lancer Blender avec
+`--python construire_corps_animes.py`. Le script
+`verifier_animations_carmine.py` contrôle les statures, la hiérarchie, les
+appuis et l’orientation de la paume sur les trois gabarits.

@@ -1,6 +1,6 @@
 """Crée trois actions éditables et une chronologie d'essayage sur Carmine."""
 
-from math import cos, pi, radians, sin, tau
+from math import atan2, cos, pi, radians, sin, tau
 from pathlib import Path
 import sys
 
@@ -108,7 +108,7 @@ def run_rpg(pose, phase):
         # Épaule opposée à la jambe. Le coude plie en passant devant le buste.
         swing = cos(tau*(step-.085))
         pose.rotate('Clavicle'+suffix, yaw=3.0*sign*swing)
-        pose.rotate('UpperArm'+suffix, pitch=41*swing-10, roll=80*sign, yaw=1.5*sign)
+        pose.rotate('UpperArm'+suffix, pitch=41*swing-10, roll=(80-pose.sprint_clearance)*sign, yaw=1.5*sign)
         pose.hinge('Forearm'+suffix, 80-15*swing, -AXIS_Y)
         pose.hinge('Hand'+suffix, 2+3*sin(tau*(step-.23)), -AXIS_Z)
         pose.fingers(side, sign, .69+.035*cos(tau*(step-.24)))
@@ -143,6 +143,7 @@ class Controls:
         self.heel = rig.get('appui_talon_y', HEEL_Y)
         self.toe = rig.get('appui_avant_pied_y', TOE_Y)
         self.clearance = rig.get('aisance_bras_deg', 0.0)
+        self.sprint_clearance = rig.get('aisance_sprint_deg', 0.0)
         self.axes = {bone.name: bone.bone.matrix_local.to_3x3().inverted()
                      for bone in self.bones}
         self.locations = set()
@@ -264,7 +265,7 @@ def walk_or_run(pose, phase, gait):
     pose.rotate('Head', pitch=(-8 if running else -2)-1.4*loading, roll=-.8*weight, yaw=yaw*.48)
 
 
-def wave(pose, phase):
+def wave(pose, phase, *, forward_palm=False):
     raise_arm = ease(phase/.20) * ease((1-phase)/.24)
     wiggle = sin(tau*2.7*(phase-.20)/.56) * ease((phase-.18)/.12) * ease((.84-phase)/.12)
     lean = profile(((0, 0), (.16, 1), (.83, 1), (1, 0)), phase)
@@ -278,6 +279,22 @@ def wave(pose, phase):
     pose.rotate('Forearm.R', pitch=5*raise_arm, roll=64*raise_arm+7*wiggle, yaw=13*raise_arm)
     pose.rotate('Hand.R', roll=17*wiggle, yaw=7*raise_arm)
     pose.fingers('R', -1, .52-.40*raise_arm+.045*wiggle)
+    if forward_palm:
+        face_palm_forward(pose, raise_arm, wiggle)
+
+
+def face_palm_forward(pose, raise_arm, wiggle):
+    hand = pose.bones['Hand.R']
+    forearm = hand.parent
+    pose.hinge(hand.name, 14*wiggle, -AXIS_Y)
+    bpy.context.view_layer.update()
+    deform = hand.matrix.to_quaternion() @ hand.bone.matrix_local.to_quaternion().inverted()
+    current = deform @ -AXIS_Z
+    direction = (forearm.tail - forearm.head).normalized()
+    target = -AXIS_Y
+    target -= direction*target.dot(direction)
+    angle = atan2(direction.dot(current.cross(target)), current.dot(target))
+    forearm.rotation_quaternion @= Quaternion(AXIS_Y, angle*raise_arm)
 
 
 def action(rig, label, duration, *, course_rpg=False):
@@ -290,7 +307,7 @@ def action(rig, label, duration, *, course_rpg=False):
         phase = (frame-1)/duration
         rest_position(pose)
         if label == 'Salut':
-            wave(pose, phase)
+            wave(pose, phase, forward_palm=course_rpg)
         elif label == 'Course' and course_rpg:
             run_rpg(pose, phase)
         else:

@@ -6,6 +6,7 @@ import sys
 
 import bmesh
 import bpy
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
@@ -25,17 +26,19 @@ def check_topology(mesh):
 
 
 class SceneCheck:
-    def __init__(self):
+    def __init__(self, variant=None):
         self.scene = bpy.context.scene
         humanoid = bpy.data.objects.get('Rig_Humanoide')
-        self.humanoid = bool(humanoid)
-        self.rig = humanoid or bpy.data.objects['Rig_Carmine']
+        self.humanoid = bool(humanoid) or variant is not None
+        self.rig = bpy.data.objects['Rig_'+variant] if variant else humanoid or bpy.data.objects['Rig_Carmine']
         body_name = 'Corps blanc • Base RPG' if humanoid else 'Carmine • Corps de confection'
+        if variant:
+            body_name = 'Corps blanc • '+variant
         self.object = bpy.data.objects[body_name]
         self.body = self.object.data
         self.heel = self.rig.get('appui_talon_y', HEEL_Y)
         self.toe = self.rig.get('appui_avant_pied_y', TOE_Y)
-        hand_start = .690 if humanoid else .64
+        hand_start = abs(self.rig.data.bones['Hand.L'].head_local.x)+.018 if self.humanoid else .64
         self.deps = bpy.context.evaluated_depsgraph_get()
         self.body.calc_loop_triangles()
         tris = [tuple(t.vertices) for t in self.body.loop_triangles]
@@ -160,30 +163,54 @@ def locomotion(check, label, duration, start):
     compare_loop(check, start, duration)
 
 
-def wave(check, duration, start):
+def wave(check, duration, start, *, forward_palm=False):
     raised = 0
+    palms = []
     both_soles = check.sole['L'] + check.sole['R']
     for i in range(2*duration+1):
         bones, mesh = check.at(start+i//2, (i%2)*.5)
         check.hand_clearance(mesh, start+i/2)
         assert max(abs(mesh.vertices[j].co.z) for j in both_soles) < .001
-        raised = max(raised, bones['Hand.R'].head.z-bones['UpperArm.R'].head.z)
+        hand = bones['Hand.R']
+        raised = max(raised, hand.head.z-bones['UpperArm.R'].head.z)
+        if forward_palm and .27 <= i/(2*duration) <= .74:
+            normal = hand.matrix.to_quaternion() @ hand.bone.matrix_local.to_quaternion().inverted()
+            palms.append((normal @ Vector((0, 0, -1))).dot(Vector((0, -1, 0))))
     assert raised > .14
+    if forward_palm:
+        assert min(palms) > .85, ('Paume tournée vers l’avant', min(palms))
     compare_loop(check, start, duration)
     print('Salut : les deux pieds restent au sol et la main droite revient au repos.')
 
 
-def main():
-    check = SceneCheck()
+def check_actions(check, *, forward_palm=False):
     check_topology(check.body)
     track, = check.rig.animation_data.nla_tracks
     clips = CLIPS_RPG if check.humanoid else CLIPS
     assert [s.name for s in track.strips] == [clip[0] for clip in clips]
     for label, duration, start, _ in clips:
         if label == 'Salut':
-            wave(check, duration, start)
+            wave(check, duration, start, forward_palm=forward_palm)
         else:
             locomotion(check, label, duration, start)
+
+
+def main():
+    if 'Rig_Homme' not in bpy.context.scene.objects or 'Corps blanc • Homme' not in bpy.context.scene.objects:
+        check_actions(SceneCheck())
+        return
+    signature = None
+    for name, height in (('Homme', 1.75), ('Femme', 1.65), ('Carmine', 1.70)):
+        check = SceneCheck(name)
+        _, mesh = check.at(0)
+        points = [(check.object.matrix_world @ vertex.co).z for vertex in mesh.vertices]
+        assert abs(min(points)) < 1e-5 and abs(max(points)-height) < 1e-5
+        hierarchy = {b.name: b.parent.name if b.parent else None for b in check.rig.data.bones}
+        assert sum(b.use_deform for b in check.rig.data.bones) == 55
+        assert signature is None or hierarchy == signature
+        signature = hierarchy
+        print(f'{name} : {height:.2f} m en T-pose')
+        check_actions(check, forward_palm=True)
 
 
 if __name__ == '__main__':
