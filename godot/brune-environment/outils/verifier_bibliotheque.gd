@@ -67,6 +67,21 @@ func verifier_mobilier() -> void:
 	assert(decor.lots[&"cerclage"].size() == 2 and not decor.lots.has(&"boite"))
 	var cerclage: Mesh = decor.formes[&"cerclage"]
 	assert(cerclage.get_faces().size() == 12 * 8 * 3)
+	var douve: Mesh = decor.formes[&"douve"]
+	var points := douve.get_faces()
+	var rayon_max := 0.0
+	var rayon_extremite := 0.0
+	for point in points:
+		var rayon := Vector2(point.x, point.z).length()
+		rayon_max = maxf(rayon, rayon_max)
+		if is_zero_approx(point.y) or is_equal_approx(point.y, douve.get_aabb().end.y):
+			rayon_extremite = maxf(rayon, rayon_extremite)
+	assert(rayon_max > rayon_extremite * 1.2)
+	for i in 4:
+		var couvercle: Mesh = decor.formes[StringName("couvercle_%s" % i)]
+		var coupe := couvercle.get_aabb()
+		assert(coupe.size.x > 0.08 and coupe.size.z > 0.24)
+		assert(coupe.end.y < douve.get_aabb().end.y - 0.04)
 	decor.lots.clear()
 	decor.barriere([Vector3(-1, 0, 0), Vector3(1, 0, 0)])
 	var clous: Array = decor.lots[&"boite"]

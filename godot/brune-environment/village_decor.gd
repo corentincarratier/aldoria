@@ -767,17 +767,19 @@ func caisse(p: Vector3, angle: float) -> void:
 	collision(self, pose * (Vector3.UP * 0.28), Vector3(0.64, 0.57, 0.65), angle).add_to_group("caisses_brune")
 
 func tonneau(p: Vector3) -> void:
-	forme(&"bois_rond", p + Vector3.UP * 0.38, Vector3(0.55, 0.76, 0.55), BOIS.darkened(0.23))
-	for i in 12:
-		var angle := i * TAU / 12.0
-		var rayon := Vector3(sin(angle), 0, cos(angle))
-		boite_bois(p + rayon * 0.277 + Vector3.UP * 0.384, Vector3(0.137, 0.735, 0.043),
-			CHENE.darkened(finitions.randf_range(0.075, 0.25)), angle)
-	for hauteur: float in [0.155, 0.609]:
-		forme(&"cerclage", p + Vector3.UP * hauteur, Vector3(1, 0.055, 1), FER)
-	for x: float in [-0.175, -0.06, 0.06, 0.175]:
-		boite_bois(p + Vector3(x, 0.759, 0), Vector3(0.109, 0.018, 0.43 if absf(x) > 0.1 else 0.51),
-			CHENE.darkened(finitions.randf_range(0.10, 0.24)))
+	for i in FinitionMobilier.DOUVES:
+		var angle := i * TAU / FinitionMobilier.DOUVES
+		forme(&"douve", p, Vector3.ONE, CHENE.darkened(finitions.randf_range(0.075, 0.25)), Basis(Vector3.UP, angle))
+	var hauteur: float = FinitionMobilier.HAUTEUR_TONNEAU
+	var niveau: float = FinitionMobilier.NIVEAU_CERCLE
+	var inverse := Basis(Vector3.RIGHT, PI)
+	forme(&"cerclage", p + Vector3.UP * niveau, Vector3.ONE, FER)
+	forme(&"cerclage", p + Vector3.UP * (hauteur - niveau), Vector3.ONE, FER, inverse)
+	forme(&"fond_tonneau", p, Vector3.ONE, BOIS.darkened(0.23), inverse)
+	forme(&"fond_tonneau", p + Vector3.UP * (FinitionMobilier.NIVEAU_COUVERCLE - 0.006),
+		Vector3(0.94, 1, 0.94), BOIS.darkened(0.28))
+	for i in 4:
+		forme(StringName("couvercle_%s" % i), p, Vector3.ONE, CHENE.darkened(finitions.randf_range(0.10, 0.24)))
 	collision(self, p + Vector3.UP * 0.38, Vector3(0.57, 0.76, 0.57))
 
 func potager(p: Vector3) -> void:

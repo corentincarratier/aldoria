@@ -1291,23 +1291,23 @@
       "url": "modeles/tonneau.glb?v=mobilier-brune",
       "miniature": "miniatures/tonneau.webp?v=mobilier-brune",
       "dimensions": [
-        0.6182,
-        0.768,
-        0.6182
+        0.6162,
+        0.76,
+        0.6162
       ],
       "bornes": [
         [
-          -0.3091,
+          -0.3081,
           -0.0,
-          -0.3091
+          -0.3081
         ],
         [
-          0.3091,
-          0.768,
-          0.3091
+          0.3081,
+          0.76,
+          0.3081
         ]
       ],
-      "triangles": 424,
+      "triangles": 420,
       "materiaux": [
         "Finition incorporée",
         "Mobilier de Brune"

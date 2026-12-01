@@ -18,7 +18,7 @@ Les façades, portes, fenêtres, murs, poutres, toits, cheminées et socles repr
 
 Les cernes des solives sont visibles sur les coupes des poutres isolées et des maisons de Brune. Le catalogue des maisons présente les quatre palettes validées. [Voir les poutres](essais/environment-studio/?asset=poutre-courte)
 
-Les éléments de mobilier de Brune reprennent le veinage mat des maisons. Les tonneaux ont deux cerclages continus et affleurants, les clous se lisent sur les deux faces des poteaux et le grès des socles présente un grain plus marqué. [Voir le tonneau](essais/environment-studio/?asset=tonneau)
+Les éléments de mobilier de Brune reprennent le veinage mat des maisons. Les tonneaux sont bombés au milieu, avec un couvercle rond encastré et deux cerclages continus. Les clous se lisent sur les deux faces des poteaux et le grès des socles présente un grain plus marqué. [Voir le tonneau](essais/environment-studio/?asset=tonneau)
 
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 
