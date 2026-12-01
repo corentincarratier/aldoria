@@ -115,13 +115,14 @@ const dossier = resolve(__dirname);
       Promise.all(images.map(async image => { await image.decode(); return image.src.split('/').pop(); }))),
       ['tuile-prune-brune.png','ardoise-brune.png','mousse-brune.png','terre-cuite-brune.png']);
     assert.deepEqual(errors, []);
-    const miniatures = process.argv.find(arg => arg === '--miniatures' || arg === '--miniatures=brune');
+    const miniatures = process.argv.find(arg => arg === '--miniatures' || arg.startsWith('--miniatures='));
     if (miniatures) {
       const catalogue = JSON.parse(await fs.readFile(join(dossier, 'catalogue.json'),'utf8'));
       await fs.mkdir(join(dossier, 'miniatures'),{recursive:true});
       await page.setViewportSize({width:1220,height:600});
       for (const asset of catalogue.assets) {
         if (miniatures.endsWith('=brune') && !asset.url.endsWith('?v=bois-de-bout')) continue;
+        if (miniatures.endsWith('=mobilier') && !asset.url.endsWith('?v=mobilier-brune')) continue;
         await page.goto(url + 'essais/environment-studio/?asset=' + asset.id);
         await page.locator('#nom-vue').getByText(asset.nom,{exact:true}).waitFor();
         await page.locator('#etat:empty').waitFor({state:'attached'});

@@ -329,6 +329,36 @@ game = values.reshape(ATLAS_SIZE//2, 2, ATLAS_SIZE//2, 2).mean(axis=(1,3))
 assert np.ptp(web) > .08
 write_png(output / 'finition-brune-detail.png', np.rint(web[:, :, None]*255).astype(np.uint8))
 write_png(output.parent.parent / 'colombages/bois.png', np.rint(game[:, :, None]*255).astype(np.uint8))
+
+# The props use the approved grain and ring cuts in a compact sRGB atlas.
+def resample_square(patch, size=60):
+    rows = np.linspace(0, patch.shape[0] - 1, size)
+    cols = np.linspace(0, patch.shape[1] - 1, size)
+    strip = np.stack([np.interp(cols, np.arange(patch.shape[1]), row) for row in patch])
+    return np.stack([np.interp(rows, np.arange(patch.shape[0]), col) for col in strip.T], axis=1)
+
+
+prop_tiles = []
+_, x, y, w, h = patches[0]
+u, v, uw, vh = (round(value * ATLAS_SIZE) for value in end_uv)
+for patch in (values[y:y+h, x:x+w], values[v:v+vh, u:u+uw]):
+    square = resample_square(patch)
+    prop_tiles.append(np.clip(square / .99, 0, 1))
+_, x, y, w, h = patches[3]
+stone = resample_square(values[y:y+h, x:x+w])
+rng = np.random.default_rng(7633)
+pores = rng.choice([0., .18, -.35, -.53], size=stone.shape, p=[.80, .05, .11, .04])
+fines = resample_square(rng.normal(0., .055, (20, 20)))
+prop_tiles.append(np.clip(.89 + 3.2*(stone-stone.mean()) + .7*pores + fines, .42, 1))
+prop_atlas = np.ones((128, 128), dtype=np.float32)
+for tile, (col, row) in zip(prop_tiles, ((0, 64), (64, 64), (0, 0))):
+    prop_atlas[row:row+64, col:col+64] = np.pad(tile, 2, mode='edge')
+prop_atlas = np.where(prop_atlas <= .0031308, 12.92*prop_atlas, 1.055*prop_atlas**(1/2.4)-.055)
+prop_filename = 'mobilier-brune.png'
+prop_source = root / 'assets/materiaux/brune' / prop_filename
+write_png(prop_source, np.rint(prop_atlas[:, :, None]*255).astype(np.uint8))
+(output.parent.parent / 'colombages' / prop_filename).write_bytes(prop_source.read_bytes())
+
 materials = json.loads(Path(__file__).with_name('catalogue-source.json').read_text())['materials']
 piece_families = {'bois': 0, 'bois-fonce': 0, 'ardoise': 1, 'tuile-prune': 1, 'terre-cuite': 1,
                   'mousse': 1, 'enduit': 2, 'pierre': 3}

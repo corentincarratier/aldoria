@@ -12,6 +12,8 @@ Le même export extrait quatorze composants et assemblages de la maison Chêne e
 
 Le bois de bout est repéré à partir du fil du bois de la source Blender. Les faces qui coupent ce fil reprennent les UV d’une solive déjà validée, dans les pièces, les quatre maisons et le modèle du village. Les liens et assemblages locaux des deux maisons abandonnées pointent vers Maison de Brune · Chêne et prune. Leurs scènes Godot restent disponibles pour les assemblages exportés antérieurement.
 
+Le mobilier de Brune utilise un atlas sRGB de 128² extrait du même bois. Les maillages réutilisés par les MultiMesh orientent le fil dans la longueur et placent les cernes sur les coupes, avec un troisième échantillon de grès plus granuleux pour les socles et les murets. Le catalogue remplace les copies du PNG incluses par Godot dans les GLB par la référence commune.
+
 ### Refonte test 9 en développement
 
 La base de la PR 158 est intégrée au profil. Le sac 4 × 3 est transposé en 3 × 4. Une préparation et son résultat sont persistés dans S.alchemy. Le butin est identifié par région et créature. Les récoltes suivent le temps de jeu sauvegardé.

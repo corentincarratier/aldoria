@@ -18,6 +18,8 @@ Les façades, portes, fenêtres, murs, poutres, toits, cheminées et socles repr
 
 Les cernes des solives sont visibles sur les coupes des poutres isolées et des maisons de Brune. Le catalogue des maisons présente les quatre palettes validées. [Voir les poutres](essais/environment-studio/?asset=poutre-courte)
 
+Les éléments de mobilier de Brune reprennent le veinage mat des maisons. Les tonneaux ont deux cerclages continus et affleurants, les clous se lisent sur les deux faces des poteaux et le grès des socles présente un grain plus marqué. [Voir le tonneau](essais/environment-studio/?asset=tonneau)
+
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 
 Dans le Character Studio, le menu Profil propose Brom et Carmine aux côtés du Villageois et du Chaudronnier. Leurs tenues, morphologies et animations peuvent être enregistrées, exportées et rechargées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.

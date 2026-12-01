@@ -1,4 +1,4 @@
-import {creerVue, pose, vecteur} from './vue.js?v=pieces-texturees';
+import {creerVue, pose, vecteur} from './vue.js?v=mobilier-brune';
 
 const $ = id => document.getElementById(id);
 const etiquette = (tag, contenu) => Object.assign(document.createElement(tag), {textContent: contenu});
@@ -399,7 +399,7 @@ function exporter() {
 }
 
 async function lancer() {
-  const response = await fetch('catalogue.json?v=bois-de-bout');
+  const response = await fetch('catalogue.json?v=mobilier-brune');
   if (!response.ok) throw new Error('Catalogue HTTP ' + response.status);
   const catalogue = await response.json();
   for (const a of [...catalogue.assets, ...projet.assemblages]) assets.set(a.id, a);

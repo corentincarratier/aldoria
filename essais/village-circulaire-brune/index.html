@@ -22,7 +22,7 @@ const executable = '../godot-brune/index';
 const engine = new Engine({executable, canvas, canvasResizePolicy: 2, focusCanvas: true});
 canvas.addEventListener('contextmenu', event => event.preventDefault());
 try {
-  await Promise.all([engine.init(executable), engine.preloadFile('brune.pck?revision=bois-de-bout-complet', 'brune.pck')]);
+  await Promise.all([engine.init(executable), engine.preloadFile('brune.pck?revision=mobilier-brune', 'brune.pck')]);
   await engine.start({args: ['--main-pack', 'brune.pck', 'res://village_circulaire.tscn']});
   status.hidden = true;
 } catch (error) {

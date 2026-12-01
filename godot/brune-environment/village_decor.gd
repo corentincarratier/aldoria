@@ -8,6 +8,7 @@ const FER := Color("#434047")
 const PLATRE := Color("#ddbf90")
 const VITRE := Color("#38434a")
 const Pavage = preload("res://village_pavage.gd")
+const FinitionMobilier = preload("res://mobilier_finitions.gd")
 const MaisonColombages = preload("res://colombages/maison-jeu.glb")
 const TextureBois = preload("res://colombages/bois.png")
 const PaletteColombages = preload("res://colombages/palette.gdshader")
@@ -53,6 +54,7 @@ func _init() -> void:
 	materiau.vertex_color_use_as_albedo = true
 	materiau.vertex_color_is_srgb = true
 	materiau.roughness = 0.94
+	formes.merge(FinitionMobilier.creer(rond))
 
 func forme(type: StringName, p: Vector3, taille: Vector3, couleur: Color, orientation := Basis.IDENTITY) -> void:
 	if not lots.has(type):
@@ -61,6 +63,18 @@ func forme(type: StringName, p: Vector3, taille: Vector3, couleur: Color, orient
 
 func boite(p: Vector3, taille: Vector3, couleur: Color, angle := 0.0) -> void:
 	forme(&"boite", p, taille, couleur, Basis(Vector3.UP, angle))
+
+func boite_bois(p: Vector3, taille: Vector3, couleur: Color, angle := 0.0) -> void:
+	var types: Array[StringName] = [&"bois_x", &"bois_y", &"bois_z"]
+	forme(types[taille.max_axis_index()], p, taille, couleur, Basis(Vector3.UP, angle))
+
+func habiller_bois(element: MeshInstance3D, couleur: Color) -> void:
+	var taille := (element.mesh as BoxMesh).size
+	boite_bois(element.position, taille, couleur)
+	element.hide()
+
+func socle_pierre(p: Vector3, taille: Vector3, couleur: Color, angle: float) -> void:
+	forme(&"pierre", p, taille, couleur, Basis(Vector3.UP, angle))
 
 func poutre(a: Vector3, b: Vector3, epaisseur: float, couleur: Color, type := &"boite") -> void:
 	var direction := (b - a).normalized()
@@ -98,7 +112,7 @@ func installer_lot(parent: Node3D, maillage: Mesh, poses: Array) -> void:
 		instances.set_instance_color(i, poses[i][1])
 	var groupe := MultiMeshInstance3D.new()
 	groupe.multimesh = instances
-	groupe.material_override = materiau
+	groupe.material_override = maillage.surface_get_material(0) if maillage.surface_get_material(0) else materiau
 	parent.add_child(groupe)
 
 func surface(col: Color) -> StandardMaterial3D:
@@ -163,7 +177,7 @@ func maison(corps: Node3D, signe: int, index: int) -> void:
 	var nuance := PLATRE.lerp(Color("#c7b9a2"), 0.55 if index % 3 == 0 else 0.23)
 	enduit.set_shader_parameter("chaux", nuance.darkened(0.034 * (index % 4)))
 	mur.material_override = enduit
-	porte.material_override = surface(BOIS.darkened(0.18))
+	habiller_bois(porte, BOIS.darkened(0.18))
 	boite(Vector3(p.x, bas + 0.18, p.z), Vector3(dimensions.x + 0.075, 0.36, dimensions.z + 0.075), PIERRE.darkened(0.30))
 	for face: int in [-1, 1]:
 		var cote := Basis(Vector3.UP, face * PI * 0.5)
@@ -174,13 +188,13 @@ func maison(corps: Node3D, signe: int, index: int) -> void:
 		boite(Vector3(p.x + face * (x + 0.04), bas + 0.362, p.z), Vector3(0.105, 0.064, dimensions.z), PIERRE.lightened(0.065))
 	for niveau: float in [bas + 0.41, p.y + 1.6]:
 		for face: int in [-1, 1]:
-			boite(Vector3(0, niveau, p.z + face * z), Vector3(dimensions.x + 0.11, 0.15, 0.14), BOIS)
-			boite(Vector3(face * x, niveau, p.z), Vector3(0.14, 0.15, dimensions.z + 0.10), BOIS)
+			boite_bois(Vector3(0, niveau, p.z + face * z), Vector3(dimensions.x + 0.11, 0.15, 0.14), BOIS)
+			boite_bois(Vector3(face * x, niveau, p.z), Vector3(0.14, 0.15, dimensions.z + 0.10), BOIS)
 	for coin: int in [-1, 1]:
 		for profondeur: int in [-1, 1]:
-			boite(Vector3(coin * x, p.y, p.z + profondeur * z), Vector3(0.20, 3.48, 0.20), BOIS)
+			boite_bois(Vector3(coin * x, p.y, p.z + profondeur * z), Vector3(0.20, 3.48, 0.20), BOIS)
 		poutre(Vector3(coin * (x - 0.12), p.y + 1.52, avant),
-			Vector3(coin * (x - 0.72), p.y + 0.77, avant), 0.13, CHENE)
+			Vector3(coin * (x - 0.72), p.y + 0.77, avant), 0.13, CHENE, &"bois_y")
 		var orientation := 0.0 if signe == 1 else PI
 		var bois_fenetre := CHENE.lerp(Color("#746447"), 0.45 if index % 3 == 0 else 0.16)
 		fenetre(Vector3(coin * x * 0.66, bas + 1.56, avant), orientation, index % 3 == 1, bois_fenetre)
@@ -191,14 +205,14 @@ func maison(corps: Node3D, signe: int, index: int) -> void:
 			forme(&"rond", Vector3(coin * x, y, avant + signe * 0.07), Vector3(0.040, 0.024, 0.040),
 				BOIS.darkened(0.20), Basis(Vector3.RIGHT, PI * 0.5))
 		poutre(Vector3(coin * x, p.y + 1.5, -z + 0.1),
-			Vector3(coin * x, p.y + 0.50, -z + 0.66), 0.14, BOIS)
+			Vector3(coin * x, p.y + 0.50, -z + 0.66), 0.14, BOIS, &"bois_y")
 		poutre(Vector3(coin * x, p.y + 1.5, z - 0.1),
-			Vector3(coin * x, p.y + 0.50, z - 0.66), 0.14, BOIS)
-		boite(Vector3(coin * x, p.y, 0), Vector3(0.13, 3.32, 0.14), BOIS)
-		boite(Vector3(coin * 0.55, bas + 1.2, avant), Vector3(0.14, 2.4, 0.21), CHENE)
+			Vector3(coin * x, p.y + 0.50, z - 0.66), 0.14, BOIS, &"bois_y")
+		boite_bois(Vector3(coin * x, p.y, 0), Vector3(0.13, 3.32, 0.14), BOIS)
+		boite_bois(Vector3(coin * 0.55, bas + 1.2, avant), Vector3(0.14, 2.4, 0.21), CHENE)
 	for i in range(-2, 3):
 		var bois := CHENE.darkened(finitions.randf_range(0.17, 0.30))
-		boite(Vector3(i * 0.175, bas + 1.19, avant + signe * 0.025), Vector3(0.163, 2.38, 0.07), bois)
+		boite_bois(Vector3(i * 0.175, bas + 1.19, avant + signe * 0.025), Vector3(0.163, 2.38, 0.07), bois)
 		var marque := finitions.randf_range(-0.035, 0.040)
 		boite(Vector3(i * 0.175 + marque, bas + 1.22, avant + signe * 0.061),
 			Vector3(0.009, finitions.randf_range(0.58, 1.20), 0.006), bois.darkened(0.12))
@@ -208,7 +222,7 @@ func maison(corps: Node3D, signe: int, index: int) -> void:
 			forme(&"rond", Vector3(x_clou, y, avant + signe * 0.095), Vector3(0.028, 0.016, 0.028),
 				FER.lightened(0.23), Basis(Vector3.RIGHT, PI * 0.5))
 	boite(Vector3(0.32, bas + 1.02, avant + signe * 0.072), Vector3(0.125, 0.191, 0.025), FER)
-	boite(Vector3(0, bas + 2.47, avant), Vector3(1.25, 0.17, 0.25), BOIS)
+	boite_bois(Vector3(0, bas + 2.47, avant), Vector3(1.25, 0.17, 0.25), BOIS)
 	boite(Vector3(0, bas + 0.035, avant + signe * 0.19), Vector3(1.30, 0.07, 0.53), PIERRE)
 	forme(&"feuille", Vector3(0.32, bas + 1.02, avant + signe * 0.088), Vector3.ONE * 0.09, Color("#d5a660"))
 	var toit: MeshInstance3D = corps.get_node("Toit")
@@ -220,10 +234,10 @@ func maison(corps: Node3D, signe: int, index: int) -> void:
 		forme(&"boite", Vector3(cote * 0.36, bas + 2.76 + casquette * 0.5, butee),
 			Vector3(0.79, 0.11, 0.84), Color(TOITS[index]), pente)
 		poutre(Vector3(cote * 0.58, bas + 2.15, avant),
-			Vector3(cote * 0.67, bas + 2.69, butee + signe * 0.36), 0.11, BOIS)
-	boite(Vector3(0, bas + 2.79 + casquette, butee), Vector3(0.10, 0.08, 0.92), CHENE)
+			Vector3(cote * 0.67, bas + 2.69, butee + signe * 0.36), 0.11, BOIS, &"bois_y")
+	boite_bois(Vector3(0, bas + 2.79 + casquette, butee), Vector3(0.10, 0.08, 0.92), CHENE)
 	if index % 2 == 0:
-		boite(Vector3(0, bas + 2.58, avant + signe * 0.15), Vector3(0.278, 0.115, 0.038), BOIS)
+		boite_bois(Vector3(0, bas + 2.58, avant + signe * 0.15), Vector3(0.278, 0.115, 0.038), BOIS)
 		boite(Vector3(0, bas + 2.58, avant + signe * 0.174), Vector3(0.058, 0.058, 0.014), FER.lightened(0.29), 0.17)
 	var sommet := toit.position.y + (toit.mesh as PrismMesh).size.y / 2.0
 	var cheminee := Vector3(x * 0.47, sommet - 0.35, -signe * z * 0.47)
@@ -253,24 +267,24 @@ func assises(pose: Transform3D, longueur: float, rangs: int, hauteur: float) -> 
 
 func fenetre(p: Vector3, angle: float, volets := false, teinte := CHENE) -> void:
 	var t := Transform3D(Basis(Vector3.UP, angle), p)
-	boite(p, Vector3(0.89, 0.96, 0.175), BOIS.darkened(0.14), angle)
+	boite_bois(p, Vector3(0.89, 0.96, 0.175), BOIS.darkened(0.14), angle)
 	for colonne: float in [-0.154, 0.154]:
 		for rang: float in [-0.225, 0.0, 0.225]:
 			var reflet := VITRE.lerp(Color("#617763"), finitions.randf_range(0.02, 0.33))
 			boite(t * Vector3(colonne, rang, 0.096), Vector3(0.269, 0.20, 0.025), reflet, angle)
 	for x: float in [-0.365, 0.0, 0.365]:
-		boite(t * Vector3(x, 0, 0.116), Vector3(0.075 if x else 0.041, 0.805, 0.063), teinte, angle)
+		boite_bois(t * Vector3(x, 0, 0.116), Vector3(0.075 if x else 0.041, 0.805, 0.063), teinte, angle)
 	for y: float in [-0.388, -0.112, 0.112, 0.388]:
-		boite(t * Vector3(0, y, 0.116), Vector3(0.78, 0.059 if absf(y) > 0.2 else 0.032, 0.055), teinte, angle)
+		boite_bois(t * Vector3(0, y, 0.116), Vector3(0.78, 0.059 if absf(y) > 0.2 else 0.032, 0.055), teinte, angle)
 	boite(t * Vector3(0, -0.489, 0.081), Vector3(0.99, 0.113, 0.30), PIERRE, angle)
 	boite(t * Vector3(0, -0.432, 0.092), Vector3(1.04, 0.034, 0.32), PIERRE.lightened(0.15), angle)
 	if volets:
 		for cote: int in [-1, 1]:
 			for lame in 3:
 				var x := cote * (0.488 + lame * 0.083)
-				boite(t * Vector3(x, 0.015, 0.087), Vector3(0.078, 0.77, 0.064), teinte.darkened(0.10 + lame * 0.04), angle)
+				boite_bois(t * Vector3(x, 0.015, 0.087), Vector3(0.078, 0.77, 0.064), teinte.darkened(0.10 + lame * 0.04), angle)
 			for y: float in [-0.21, 0.20]:
-				boite(t * Vector3(cote * 0.57, y, 0.126), Vector3(0.25, 0.065, 0.028), BOIS, angle)
+				boite_bois(t * Vector3(cote * 0.57, y, 0.126), Vector3(0.25, 0.065, 0.028), BOIS, angle)
 				boite(t * Vector3(cote * 0.47, y, 0.145), Vector3(0.064, 0.041, 0.018), FER, angle)
 
 
@@ -286,14 +300,14 @@ func couvrir(toit: MeshInstance3D, index: int) -> void:
 	var ouest := -taille.z * 0.51
 	var est := taille.z * 0.51
 	var haut := taille.y * 0.5
-	poutre(t * Vector3(0, haut + 0.045, ouest), t * Vector3(0, haut + 0.045, est), 0.16, CHENE)
+	poutre(t * Vector3(0, haut + 0.045, ouest), t * Vector3(0, haut + 0.045, est), 0.16, CHENE, &"bois_y")
 	for extremite: float in [ouest, est]:
 		for cote: int in [-1, 1]:
 			poutre(t * Vector3(0, haut, extremite),
-				t * Vector3(cote * taille.x * 0.51, -haut, extremite), 0.125, CHENE)
-		poutre(t * Vector3(0, haut, extremite), t * Vector3(0, -haut, extremite), 0.13, BOIS)
+				t * Vector3(cote * taille.x * 0.51, -haut, extremite), 0.125, CHENE, &"bois_y")
+		poutre(t * Vector3(0, haut, extremite), t * Vector3(0, -haut, extremite), 0.13, BOIS, &"bois_y")
 		poutre(t * Vector3(-taille.x * 0.48, -haut, extremite),
-			t * Vector3(taille.x * 0.48, -haut, extremite), 0.13, BOIS)
+			t * Vector3(taille.x * 0.48, -haut, extremite), 0.13, BOIS, &"bois_y")
 
 func tour(volume: Node3D) -> void:
 	boite(Vector3(0, -3.064, 1.79), Vector3(1.30, 0.07, 0.52), PIERRE)
@@ -311,12 +325,12 @@ func tour(volume: Node3D) -> void:
 				boite(Vector3(cote * 1.61, h, a), Vector3(0.09, 0.35, 0.59), col)
 	for i in [-1, 0, 1]:
 		for cote: int in [-1, 1]:
-			boite(Vector3(i * 1.3, 3.52, cote * 1.64), Vector3(0.36, 0.78, 0.37), CHENE)
+			boite_bois(Vector3(i * 1.3, 3.52, cote * 1.64), Vector3(0.36, 0.78, 0.37), CHENE)
 			if i != 0:
-				boite(Vector3(cote * 1.63, 3.52, i * 1.26), Vector3(0.36, 0.78, 0.37), CHENE)
+				boite_bois(Vector3(cote * 1.63, 3.52, i * 1.26), Vector3(0.36, 0.78, 0.37), CHENE)
 	for cote: int in [-1, 1]:
-		boite(Vector3(0, 3.52, cote * 1.64), Vector3(3.21, 0.19, 0.20), BOIS)
-		boite(Vector3(cote * 1.64, 3.52, 0), Vector3(0.20, 0.19, 3.21), BOIS)
+		boite_bois(Vector3(0, 3.52, cote * 1.64), Vector3(3.21, 0.19, 0.20), BOIS)
+		boite_bois(Vector3(cote * 1.64, 3.52, 0), Vector3(0.20, 0.19, 3.21), BOIS)
 	for h: float in [-2.79, -2.47, -2.15, -1.83, -1.51]:
 		for x: float in [-0.57, 0.57]:
 			boite(Vector3(x, h, 1.65), Vector3(0.20, 0.296, 0.16),
@@ -342,19 +356,19 @@ func forge(volume: Node3D) -> void:
 	retailler_forge(volume, "PiedroitForge1", Vector3(2.11, 0, -1.1), Vector3(1.28, 3.5, 1.9))
 	retailler_forge(volume, "LinteauForge0", Vector3(0, 1.5, -1.72), Vector3(2.95, 0.5, 0.66))
 	volume.get_node("Armes au mur").position = Vector3(0, -0.40, -0.22)
-	volume.get_node("LinteauForge0").material_override = surface(BOIS)
+	habiller_bois(volume.get_node("LinteauForge0"), BOIS)
 	volume.get_node("Auvent").material_override = surface(Color("#d4ae73"))
 	couvrir(volume.get_node("Toit"), 9)
 	for cote in [-1, 1]:
 		boite(Vector3(cote * 2.76, -1.52, 0), Vector3(0.13, 0.42, 4.12), PIERRE)
 		for z in [-1.96, 0.0, 1.96]:
-			boite(Vector3(cote * 2.75, -0.02, z), Vector3(0.14, 3.38, 0.18), BOIS)
+			boite_bois(Vector3(cote * 2.75, -0.02, z), Vector3(0.14, 3.38, 0.18), BOIS)
 		for y in [-0.75, 1.23]:
-			boite(Vector3(cote * 2.75, y, 0), Vector3(0.14, 0.18, 4.09), CHENE)
-		poutre(Vector3(cote * 2.75, -0.76, 0), Vector3(cote * 2.75, 1.21, 1.73), 0.13, BOIS)
+			boite_bois(Vector3(cote * 2.75, y, 0), Vector3(0.14, 0.18, 4.09), CHENE)
+		poutre(Vector3(cote * 2.75, -0.76, 0), Vector3(cote * 2.75, 1.21, 1.73), 0.13, BOIS, &"bois_y")
 	for x in [-2.57, 2.57]:
-		boite(Vector3(x, -0.18, -2.13), Vector3(0.22, 3.12, 0.21), BOIS)
-		poutre(Vector3(x, 0.58, -2.13), Vector3(x * 0.79, 1.24, -2.13), 0.14, CHENE)
+		boite_bois(Vector3(x, -0.18, -2.13), Vector3(0.22, 3.12, 0.21), BOIS)
+		poutre(Vector3(x, 0.58, -2.13), Vector3(x * 0.79, 1.24, -2.13), 0.14, CHENE, &"bois_y")
 	boite(Vector3(0.95, -1.32, -0.76), Vector3(0.93, 0.86, 1.09), PIERRE)
 	boite(Vector3(0.95, -0.88, -0.76), Vector3(0.81, 0.12, 0.91), FER)
 	collision(volume, Vector3(0.95, -1.30, -0.76), Vector3(0.93, 0.90, 1.09))
@@ -367,14 +381,14 @@ func forge(volume: Node3D) -> void:
 	feu.omni_range = 3.0
 	volume.add_child(feu)
 	for cote in [-1, 1]:
-		boite(Vector3(cote * 1.58, -0.22, -2.83), Vector3(0.15, 3.06, 0.15), CHENE)
+		boite_bois(Vector3(cote * 1.58, -0.22, -2.83), Vector3(0.15, 3.06, 0.15), CHENE)
 		collision(volume, Vector3(cote * 1.58, -0.22, -2.83), Vector3(0.15, 3.06, 0.15))
-	boite(Vector3(-2.01, -1.36, -3.52), Vector3(0.71, 0.78, 0.64), CHENE)
+	boite_bois(Vector3(-2.01, -1.36, -3.52), Vector3(0.71, 0.78, 0.64), CHENE)
 	boite(Vector3(-2.01, -0.91, -3.52), Vector3(0.48, 0.21, 0.34), FER)
 	boite(Vector3(-2.02, -0.77, -3.52), Vector3(0.79, 0.10, 0.36), FER)
 	collision(volume, Vector3(-2.01, -1.27, -3.52), Vector3(0.71, 0.96, 0.64))
 	for i in 6:
-		forme(&"rond", Vector3(2.40 + 0.20 * (i % 3), -1.63 + 0.19 * floori(i / 3.0), -2.55),
+		forme(&"bois_rond", Vector3(2.40 + 0.20 * (i % 3), -1.63 + 0.19 * floori(i / 3.0), -2.55),
 			Vector3(0.19, 0.85, 0.19), CHENE.darkened(0.06 * (i % 4)), Basis(Vector3.RIGHT, PI / 2))
 	for face: int in [-1, 1]:
 		var cote := Basis(Vector3.UP, face * PI * 0.5)
@@ -387,11 +401,11 @@ func forge(volume: Node3D) -> void:
 				PIERRE.darkened(finitions.randf_range(0.10, 0.28)))
 	# Enseigne suspendue au poteau. Aucun débord dans le passage à hauteur de marche.
 	var enseigne := Vector3(2.23, 0.82, -2.33)
-	boite(enseigne + Vector3.UP * 0.33, Vector3(0.78, 0.087, 0.106), BOIS)
+	boite_bois(enseigne + Vector3.UP * 0.33, Vector3(0.78, 0.087, 0.106), BOIS)
 	for x: float in [-0.22, 0.21]:
 		boite(enseigne + Vector3(x, 0.24, 0), Vector3(0.034, 0.22, 0.035), FER)
-	boite(enseigne, Vector3(0.59, 0.345, 0.097), BOIS.darkened(0.20))
-	boite(enseigne + Vector3.FORWARD * 0.06, Vector3(0.52, 0.276, 0.057), Color("#835746"))
+	boite_bois(enseigne, Vector3(0.59, 0.345, 0.097), BOIS.darkened(0.20))
+	boite_bois(enseigne + Vector3.FORWARD * 0.06, Vector3(0.52, 0.276, 0.057), Color("#835746"))
 	var fer_clair := Color("#cebb93")
 	poutre(enseigne + Vector3(-0.109, -0.10, -0.096), enseigne + Vector3(0.075, 0.079, -0.096), 0.043, fer_clair)
 	poutre(enseigne + Vector3(-0.019, 0.102, -0.105), enseigne + Vector3(0.126, -0.018, -0.105), 0.069, fer_clair)
@@ -592,12 +606,12 @@ func muret(debut: Vector2, fin: Vector2) -> void:
 			var b := minf(float(nombre), i + 1.0 + decalage)
 			var p := debut + direction * largeur * (a + b) * 0.5
 			var pierre := PIERRE.lerp(Color("#635c54"), alea.randf_range(0.13, 0.44))
-			boite(Vector3(p.x, 0.13 + rang * 0.24, p.y), Vector3((b - a) * largeur - 0.027, 0.24, 0.47), pierre, angle)
+			socle_pierre(Vector3(p.x, 0.13 + rang * 0.24, p.y), Vector3((b - a) * largeur - 0.027, 0.24, 0.47), pierre, angle)
 	for i in nombre:
 		var pierre := PIERRE.lightened(finitions.randf_range(-0.02, 0.14))
 		var p := debut + direction * largeur * (i + 0.5)
 		var cap := angle + finitions.randf_range(-0.053, 0.053)
-		boite(Vector3(p.x, 0.488, p.y), Vector3(largeur - 0.027, 0.090, 0.512), pierre, cap)
+		socle_pierre(Vector3(p.x, 0.488, p.y), Vector3(largeur - 0.027, 0.090, 0.512), pierre, cap)
 	var milieu := (debut + fin) * 0.5
 	collision(self, Vector3(milieu.x, 0.23, milieu.y), Vector3(longueur, 0.46, 0.48), angle)
 
@@ -644,18 +658,19 @@ func lampadaire(p: Vector3) -> void:
 	var direction := Vector3(0.25, 0, 0.7) - p
 	var angle := atan2(-direction.z, direction.x)
 	var t := Transform3D(Basis(Vector3.UP, angle), p)
-	boite(t * Vector3(0, 0.075, 0), Vector3(0.41, 0.15, 0.39), PIERRE.darkened(0.15), angle)
-	boite(t * Vector3(0, 0.181, 0), Vector3(0.36, 0.085, 0.35), PIERRE, angle)
-	boite(t * Vector3(0, 1.18, 0), Vector3(0.19, 2.2, 0.20), BOIS, angle)
-	boite(t * Vector3(0, 2.294, 0), Vector3(0.224, 0.076, 0.235), CHENE.darkened(0.20), angle)
-	boite(t * Vector3(0.22, 2.182, 0), Vector3(0.68, 0.12, 0.145), CHENE.darkened(0.17), angle)
-	poutre(t * Vector3(0, 1.80, 0), t * Vector3(0.44, 2.14, 0), 0.082, BOIS)
+	socle_pierre(t * Vector3(0, 0.075, 0), Vector3(0.41, 0.15, 0.39), PIERRE.darkened(0.15), angle)
+	socle_pierre(t * Vector3(0, 0.181, 0), Vector3(0.36, 0.085, 0.35), PIERRE, angle)
+	boite_bois(t * Vector3(0, 1.18, 0), Vector3(0.19, 2.2, 0.20), BOIS, angle)
+	boite_bois(t * Vector3(0, 2.294, 0), Vector3(0.224, 0.076, 0.235), CHENE.darkened(0.20), angle)
+	boite_bois(t * Vector3(0.22, 2.182, 0), Vector3(0.68, 0.12, 0.145), CHENE.darkened(0.17), angle)
+	poutre(t * Vector3(0, 1.80, 0), t * Vector3(0.44, 2.14, 0), 0.082, BOIS, &"bois_y")
 	for hauteur: float in [0.27, 1.81, 2.12]:
 		boite(t * Vector3(0, hauteur, 0), Vector3(0.21, 0.043, 0.218), FER, angle)
-		forme(&"rond", t * Vector3(0.115, hauteur, 0), Vector3(0.035, 0.020, 0.035),
-			FER.lightened(0.22), t.basis * Basis(Vector3.BACK, PI * 0.5))
+		for cote: float in [-1, 1]:
+			forme(&"rond", t * Vector3(cote * 0.115, hauteur, 0), Vector3(0.035, 0.020, 0.035),
+				FER.lightened(0.22), t.basis * Basis(Vector3.BACK, PI * 0.5))
 	for x: float in [-0.032, 0.032]:
-		boite(t * Vector3(x, 1.24 + x * 2.1, 0.102), Vector3(0.007, 0.85, 0.006), CHENE.darkened(0.23), angle)
+		boite_bois(t * Vector3(x, 1.24 + x * 2.1, 0.102), Vector3(0.007, 0.85, 0.006), CHENE.darkened(0.23), angle)
 	boite(t * Vector3(0.505, 2.085, 0), Vector3(0.037, 0.117, 0.037), FER, angle)
 	boite(t * Vector3(0.505, 2.025, 0), Vector3(0.319, 0.044, 0.305), FER, angle)
 	boite(t * Vector3(0.505, 1.765, 0), Vector3(0.268, 0.065, 0.258), FER, angle)
@@ -669,20 +684,20 @@ func lampadaire(p: Vector3) -> void:
 func banc(p: Vector3, angle: float) -> void:
 	var t := Transform3D(Basis(Vector3.UP, angle), p)
 	for x: float in [-0.69, 0.69]:
-		boite(t * Vector3(x, 0.050, 0.015), Vector3(0.234, 0.098, 0.43), PIERRE.darkened(0.16), angle)
-		boite(t * Vector3(x, 0.25, -0.01), Vector3(0.154, 0.42, 0.224), BOIS, angle)
-		poutre(t * Vector3(x, 0.22, -0.125), t * Vector3(x, 0.939, -0.243), 0.112, BOIS.darkened(0.07))
-		poutre(t * Vector3(x, 0.22, 0.035), t * Vector3(x, 0.433, 0.223), 0.058, CHENE.darkened(0.15))
-	boite(t * Vector3(0, 0.267, -0.042), Vector3(1.48, 0.084, 0.087), BOIS, angle)
+		socle_pierre(t * Vector3(x, 0.050, 0.015), Vector3(0.234, 0.098, 0.43), PIERRE.darkened(0.16), angle)
+		boite_bois(t * Vector3(x, 0.25, -0.01), Vector3(0.154, 0.42, 0.224), BOIS, angle)
+		poutre(t * Vector3(x, 0.22, -0.125), t * Vector3(x, 0.939, -0.243), 0.112, BOIS.darkened(0.07), &"bois_y")
+		poutre(t * Vector3(x, 0.22, 0.035), t * Vector3(x, 0.433, 0.223), 0.058, CHENE.darkened(0.15), &"bois_y")
+	boite_bois(t * Vector3(0, 0.267, -0.042), Vector3(1.48, 0.084, 0.087), BOIS, angle)
 	for z: float in [-0.167, 0.0, 0.167]:
 		var nuance := CHENE.darkened(finitions.randf_range(0.05, 0.20))
-		boite(t * Vector3(0, 0.478, z), Vector3(1.82, 0.078, 0.153), nuance, angle)
+		boite_bois(t * Vector3(0, 0.478, z), Vector3(1.82, 0.078, 0.153), nuance, angle)
 		boite(t * Vector3(finitions.randf_range(-0.2, 0.26), 0.519, z + 0.019),
 			Vector3(finitions.randf_range(0.50, 0.88), 0.004, 0.009), nuance.darkened(0.13), angle)
 		for x: float in [-0.69, 0.69]:
 			forme(&"rond", t * Vector3(x, 0.522, z), Vector3(0.035, 0.014, 0.035), FER)
 	for y: float in [0.681, 0.854]:
-		boite(t * Vector3(0, y, -0.212 - (y - 0.681) * 0.17), Vector3(1.82, 0.141, 0.071),
+		boite_bois(t * Vector3(0, y, -0.212 - (y - 0.681) * 0.17), Vector3(1.82, 0.141, 0.071),
 			CHENE.darkened(finitions.randf_range(0.065, 0.20)), angle)
 		for x: float in [-0.69, 0.69]:
 			forme(&"rond", t * Vector3(x, y, -0.170 - (y - 0.681) * 0.17), Vector3(0.041, 0.015, 0.041),
@@ -691,17 +706,22 @@ func banc(p: Vector3, angle: float) -> void:
 
 
 func barriere(points: Array[Vector3]) -> void:
-	for p in points:
-		boite(p + Vector3.UP * 0.42, Vector3(0.17, 0.83, 0.17), BOIS)
-		boite(p + Vector3.UP * 0.854, Vector3(0.214, 0.061, 0.208), CHENE.darkened(0.09), 0.07)
-		boite(p + Vector3.UP * 0.887, Vector3(0.159, 0.034, 0.155), BOIS.lightened(0.12), 0.07)
+	for i in points.size():
+		var p := points[i]
+		var tangente := points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]
+		var orientation := atan2(-tangente.z, tangente.x)
+		var t := Transform3D(Basis(Vector3.UP, orientation), p)
+		boite_bois(p + Vector3.UP * 0.42, Vector3(0.17, 0.83, 0.17), BOIS, orientation)
+		boite_bois(p + Vector3.UP * 0.854, Vector3(0.214, 0.061, 0.208), CHENE.darkened(0.09), orientation + 0.07)
+		boite_bois(p + Vector3.UP * 0.887, Vector3(0.159, 0.034, 0.155), BOIS.lightened(0.12), orientation + 0.07)
 		for hauteur: float in [0.29, 0.62]:
-			boite(p + Vector3(0.092, hauteur, 0), Vector3(0.016, 0.039, 0.042), FER)
+			for cote: float in [-1, 1]:
+				boite(t * Vector3(0, hauteur, cote * 0.092), Vector3(0.042, 0.039, 0.016), FER, orientation)
 	for i in range(points.size() - 1):
 		var a := points[i]
 		var b := points[i + 1]
 		for hauteur in [0.29, 0.62]:
-			poutre(a + Vector3.UP * hauteur, b + Vector3.UP * (hauteur + 0.035 * (i % 2)), 0.115, CHENE)
+			poutre(a + Vector3.UP * hauteur, b + Vector3.UP * (hauteur + 0.035 * (i % 2)), 0.115, CHENE, &"bois_y")
 		var cap := atan2(b.x - a.x, b.z - a.z)
 		collision(self, (a + b) / 2.0 + Vector3.UP * 0.43, Vector3(0.18, 0.86, a.distance_to(b)), cap)
 
@@ -719,53 +739,52 @@ func caisses_du_bati(batiment: Node3D, index: int) -> void:
 func caisse(p: Vector3, angle: float) -> void:
 	var pose := Transform3D(Basis(Vector3.UP, angle), p)
 	var cote := 0.59
-	boite(pose * (Vector3.UP * 0.28), Vector3(cote, 0.56, cote), BOIS, angle)
+	boite_bois(pose * (Vector3.UP * 0.28), Vector3(cote, 0.56, cote), BOIS, angle)
 	for i in 3:
 		var h := 0.096 + i * 0.18
 		var teinte := CHENE.darkened(finitions.randf_range(0.075, 0.27))
 		for signe in [-1, 1]:
-			boite(pose * Vector3(0, h, signe * 0.302), Vector3(0.61, 0.166, 0.034), teinte, angle)
-			boite(pose * Vector3(signe * 0.302, h, 0), Vector3(0.034, 0.166, 0.57), teinte.darkened(0.06), angle)
+			boite_bois(pose * Vector3(0, h, signe * 0.302), Vector3(0.61, 0.166, 0.034), teinte, angle)
+			boite_bois(pose * Vector3(signe * 0.302, h, 0), Vector3(0.034, 0.166, 0.57), teinte.darkened(0.06), angle)
 			boite(pose * Vector3(finitions.randf_range(-0.12, 0.10), h + 0.042, signe * 0.321),
 				Vector3(finitions.randf_range(0.18, 0.42), 0.008, 0.008), teinte.darkened(0.19), angle)
 	for x: float in [-0.20, 0.0, 0.20]:
-		boite(pose * Vector3(x, 0.566, 0), Vector3(0.192, 0.027, 0.62),
+		boite_bois(pose * Vector3(x, 0.566, 0), Vector3(0.192, 0.027, 0.62),
 			CHENE.darkened(finitions.randf_range(0.05, 0.18)), angle)
 	for sens in [-1, 1]:
 		var z: float = sens * 0.326
 		for x: float in [-0.255, 0.255]:
-			boite(pose * Vector3(x, 0.28, z), Vector3(0.064, 0.55, 0.024), BOIS, angle)
+			boite_bois(pose * Vector3(x, 0.28, z), Vector3(0.064, 0.55, 0.024), BOIS, angle)
 			for y: float in [0.085, 0.268, 0.462]:
 				forme(&"rond", pose * Vector3(x, y, z + sens * 0.018), Vector3(0.027, 0.012, 0.027),
 					FER.lightened(0.08), pose.basis * Basis(Vector3.RIGHT, PI * 0.5))
-		poutre(pose * Vector3(-0.22, 0.10, z), pose * Vector3(0.22, 0.46, z), 0.036, BOIS)
+		poutre(pose * Vector3(-0.22, 0.10, z), pose * Vector3(0.22, 0.46, z), 0.036, BOIS, &"bois_y")
 		var flanc: float = sens * 0.323
-		boite(pose * Vector3(flanc, 0.408, 0), Vector3(0.020, 0.064, 0.216), BOIS.darkened(0.27), angle)
+		boite_bois(pose * Vector3(flanc, 0.408, 0), Vector3(0.020, 0.064, 0.216), BOIS.darkened(0.27), angle)
 		for extremite: float in [-0.085, 0.085]:
 			boite(pose * Vector3(flanc + sens * 0.012, 0.408, extremite), Vector3(0.035, 0.063, 0.044), FER, angle)
 		boite(pose * Vector3(flanc + sens * 0.025, 0.404, 0), Vector3(0.021, 0.019, 0.158), FER, angle)
 	collision(self, pose * (Vector3.UP * 0.28), Vector3(0.64, 0.57, 0.65), angle).add_to_group("caisses_brune")
 
 func tonneau(p: Vector3) -> void:
-	forme(&"rond", p + Vector3.UP * 0.38, Vector3(0.55, 0.76, 0.55), BOIS.darkened(0.23))
+	forme(&"bois_rond", p + Vector3.UP * 0.38, Vector3(0.55, 0.76, 0.55), BOIS.darkened(0.23))
 	for i in 12:
 		var angle := i * TAU / 12.0
 		var rayon := Vector3(sin(angle), 0, cos(angle))
-		boite(p + rayon * 0.277 + Vector3.UP * 0.384, Vector3(0.137, 0.735, 0.043),
+		boite_bois(p + rayon * 0.277 + Vector3.UP * 0.384, Vector3(0.137, 0.735, 0.043),
 			CHENE.darkened(finitions.randf_range(0.075, 0.25)), angle)
 	for hauteur: float in [0.155, 0.609]:
-		forme(&"rond", p + Vector3.UP * hauteur, Vector3(0.621, 0.055, 0.621), FER)
-		boite(p + Vector3(0, hauteur, 0.315), Vector3(0.091, 0.049, 0.031), FER.lightened(0.14))
+		forme(&"cerclage", p + Vector3.UP * hauteur, Vector3(1, 0.055, 1), FER)
 	for x: float in [-0.175, -0.06, 0.06, 0.175]:
-		boite(p + Vector3(x, 0.759, 0), Vector3(0.109, 0.018, 0.43 if absf(x) > 0.1 else 0.51),
+		boite_bois(p + Vector3(x, 0.759, 0), Vector3(0.109, 0.018, 0.43 if absf(x) > 0.1 else 0.51),
 			CHENE.darkened(finitions.randf_range(0.10, 0.24)))
 	collision(self, p + Vector3.UP * 0.38, Vector3(0.57, 0.76, 0.57))
 
 func potager(p: Vector3) -> void:
 	boite(p + Vector3.UP * 0.10, Vector3(3.35, 0.21, 2.48), Color("#655039"))
 	for cote in [-1, 1]:
-		boite(p + Vector3(cote * 1.74, 0.17, 0), Vector3(0.15, 0.32, 2.57), BOIS)
-		boite(p + Vector3(0, 0.17, cote * 1.27), Vector3(3.62, 0.32, 0.15), BOIS)
+		boite_bois(p + Vector3(cote * 1.74, 0.17, 0), Vector3(0.15, 0.32, 2.57), BOIS)
+		boite_bois(p + Vector3(0, 0.17, cote * 1.27), Vector3(3.62, 0.32, 0.15), BOIS)
 	for x in range(-3, 4):
 		for z in [-0.76, 0.0, 0.76]:
 			var plante := p + Vector3(x * 0.42, 0.27, z)
@@ -777,14 +796,14 @@ func potager(p: Vector3) -> void:
 
 func charrette(p: Vector3, angle: float) -> void:
 	var t := Transform3D(Basis(Vector3.UP, angle), p)
-	boite(t * Vector3(0, 0.65, 0), Vector3(1.18, 0.15, 1.88), BOIS, angle)
+	boite_bois(t * Vector3(0, 0.65, 0), Vector3(1.18, 0.15, 1.88), BOIS, angle)
 	for signe in [-1, 1]:
 		for h: float in [0.755, 0.91, 1.04]:
-			boite(t * Vector3(signe * 0.56, h, 0), Vector3(0.115, 0.125, 1.74),
+			boite_bois(t * Vector3(signe * 0.56, h, 0), Vector3(0.115, 0.125, 1.74),
 				CHENE.darkened(finitions.randf_range(0.065, 0.19)), angle)
 		for z: float in [-0.74, 0.57]:
-			boite(t * Vector3(signe * 0.629, 0.908, z), Vector3(0.053, 0.43, 0.13), BOIS, angle)
-		poutre(t * Vector3(signe * 0.49, 0.60, 0.48), t * Vector3(signe * 0.54, 0.25, 1.85), 0.12, BOIS)
+			boite_bois(t * Vector3(signe * 0.629, 0.908, z), Vector3(0.053, 0.43, 0.13), BOIS, angle)
+		poutre(t * Vector3(signe * 0.49, 0.60, 0.48), t * Vector3(signe * 0.54, 0.25, 1.85), 0.12, BOIS, &"bois_y")
 		var moyeu := t * Vector3(signe * 0.70, 0.54, -0.09)
 		for i in 12:
 			var a: float = TAU * i / 12.0
@@ -793,12 +812,12 @@ func charrette(p: Vector3, angle: float) -> void:
 			var suivant := t.basis * Vector3(0, cos(b), sin(b)) * 0.46
 			poutre(moyeu + bord, moyeu + suivant, 0.105, FER)
 			if i % 2 == 0:
-				poutre(moyeu, moyeu + bord, 0.061, CHENE)
-		forme(&"rond", moyeu, Vector3(0.20, 0.20, 0.20), CHENE, t.basis * Basis(Vector3.FORWARD, PI / 2.0))
+				poutre(moyeu, moyeu + bord, 0.061, CHENE, &"bois_y")
+		forme(&"bois_rond", moyeu, Vector3(0.20, 0.20, 0.20), CHENE, t.basis * Basis(Vector3.FORWARD, PI / 2.0))
 	for z in [-0.52, 0.34]:
 		boite(t * Vector3(0, 0.95, z), Vector3(0.94, 0.45, 0.71), Color("#bc944a"), angle)
 		for x in [-0.27, 0.27]:
-			boite(t * Vector3(x, 1.186, z), Vector3(0.035, 0.025, 0.72), BOIS, angle)
+			boite_bois(t * Vector3(x, 1.186, z), Vector3(0.035, 0.025, 0.72), BOIS, angle)
 	collision(self, t * Vector3(0, 0.51, 0), Vector3(1.54, 1.02, 1.85), angle)
 
 func feuillu(p: Vector3, hauteur: float) -> void:

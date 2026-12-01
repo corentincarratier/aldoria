@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Village = preload("res://village_circulaire.gd")
+const Decor = preload("res://village_decor.gd")
 const ASSETS := "res://bibliotheque/"
 const CATALOGUE := "res://../../essais/environment-studio/catalogue.json"
 
@@ -8,6 +9,7 @@ func _initialize() -> void:
 	executer.call_deferred()
 
 func executer() -> void:
+	verifier_mobilier()
 	var catalogue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CATALOGUE))
 	var ids := {}
 	var triangle_total := 0
@@ -58,3 +60,27 @@ func executer() -> void:
 		print("ASSEMBLAGE_WEB_OK instances=3 miroir=true finition=true")
 		montage.queue_free()
 	quit()
+
+func verifier_mobilier() -> void:
+	var decor := Decor.new()
+	decor.tonneau(Vector3.ZERO)
+	assert(decor.lots[&"cerclage"].size() == 2 and not decor.lots.has(&"boite"))
+	var cerclage: Mesh = decor.formes[&"cerclage"]
+	assert(cerclage.get_faces().size() == 12 * 8 * 3)
+	decor.lots.clear()
+	decor.barriere([Vector3(-1, 0, 0), Vector3(1, 0, 0)])
+	var clous: Array = decor.lots[&"boite"]
+	assert(clous.size() == 8)
+	for i in range(0, clous.size(), 2):
+		var avant: Vector3 = clous[i][0].origin
+		var arriere: Vector3 = clous[i + 1][0].origin
+		assert(avant.is_equal_approx(Vector3(arriere.x, arriere.y, -arriere.z)))
+	decor.lots.clear()
+	decor.banc(Vector3.ZERO, 0)
+	decor.lampadaire(Vector3(2, 0, 0))
+	assert(decor.lots[&"pierre"].size() == 4)
+	for forme: StringName in [&"bois_x", &"bois_y", &"bois_z", &"bois_rond", &"pierre"]:
+		var materiau: StandardMaterial3D = decor.formes[forme].surface_get_material(0)
+		assert(materiau.albedo_texture.get_size() == Vector2(128, 128))
+	decor.free()
+	print("MOBILIER_OK cerclages=2 clous_barriere=8 socles=4 atlas=128×128")
