@@ -201,6 +201,8 @@ L’atelier d’essayage présente les trois corps RPG à leur stature de réfé
 
 Le volume des genoux est repris sur le corps et le pantalon. Les deux maillages partagent une transition de poids progressive entre cuisse et tibia qui limite le creux en flexion dans l’export Web. Le buste féminin conserve son volume avec une transition plus large dans la profondeur. Les clés des trois prises sont identiques à celles du précédent export.
 
+La retouche suivante du sprint rapproche les cibles IK des pieds de l’homme de 2,3 cm de chaque côté et celles des genoux de 5,5 cm de chaque côté, en coordonnées du rig. Les manches sont rapprochées du bras côté aisselles et la veste reçoit une aisance locale au torse et au bas. Le balancier s’écarte de 5° sur l’homme, de 6° sur Carmine et de 3° sur la femme. Le [contrôle de sprint](assets/character-studio/rpg/verifier_sprint.py) vérifie la superposition des pièces sur chaque quart d’image en déformation linéaire et avec conservation du volume.
+
 Le [test nº 11](essais/character-studio/README.md#cour-de-brune-test-nº-11) utilise son catalogue de métiers d’origine et assemble sa cour sur la source du test caméra et la V1. Le profil JSON du lien configure l’acteur d’essai et le créneau modérateur `user://aldoria_character_studio.json` isole la partie. L’acteur sert à comparer les silhouettes et les gestes, sans collision ni IA. L’export Web réutilise le moteur publié de Brune. Le lien avec le Hameau repasse sur le rendu V1 en quittant la cour.
 
 ## Sommaire du code Godot
