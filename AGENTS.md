@@ -4,6 +4,8 @@ La publication conserve le jeu Godot, l’atelier des sorts en modérateur et le
 
 Ce fichier réunit les consignes communes à ChatGPT, à Codex et aux développeurs humains. Le dépôt GitHub [corentincarratier/aldoria](https://github.com/corentincarratier/aldoria) est l’unique référence commune pour le code, les ressources et les décisions de conception. GitHub Pages publie `main`. La version officielle jouable est le projet Godot `godot/aldoria/`. Pour une modification du jeu officiel, vérifie son export Web depuis la racine du site.
 
+Quand le concepteur demande Godot, lance directement la scène jouable du projet ou de la maquette en cours dans le moteur Godot, comme pour un test. Mets la fenêtre de jeu au premier plan et laisse-la ouverte. Prépare une archive uniquement si le concepteur demande explicitement un fichier ou un téléchargement.
+
 ## Rôles et validation
 
 - Le concepteur définit la vision d’Aldoria, valide les décisions de conception, choisit les variantes artistiques, arbitre les propositions contradictoires et autorise la publication finale.
