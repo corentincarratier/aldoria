@@ -115,12 +115,13 @@ l’avant-pied, la jambe pousse vers l’arrière et les orteils plient jusqu’
 décollement du talon. Deux boucles supplémentaires par genou étalent la flexion
 et conservent le volume autour du pli arrière.
 
-Les bras balancent en opposition avec les jambes. Le buste penche de 18,5 à
-22,4° vers l’avant, avec une inclinaison maximale à la poussée. La tête se
-redresse pour garder le regard dans le sens du déplacement.
+Les bras balancent en opposition avec les jambes. Le buste penche de 11,2 à
+13,6° vers l’avant. La jambe arrière se replie plus tôt et l’écart longitudinal
+entre les chevilles reste inférieur à 0,72 m. La hauteur du bassin varie de
+3,7 mm entre les images 81 et 82.
 
 La [vidéo de contrôle](Aldoria_Humanoide_RPG_Base_V1_Course.mp4) compare la
-marche à 0,63 m/s et le sprint à 4,98 m/s au même cadrage. Elle montre aussi
+marche à 0,63 m/s et le sprint à 4,32 m/s au même cadrage. Elle montre aussi
 le sprint à 55° et un gros plan sur les pieds. La dérive d’appui maximale est
 de 1,72 mm aux demi-images. Les contrôles vérifient le raccord de boucle, la
 flexion des orteils, les bras en opposition et les intersections des mains et

@@ -17,7 +17,7 @@ AXIS_Z = Vector((0, 0, 1))
 SIDES = (('L', 1, 0), ('R', -1, .5))
 DIGITS = ('Index', 'Middle', 'Ring', 'Pinky')
 GAITS = {'Marche': (.625, .42), 'Course': (.375, .61)}
-COURSE_RPG = (5/18, .83)  # 5 images d’appui sur 18, à 30 i/s
+COURSE_RPG = (5/18, .72)  # 5 images d’appui sur 18, à 30 i/s
 CLIPS_RPG = tuple((name, 18 if name == 'Course' else duration, start, repeat)
                   for name, duration, start, repeat in CLIPS)
 # Extrêmes longitudinaux du contour de semelle en pose de repos.
@@ -57,7 +57,8 @@ def stride(phase, gait):
 
 def course_rpg_stride(phase):
     stance, travel = COURSE_RPG
-    landing, release = -.34, -.34 + travel
+    landing = -.285
+    release = landing + travel
     if phase < stance:
         u = phase / stance
         pitch = profile(((0, 7), (.32, 0), (.43, 0), (1, 38)), u)
@@ -67,8 +68,8 @@ def course_rpg_stride(phase):
     # La cheville poursuit son mouvement à la sortie et à l’entrée de l’appui.
     # Les tangentes du milieu donnent un retour rapide sans arrêt entre poses.
     speed = travel*(1-stance)/stance
-    arc = ((0, release, speed), (.11, .57, -.52), (.47, -.051, -1.93),
-           (.81, -.46, -.24), (1, landing, speed))
+    arc = ((0, release, speed), (.09, .472, -.15), (.45, .005, -1.58),
+           (.79, -.330, -.12), (1, landing, speed))
     for (a, y, dy), (b, end_y, end_dy) in zip(arc, arc[1:]):
         if u <= b:
             span = b-a
@@ -76,10 +77,10 @@ def course_rpg_stride(phase):
             back = (y+(end_y-y)*ease(t)
                     + span*t*(1-t)*((1-t)*dy-t*end_dy))
             break
-    up = profile(((0, 0), (.16, .102), (.40, .141), (.60, .149),
-                  (.82, .066), (1, 0)), u)
-    pitch = profile(((0, 38), (.13, 38), (.37, 11), (.62, 2),
-                     (.86, 4), (1, 7)), u)
+    up = profile(((0, 0), (.14, .108), (.34, .163), (.57, .146),
+                  (.82, .052), (1, 0)), u)
+    pitch = profile(((0, 38), (.16, 47), (.38, 22), (.61, 0),
+                     (.83, 2), (1, 7)), u)
     return back, up, pitch
 
 
@@ -87,13 +88,13 @@ def run_rpg(pose, phase):
     stance, _ = COURSE_RPG
     step_phase = phase % .5
     # Absorption juste après le contact, extension puis suspension.
-    bob = profile(((0, -.048), (.105, -.084), (.25, -.033),
-                   (.37, .001), (.5, -.048)), step_phase)
+    bob = profile(((0, -.061), (.105, -.082), (.25, -.062),
+                   (.37, -.040), (.5, -.061)), step_phase)
     support = cos(tau*(phase-.11))
     twist = cos(tau*(phase-.02))
-    shift, forward = .010*support, -.095
+    shift, forward = .010*support, -.060
     drive = profile(((0, 0), (.115, .45), (.245, 1), (.40, .25), (.5, 0)), step_phase)
-    hip_pitch = 7+4*drive
+    hip_pitch = 3+2.5*drive
     roll, yaw = -2.6*support, 6.2*twist
 
     targets = {}
@@ -115,9 +116,9 @@ def run_rpg(pose, phase):
     z = pose.support_height(bob, shift, forward, roll, yaw, targets, pitch=hip_pitch)
     pose.move('Hips', x=shift, y=forward, z=z)
     pose.rotate('Hips', pitch=hip_pitch, roll=roll, yaw=yaw)
-    pose.rotate('Spine', pitch=13, roll=-.68*roll)
+    pose.rotate('Spine', pitch=9, roll=-.68*roll)
     pose.rotate('UpperChest', pitch=1.5, yaw=-1.85*yaw)
-    pose.rotate('Head', pitch=-14-2*drive, roll=-.55*roll, yaw=.67*yaw)
+    pose.rotate('Head', pitch=-8-1.5*drive, roll=-.55*roll, yaw=.67*yaw)
 
 
 def rest_position(pose):

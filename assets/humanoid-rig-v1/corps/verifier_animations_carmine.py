@@ -92,7 +92,7 @@ def locomotion(check, label, duration, start):
     in_air = 0
     worst_ik = worst_floor = worst_slide = wrist = 0
     min_knee, max_knee = 180, 0
-    inclinations = []
+    inclinations, pelvis_heights, foot_gaps = [], [], []
     push = {'L': [], 'R': []}
     for i in range(2*duration):
         subframe = (i%2)*.5
@@ -102,6 +102,8 @@ def locomotion(check, label, duration, start):
             check_legs(mesh, legs, start+i/2)
             trunk = bones['Neck'].head-bones['Hips'].head
             inclinations.append(degrees(atan2(-trunk.y, trunk.z)))
+            pelvis_heights.append(bones['Hips'].head.z)
+            foot_gaps.append(abs(bones['Foot.L'].head.y-bones['Foot.R'].head.y))
             if i in (0, duration):
                 front, back = ('R', 'L') if i == 0 else ('L', 'R')
                 swings = {s: bones['Hand.'+s].head.y-bones['UpperArm.'+s].head.y for s in (front, back)}
@@ -144,9 +146,13 @@ def locomotion(check, label, duration, start):
     assert (in_air == 0 if label == 'Marche' else in_air >= 6), label
     if new_run:
         assert in_air >= 12, ('Suspension de la course RPG', in_air)
+        pelvis_heights.append(pelvis_heights[0])
+        max_step = max(abs(a-b) for a,b in zip(pelvis_heights,pelvis_heights[1:]))
+        assert max_step < .015, ('Saut du bassin entre demi-images', max_step)
+        assert max(foot_gaps) < .78, ('Écart longitudinal entre les chevilles', max(foot_gaps))
         min_lean, max_lean = min(inclinations), max(inclinations)
         print(f'Inclinaison vers l’avant du bassin à la base du cou : {min_lean:.1f}–{max_lean:.1f}°')
-        assert 16 < min_lean < max_lean < 23, (min_lean, max_lean)
+        assert 9 < min_lean < max_lean < 16, (min_lean, max_lean)
         flex = min(max(samples)[0] for samples in push.values())
         heel = min(max(samples)[1] for samples in push.values())
         print(f'Poussée à gauche et à droite : au moins {flex:.1f}° aux orteils et {heel*100:.1f} cm au talon')

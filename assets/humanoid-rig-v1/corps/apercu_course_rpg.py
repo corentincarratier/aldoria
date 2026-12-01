@@ -27,6 +27,7 @@ def preview():
     walk_speed = walk_travel/(walk_duration*walk_stance)
     stance, travel = COURSE_RPG
     run_speed = travel/(duration*stance)
+    speed_caption = f'{run_speed*FPS:.2f}'.replace('.', ',')
     sequence_length = 2 * duration
 
     stage = bpy.data.collections['Planche de présentation']
@@ -82,7 +83,7 @@ def preview():
         elif overhead:
             caption.body = 'SPRINT / CAMÉRA À 55°'
         else:
-            caption.body = 'SPRINT / 4,98 M/S'
+            caption.body = f'SPRINT / {speed_caption} M/S'
 
     # Resserre la chronologie de la copie de rendu pour l’enchaînement des vues.
     track = rig.animation_data.nla_tracks[0]
