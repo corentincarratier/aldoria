@@ -74,6 +74,10 @@ func posseder(noeud: Node, proprietaire: Node) -> void:
 		posseder(enfant, proprietaire)
 
 func enregistrer(id: String, asset: Node3D) -> void:
+	var selection := OS.get_cmdline_user_args()
+	if not selection.is_empty() and id not in selection:
+		asset.free()
+		return
 	asset.name = id.replace("-", "_").to_pascal_case()
 	asset.set_meta("aldoria_asset", id)
 	assert(DisplayServer.get_name() != "headless", "L’export des MultiMesh exige le moteur graphique.")
@@ -121,12 +125,13 @@ func exporter_visuel(noeud: Node3D, visuel: Node3D, amont: Transform3D) -> void:
 		copie.transform = pose
 	elif noeud is MultiMeshInstance3D:
 		var lot: MultiMesh = noeud.multimesh
+		var finition := noeud.material_override as StandardMaterial3D
 		for i in lot.instance_count:
 			var copie := MeshInstance3D.new()
 			copie.mesh = lot.mesh
-			var mat := StandardMaterial3D.new()
+			var mat := finition.duplicate() as StandardMaterial3D if finition else StandardMaterial3D.new()
 			mat.albedo_color = lot.get_instance_color(i)
-			mat.roughness = 0.94
+			mat.vertex_color_use_as_albedo = false
 			copie.material_override = mat
 			visuel.add_child(copie)
 			copie.transform = pose * lot.get_instance_transform(i)

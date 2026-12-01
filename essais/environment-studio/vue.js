@@ -18,7 +18,7 @@ export async function creerVue(canvas, plateau, etat) {
     loadTexture(index) {
       const def = parseur.json.textures[index];
       const uri = parseur.json.images?.[def.source]?.uri;
-      if (uri !== 'finition-brune-detail.png') return null;
+      if (uri !== 'finition-brune-detail.png' && uri !== '../../../assets/materiaux/brune/mobilier-brune.png') return null;
       const url = new URL(uri, parseur.options.path).href;
       if (!atlas.has(url)) {
         atlas.set(url, parseur.loadTexture(index).then(texture => {

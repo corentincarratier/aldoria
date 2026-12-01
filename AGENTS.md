@@ -60,6 +60,7 @@ Le format du catalogue est décrit dans la [mémoire technique](PROJECT_MEMORY.m
 
 ## Modifier et publier
 
+- Pour les retouches de mobilier et de décor, publie d’abord la version validée dans l’atelier en ligne et vérifie son affichage public avant de publier la mise à jour de la maquette Godot jouable.
 - Limite le diff aux fonctions et aux fichiers de ta tâche. Préserve les modifications locales d’autrui, les commandes, l’interface et les sauvegardes du joueur, sauf changement expressément demandé. Place les nouvelles ressources visuelles partagées dans `assets/` et justifie tout ajout de dépendance. Pour un travail en cours à partager, ouvre une demande de fusion en brouillon et indique les fonctions concernées.
 - Avant la fusion, récupère à nouveau `origin/main`. Compare les changements arrivés depuis le départ avec `git diff HEAD...origin/main`, puis intègre-les sur ta branche avec `git merge origin/main`. Sur GitHub, compare les deux branches et actualise la branche de travail si la base a avancé. Relis aussi les nouvelles décisions dans les fichiers de contexte concernés.
 - Si les deux tâches touchent la même fonction, combine leurs intentions et vérifie les deux comportements, même si Git fusionne le texte automatiquement. Si les décisions sont incompatibles, garde les deux versions sur leurs branches et demande quel comportement retenir.

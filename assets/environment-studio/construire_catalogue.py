@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent.parent
 WEB = REPO / "essais/environment-studio"
 GODOT = REPO / "godot/brune-environment/bibliotheque"
+MOBILIER_BRUNE = {"banc", "barriere", "caisse", "charrette", "forge", "lampadaire", "muret", "tonneau", "tour"}
 
 
 def transform(node, point):
@@ -51,6 +52,48 @@ def measure(path):
     return low, high, counts[0], sorted({m.get("name", "Finition incorporée") for m in doc.get("materials", [])})
 
 
+def partager_atlas_mobilier(path):
+    """Replace the GLB exporter's repeated PNGs with one asset shared by the studio."""
+    data = path.read_bytes()
+    length = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20+length])
+    textures = doc.get("textures", [])
+    images = doc.get("images", [])
+    image_ids = set()
+    for surface in doc["materials"]:
+        if surface.get("name", "").startswith("Mobilier de Brune"):
+            index = surface["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+            image_ids.add(textures[index]["source"])
+            surface["name"] = "Mobilier de Brune"
+    ranges = {images[i]["bufferView"] for i in image_ids if "bufferView" in images[i]}
+    if not ranges:
+        return
+    raw = data[28+length:]
+    buffer = bytearray()
+    for i, view in enumerate(doc["bufferViews"]):
+        start = view.get("byteOffset", 0)
+        size = view["byteLength"]
+        view["byteOffset"] = len(buffer)
+        view["byteLength"] = 4 if i in ranges else size
+        buffer.extend(bytes(4) if i in ranges else raw[start:start+size])
+        buffer.extend(bytes(-len(buffer) % 4))
+    shared = min(image_ids)
+    images[shared] = {"uri": "../../../assets/materiaux/brune/mobilier-brune.png"}
+    index_images = {}
+    doc["images"] = []
+    for i, image in enumerate(images):
+        if i not in image_ids or i == shared:
+            index_images[i] = len(doc["images"])
+            doc["images"].append(image)
+    for texture in textures:
+        texture["source"] = index_images.get(texture["source"], index_images[shared])
+    doc["buffers"][0]["byteLength"] = len(buffer)
+    header = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
+    header += b" " * (-len(header) % 4)
+    path.write_bytes(struct.pack("<4sIIII", b"glTF", 2, 28+len(header)+len(buffer), len(header), 0x4e4f534a)
+                     + header + struct.pack("<II", len(buffer), 0x004e4942) + buffer)
+
+
 def connections(id, low, high):
     if id not in {"mur-auvent","facade","facade-arriere","barriere","muret","poutre-courte","poutre-moyenne","poutre-longue"}:
         return []
@@ -92,6 +135,8 @@ def main():
     for id, name, category, subcategory, level, origin, *extras in source["assets"]:
         procedural = origin == "godot"
         url = f"modeles/{id}.glb" if procedural else f"../../godot/brune-environment/bibliotheque/modeles/{id}.glb"
+        if id in MOBILIER_BRUNE:
+            partager_atlas_mobilier(WEB / url)
         low, high, triangles, materials = measure(WEB / url)
         size = [round(b-a, 4) for a,b in zip(low,high)]
         points = connections(id, low, high)
@@ -107,9 +152,13 @@ def main():
             url += "?v=bois-de-bout"
         elif origin in {"godot", "village"}:
             blender = "assets/environment-studio/blender/brune.blend"
+            if id in MOBILIER_BRUNE:
+                url += "?v=mobilier-brune"
         else:
             blender = f"assets/environment-studio/sources/{origin}.blend"
         version_miniature = "?v=pieces-texturees" if origin == "finitions-pieces" else ""
+        if id in MOBILIER_BRUNE:
+            version_miniature = "?v=mobilier-brune"
         assets.append(dict(id=id, nom=name, categorie=category, sousCategorie=subcategory, niveau=level, url=url,
                            miniature=f"miniatures/{id}.webp{version_miniature}", dimensions=size, bornes=[low,high],
                            triangles=triangles, materiaux=materials, statut=source.get("statuts", {}).get(id, "À tester" if procedural else "Proposition"),

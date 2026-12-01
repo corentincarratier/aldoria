@@ -1174,8 +1174,8 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Forges",
       "niveau": 3,
-      "url": "modeles/forge.glb",
-      "miniature": "miniatures/forge.webp",
+      "url": "modeles/forge.glb?v=mobilier-brune",
+      "miniature": "miniatures/forge.webp?v=mobilier-brune",
       "dimensions": [
         5.944,
         5.425,
@@ -1195,7 +1195,8 @@
       ],
       "triangles": 4404,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1211,8 +1212,8 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Tours",
       "niveau": 3,
-      "url": "modeles/tour.glb",
-      "miniature": "miniatures/tour.webp",
+      "url": "modeles/tour.glb?v=mobilier-brune",
+      "miniature": "miniatures/tour.webp?v=mobilier-brune",
       "dimensions": [
         3.62,
         7.01,
@@ -1232,7 +1233,8 @@
       ],
       "triangles": 3924,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1248,8 +1250,8 @@
       "categorie": "Mobilier",
       "sousCategorie": "Caisses et tonneaux",
       "niveau": 1,
-      "url": "modeles/caisse.glb",
-      "miniature": "miniatures/caisse.webp",
+      "url": "modeles/caisse.glb?v=mobilier-brune",
+      "miniature": "miniatures/caisse.webp?v=mobilier-brune",
       "dimensions": [
         0.717,
         0.5795,
@@ -1269,7 +1271,8 @@
       ],
       "triangles": 912,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1285,28 +1288,29 @@
       "categorie": "Mobilier",
       "sousCategorie": "Caisses et tonneaux",
       "niveau": 1,
-      "url": "modeles/tonneau.glb",
-      "miniature": "miniatures/tonneau.webp",
+      "url": "modeles/tonneau.glb?v=mobilier-brune",
+      "miniature": "miniatures/tonneau.webp?v=mobilier-brune",
       "dimensions": [
-        0.597,
-        0.768,
-        0.641
+        0.6162,
+        0.76,
+        0.6162
       ],
       "bornes": [
         [
-          -0.2985,
+          -0.3081,
           -0.0,
-          -0.3105
+          -0.3081
         ],
         [
-          0.2985,
-          0.768,
-          0.3305
+          0.3081,
+          0.76,
+          0.3081
         ]
       ],
-      "triangles": 336,
+      "triangles": 420,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1322,8 +1326,8 @@
       "categorie": "Mobilier",
       "sousCategorie": "Bancs",
       "niveau": 1,
-      "url": "modeles/banc.glb",
-      "miniature": "miniatures/banc.webp",
+      "url": "modeles/banc.glb?v=mobilier-brune",
+      "miniature": "miniatures/banc.webp?v=mobilier-brune",
       "dimensions": [
         1.82,
         0.9471,
@@ -1343,7 +1347,8 @@
       ],
       "triangles": 604,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1359,8 +1364,8 @@
       "categorie": "Mobilier",
       "sousCategorie": "Éclairage",
       "niveau": 1,
-      "url": "modeles/lampadaire.glb",
-      "miniature": "miniatures/lampadaire.webp",
+      "url": "modeles/lampadaire.glb?v=mobilier-brune",
+      "miniature": "miniatures/lampadaire.webp?v=mobilier-brune",
       "dimensions": [
         0.6197,
         2.332,
@@ -1378,9 +1383,10 @@
           0.6771
         ]
       ],
-      "triangles": 366,
+      "triangles": 486,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1396,8 +1402,8 @@
       "categorie": "Mobilier",
       "sousCategorie": "Transport",
       "niveau": 1,
-      "url": "modeles/charrette.glb",
-      "miniature": "miniatures/charrette.webp",
+      "url": "modeles/charrette.glb?v=mobilier-brune",
+      "miniature": "miniatures/charrette.webp?v=mobilier-brune",
       "dimensions": [
         1.6,
         1.1692,
@@ -1417,7 +1423,8 @@
       ],
       "triangles": 740,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1433,8 +1440,8 @@
       "categorie": "Structures extérieures",
       "sousCategorie": "Clôtures",
       "niveau": 1,
-      "url": "modeles/barriere.glb",
-      "miniature": "miniatures/barriere.webp",
+      "url": "modeles/barriere.glb?v=mobilier-brune",
+      "miniature": "miniatures/barriere.webp?v=mobilier-brune",
       "dimensions": [
         2.228,
         0.899,
@@ -1452,9 +1459,10 @@
           0.1112
         ]
       ],
-      "triangles": 144,
+      "triangles": 192,
       "materiaux": [
-        "Finition incorporée"
+        "Finition incorporée",
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
@@ -1499,8 +1507,8 @@
       "categorie": "Structures extérieures",
       "sousCategorie": "Murets",
       "niveau": 1,
-      "url": "modeles/muret.glb",
-      "miniature": "miniatures/muret.webp",
+      "url": "modeles/muret.glb?v=mobilier-brune",
+      "miniature": "miniatures/muret.webp?v=mobilier-brune",
       "dimensions": [
         1.9915,
         0.523,
@@ -1520,7 +1528,7 @@
       ],
       "triangles": 156,
       "materiaux": [
-        "Finition incorporée"
+        "Mobilier de Brune"
       ],
       "statut": "À tester",
       "collision": "Volumes simplifiés de Brune",
