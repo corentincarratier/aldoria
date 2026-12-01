@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://bibliotheque/modeles/fenetre-haute.glb" id="1_modele"]
+
+[node name="Fenêtre haute à meneau" type="Node3D"]
+metadata/aldoria_asset = "fenetre-haute"
+
+[node name="Modele" parent="." instance=ExtResource("1_modele")]

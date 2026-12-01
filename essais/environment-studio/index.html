@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aldoria Environment Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <header class="entete">
+    <div><a href="../../ateliers/">Espace concepteur</a><h1>Aldoria <span>Environment Studio</span></h1></div>
+    <a class="manuel" href="https://github.com/corentincarratier/aldoria/blob/codex/environment-studio/assets/environment-studio/README.md">Mode d’emploi</a>
+  </header>
+  <main>
+    <aside class="catalogue">
+      <h2>Bibliothèque</h2>
+      <label class="sr" for="recherche">Recherche</label><input id="recherche" type="search" placeholder="Rechercher un asset…">
+      <div id="categories" class="categories" aria-label="Catégories"></div>
+      <div class="filtres">
+        <select id="sous-categories" aria-label="Sous-catégorie"></select>
+        <select id="statuts" aria-label="Statut"><option value="">Tous les statuts</option><option>Proposition</option><option>En développement</option><option>À tester</option><option>Validé</option><option>Obsolète</option></select>
+        <label><input id="favoris" type="checkbox"> Favoris</label>
+      </div>
+      <p id="compte" class="secondaire"></p>
+      <div id="cartes" class="cartes"></div>
+    </aside>
+    <section class="atelier" aria-label="Atelier 3D">
+      <div class="vues">
+        <div class="groupe" role="group" aria-label="Espace de travail">
+          <button id="apercu" type="button" aria-pressed="true">Aperçu</button>
+          <button id="assemblage" type="button" aria-pressed="false">Assemblage</button>
+          <button id="compare" type="button" aria-pressed="false">Comparer</button>
+        </div>
+        <select id="camera" aria-label="Caméra"><option value="libre">Caméra libre</option><option value="epaule">Vue d’épaule</option></select>
+      </div>
+      <div class="plateau" id="plateau">
+        <canvas id="vue" tabindex="0" aria-label="Aperçu 3D. Flèches pour tourner, plus ou moins pour zoomer"></canvas>
+        <div class="planche"><span id="nom-vue"></span><span id="nom-comparaison"></span></div>
+        <div id="etat" role="status">Chargement du catalogue…</div>
+        <span class="repere">X · Z&nbsp; / &nbsp;mètres</span>
+      </div>
+      <div class="commandes">
+        <label><input id="grille" type="checkbox" checked> Grille</label>
+        <label><input id="carmine" type="checkbox"> Carmine · 1,70 m</label>
+        <button id="cadrer" type="button">Recentrer</button>
+        <span class="secondaire geste">Glisser pour tourner · Maj + glisser pour déplacer · Molette pour zoomer</span>
+      </div>
+      <section id="construction" class="construction" hidden>
+        <div class="actions">
+          <button id="annuler" type="button">Annuler</button><button id="retablir" type="button">Rétablir</button>
+          <button id="dupliquer" type="button">Dupliquer</button><button id="supprimer" type="button">Retirer</button>
+          <label><input id="aimant" type="checkbox" checked> Magnétisme</label>
+          <label><input id="pas-position" type="checkbox"> Pas de 0,25 m</label>
+          <label><input id="pas-angle" type="checkbox"> Pas de 15°</label>
+        </div>
+        <div id="objets" class="objets" aria-label="Composants de la scène"></div>
+        <div class="actions sauvegarde">
+          <input id="nom-assemblage" maxlength="70" placeholder="Nom de l’assemblage" aria-label="Nom de l’assemblage">
+          <select id="niveau-assemblage" aria-label="Niveau"><option value="2">Assemblage</option><option value="3">Structure complète</option></select>
+          <button id="sauver" type="button">Enregistrer</button>
+          <button id="export" type="button">Exporter Godot</button>
+        </div>
+      </section>
+    </section>
+    <aside class="fiche">
+      <h2>Inspecteur</h2>
+      <div id="details"></div>
+      <button id="ajouter" class="principal" type="button">Ajouter à la scène</button>
+      <details id="variante" hidden open>
+        <summary>Variantes</summary><select id="choix-variante" aria-label="Variante"></select>
+        <button id="remplacer" type="button" hidden>Remplacer la pièce</button>
+      </details>
+      <fieldset id="transformations" hidden>
+        <legend>Transformations</legend>
+        <div id="axes"></div>
+        <div class="actions"><button id="aligner" type="button">Raccorder</button><button id="miroir" type="button">Miroir X</button></div>
+        <label class="champ">Finition <select id="finition"><option value="">Matériaux d’origine</option></select></label>
+        <div class="matiere">
+          <label>Teinte <input id="teinte" type="color" value="#ffffff"></label>
+          <label>Rugosité <input id="rugosite" type="number" min="0" max="1" step="0.05" value="0.9"></label>
+        </div>
+      </fieldset>
+    </aside>
+  </main>
+</body>
+</html>

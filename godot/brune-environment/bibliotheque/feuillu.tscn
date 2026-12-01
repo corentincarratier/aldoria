@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qjgwt"]
+size = Vector3(0.42, 1.5, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2o5m5"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.94
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yulny"]
+height = 1.0
+radial_segments = 10
+rings = 0
+
+[sub_resource type="MultiMesh" id="MultiMesh_v3y8g"]
+transform_format = 1
+use_colors = true
+instance_count = 6
+mesh = SubResource("CylinderMesh_yulny")
+buffer = PackedFloat32Array(0.296537, 0.08, 0, 0.04, -0.0165779, 1.431, 0, 0.7155, 0, 0, 0.297, 0, 0.466553, 0.274414, 0.172485, 1, 0.139627, 0.514, 0, 0.337, -0.106323, 0.675, 0, 1.7685, 0, 0, 0.1755, 0, 0.466553, 0.274414, 0.172485, 1, 0.174696, 0.103556, 0, 0.131778, -0.0142937, 0.918, -0.0919796, 1.89, -0.00879618, 0.564928, 0.149466, 0.282464, 0.466553, 0.274414, 0.172485, 1, 0.159297, -0.560556, 0, -0.200278, 0.0705331, 1.161, -0.0505417, 2.0115, 0.0212112, 0.349144, 0.168065, 0.174572, 0.466553, 0.274414, 0.172485, 1, 0.141235, -0.560556, 0, -0.200278, 0.0925321, 0.675, 0.0806299, 1.7685, -0.0478623, -0.349144, 0.155882, -0.174572, 0.466553, 0.274414, 0.172485, 1, 0.174696, 0.103556, 0, 0.131778, -0.0142937, 0.918, 0.0919796, 1.89, 0.00879618, -0.564928, 0.149466, -0.282464, 0.466553, 0.274414, 0.172485, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_rg7vn"]
+radial_segments = 7
+rings = 2
+
+[sub_resource type="MultiMesh" id="MultiMesh_jnjmb"]
+transform_format = 1
+use_colors = true
+instance_count = 5
+mesh = SubResource("SphereMesh_rg7vn")
+buffer = PackedFloat32Array(1.242, 0, 0, 0.594, 0, 1.431, 0, 2.106, 0, 0, 1.431, 0, 0.519043, 0.55957, 0.363525, 1, 0.383799, 0, 1.36096, 0.183556, 0, 1.431, 0, 2.349, -1.18121, 0, 0.442203, 0.564928, 0.472168, 0.516602, 0.30127, 1, -1.0048, 0, 0.841121, -0.480556, 0, 1.431, 0, 2.592, -0.730029, 0, -1.1577, 0.349144, 0.432861, 0.480713, 0.249268, 1, -1.0048, 0, -0.841121, -0.480556, 0, 1.431, 0, 2.106, 0.730029, 0, -1.1577, -0.349144, 0.469727, 0.51416, 0.297852, 1, 0.383799, 0, -1.36096, 0.183556, 0, 1.431, 0, 2.349, 1.18121, 0, 0.442203, -0.564928, 0.520508, 0.561035, 0.365479, 1)
+
+[node name="Feuillu" type="Node3D"]
+metadata/aldoria_asset = "feuillu"
+
+[node name="@StaticBody3D@1034" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+collision_mask = 0
+
+[node name="@CollisionShape3D@1033" type="CollisionShape3D" parent="@StaticBody3D@1034"]
+shape = SubResource("BoxShape3D_qjgwt")
+
+[node name="@MultiMeshInstance3D@1035" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_2o5m5")
+multimesh = SubResource("MultiMesh_v3y8g")
+
+[node name="@MultiMeshInstance3D@1036" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_2o5m5")
+multimesh = SubResource("MultiMesh_jnjmb")

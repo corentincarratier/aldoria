@@ -1,0 +1,1782 @@
+{
+  "categories": [
+    "Architecture",
+    "Mobilier",
+    "Structures extérieures",
+    "Sols et chemins",
+    "Nature",
+    "Matériaux",
+    "Bâtiments"
+  ],
+  "assets": [
+    {
+      "id": "cheminee",
+      "nom": "Cheminée en grès",
+      "categorie": "Architecture",
+      "sousCategorie": "Cheminées",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/cheminee.glb",
+      "miniature": "miniatures/cheminee.webp",
+      "dimensions": [
+        1.24,
+        2.9,
+        1.07
+      ],
+      "bornes": [
+        [
+          -0.62,
+          0.0,
+          -0.535
+        ],
+        [
+          0.62,
+          2.9,
+          0.535
+        ]
+      ],
+      "triangles": 856,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/cheminee.tscn",
+      "dependances": []
+    },
+    {
+      "id": "mur-auvent",
+      "nom": "Mur à colombages et auvent",
+      "categorie": "Architecture",
+      "sousCategorie": "Murs",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/mur-auvent.glb",
+      "miniature": "miniatures/mur-auvent.webp",
+      "dimensions": [
+        3.38,
+        3.0186,
+        1.3888
+      ],
+      "bornes": [
+        [
+          -1.69,
+          0.0,
+          -0.6944
+        ],
+        [
+          1.69,
+          3.0186,
+          0.6944
+        ]
+      ],
+      "triangles": 876,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "mur",
+          "position": [
+            -1.69,
+            0,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "mur",
+          "position": [
+            1.69,
+            0,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/mur-auvent.tscn",
+      "dependances": []
+    },
+    {
+      "id": "porte-arche",
+      "nom": "Porte sous arche",
+      "categorie": "Architecture",
+      "sousCategorie": "Portes",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/porte-arche.glb",
+      "miniature": "miniatures/porte-arche.webp",
+      "dimensions": [
+        2.21,
+        2.78,
+        0.747
+      ],
+      "bornes": [
+        [
+          -1.105,
+          -0.0,
+          -0.3735
+        ],
+        [
+          1.105,
+          2.78,
+          0.3735
+        ]
+      ],
+      "triangles": 512,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/porte-arche.tscn",
+      "dependances": []
+    },
+    {
+      "id": "fenetre-haute",
+      "nom": "Fenêtre haute à meneau",
+      "categorie": "Architecture",
+      "sousCategorie": "Fenêtres",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-haute.glb",
+      "miniature": "miniatures/fenetre-haute.webp",
+      "dimensions": [
+        1.13,
+        1.739,
+        0.42
+      ],
+      "bornes": [
+        [
+          -0.565,
+          -0.0,
+          -0.21
+        ],
+        [
+          0.565,
+          1.739,
+          0.21
+        ]
+      ],
+      "triangles": 612,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/fenetre-haute.tscn",
+      "dependances": []
+    },
+    {
+      "id": "fenetre-carree",
+      "nom": "Fenêtre carrée",
+      "categorie": "Architecture",
+      "sousCategorie": "Fenêtres",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-carree.glb",
+      "miniature": "miniatures/fenetre-carree.webp",
+      "dimensions": [
+        1.15,
+        1.099,
+        0.42
+      ],
+      "bornes": [
+        [
+          -0.575,
+          -0.0,
+          -0.21
+        ],
+        [
+          0.575,
+          1.099,
+          0.21
+        ]
+      ],
+      "triangles": 252,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/fenetre-carree.tscn",
+      "dependances": []
+    },
+    {
+      "id": "toit-pignon",
+      "nom": "Toit à pignon et tuiles",
+      "categorie": "Architecture",
+      "sousCategorie": "Toitures",
+      "niveau": 2,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/toit-pignon.glb",
+      "miniature": "miniatures/toit-pignon.webp",
+      "dimensions": [
+        5.2308,
+        3.772,
+        3.34
+      ],
+      "bornes": [
+        [
+          -2.6154,
+          0.0,
+          -1.67
+        ],
+        [
+          2.6154,
+          3.772,
+          1.67
+        ]
+      ],
+      "triangles": 2040,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/toit-pignon.tscn",
+      "dependances": []
+    },
+    {
+      "id": "poutre-courte",
+      "nom": "Poutre courte",
+      "categorie": "Architecture",
+      "sousCategorie": "Poutres",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-courte.glb",
+      "miniature": "miniatures/poutre-courte.webp",
+      "dimensions": [
+        1.57,
+        0.212,
+        0.27
+      ],
+      "bornes": [
+        [
+          -0.785,
+          -0.0,
+          -0.135
+        ],
+        [
+          0.785,
+          0.212,
+          0.135
+        ]
+      ],
+      "triangles": 12,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "poutre",
+          "position": [
+            -0.785,
+            0.106,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "poutre",
+          "position": [
+            0.785,
+            0.106,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": "poutre",
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/poutre-courte.tscn",
+      "dependances": []
+    },
+    {
+      "id": "poutre-moyenne",
+      "nom": "Poutre moyenne",
+      "categorie": "Architecture",
+      "sousCategorie": "Poutres",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-moyenne.glb",
+      "miniature": "miniatures/poutre-moyenne.webp",
+      "dimensions": [
+        2.99,
+        0.212,
+        0.27
+      ],
+      "bornes": [
+        [
+          -1.495,
+          0.0,
+          -0.135
+        ],
+        [
+          1.495,
+          0.212,
+          0.135
+        ]
+      ],
+      "triangles": 12,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "poutre",
+          "position": [
+            -1.495,
+            0.106,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "poutre",
+          "position": [
+            1.495,
+            0.106,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": "poutre",
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/poutre-moyenne.tscn",
+      "dependances": []
+    },
+    {
+      "id": "poutre-longue",
+      "nom": "Poutre longue",
+      "categorie": "Architecture",
+      "sousCategorie": "Poutres",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-longue.glb",
+      "miniature": "miniatures/poutre-longue.webp",
+      "dimensions": [
+        3.78,
+        0.212,
+        0.27
+      ],
+      "bornes": [
+        [
+          -1.89,
+          -0.0,
+          -0.135
+        ],
+        [
+          1.89,
+          0.212,
+          0.135
+        ]
+      ],
+      "triangles": 12,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "poutre",
+          "position": [
+            -1.89,
+            0.106,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "poutre",
+          "position": [
+            1.89,
+            0.106,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": "poutre",
+      "blender": "assets/environment-studio/sources/kit.blend",
+      "godot": "res://bibliotheque/poutre-longue.tscn",
+      "dependances": []
+    },
+    {
+      "id": "facade",
+      "nom": "Façade sur rue",
+      "categorie": "Architecture",
+      "sousCategorie": "Façades",
+      "niveau": 2,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/facade.glb",
+      "miniature": "miniatures/facade.webp",
+      "dimensions": [
+        4.842,
+        4.5224,
+        0.8901
+      ],
+      "bornes": [
+        [
+          -2.421,
+          0.0,
+          -0.445
+        ],
+        [
+          2.421,
+          4.5224,
+          0.4451
+        ]
+      ],
+      "triangles": 1784,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "mur",
+          "position": [
+            -2.421,
+            0,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "mur",
+          "position": [
+            2.421,
+            0,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/maison.blend",
+      "godot": "res://bibliotheque/facade.tscn",
+      "dependances": []
+    },
+    {
+      "id": "murs-lateraux",
+      "nom": "Murs latéraux",
+      "categorie": "Architecture",
+      "sousCategorie": "Murs",
+      "niveau": 2,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/murs-lateraux.glb",
+      "miniature": "miniatures/murs-lateraux.webp",
+      "dimensions": [
+        5.5804,
+        2.77,
+        4.2756
+      ],
+      "bornes": [
+        [
+          -2.7902,
+          0.0,
+          -2.1378
+        ],
+        [
+          2.7902,
+          2.77,
+          2.1378
+        ]
+      ],
+      "triangles": 1764,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/maison.blend",
+      "godot": "res://bibliotheque/murs-lateraux.tscn",
+      "dependances": []
+    },
+    {
+      "id": "facade-arriere",
+      "nom": "Façade arrière",
+      "categorie": "Architecture",
+      "sousCategorie": "Façades",
+      "niveau": 2,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/facade-arriere.glb",
+      "miniature": "miniatures/facade-arriere.webp",
+      "dimensions": [
+        4.8698,
+        6.102,
+        0.732
+      ],
+      "bornes": [
+        [
+          -2.4349,
+          0.0,
+          -0.366
+        ],
+        [
+          2.4349,
+          6.102,
+          0.366
+        ]
+      ],
+      "triangles": 1516,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "mur",
+          "position": [
+            -2.4349,
+            0,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "mur",
+          "position": [
+            2.4349,
+            0,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/maison.blend",
+      "godot": "res://bibliotheque/facade-arriere.tscn",
+      "dependances": []
+    },
+    {
+      "id": "toiture",
+      "nom": "Toiture et cheminée",
+      "categorie": "Architecture",
+      "sousCategorie": "Toitures",
+      "niveau": 2,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/toiture.glb",
+      "miniature": "miniatures/toiture.webp",
+      "dimensions": [
+        5.2308,
+        3.776,
+        5.3774
+      ],
+      "bornes": [
+        [
+          -2.6154,
+          -0.0,
+          -2.6887
+        ],
+        [
+          2.6154,
+          3.776,
+          2.6887
+        ]
+      ],
+      "triangles": 2900,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/maison.blend",
+      "godot": "res://bibliotheque/toiture.tscn",
+      "dependances": []
+    },
+    {
+      "id": "soubassement",
+      "nom": "Soubassement et seuil",
+      "categorie": "Architecture",
+      "sousCategorie": "Fondations",
+      "niveau": 1,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/soubassement.glb",
+      "miniature": "miniatures/soubassement.webp",
+      "dimensions": [
+        4.861,
+        0.276,
+        5.0024
+      ],
+      "bornes": [
+        [
+          -2.4305,
+          0.0,
+          -2.5012
+        ],
+        [
+          2.4305,
+          0.276,
+          2.5012
+        ]
+      ],
+      "triangles": 360,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/maison.blend",
+      "godot": "res://bibliotheque/soubassement.tscn",
+      "dependances": []
+    },
+    {
+      "id": "maison",
+      "nom": "Maison à colombages",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Maisons",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison.glb",
+      "miniature": "miniatures/maison.webp",
+      "dimensions": [
+        5.5898,
+        6.7265,
+        5.4272
+      ],
+      "bornes": [
+        [
+          -2.7949,
+          0.0,
+          -2.7136
+        ],
+        [
+          2.7949,
+          6.7265,
+          2.7136
+        ]
+      ],
+      "triangles": 8324,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "maison",
+      "blender": "assets/environment-studio/sources/maison.blend",
+      "godot": "res://bibliotheque/maison.tscn",
+      "dependances": [
+        "facade",
+        "facade-arriere",
+        "murs-lateraux",
+        "toiture",
+        "soubassement"
+      ]
+    },
+    {
+      "id": "maison-sans-debords",
+      "nom": "Maison sans débords",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Maisons",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-sans-debords.glb",
+      "miniature": "miniatures/maison-sans-debords.webp",
+      "dimensions": [
+        5.5898,
+        6.7225,
+        5.4272
+      ],
+      "bornes": [
+        [
+          -2.7949,
+          0.0,
+          -2.7136
+        ],
+        [
+          2.7949,
+          6.7225,
+          2.7136
+        ]
+      ],
+      "triangles": 8256,
+      "materiaux": [
+        "Kit Aldoria · couleurs mates"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "maison",
+      "blender": "assets/environment-studio/sources/maison-sans-debords.blend",
+      "godot": "res://bibliotheque/maison-sans-debords.tscn",
+      "dependances": []
+    },
+    {
+      "id": "maison-brune",
+      "nom": "Maison du village de Brune",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Maisons",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune.glb",
+      "miniature": "miniatures/maison-brune.webp",
+      "dimensions": [
+        5.5898,
+        6.7265,
+        5.4272
+      ],
+      "bornes": [
+        [
+          -2.9966,
+          -0.0005,
+          -2.543
+        ],
+        [
+          2.5932,
+          6.726,
+          2.8842
+        ]
+      ],
+      "triangles": 8324,
+      "materiaux": [
+        "Palette mate"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "maison",
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/maison-brune.tscn",
+      "dependances": []
+    },
+    {
+      "id": "fournil",
+      "nom": "Fournil aux ardoises",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Fournils",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fournil.glb",
+      "miniature": "miniatures/fournil.webp",
+      "dimensions": [
+        6.2299,
+        5.392,
+        5.295
+      ],
+      "bornes": [
+        [
+          -3.1188,
+          0.0,
+          -2.6475
+        ],
+        [
+          3.1111,
+          5.392,
+          2.6475
+        ]
+      ],
+      "triangles": 6608,
+      "materiaux": [
+        "Ardoise | 1",
+        "Ardoise | 2",
+        "Ardoise | 3",
+        "Ardoise | 4",
+        "Ardoise | 5",
+        "Ardoise | 6",
+        "Bois fumé dans les creux",
+        "Brique cuite | 1",
+        "Brique cuite | 2",
+        "Brique cuite | 3",
+        "Brique cuite | 4",
+        "Calcaire blond taillé",
+        "Calcaire du soubassement",
+        "Chêne usé au passage",
+        "Chêne | bouts et chevilles",
+        "Chêne | sablières et poteaux",
+        "Enduit de chaux au sable",
+        "Ferrure brunie",
+        "Menuiserie vert de gris",
+        "Mortier à la cendre",
+        "Verre couleur miel",
+        "Âtre"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/fournil-et-halle.blend",
+      "godot": "res://bibliotheque/fournil.tscn",
+      "dependances": []
+    },
+    {
+      "id": "halle",
+      "nom": "Halle du marché",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Halles",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/halle.glb",
+      "miniature": "miniatures/halle.webp",
+      "dimensions": [
+        6.6206,
+        5.75,
+        4.3842
+      ],
+      "bornes": [
+        [
+          -3.3103,
+          0.0,
+          -2.1921
+        ],
+        [
+          3.3103,
+          5.75,
+          2.1921
+        ]
+      ],
+      "triangles": 10041,
+      "materiaux": [
+        "Blé sec",
+        "Bois fumé dans les creux",
+        "Calcaire blond taillé",
+        "Calcaire du soubassement",
+        "Chêne usé au passage",
+        "Chêne | bouts et chevilles",
+        "Chêne | sablières et poteaux",
+        "Ferrure brunie",
+        "Laiton frotté",
+        "Lin teint à la sauge",
+        "Mortier à la cendre",
+        "Pommes de garde",
+        "Pommes reinette",
+        "Sac de chanvre",
+        "Toile écrue",
+        "Tuile | 1",
+        "Tuile | 2",
+        "Tuile | 3",
+        "Tuile | 4",
+        "Tuile | 5",
+        "Tuile | 6"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/sources/fournil-et-halle.blend",
+      "godot": "res://bibliotheque/halle.tscn",
+      "dependances": []
+    },
+    {
+      "id": "fontaine",
+      "nom": "Fontaine de grès",
+      "categorie": "Structures extérieures",
+      "sousCategorie": "Fontaines",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fontaine.glb",
+      "miniature": "miniatures/fontaine.webp",
+      "dimensions": [
+        4.56,
+        4.9138,
+        4.72
+      ],
+      "bornes": [
+        [
+          -2.28,
+          0.0,
+          -2.36
+        ],
+        [
+          2.28,
+          4.9138,
+          2.36
+        ]
+      ],
+      "triangles": 11152,
+      "materiaux": [
+        "Calcaire • bas-relief 01",
+        "Calcaire • bas-relief 02",
+        "Calcaire • bas-relief 03",
+        "Calcaire • bas-relief 04",
+        "Calcaire • bas-relief 05",
+        "Calcaire • margelles 01",
+        "Calcaire • margelles 02",
+        "Calcaire • margelles 03",
+        "Calcaire • margelles 04",
+        "Calcaire • margelles 05",
+        "Calcaire • parement 01",
+        "Calcaire • parement 02",
+        "Calcaire • parement 03",
+        "Calcaire • parement 04",
+        "Calcaire • parement 05",
+        "Eau des cascades 02",
+        "Eau des cascades 03",
+        "Eau des cascades 04",
+        "Eau des cascades 05",
+        "Eau profonde 01",
+        "Eau profonde 02",
+        "Eau profonde 03",
+        "Mortier • joint sable",
+        "Reflets sur l’eau 01",
+        "Reflets sur l’eau 02",
+        "Reflets sur l’eau 03",
+        "Reflets sur l’eau 04",
+        "Reflets sur l’eau 05",
+        "Toile garance 01",
+        "Toile garance 02"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "fontaines",
+      "blender": "assets/environment-studio/sources/fontaine.blend",
+      "godot": "res://bibliotheque/fontaine.tscn",
+      "dependances": []
+    },
+    {
+      "id": "fontaine-abimee",
+      "nom": "Fontaine de grès abîmée",
+      "categorie": "Structures extérieures",
+      "sousCategorie": "Fontaines",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fontaine-abimee.glb",
+      "miniature": "miniatures/fontaine-abimee.webp",
+      "dimensions": [
+        4.72,
+        4.9138,
+        4.72
+      ],
+      "bornes": [
+        [
+          -2.36,
+          0.0,
+          -2.36
+        ],
+        [
+          2.36,
+          4.9138,
+          2.36
+        ]
+      ],
+      "triangles": 11184,
+      "materiaux": [
+        "Calcaire • bas-relief 01",
+        "Calcaire • bas-relief 02",
+        "Calcaire • bas-relief 03",
+        "Calcaire • bas-relief 04",
+        "Calcaire • bas-relief 05",
+        "Calcaire • margelles 01",
+        "Calcaire • margelles 02",
+        "Calcaire • margelles 03",
+        "Calcaire • margelles 04",
+        "Calcaire • parement 01",
+        "Calcaire • parement 02",
+        "Calcaire • parement 03",
+        "Calcaire • parement 04",
+        "Eau des cascades 02",
+        "Eau des cascades 03",
+        "Eau des cascades 04",
+        "Eau des cascades 05",
+        "Eau profonde 01",
+        "Eau profonde 02",
+        "Eau profonde 03",
+        "Mortier • joint sable",
+        "Reflets sur l’eau 01",
+        "Reflets sur l’eau 02",
+        "Reflets sur l’eau 03",
+        "Reflets sur l’eau 04",
+        "Reflets sur l’eau 05",
+        "Toile garance 01",
+        "Toile garance 02"
+      ],
+      "statut": "Proposition",
+      "collision": "Boîte statique",
+      "connexions": [],
+      "famille": "fontaines",
+      "blender": "assets/environment-studio/sources/fontaine-abimee.blend",
+      "godot": "res://bibliotheque/fontaine-abimee.tscn",
+      "dependances": []
+    },
+    {
+      "id": "fontaine-brune",
+      "nom": "Fontaine de la place de Brune",
+      "categorie": "Structures extérieures",
+      "sousCategorie": "Fontaines",
+      "niveau": 3,
+      "url": "modeles/fontaine-brune.glb",
+      "miniature": "miniatures/fontaine-brune.webp",
+      "dimensions": [
+        4.5368,
+        1.6824,
+        4.5368
+      ],
+      "bornes": [
+        [
+          -2.2684,
+          0.0858,
+          -2.2684
+        ],
+        [
+          2.2684,
+          1.7682,
+          2.2684
+        ]
+      ],
+      "triangles": 5054,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/fontaine-brune.tscn",
+      "dependances": []
+    },
+    {
+      "id": "arbre-etoiles",
+      "nom": "Arbre aux Étoiles",
+      "categorie": "Structures extérieures",
+      "sousCategorie": "Arbres aux Étoiles",
+      "niveau": 3,
+      "url": "modeles/arbre-etoiles.glb",
+      "miniature": "miniatures/arbre-etoiles.webp",
+      "dimensions": [
+        5.8423,
+        6.7473,
+        6.7849
+      ],
+      "bornes": [
+        [
+          -3.2618,
+          -0.0775,
+          -3.0963
+        ],
+        [
+          2.5805,
+          6.6698,
+          3.6886
+        ]
+      ],
+      "triangles": 2520,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/arbre-etoiles.tscn",
+      "dependances": []
+    },
+    {
+      "id": "forge",
+      "nom": "Forge de Brom",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Forges",
+      "niveau": 3,
+      "url": "modeles/forge.glb",
+      "miniature": "miniatures/forge.webp",
+      "dimensions": [
+        5.944,
+        5.425,
+        6.0727
+      ],
+      "bornes": [
+        [
+          -2.972,
+          -0.0,
+          -3.84
+        ],
+        [
+          2.972,
+          5.425,
+          2.2327
+        ]
+      ],
+      "triangles": 4404,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/forge.tscn",
+      "dependances": []
+    },
+    {
+      "id": "tour",
+      "nom": "Tour de Brune",
+      "categorie": "Bâtiments",
+      "sousCategorie": "Tours",
+      "niveau": 3,
+      "url": "modeles/tour.glb",
+      "miniature": "miniatures/tour.webp",
+      "dimensions": [
+        3.62,
+        7.01,
+        3.875
+      ],
+      "bornes": [
+        [
+          -1.81,
+          -0.0,
+          -1.825
+        ],
+        [
+          1.81,
+          7.01,
+          2.05
+        ]
+      ],
+      "triangles": 3924,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/tour.tscn",
+      "dependances": []
+    },
+    {
+      "id": "caisse",
+      "nom": "Caisse à renforts",
+      "categorie": "Mobilier",
+      "sousCategorie": "Caisses et tonneaux",
+      "niveau": 1,
+      "url": "modeles/caisse.glb",
+      "miniature": "miniatures/caisse.webp",
+      "dimensions": [
+        0.717,
+        0.5795,
+        0.7
+      ],
+      "bornes": [
+        [
+          -0.3585,
+          0.0,
+          -0.35
+        ],
+        [
+          0.3585,
+          0.5795,
+          0.35
+        ]
+      ],
+      "triangles": 912,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/caisse.tscn",
+      "dependances": []
+    },
+    {
+      "id": "tonneau",
+      "nom": "Tonneau cerclé",
+      "categorie": "Mobilier",
+      "sousCategorie": "Caisses et tonneaux",
+      "niveau": 1,
+      "url": "modeles/tonneau.glb",
+      "miniature": "miniatures/tonneau.webp",
+      "dimensions": [
+        0.597,
+        0.768,
+        0.641
+      ],
+      "bornes": [
+        [
+          -0.2985,
+          -0.0,
+          -0.3105
+        ],
+        [
+          0.2985,
+          0.768,
+          0.3305
+        ]
+      ],
+      "triangles": 336,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/tonneau.tscn",
+      "dependances": []
+    },
+    {
+      "id": "banc",
+      "nom": "Banc de la place",
+      "categorie": "Mobilier",
+      "sousCategorie": "Bancs",
+      "niveau": 1,
+      "url": "modeles/banc.glb",
+      "miniature": "miniatures/banc.webp",
+      "dimensions": [
+        1.82,
+        0.9471,
+        0.543
+      ],
+      "bornes": [
+        [
+          -0.91,
+          0.001,
+          -0.2983
+        ],
+        [
+          0.91,
+          0.9481,
+          0.2447
+        ]
+      ],
+      "triangles": 604,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/banc.tscn",
+      "dependances": []
+    },
+    {
+      "id": "lampadaire",
+      "nom": "Lampadaire en chêne",
+      "categorie": "Mobilier",
+      "sousCategorie": "Éclairage",
+      "niveau": 1,
+      "url": "modeles/lampadaire.glb",
+      "miniature": "miniatures/lampadaire.webp",
+      "dimensions": [
+        0.6197,
+        2.332,
+        0.9357
+      ],
+      "bornes": [
+        [
+          -0.2526,
+          0.0,
+          -0.2586
+        ],
+        [
+          0.3671,
+          2.332,
+          0.6771
+        ]
+      ],
+      "triangles": 366,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/lampadaire.tscn",
+      "dependances": []
+    },
+    {
+      "id": "charrette",
+      "nom": "Charrette de Brune",
+      "categorie": "Mobilier",
+      "sousCategorie": "Transport",
+      "niveau": 1,
+      "url": "modeles/charrette.glb",
+      "miniature": "miniatures/charrette.webp",
+      "dimensions": [
+        1.6,
+        1.1692,
+        2.8069
+      ],
+      "bornes": [
+        [
+          -0.8,
+          0.0293,
+          -0.94
+        ],
+        [
+          0.8,
+          1.1985,
+          1.8669
+        ]
+      ],
+      "triangles": 740,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/charrette.tscn",
+      "dependances": []
+    },
+    {
+      "id": "barriere",
+      "nom": "Barrière en bois",
+      "categorie": "Structures extérieures",
+      "sousCategorie": "Clôtures",
+      "niveau": 1,
+      "url": "modeles/barriere.glb",
+      "miniature": "miniatures/barriere.webp",
+      "dimensions": [
+        2.228,
+        0.899,
+        0.2224
+      ],
+      "bornes": [
+        [
+          -1.114,
+          0.005,
+          -0.1112
+        ],
+        [
+          1.114,
+          0.904,
+          0.1112
+        ]
+      ],
+      "triangles": 144,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "barriere",
+          "position": [
+            -1.114,
+            0,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "barriere",
+          "position": [
+            1.114,
+            0,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/barriere.tscn",
+      "dependances": []
+    },
+    {
+      "id": "muret",
+      "nom": "Muret de pierre",
+      "categorie": "Structures extérieures",
+      "sousCategorie": "Murets",
+      "niveau": 1,
+      "url": "modeles/muret.glb",
+      "miniature": "miniatures/muret.webp",
+      "dimensions": [
+        1.9915,
+        0.523,
+        0.535
+      ],
+      "bornes": [
+        [
+          -0.999,
+          0.01,
+          -0.2675
+        ],
+        [
+          0.9925,
+          0.533,
+          0.2675
+        ]
+      ],
+      "triangles": 156,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [
+        {
+          "id": "gauche",
+          "type": "muret",
+          "position": [
+            -0.999,
+            0,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "droite",
+          "type": "muret",
+          "position": [
+            0.9925,
+            0,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/muret.tscn",
+      "dependances": []
+    },
+    {
+      "id": "pave",
+      "nom": "Pavé polygonal de Brune",
+      "categorie": "Sols et chemins",
+      "sousCategorie": "Pavage",
+      "niveau": 1,
+      "url": "modeles/pave.glb",
+      "miniature": "miniatures/pave.webp",
+      "dimensions": [
+        0.8197,
+        0.0067,
+        0.8285
+      ],
+      "bornes": [
+        [
+          -0.289,
+          0.004,
+          -0.3972
+        ],
+        [
+          0.5307,
+          0.0107,
+          0.4313
+        ]
+      ],
+      "triangles": 55,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/pave.tscn",
+      "dependances": []
+    },
+    {
+      "id": "sapin",
+      "nom": "Sapin du hameau",
+      "categorie": "Nature",
+      "sousCategorie": "Arbres",
+      "niveau": 1,
+      "url": "modeles/sapin.glb",
+      "miniature": "miniatures/sapin.webp",
+      "dimensions": [
+        1.885,
+        3.036,
+        1.885
+      ],
+      "bornes": [
+        [
+          -0.9425,
+          0.0,
+          -0.9425
+        ],
+        [
+          0.9425,
+          3.036,
+          0.9425
+        ]
+      ],
+      "triangles": 168,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/sapin.tscn",
+      "dependances": []
+    },
+    {
+      "id": "feuillu",
+      "nom": "Feuillu du hameau",
+      "categorie": "Nature",
+      "sousCategorie": "Arbres",
+      "niveau": 1,
+      "url": "modeles/feuillu.glb",
+      "miniature": "miniatures/feuillu.webp",
+      "dimensions": [
+        2.3873,
+        3.3154,
+        2.4912
+      ],
+      "bornes": [
+        [
+          -1.269,
+          -0.0079,
+          -1.2361
+        ],
+        [
+          1.1183,
+          3.3075,
+          1.2551
+        ]
+      ],
+      "triangles": 450,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/feuillu.tscn",
+      "dependances": []
+    },
+    {
+      "id": "bouquet",
+      "nom": "Bouquet du hameau",
+      "categorie": "Nature",
+      "sousCategorie": "Fleurs et herbes",
+      "niveau": 1,
+      "url": "modeles/bouquet.glb",
+      "miniature": "miniatures/bouquet.webp",
+      "dimensions": [
+        0.9574,
+        0.2648,
+        0.9154
+      ],
+      "bornes": [
+        [
+          -0.4568,
+          -0.0032,
+          -0.5528
+        ],
+        [
+          0.5006,
+          0.2616,
+          0.3626
+        ]
+      ],
+      "triangles": 1680,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Aucune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/bouquet.tscn",
+      "dependances": []
+    },
+    {
+      "id": "rocher",
+      "nom": "Rocher de Brune",
+      "categorie": "Nature",
+      "sousCategorie": "Rochers",
+      "niveau": 1,
+      "url": "modeles/rocher.glb",
+      "miniature": "miniatures/rocher.webp",
+      "dimensions": [
+        1.7236,
+        0.986,
+        1.4652
+      ],
+      "bornes": [
+        [
+          -0.904,
+          -0.061,
+          -0.669
+        ],
+        [
+          0.8196,
+          0.925,
+          0.7962
+        ]
+      ],
+      "triangles": 84,
+      "materiaux": [
+        "Finition incorporée"
+      ],
+      "statut": "À tester",
+      "collision": "Volumes simplifiés de Brune",
+      "connexions": [],
+      "famille": null,
+      "blender": "assets/environment-studio/blender/brune.blend",
+      "godot": "res://bibliotheque/rocher.tscn",
+      "dependances": []
+    }
+  ],
+  "materiaux": [
+    {
+      "id": "bois",
+      "nom": "Bois de chêne",
+      "couleur": "#af7243",
+      "rugosite": 0.91,
+      "metal": 0
+    },
+    {
+      "id": "bois-fonce",
+      "nom": "Bois sombre",
+      "couleur": "#77462c",
+      "rugosite": 0.94,
+      "metal": 0
+    },
+    {
+      "id": "pierre",
+      "nom": "Pierre de Brune",
+      "couleur": "#9c917e",
+      "rugosite": 0.94,
+      "metal": 0
+    },
+    {
+      "id": "ardoise",
+      "nom": "Ardoise",
+      "couleur": "#405b76",
+      "rugosite": 0.91,
+      "metal": 0
+    },
+    {
+      "id": "terre-cuite",
+      "nom": "Terre cuite",
+      "couleur": "#ae5644",
+      "rugosite": 0.91,
+      "metal": 0
+    },
+    {
+      "id": "metal",
+      "nom": "Fer forgé",
+      "couleur": "#434047",
+      "rugosite": 0.72,
+      "metal": 0.2
+    },
+    {
+      "id": "enduit",
+      "nom": "Enduit",
+      "couleur": "#ddbf90",
+      "rugosite": 0.94,
+      "metal": 0
+    },
+    {
+      "id": "verre",
+      "nom": "Verre teinté",
+      "couleur": "#38434a",
+      "rugosite": 0.48,
+      "metal": 0
+    },
+    {
+      "id": "mousse",
+      "nom": "Mousse",
+      "couleur": "#526c52",
+      "rugosite": 0.96,
+      "metal": 0
+    }
+  ]
+}

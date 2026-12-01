@@ -1,0 +1,8 @@
+VERSION 1
+2bd4f470-0c76-5a78-9a87-dd188d039d5c:Architecture:Architecture
+5f43529d-09a5-5dbf-9132-672b9b53a284:Mobilier:Mobilier
+85d10982-00a6-5d83-bbf7-81eaeb1e499a:Structures extérieures:Structures extérieures
+51a63d1a-a83d-5f0f-8b2d-56ceb41a5c3e:Sols et chemins:Sols et chemins
+35837294-b337-51d6-b5e4-2982a3051090:Nature:Nature
+87681de7-9f05-5cac-a504-bfcda6a8989c:Matériaux:Matériaux
+bfb1f8a0-8afd-5941-b07f-469de70cf1df:Bâtiments:Bâtiments

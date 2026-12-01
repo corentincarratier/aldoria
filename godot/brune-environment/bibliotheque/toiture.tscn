@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://bibliotheque/modeles/toiture.glb" id="1_modele"]
+
+[node name="Toiture et cheminée" type="Node3D"]
+metadata/aldoria_asset = "toiture"
+
+[node name="Modele" parent="." instance=ExtResource("1_modele")]

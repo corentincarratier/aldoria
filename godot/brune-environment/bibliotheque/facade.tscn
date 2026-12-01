@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://bibliotheque/modeles/facade.glb" id="1_modele"]
+
+[node name="Façade sur rue" type="Node3D"]
+metadata/aldoria_asset = "facade"
+
+[node name="Modele" parent="." instance=ExtResource("1_modele")]
+
+[node name="Connexions" type="Node3D" parent="."]
+
+[node name="gauche" type="Marker3D" parent="Connexions"]
+position = Vector3(-2.421, 0, 0)
+rotation = Vector3(0, -1.5707963267948966, 0)
+metadata/type = "mur"
+
+[node name="droite" type="Marker3D" parent="Connexions"]
+position = Vector3(2.421, 0, 0)
+rotation = Vector3(0, 1.5707963267948966, 0)
+metadata/type = "mur"

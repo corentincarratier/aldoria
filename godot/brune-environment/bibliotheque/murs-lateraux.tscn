@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://bibliotheque/modeles/murs-lateraux.glb" id="1_modele"]
+
+[node name="Murs latéraux" type="Node3D"]
+metadata/aldoria_asset = "murs-lateraux"
+
+[node name="Modele" parent="." instance=ExtResource("1_modele")]

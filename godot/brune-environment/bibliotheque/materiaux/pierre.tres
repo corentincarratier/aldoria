@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Pierre de Brune"
+albedo_color = Color(0.61176, 0.56863, 0.49412, 1)
+roughness = 0.94
+metallic = 0

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Terre cuite"
+albedo_color = Color(0.68235, 0.33725, 0.26667, 1)
+roughness = 0.91
+metallic = 0
