@@ -57,7 +57,15 @@ def verifier(nom, preserve_volume):
         for modifier in masques:
             modifier.show_viewport = False
 
+        formes = veste.data.shape_keys.key_blocks
+        gauche = formes["Pli avant gauche"]
+        droite = formes["Pli avant droit"]
+        for frame in (1, 133):
+            scene.frame_set(frame)
+            assert gauche.value == droite.value == 0, (nom, frame, "pli hors du sprint")
+
         bande = rig.animation_data.nla_tracks[0].strips["Course"]
+        pli_gauche = pli_droit = False
         appuis_max = genoux_max = 0.0
         echantillons_par_image = 8
         fin = round((bande.frame_end - bande.frame_start) * echantillons_par_image)
@@ -65,6 +73,8 @@ def verifier(nom, preserve_volume):
             frame = bande.frame_start + sample / echantillons_par_image
             scene.frame_set(int(frame), subframe=frame - int(frame))
             graph = bpy.context.evaluated_depsgraph_get()
+            pli_gauche |= gauche.value > .95 and droite.value < .05
+            pli_droit |= droite.value > .95 and gauche.value < .05
             verifier_bassin(veste, graph, nom, frame)
             enveloppe = surface(veste, graph)
             for autre in (corps, chemise, pantalon):
@@ -75,6 +85,7 @@ def verifier(nom, preserve_volume):
             genoux = (os["Shin.L"].head.x - os["Shin.R"].head.x) * rig.scale.x
             appuis_max = max(appuis_max, appuis)
             genoux_max = max(genoux_max, genoux)
+        assert pli_gauche and pli_droit, (nom, "il manque un pli alterné")
         if nom == "Homme":
             assert .16 <= appuis_max <= .18, appuis_max
             assert .23 <= genoux_max <= .26, genoux_max
