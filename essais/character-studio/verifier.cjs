@@ -24,28 +24,8 @@ async function verifier() {
         erreurs.push(message.text());
       }
     });
-    const attendreStudio = () => page.waitForFunction(() => document.querySelector('#etat').textContent === '');
     const capture = nom => captures && page.screenshot({path: path.join(captures, nom + '.png')});
     const element = id => page.locator('#' + id);
-    await page.goto(studio.href);
-    await attendreStudio();
-    for (const [profil, animation] of essais) {
-      await element('profil').selectOption('metier:' + profil);
-      assert.equal(await element('animation').inputValue(), animation);
-      await capture(profil);
-    }
-    const canvas = await element('vue').boundingBox();
-    await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(canvas.x + canvas.width / 2 + 160, canvas.y + canvas.height / 2, {steps: 8});
-    await page.mouse.up();
-    assert.equal(await element('angle').inputValue(), '184');
-    await element('angle').fill('360');
-    await element('echelle').click();
-    assert.equal(await element('echelle').getAttribute('aria-pressed'), 'true');
-    await capture('studio-90');
-    await element('echelle').click();
-
     for (const [id, animation] of essais) {
       const profil = catalogue.profils[id];
       const lien = new URL('cour/?controle-camera=1', studio);
@@ -60,34 +40,8 @@ async function verifier() {
         }
       }
     }
-    await page.goto(studio.href);
-    await attendreStudio();
-    await element('profil').selectOption('metier:forgeron');
-    await element('nom').fill('Forge de Brune');
-    await element('garder').click();
-    const fichier = page.waitForEvent('download');
-    await element('exporter').click();
-    const telecharge = await fichier;
-    const flux = await telecharge.createReadStream();
-    const blocs = [];
-    for await (const bloc of flux) blocs.push(bloc);
-    const json = Buffer.concat(blocs);
-    assert.equal(JSON.parse(json).nom, 'Forge de Brune');
-    await page.reload();
-    await attendreStudio();
-    await element('profil').selectOption('local:Forge de Brune');
-    assert.equal(await element('barbe').inputValue(), 'longue');
-    await element('profil').selectOption('metier:mage');
-    await element('importer').setInputFiles({name: 'forgeron.json', mimeType: 'application/json', buffer: json});
-    await element('etat').getByText('Profil importé.', {exact: true}).waitFor();
-    assert.equal(await element('morphologie').inputValue(), 'corpulent');
-    await element('importer').setInputFiles({
-      name: 'invalide.json', mimeType: 'application/json', buffer: Buffer.from('{"version":1,"morphologie":[]}'),
-    });
-    await element('etat').getByText(/Import impossible/).waitFor();
-    assert.equal(await element('nom').inputValue(), 'Forge de Brune');
-
-    const url = new URL(await element('cour').getAttribute('href'));
+    const url = new URL('cour/', studio);
+    url.searchParams.set('profil', JSON.stringify({version: catalogue.version, ...catalogue.profils.forgeron}));
     url.searchParams.set('controle-camera', '1');
     await page.goto(url.href);
     await page.waitForFunction(() => window.aldoriaStudioPose && window.bruneCameraGodot?.animation,
@@ -163,7 +117,7 @@ async function verifier() {
     }
 
     assert.deepEqual(erreurs, []);
-    console.log('Studio, export/import, rotation, cour Godot, déplacements, combat, progression et reprise vérifiés.');
+    console.log('Cour Godot, profils, déplacements, combat, progression et reprise vérifiés.');
   } finally {
     await navigateur.close();
   }

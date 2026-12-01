@@ -1,44 +1,72 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aldoria Character Studio</title>
-<link rel="stylesheet" href="studio.css">
-<script type="module" src="studio.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aldoria Character Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.js"></script>
 </head>
 <body>
-<main>
-  <header><div><a href="../">Versions de test</a><h1>Aldoria Character Studio</h1></div>
-    <a href="../heros-carmin/nouvelle-generation/">Comparer les variantes de Carmine</a>
-  </header>
-  <div class="atelier">
-    <section class="plateau" aria-label="Aperçu 3D">
-      <div id="cadre-3d">
-        <canvas id="vue" aria-label="Personnage en volume. Glissez pour le faire tourner."></canvas>
-      </div>
-      <div class="vues">
-        <button id="lecture" type="button">Pause</button>
-        <label>Rotation <input id="angle" type="range" min="0" max="360" value="24"></label>
-        <button id="echelle" type="button" aria-pressed="false">Vue en jeu · 90°</button>
-      </div>
-    </section>
-    <section class="panneau" aria-label="Composition du personnage">
-      <form id="composition">
-        <label>Profil<select id="profil"></select></label>
-      <section id="tenue" hidden><label>Animation<select id="prise"></select></label><label id="coupe" hidden>Chemise<select id="chemise"><option value="origine">Chemise de Carmine</option><option value="forge">Chemise de Brom · lin écru</option></select></label><fieldset id="habits"><legend>Vêtements et accessoires</legend></fieldset></section>
-        <div id="choix"></div>
-        <div class="sauvegarde">
-          <label>Nom du profil<input id="nom" maxlength="60" autocomplete="off"></label>
-          <button id="garder" type="button">Enregistrer</button>
-          <button id="exporter" type="button">Exporter JSON</button>
-          <label class="importer">Importer JSON<input id="importer" type="file" accept=".json,application/json"></label>
+  <main>
+    <header>
+      <a href="../">Versions de test</a>
+      <h1>Aldoria Character Studio</h1>
+    </header>
+    <div class="atelier">
+      <section class="plateau" aria-label="Essayage en 3D">
+        <div id="cadre-3d">
+          <canvas id="vue" aria-label="Mannequin en 3D. Faire glisser pour tourner."></canvas>
+          <p id="etat" role="status">Chargement du mannequin…</p>
         </div>
-        <a class="cour" id="cour" href="cour/">Essayer dans la cour de Brune</a>
-      </form>
-      <p role="status" id="etat">Chargement du modèle…</p>
-    </section>
-  </div>
-</main>
+        <div class="vues">
+          <label for="angle">Rotation</label>
+          <input id="angle" type="range" min="0" max="360" value="18">
+          <button id="echelle" type="button" aria-pressed="false">Vue en jeu</button>
+        </div>
+      </section>
+      <aside class="panneau" aria-label="Commandes d’essayage">
+        <fieldset id="personnages">
+          <legend>Personnage</legend>
+          <label class="personnage">
+            <input type="radio" name="personnage" value="carmine" checked>
+            <span>Carmine</span><small>1,70 m</small>
+          </label>
+          <label class="personnage">
+            <input type="radio" name="personnage" value="homme">
+            <span>Homme</span><small>1,75 m</small>
+          </label>
+          <label class="personnage">
+            <input type="radio" name="personnage" value="femme">
+            <span>Femme</span><small>1,65 m</small>
+          </label>
+        </fieldset>
+        <fieldset id="habits" disabled>
+          <legend>Tenue</legend>
+          <label class="vetement">
+            <input id="chemise" type="checkbox" checked>
+            <span>Chemise<small>Lin vert sauge</small></span>
+          </label>
+          <label class="vetement">
+            <input id="pantalon" type="checkbox" checked>
+            <span>Pantalon<small>Lin brun</small></span>
+          </label>
+          <label class="vetement">
+            <input id="veste" type="checkbox" checked>
+            <span>Veste et ceinture<small>Cuir châtaigne</small></span>
+          </label>
+        </fieldset>
+        <div class="mouvement">
+          <label for="prise">Animation</label>
+          <select id="prise" disabled>
+            <option value="">Repos</option>
+            <option value="Marche">Marche</option>
+            <option value="Course">Course</option>
+            <option value="Salut">Salut</option>
+          </select>
+        </div>
+      </aside>
+    </div>
+  </main>
 </body>
 </html>
