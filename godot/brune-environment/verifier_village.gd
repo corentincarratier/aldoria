@@ -66,11 +66,25 @@ func verifier() -> void:
 				break
 		assert(raccord, str(Village.BATIMENTS[i][0]))
 
-	# Le bassin et ses collisions suivent la même échelle. Les caisses reposent hors des volumes bâtis.
-	var bassin := scene.fontaine.get_node("Bassin") as MeshInstance3D
-	var collision_bassin := scene.fontaine.get_node("CollisionSud") as CollisionShape3D
+	# La fontaine texturée garde un cylindre au niveau de la place.
+	var bassin := scene.fontaine.get_node("FontainePatinee") as Node3D
+	var collision_bassin := bassin.get_node("Corps/Volume") as CollisionShape3D
+	assert(bassin.get_meta("aldoria_asset") == "fontaine-patinee")
+	assert(is_zero_approx(bassin.global_position.y))
 	assert(is_equal_approx(bassin.scale.x, Village.ECHELLE_BASSIN))
-	assert(is_equal_approx((collision_bassin.shape as CylinderShape3D).radius, 0.6 * Village.ECHELLE_BASSIN))
+	assert(is_equal_approx((collision_bassin.shape as CylinderShape3D).radius, 2.37))
+	assert(not collision_bassin.disabled)
+	assert((scene.fontaine.get_node("CollisionSud") as CollisionShape3D).disabled)
+	var agencement := bassin.find_children("*surface*", "MeshInstance3D", true, false)
+	assert(agencement.size() == 3)
+	assert(agencement.all(func(eau): return eau.material_override is ShaderMaterial))
+	var pierre_texturee := false
+	for noeud in bassin.find_children("*", "MeshInstance3D", true, false):
+		for index in noeud.mesh.get_surface_count():
+			var matiere := noeud.get_active_material(index) as StandardMaterial3D
+			if matiere and matiere.albedo_texture:
+				pierre_texturee = true
+	assert(pierre_texturee)
 	var caisses := get_nodes_in_group("caisses_brune")
 	assert(caisses.size() == 5)
 	for caisse: StaticBody3D in caisses:

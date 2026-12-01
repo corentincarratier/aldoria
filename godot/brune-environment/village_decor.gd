@@ -470,19 +470,6 @@ func rocher(volume: Node3D) -> void:
 		Color("#ada08d"), Basis(Vector3.UP, -0.18))
 	installer(volume)
 
-func agrandir_fontaine(fontaine: Node3D, facteur: float) -> void:
-	var bassin = fontaine.get_node("Bassin")
-	bassin.construire(false)
-	bassin.scale = Vector3(facteur, 1.65, facteur)
-	for nom in ["CollisionEst", "CollisionOuest", "CollisionNord", "CollisionSud"]:
-		var volume := fontaine.get_node(nom) as CollisionShape3D
-		var cylindre := volume.shape.duplicate() as CylinderShape3D
-		cylindre.radius *= facteur
-		cylindre.height *= bassin.scale.y
-		var p := volume.position
-		volume.position = Vector3(p.x * facteur, -fontaine.position.y + cylindre.height * 0.5, p.z * facteur)
-		volume.shape = cylindre
-
 func arbre_des_etoiles(fontaine: Node3D) -> void:
 	# Conserve la silhouette validée, indépendamment de la génération du mobilier.
 	alea.state = -8983678131510600655

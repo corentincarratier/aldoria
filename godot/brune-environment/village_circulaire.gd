@@ -2,7 +2,8 @@ extends "res://hameau.gd"
 
 const Decor = preload("res://village_decor.gd")
 const RoutineBrom = preload("res://routine_brom.gd")
-const ECHELLE_BASSIN := 2.12
+const FONTAINE_PATINEE := preload("res://bibliotheque/fontaine-patinee.tscn")
+const ECHELLE_BASSIN := 0.92
 const PARVIS := [
 	Vector2(-7.009, -2.19), Vector2(-5.667, -3.79), Vector2(-2.739, -4.527),
 	Vector2(0.189, -4.048), Vector2(3.117, -4.712), Vector2(5.679, -2.965),
@@ -88,7 +89,7 @@ func _ready() -> void:
 	ajouter_chemin(Vector2(-29.335, -4.712), Vector2(12.2, -2.276), Vector2(-5.667, -3.298), Vector2(-4.758, -5.781), 1.85)
 	ajouter_chemin(Vector2(12.694, -4.405), Vector2(-3.172, -1.107), Vector2(4.947, -1.698), Vector2(1.586, -0.738), 1.72)
 	decor.sol(chemins, largeurs, contour_place if contour_place.size() >= 3 else PackedVector2Array(PARVIS), BATIMENTS.size())
-	decor.agrandir_fontaine(fontaine, ECHELLE_BASSIN)
+	installer_fontaine()
 	distance_source = 3.08
 	# Les rochers conservent leurs volumes de collision existants.
 	for i in range(1, 4):
@@ -125,6 +126,26 @@ func _ready() -> void:
 	super._ready()
 	routine_brom = RoutineBrom.new(brom)
 	indiquer_inclinaison()
+
+func installer_fontaine() -> void:
+	$"Volumes/Fontaine/Bassin".hide()
+	for nom in ["CollisionEst", "CollisionOuest", "CollisionNord", "CollisionSud"]:
+		var ancien := fontaine.get_node(nom) as CollisionShape3D
+		ancien.disabled = true
+	var modele := FONTAINE_PATINEE.instantiate() as Node3D
+	modele.name = "FontainePatinee"
+	modele.position.y = -fontaine.position.y
+	modele.scale = Vector3.ONE * ECHELLE_BASSIN
+	fontaine.add_child(modele)
+	for noeud in modele.find_children("*surface*", "MeshInstance3D", true, false):
+		var eau := noeud as MeshInstance3D
+		var couleur := (eau.get_active_material(0) as StandardMaterial3D).albedo_color
+		var matiere := ShaderMaterial.new()
+		matiere.shader = preload("res://eau_fontaine.gdshader")
+		matiere.set_shader_parameter("bassin_patine", true)
+		matiere.set_shader_parameter("profond", couleur)
+		matiere.set_shader_parameter("reflet", couleur.lightened(0.20))
+		eau.material_override = matiere
 
 func ajouter_chemin(debut: Vector2, depart_tangent: Vector2, fin: Vector2, fin_tangent: Vector2, largeur: float) -> void:
 	var courbe := Curve2D.new()
