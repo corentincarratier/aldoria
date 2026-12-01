@@ -22,7 +22,7 @@ node essais/character-studio/verifier-tenue.cjs http://127.0.0.1:8796/
 
 Le contrôle Playwright compare les huit combinaisons de vêtements pour chacun des trois mannequins et vérifie la rotation, l’animation et le retour à l’état initial. Le contrôle d’affichage passe par l’URL directe et le portail, y compris au chargement sans rappel d’animation et au redimensionnement. `CHROME` accepte le chemin d’une installation Chrome locale et `WEBKIT=1` utilise WebKit.
 
-Le contrôle Blender vérifie les contacts entre la veste et les autres maillages par huitièmes d’image sur le cycle de sprint, y compris avec la peau entière visible. Il vérifie aussi que les pans ne se croisent pas entre eux au bassin et que la ceinture et la boucle restent devant le cuir. Il vérifie l’alternance des deux plis avant, leur absence au repos et à la marche, ainsi que la largeur des appuis et des genoux de l’homme.
+Le contrôle Blender vérifie les contacts entre la veste et les autres maillages par huitièmes d’image sur le cycle de sprint, y compris avec la peau entière visible. Il vérifie aussi que les pans ne se croisent pas entre eux au bassin et que la ceinture et la boucle restent devant le cuir. Il vérifie l’alternance et la direction des deux plis avant, leur absence au repos et à la marche, ainsi que la largeur des appuis et des genoux de l’homme.
 
 ## Cour de Brune, test nº 11
 

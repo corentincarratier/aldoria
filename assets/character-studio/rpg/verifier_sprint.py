@@ -39,6 +39,20 @@ def verifier_bassin(veste, graph, nom, frame):
     )
 
 
+def verifier_repli_exterieur(base, pli, cote):
+    ourlet, milieu = [], []
+    for repos, replie in zip(base.data, pli.data, strict=True):
+        x, y, z = repos.co
+        if not (.08 < cote * x < .20 and y < -.06):
+            continue
+        avance = y - replie.co.y  # L’avant du mannequin est orienté vers -Y.
+        if z < .875:
+            ourlet.append(avance)
+        elif .895 < z < .913:
+            milieu.append(avance)
+    assert max(ourlet) > max(milieu) + .025, (pli.name, "l’ourlet doit ressortir")
+
+
 def verifier(nom, preserve_volume):
     corps = bpy.data.objects[f"Corps blanc • {nom}"]
     chemise = bpy.data.objects[f"Chemise manches longues • {nom}"]
@@ -60,6 +74,8 @@ def verifier(nom, preserve_volume):
         formes = veste.data.shape_keys.key_blocks
         gauche = formes["Pli avant gauche"]
         droite = formes["Pli avant droit"]
+        verifier_repli_exterieur(formes[0], gauche, 1)
+        verifier_repli_exterieur(formes[0], droite, -1)
         for frame in (1, 133):
             scene.frame_set(frame)
             assert gauche.value == droite.value == 0, (nom, frame, "pli hors du sprint")
