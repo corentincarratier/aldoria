@@ -122,7 +122,7 @@ const dossier = resolve(__dirname);
       await page.setViewportSize({width:1220,height:600});
       for (const asset of catalogue.assets) {
         if (miniatures.endsWith('=brune') && !asset.url.endsWith('?v=bois-de-bout')) continue;
-        if (miniatures.endsWith('=mobilier') && !asset.url.endsWith('?v=mobilier-brune')) continue;
+        if (miniatures.endsWith('=mobilier') && !asset.url.includes('?v=mobilier-brune')) continue;
         await page.goto(url + 'essais/environment-studio/?asset=' + asset.id);
         await page.locator('#nom-vue').getByText(asset.nom,{exact:true}).waitFor();
         await page.locator('#etat:empty').waitFor({state:'attached'});
