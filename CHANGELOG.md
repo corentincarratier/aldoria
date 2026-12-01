@@ -12,6 +12,8 @@ La veste et les manches sont ajustées pour le sprint sur les trois mannequins. 
 
 ### Aldoria Environment Studio
 
+La fontaine de grès patinée associe une pierre gris-beige mate, de petites fissures et des traces d’humidité au pied. [Voir la variante dans l’atelier](essais/environment-studio/?asset=fontaine-patinee)
+
 L’espace concepteur donne accès au catalogue 3D des décors, à la comparaison des variantes et à l’assemblage de pièces exportables vers Godot. La perspective à la troisième personne en vue d’épaule devient la référence des nouvelles créations. La maquette à colombages de Brune permet de parcourir le village à cette échelle. [Ouvrir l’atelier](ateliers/?atelier=environment-studio)
 
 Les maisons de Brune sont proposées en quatre palettes aux textures discrètes. Le veinage et les cernes des solives se lisent en gros plan dans l’Environment Studio. Le [test nº 16](essais/village-circulaire-brune/) permet de les voir en parcourant le village. L’[Atelier des matériaux et textures](ateliers/?atelier=materiaux) réunit les comparaisons de sentiers, pavés et tuiles.

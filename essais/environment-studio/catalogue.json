@@ -1095,6 +1095,57 @@
       "dependances": []
     },
     {
+      "id": "fontaine-patinee",
+      "nom": "Fontaine de grès patinée",
+      "categorie": "Structures extérieures",
+      "sousCategorie": "Fontaines",
+      "niveau": 3,
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fontaine-patinee.glb",
+      "miniature": "miniatures/fontaine-patinee.webp",
+      "dimensions": [
+        4.72,
+        4.9138,
+        4.72
+      ],
+      "bornes": [
+        [
+          -2.36,
+          0.0,
+          -2.36
+        ],
+        [
+          2.36,
+          4.9138,
+          2.36
+        ]
+      ],
+      "triangles": 11184,
+      "materiaux": [
+        "Eau des cascades 02",
+        "Eau des cascades 03",
+        "Eau des cascades 04",
+        "Eau des cascades 05",
+        "Eau profonde 01",
+        "Eau profonde 02",
+        "Eau profonde 03",
+        "Grès taupe patiné",
+        "Reflets sur l’eau 01",
+        "Reflets sur l’eau 02",
+        "Reflets sur l’eau 03",
+        "Reflets sur l’eau 04",
+        "Reflets sur l’eau 05",
+        "Toile garance 01",
+        "Toile garance 02"
+      ],
+      "statut": "Validé",
+      "collision": "Cylindre statique",
+      "connexions": [],
+      "famille": "fontaines",
+      "blender": "assets/environment-studio/sources/fontaine-patinee.blend",
+      "godot": "res://bibliotheque/fontaine-patinee.tscn",
+      "dependances": []
+    },
+    {
       "id": "fontaine-brune",
       "nom": "Fontaine de la place de Brune",
       "categorie": "Structures extérieures",
