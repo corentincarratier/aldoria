@@ -8,7 +8,7 @@ Le mannequin féminin passe à 1,60 m. Le buste, la carrure et le bassin sont di
 
 Les genoux des trois mannequins gardent plus de volume en flexion. Le buste féminin est moins pointu, sur le corps comme sur les vêtements.
 
-La veste et les manches sont ajustées pour le sprint sur les trois mannequins. Les appuis et les genoux de l’homme sont resserrés latéralement. Pendant le sprint, les pans avant du pourpoint forment chacun un pli quand la cuisse remonte. La ceinture suit la veste à la taille.
+La veste et les manches sont ajustées pour le sprint sur les trois mannequins. Les appuis et les genoux de l’homme sont resserrés latéralement. Pendant le sprint, les pans avant du pourpoint se replient chacun vers l’extérieur quand la cuisse remonte. La ceinture suit la veste à la taille.
 
 ### Aldoria Environment Studio
 
