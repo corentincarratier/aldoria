@@ -2,7 +2,7 @@
 
 [Ouvrir le studio dans l’espace concepteur](../../ateliers/?atelier=character-studio)
 
-L’atelier présente les trois modèles RPG facettés à leur stature de référence. Carmine mesure 1,70 m, l’homme 1,75 m et la femme 1,65 m. Les cases **Chemise**, **Pantalon** et **Veste et ceinture** commandent des pièces indépendantes. La tenue de chaque mannequin est mémorisée pendant la visite. La marche, le sprint et le salut restent accessibles pendant l’essayage. Pour tourner, faire glisser le modèle ou utiliser le curseur. La vue en jeu reprend le cadrage orthographique vertical.
+L’atelier présente les trois modèles RPG facettés à leur stature de référence. Carmine mesure 1,70 m, l’homme 1,75 m et la femme 1,60 m. Sur le modèle féminin, la carrure est resserrée, le buste dessiné et le bassin élargi. Le sprint laisse davantage de place au balancier des bras. Les cases **Chemise**, **Pantalon** et **Veste et ceinture** commandent des pièces indépendantes. La tenue de chaque mannequin est mémorisée pendant la visite. La marche, le sprint et le salut restent accessibles pendant l’essayage. Pour tourner, faire glisser le modèle ou utiliser le curseur. La vue en jeu reprend le cadrage orthographique vertical.
 
 ## Ressources et export
 
