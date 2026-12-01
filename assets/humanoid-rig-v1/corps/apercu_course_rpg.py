@@ -1,4 +1,4 @@
-"""Rend deux vues de la course à sa vitesse de référence, sur un sol fixe."""
+"""Compare la marche et la course à leurs vitesses de référence, sur un sol fixe."""
 
 from math import cos, radians, sin
 from pathlib import Path
@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
 
-from animer_mannequin_carmine import CLIPS_RPG, COURSE_RPG, FPS
+from animer_mannequin_carmine import CLIPS_RPG, COURSE_RPG, FPS, GAITS
 from apercu_animations_carmine import material
 from construire_base_rpg import STEM
 
@@ -20,9 +20,13 @@ def preview():
     scene = bpy.context.scene
     rig = bpy.data.objects['Rig_Humanoide']
     camera = scene.camera
-    _, duration, start, _ = next(clip for clip in CLIPS_RPG if clip[0] == 'Course')
+    _, walk_duration, start, _ = CLIPS_RPG[0]
+    _, duration, _, _ = CLIPS_RPG[1]
+    run_start = start+walk_duration
+    walk_stance, walk_travel = GAITS['Marche']
+    walk_speed = walk_travel/(walk_duration*walk_stance)
     stance, travel = COURSE_RPG
-    distance_per_frame = travel / (duration * stance)
+    run_speed = travel/(duration*stance)
     sequence_length = 2 * duration
 
     stage = bpy.data.collections['Planche de présentation']
@@ -34,10 +38,11 @@ def preview():
     bpy.context.object.data.materials.append(material('Sol bleu ardoise', (.041, .063, .091)))
     vertices, faces = [], []
     for i in range(-24, 10):
-        y = i*.30
+        y = i*.45
+        width = .77 if i%3 == 0 else .48
         first = len(vertices)
-        vertices.extend(((-.48, y, -.002), (.48, y, -.002),
-                         (.48, y+.005, -.002), (-.48, y+.005, -.002)))
+        vertices.extend(((-width, y, -.002), (width, y, -.002),
+                         (width, y+.009, -.002), (-width, y+.009, -.002)))
         faces.append((first, first+1, first+2, first+3))
     grid = bpy.data.meshes.new('Repères fixes du sol')
     grid.from_pydata(vertices, [], faces)
@@ -54,30 +59,46 @@ def preview():
     obj.location = (0, .89, -4)
 
     def position_camera(scene):
-        frame = scene.frame_current-start
-        overhead = frame >= sequence_length
-        cycle_frame = frame - sequence_length if overhead else frame
-        distance = cycle_frame * distance_per_frame
+        frame = scene.frame_current-run_start
+        closeup = frame >= 2*sequence_length
+        overhead = sequence_length <= frame < 2*sequence_length
+        walking = frame < 0
+        distance = ((frame+walk_duration)*walk_speed if walking
+                    else (frame % sequence_length)*run_speed)
         rig.location.y = -distance
-        target = Vector((0, -distance, .80 if overhead else .88))
-        tilt = radians(55 if overhead else 7)
+        target_height = .29 if closeup else .80 if overhead else .88
+        target = Vector((0, -distance, target_height))
+        tilt = radians(55 if overhead else 11 if closeup else 7)
         direction = Vector((.59, -.81, 0)) if overhead else Vector((1, -.02, 0))
         camera.location = target+8*cos(tilt)*direction+Vector((0, 0, 8*sin(tilt)))
         camera.rotation_euler = (target-camera.location).to_track_quat('-Z', 'Y').to_euler()
-        caption.body = 'CAMÉRA À 55°' if overhead else 'PROFIL'
+        camera.data.ortho_scale = 1.47 if closeup else 2.30
+        caption.size = .036 if closeup else .054
+        obj.location.y = -.55 if closeup else .89
+        if walking:
+            caption.body = 'MARCHE / 0,63 M/S'
+        elif closeup:
+            caption.body = 'SPRINT / APPUIS'
+        elif overhead:
+            caption.body = 'SPRINT / CAMÉRA À 55°'
+        else:
+            caption.body = 'SPRINT / 4,98 M/S'
 
-    # La seconde vue commence sur le troisième cycle de la même action.
-    # Prolonger la bande pour répéter exactement deux cycles par vue.
-    strip = rig.animation_data.nla_tracks[0].strips['Course']
-    salute = rig.animation_data.nla_tracks[0].strips['Salut']
-    salute.frame_start += 80
-    salute.frame_end += 80
-    strip.repeat = 4
+    # Resserre la chronologie de la copie de rendu pour l’enchaînement des vues.
+    track = rig.animation_data.nla_tracks[0]
+    track.strips.remove(track.strips['Salut'])
+    track.strips['Marche'].repeat = 1
+    old_run = track.strips['Course']
+    action, slot = old_run.action, getattr(old_run, 'action_slot', None)
+    track.strips.remove(old_run)
+    run = track.strips.new('Course', run_start, action)
+    if slot is not None:
+        run.action_slot = slot
+    run.repeat = 5
     bpy.app.handlers.frame_change_pre.append(position_camera)
-    scene.frame_start, scene.frame_end = start, start+2*sequence_length-1
+    scene.frame_start, scene.frame_end = start, run_start+2*sequence_length+duration-1
     scene.render.fps = FPS
     scene.render.resolution_x, scene.render.resolution_y = 600, 540
-    camera.data.ortho_scale = 2.30
     scene.cycles.samples = 5
     scene.render.image_settings.file_format = 'FFMPEG'
     scene.render.ffmpeg.format = 'MPEG4'

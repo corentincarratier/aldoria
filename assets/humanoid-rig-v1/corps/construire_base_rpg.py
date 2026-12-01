@@ -168,7 +168,9 @@ def leg(mesh,hip,crotch,side,sign):
         (.720,.100,.006,.071,.082,(('Thigh',1),)),
         (.595,.101,-.008,.061,.071,(('Thigh',1),)),
         (.519,.101,-.017,.051,.057,(('Thigh',1),)),
-        (.475,.101,-.022,.049,.051,(('Thigh',.52),('Shin',.48))),
+        (.498,.101,-.015,.051,.060,(('Thigh',.76),('Shin',.24))),
+        (.475,.101,-.010,.051,.061,(('Thigh',.52),('Shin',.48))),
+        (.452,.101,-.013,.051,.059,(('Thigh',.24),('Shin',.76))),
         (.430,.101,-.016,.049,.055,(('Shin',1),)),
         (.350,.104,.008,.058,.063,(('Shin',1),)),
         (.250,.104,.015,.048,.052,(('Shin',1),)),
@@ -178,12 +180,18 @@ def leg(mesh,hip,crotch,side,sign):
         (.023,.112,-.078,.065,.117,(('Foot',1),)),
         (0,.112,-.078,.060,.120,(('Foot',1),)),
     )
+    knee_blend = {.430: .32, .452: .41, .498: .59, .519: .68}
     ankle=None
     for z,x,y,width,depth,weights in rows:
         ring=[]
         for a,b in LEG_SECTION:
             p=(sign*(x+a*width),y+b*depth,z)
             mapped=tuple((bone+'.'+side,w) for bone,w in weights)
+            # Répartit la flexion sur les boucles arrière et les côtés du genou.
+            if z in knee_blend:
+                back = (b+1)*.5
+                thigh = back*knee_blend[z] + (1-back)*(weights[0][1] if weights[0][0]=='Thigh' else 0)
+                mapped=(('Thigh.'+side,thigh),('Shin.'+side,1-thigh))
             if p[1]<-.132 and z<.065:
                 t=min(1,(-p[1]-.132)/.065)
                 mapped=(('Foot.'+side,1-t),('Toe.'+side,t))

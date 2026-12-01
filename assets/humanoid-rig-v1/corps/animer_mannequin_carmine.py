@@ -17,8 +17,8 @@ AXIS_Z = Vector((0, 0, 1))
 SIDES = (('L', 1, 0), ('R', -1, .5))
 DIGITS = ('Index', 'Middle', 'Ring', 'Pinky')
 GAITS = {'Marche': (.625, .42), 'Course': (.375, .61)}
-COURSE_RPG = (.35, .64)  # 7 images d’appui sur 20, à 30 i/s
-CLIPS_RPG = tuple((name, 20 if name == 'Course' else duration, start, repeat)
+COURSE_RPG = (5/18, .83)  # 5 images d’appui sur 18, à 30 i/s
+CLIPS_RPG = tuple((name, 18 if name == 'Course' else duration, start, repeat)
                   for name, duration, start, repeat in CLIPS)
 # Extrêmes longitudinaux du contour de semelle en pose de repos.
 HEEL_Y, TOE_Y = .050, -.254
@@ -57,18 +57,18 @@ def stride(phase, gait):
 
 def course_rpg_stride(phase):
     stance, travel = COURSE_RPG
-    landing, release = -.27, -.27 + travel
+    landing, release = -.34, -.34 + travel
     if phase < stance:
         u = phase / stance
-        pitch = profile(((0, -4), (.20, 0), (.49, 0), (1, 36)), u)
+        pitch = profile(((0, 7), (.32, 0), (.43, 0), (1, 38)), u)
         return landing + travel*u, 0, pitch
 
     u = (phase-stance)/(1-stance)
     # La cheville poursuit son mouvement à la sortie et à l’entrée de l’appui.
     # Les tangentes du milieu donnent un retour rapide sans arrêt entre poses.
     speed = travel*(1-stance)/stance
-    arc = ((0, release, speed), (.16, .43, -.40), (.51, -.02, -1.60),
-           (.82, -.34, -.18), (1, landing, speed))
+    arc = ((0, release, speed), (.11, .57, -.52), (.47, -.051, -1.93),
+           (.81, -.46, -.24), (1, landing, speed))
     for (a, y, dy), (b, end_y, end_dy) in zip(arc, arc[1:]):
         if u <= b:
             span = b-a
@@ -76,44 +76,48 @@ def course_rpg_stride(phase):
             back = (y+(end_y-y)*ease(t)
                     + span*t*(1-t)*((1-t)*dy-t*end_dy))
             break
-    up = profile(((0, 0), (.17, .135), (.40, .245), (.61, .190),
-                  (.82, .060), (1, 0)), u)
-    pitch = profile(((0, 36), (.24, 57), (.44, 44), (.66, 12),
-                     (.86, -7), (1, -4)), u)
+    up = profile(((0, 0), (.16, .102), (.40, .141), (.60, .149),
+                  (.82, .066), (1, 0)), u)
+    pitch = profile(((0, 38), (.13, 38), (.37, 11), (.62, 2),
+                     (.86, 4), (1, 7)), u)
     return back, up, pitch
 
 
 def run_rpg(pose, phase):
+    stance, _ = COURSE_RPG
     step_phase = phase % .5
     # Absorption juste après le contact, extension puis suspension.
-    bob = profile(((0, -.048), (.115, -.083), (.265, -.034),
-                   (.405, -.022), (.5, -.048)), step_phase)
+    bob = profile(((0, -.048), (.105, -.084), (.25, -.033),
+                   (.37, .001), (.5, -.048)), step_phase)
     support = cos(tau*(phase-.11))
     twist = cos(tau*(phase-.02))
-    shift, forward = .015*support, -.062
-    roll, yaw = -2.6*support, 5.2*twist
+    shift, forward = .010*support, -.095
+    drive = profile(((0, 0), (.115, .45), (.245, 1), (.40, .25), (.5, 0)), step_phase)
+    hip_pitch = 7+4*drive
+    roll, yaw = -2.6*support, 6.2*twist
 
     targets = {}
     for side, sign, offset in SIDES:
         suffix = '.'+side
         step = (phase+offset) % 1
         back, up, pitch = course_rpg_stride(step)
-        targets[side] = pose.plant(side, sign, back, up, pitch)
+        toe_pitch = -.65*max(pitch, 0)*ease(step/.075)*(1-ease((step-stance)/.26))
+        targets[side] = pose.plant(side, sign, back, up, pitch, toe_pitch=toe_pitch)
 
         # Épaule opposée à la jambe. Le coude plie en passant devant le buste.
         swing = cos(tau*(step-.085))
-        pose.rotate('Clavicle'+suffix, yaw=2.5*sign*swing)
-        pose.rotate('UpperArm'+suffix, pitch=24*swing-3, roll=82*sign, yaw=1.5*sign)
-        pose.hinge('Forearm'+suffix, 78-14*swing, -AXIS_Y)
+        pose.rotate('Clavicle'+suffix, yaw=3.0*sign*swing)
+        pose.rotate('UpperArm'+suffix, pitch=41*swing-10, roll=80*sign, yaw=1.5*sign)
+        pose.hinge('Forearm'+suffix, 80-15*swing, -AXIS_Y)
         pose.hinge('Hand'+suffix, 2+3*sin(tau*(step-.23)), -AXIS_Z)
         pose.fingers(side, sign, .69+.035*cos(tau*(step-.24)))
 
-    z = pose.support_height(bob, shift, forward, roll, yaw, targets)
+    z = pose.support_height(bob, shift, forward, roll, yaw, targets, pitch=hip_pitch)
     pose.move('Hips', x=shift, y=forward, z=z)
-    pose.rotate('Hips', roll=roll, yaw=yaw)
-    pose.rotate('Spine', pitch=12, roll=-.68*roll)
+    pose.rotate('Hips', pitch=hip_pitch, roll=roll, yaw=yaw)
+    pose.rotate('Spine', pitch=13, roll=-.68*roll)
     pose.rotate('UpperChest', pitch=1.5, yaw=-1.85*yaw)
-    pose.rotate('Head', pitch=-10, roll=-.55*roll, yaw=.67*yaw)
+    pose.rotate('Head', pitch=-14-2*drive, roll=-.55*roll, yaw=.67*yaw)
 
 
 def rest_position(pose):
@@ -178,20 +182,29 @@ class Controls:
         self.hinge('Thumb2'+suffix, 25*close, palm)
         self.hinge('Thumb3'+suffix, 13*close, -AXIS_Z)
 
-    def plant(self, side, sign, travel, height, pitch, outward=0):
+    def plant(self, side, sign, travel, height, pitch, outward=0, *, toe_pitch=None):
         name = 'IK_Leg.'+side
         ankle = self.bones[name].bone.head_local
         pivot = Vector((ankle.x, self.toe if pitch >= 0 else self.heel, 0))
         roll = Quaternion(AXIS_X, radians(pitch))
         target = pivot + roll @ (ankle-pivot) + Vector((sign*outward, travel, height))
+        if toe_pitch is not None:
+            toe_name = 'Toe.'+side
+            self.rotate(toe_name, pitch=toe_pitch)
+            # Compense le déplacement de la pointe causé par la flexion des orteils.
+            # L’IK permet alors au talon de se lever autour du même point d’appui.
+            tip = pivot-self.bones[toe_name].bone.head_local
+            flex = Quaternion(AXIS_X, radians(toe_pitch))
+            target -= roll @ (flex @ tip-tip)
         self.move(name, *(target-ankle))
         self.rotate(name, pitch=pitch)
         return target
 
-    def support_height(self, z, x, y, roll, yaw, targets):
+    def support_height(self, z, x, y, roll, yaw, targets, pitch=0):
         # Garde un peu de flexion au genou, même à pleine extension.
         hips = self.bones['Hips'].bone
-        turn = Quaternion(AXIS_Z, radians(yaw)) @ Quaternion(AXIS_Y, radians(roll))
+        turn = (Quaternion(AXIS_Z, radians(yaw)) @ Quaternion(AXIS_X, radians(pitch))
+                @ Quaternion(AXIS_Y, radians(roll)))
         for side, target in targets.items():
             thigh = self.bones['Thigh.'+side].bone
             shin = self.bones['Shin.'+side].bone

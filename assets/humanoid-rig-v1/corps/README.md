@@ -85,8 +85,8 @@ s’ouvre à l’image 0. La marche, la course et le salut commencent aux images
 le col, la carrure, la taille et les extrémités des manches et des jambes.
 
 L’ombrage à plat et le modificateur **Triangulation visible** donnent au corps
-ses facettes. Les 830 quadrilatères du maillage de travail permettent de reprendre
-les volumes et les boucles aux articulations. Le modificateur produit 1 710
+ses facettes. Les 862 quadrilatères du maillage de travail permettent de reprendre
+les volumes et les boucles aux articulations. Le modificateur produit 1 774
 triangles en lecture et peut être désactivé pour la retouche.
 
 Jan Rosales explique le rôle des boucles d’articulation et de la pose neutre dans
@@ -107,26 +107,31 @@ Pour régénérer les trois fichiers, lancer Blender en arrière-plan avec
 aux images et demi-images, ouvrir ce fichier avec Blender en arrière-plan et
 exécuter `--python verifier_animations_carmine.py`.
 
-### Course de déplacement
+### Sprint
 
-La course de la base neutre dure 20 images à 30 i/s. Chaque pas enchaîne une
-réception légèrement devant le bassin, une flexion sous la charge, une poussée
-sur l’avant-pied et une suspension. Le genou se fléchit pour ramener le pied
-sous le corps. Le buste penche dans le sens de la course, les bras répondent
-aux jambes et les doigts restent détendus.
+La bande **Course**, à l’image 66, contient le sprint de la base neutre. Le cycle
+dure 18 images à 30 i/s. Chaque appui prend cinq images. Après la réception sur
+l’avant-pied, la jambe pousse vers l’arrière et les orteils plient jusqu’au
+décollement du talon. Deux boucles supplémentaires par genou étalent la flexion
+et conservent le volume autour du pli arrière.
 
-La bande **Course** commence à l’image 66. La [vidéo de contrôle](Aldoria_Humanoide_RPG_Base_V1_Course.mp4)
-montre deux boucles de profil et deux à 55°, à 2,74 m/s sur un sol fixe. En jeu,
-la cadence devra suivre la vitesse du déplacement, y compris sur les pavés.
-Le contrôle aux demi-images mesure une dérive d’appui maximale de 1,20 mm et
-vérifie les intersections des mains ainsi que le raccord de boucle.
+Les bras balancent en opposition avec les jambes. Le buste penche de 18,5 à
+22,4° vers l’avant, avec une inclinaison maximale à la poussée. La tête se
+redresse pour garder le regard dans le sens du déplacement.
 
-La reprise suit l’ordre de travail de Jason Zirpolo, qui bloque le rythme du
-bassin avant les jambes, le buste et les bras. La vidéo applique aussi le
-contrôle de Jonathan Cooper, qui fait correspondre la vitesse de translation
-à celle pour laquelle le cycle a été animé.
+La [vidéo de contrôle](Aldoria_Humanoide_RPG_Base_V1_Course.mp4) compare la
+marche à 0,63 m/s et le sprint à 4,98 m/s au même cadrage. Elle montre aussi
+le sprint à 55° et un gros plan sur les pieds. La dérive d’appui maximale est
+de 1,72 mm aux demi-images. Les contrôles vérifient le raccord de boucle, la
+flexion des orteils, les bras en opposition et les intersections des mains et
+des jambes. La vitesse indiquée correspond au déplacement dans l’atelier.
+
+Jason Zirpolo construit le mouvement du bassin avant de reprendre les jambes,
+le buste puis les bras. Les mesures de Milan Čoh et de ses collègues montrent
+l’importance de la poussée et des contacts brefs pendant un sprint. Le réglage
+d’Aldoria transpose ces principes à ses proportions et à son rythme.
 [Jason Zirpolo, Game Developer](https://www.gamedeveloper.com/art/animating-the-run-cycle) ·
-[Jonathan Cooper, Game Anim](https://www.routledge.com/Game-Anim-Video-Game-Animation-Explained/Cooper/p/book/9780367707705)
+[Milan Čoh et al., Kinesiology](https://ojs.srce.hr/index.php/kinesiology/article/view/5579)
 
 Rejouer le rendu avec Blender en arrière-plan sur le fichier de la base RPG et
 `--python apercu_course_rpg.py`.
