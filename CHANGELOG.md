@@ -8,6 +8,8 @@ Le mannequin féminin passe à 1,60 m. Le buste, la carrure et le bassin sont di
 
 Les genoux des trois mannequins gardent plus de volume en flexion. Le buste féminin est moins pointu, sur le corps comme sur les vêtements.
 
+La veste et les manches sont ajustées pour le sprint sur les trois mannequins. Les appuis et les genoux de l’homme sont resserrés latéralement.
+
 ### Aldoria Environment Studio
 
 L’espace concepteur donne accès au catalogue 3D des décors, à la comparaison des variantes et à l’assemblage de pièces exportables vers Godot. La perspective à la troisième personne en vue d’épaule devient la référence des nouvelles créations. La maquette à colombages de Brune permet de parcourir le village à cette échelle. [Ouvrir l’atelier](ateliers/?atelier=environment-studio)
