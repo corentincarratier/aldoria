@@ -8,6 +8,8 @@ const idLocal = () => crypto.randomUUID();
 const normaliser = valeur => valeur.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 const arrondi = valeur => Number(valeur.toFixed(5));
 const niveaux = ['','Composant','Assemblage','Structure complète'];
+const maisonsRetirees = new Set(['maison', 'maison-sans-debords']);
+const identifiantActuel = id => maisonsRetirees.has(id) ? 'maison-brune' : id;
 const projet = lireProjet();
 const favoris = new Set(projet.favoris);
 const assets = new Map(), materiaux = new Map();
@@ -20,7 +22,15 @@ let vue;
 function lireProjet() {
   try {
     const data = JSON.parse(localStorage.getItem(cle));
-    if (data?.version === 1 && Array.isArray(data.items) && Array.isArray(data.assemblages) && Array.isArray(data.favoris)) return data;
+    if (data?.version === 1 && Array.isArray(data.items) && Array.isArray(data.assemblages) && Array.isArray(data.favoris)) {
+      for (const item of data.items) item.asset = identifiantActuel(item.asset);
+      for (const assemblage of data.assemblages) {
+        for (const element of assemblage.elements) element.asset = identifiantActuel(element.asset);
+        assemblage.dependances = [...new Set(assemblage.elements.map(element => element.asset))];
+      }
+      data.favoris = data.favoris.map(identifiantActuel);
+      return data;
+    }
   } catch (error) {
     console.warn('Le projet local est illisible.', error);
   }
@@ -389,7 +399,7 @@ function exporter() {
 }
 
 async function lancer() {
-  const response = await fetch('catalogue.json?v=pieces-texturees');
+  const response = await fetch('catalogue.json?v=bois-de-bout');
   if (!response.ok) throw new Error('Catalogue HTTP ' + response.status);
   const catalogue = await response.json();
   for (const a of [...catalogue.assets, ...projet.assemblages]) assets.set(a.id, a);
@@ -402,7 +412,7 @@ async function lancer() {
   labels(catalogue);
   sousCategories();
   construireChamps();
-  const demande = new URLSearchParams(location.search).get('asset');
+  const demande = identifiantActuel(new URLSearchParams(location.search).get('asset'));
   if (assets.has(demande) || materiaux.has(demande)) selection = demande;
   cartes();
   try {

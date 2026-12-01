@@ -15,7 +15,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Cheminées",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/cheminee.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/cheminee.glb?v=bois-de-bout",
       "miniature": "miniatures/cheminee.webp?v=pieces-texturees",
       "dimensions": [
         1.24,
@@ -52,7 +52,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Murs",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/mur-auvent.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/mur-auvent.glb?v=bois-de-bout",
       "miniature": "miniatures/mur-auvent.webp?v=pieces-texturees",
       "dimensions": [
         3.38,
@@ -118,7 +118,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Portes",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/porte-arche.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/porte-arche.glb?v=bois-de-bout",
       "miniature": "miniatures/porte-arche.webp?v=pieces-texturees",
       "dimensions": [
         2.21,
@@ -155,7 +155,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Fenêtres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-haute.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-haute.glb?v=bois-de-bout",
       "miniature": "miniatures/fenetre-haute.webp?v=pieces-texturees",
       "dimensions": [
         1.13,
@@ -192,7 +192,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Fenêtres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-carree.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fenetre-carree.glb?v=bois-de-bout",
       "miniature": "miniatures/fenetre-carree.webp?v=pieces-texturees",
       "dimensions": [
         1.15,
@@ -229,7 +229,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Toitures",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/toit-pignon.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/toit-pignon.glb?v=bois-de-bout",
       "miniature": "miniatures/toit-pignon.webp?v=pieces-texturees",
       "dimensions": [
         5.2308,
@@ -266,7 +266,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Poutres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-courte.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-courte.glb?v=bois-de-bout",
       "miniature": "miniatures/poutre-courte.webp?v=pieces-texturees",
       "dimensions": [
         1.57,
@@ -332,7 +332,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Poutres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-moyenne.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-moyenne.glb?v=bois-de-bout",
       "miniature": "miniatures/poutre-moyenne.webp?v=pieces-texturees",
       "dimensions": [
         2.99,
@@ -398,7 +398,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Poutres",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-longue.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/poutre-longue.glb?v=bois-de-bout",
       "miniature": "miniatures/poutre-longue.webp?v=pieces-texturees",
       "dimensions": [
         3.78,
@@ -464,7 +464,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Façades",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/facade.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/facade.glb?v=bois-de-bout",
       "miniature": "miniatures/facade.webp?v=pieces-texturees",
       "dimensions": [
         4.842,
@@ -530,7 +530,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Murs",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/murs-lateraux.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/murs-lateraux.glb?v=bois-de-bout",
       "miniature": "miniatures/murs-lateraux.webp?v=pieces-texturees",
       "dimensions": [
         5.5804,
@@ -567,7 +567,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Façades",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/facade-arriere.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/facade-arriere.glb?v=bois-de-bout",
       "miniature": "miniatures/facade-arriere.webp?v=pieces-texturees",
       "dimensions": [
         4.8698,
@@ -633,7 +633,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Toitures",
       "niveau": 2,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/toiture.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/toiture.glb?v=bois-de-bout",
       "miniature": "miniatures/toiture.webp?v=pieces-texturees",
       "dimensions": [
         5.2308,
@@ -670,7 +670,7 @@
       "categorie": "Architecture",
       "sousCategorie": "Fondations",
       "niveau": 1,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/soubassement.glb?v=pieces-texturees",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/soubassement.glb?v=bois-de-bout",
       "miniature": "miniatures/soubassement.webp?v=pieces-texturees",
       "dimensions": [
         4.861,
@@ -702,92 +702,12 @@
       "dependances": []
     },
     {
-      "id": "maison",
-      "nom": "Maison à colombages",
-      "categorie": "Bâtiments",
-      "sousCategorie": "Maisons",
-      "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison.glb",
-      "miniature": "miniatures/maison.webp",
-      "dimensions": [
-        5.5898,
-        6.7265,
-        5.4272
-      ],
-      "bornes": [
-        [
-          -2.7949,
-          0.0,
-          -2.7136
-        ],
-        [
-          2.7949,
-          6.7265,
-          2.7136
-        ]
-      ],
-      "triangles": 8324,
-      "materiaux": [
-        "Kit Aldoria · couleurs mates"
-      ],
-      "statut": "Obsolète",
-      "collision": "Boîte statique",
-      "connexions": [],
-      "famille": "maison",
-      "blender": "assets/environment-studio/sources/maison.blend",
-      "godot": "res://bibliotheque/maison.tscn",
-      "dependances": [
-        "facade",
-        "facade-arriere",
-        "murs-lateraux",
-        "toiture",
-        "soubassement"
-      ]
-    },
-    {
-      "id": "maison-sans-debords",
-      "nom": "Maison sans débords",
-      "categorie": "Bâtiments",
-      "sousCategorie": "Maisons",
-      "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-sans-debords.glb",
-      "miniature": "miniatures/maison-sans-debords.webp",
-      "dimensions": [
-        5.5898,
-        6.7225,
-        5.4272
-      ],
-      "bornes": [
-        [
-          -2.7949,
-          0.0,
-          -2.7136
-        ],
-        [
-          2.7949,
-          6.7225,
-          2.7136
-        ]
-      ],
-      "triangles": 8256,
-      "materiaux": [
-        "Kit Aldoria · couleurs mates"
-      ],
-      "statut": "Obsolète",
-      "collision": "Boîte statique",
-      "connexions": [],
-      "famille": "maison",
-      "blender": "assets/environment-studio/sources/maison-sans-debords.blend",
-      "godot": "res://bibliotheque/maison-sans-debords.tscn",
-      "dependances": []
-    },
-    {
       "id": "maison-brune",
       "nom": "Maison de Brune · Chêne et prune",
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune.glb?v=texture-detail",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune.glb?v=bois-de-bout",
       "miniature": "miniatures/maison-brune.webp",
       "dimensions": [
         5.5898,
@@ -824,7 +744,7 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-noyer.glb?v=texture-detail",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-noyer.glb?v=bois-de-bout",
       "miniature": "miniatures/maison-brune-noyer.webp",
       "dimensions": [
         5.5898,
@@ -861,7 +781,7 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-mousse.glb?v=texture-detail",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-mousse.glb?v=bois-de-bout",
       "miniature": "miniatures/maison-brune-mousse.webp",
       "dimensions": [
         5.5898,
@@ -898,7 +818,7 @@
       "categorie": "Bâtiments",
       "sousCategorie": "Maisons",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-terre-cuite.glb?v=texture-detail",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/maison-brune-terre-cuite.glb?v=bois-de-bout",
       "miniature": "miniatures/maison-brune-terre-cuite.webp",
       "dimensions": [
         5.5898,

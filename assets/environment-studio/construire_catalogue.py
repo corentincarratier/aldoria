@@ -99,12 +99,12 @@ def main():
             native = (GODOT / f"{id}.tscn").read_text()
             collision = "Volumes simplifiés de Brune" if "CollisionShape3D" in native else "Aucune"
         else:
-            box = origin == "finitions-maison" or id in {"maison","maison-brune","maison-sans-debords","fournil","halle","fontaine","fontaine-abimee","mur-auvent","soubassement"}
+            box = origin == "finitions-maison" or id in {"fournil","halle","fontaine","fontaine-abimee","mur-auvent","soubassement"}
             collision = "Boîte statique" if box else "Aucune"
             scene(id, name, size, low, high, points, box)
         if origin in {"finitions-maison", "finitions-pieces"}:
             blender = "assets/environment-studio/sources/maisons-textures-discretes.blend"
-            url += "?v=pieces-texturees" if origin == "finitions-pieces" else "?v=texture-detail"
+            url += "?v=bois-de-bout"
         elif origin in {"godot", "village"}:
             blender = "assets/environment-studio/blender/brune.blend"
         else:
@@ -116,8 +116,7 @@ def main():
                            collision=collision, connexions=points, famille=extras[1] if len(extras)>1 else None,
                            blender=blender,
                            godot=f"res://bibliotheque/{id}.tscn",
-                           dependances=(["facade","facade-arriere","murs-lateraux","toiture","soubassement"]
-                                        if id == "maison" else [])))
+                           dependances=[]))
     materials_dir = GODOT / "materiaux"
     materials_dir.mkdir(exist_ok=True)
     swatches = []
