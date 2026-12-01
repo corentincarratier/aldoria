@@ -11,7 +11,7 @@ from mathutils.bvhtree import BVHTree
 HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
-from animer_mannequin_carmine import CLIPS, GAITS, HEEL_Y, SIDES, TOE_Y, stride
+from animer_mannequin_carmine import CLIPS, CLIPS_RPG, COURSE_RPG, GAITS, HEEL_Y, SIDES, TOE_Y, course_rpg_stride, stride
 
 TOLERANCE = .002  # marge d'interpolation à la demi-image, en mètres
 
@@ -28,6 +28,7 @@ class SceneCheck:
     def __init__(self):
         self.scene = bpy.context.scene
         humanoid = bpy.data.objects.get('Rig_Humanoide')
+        self.humanoid = bool(humanoid)
         self.rig = humanoid or bpy.data.objects['Rig_Carmine']
         body_name = 'Corps blanc • Base RPG' if humanoid else 'Carmine • Corps de confection'
         self.object = bpy.data.objects[body_name]
@@ -67,7 +68,8 @@ def compare_loop(check, start, duration):
 
 
 def locomotion(check, label, duration, start):
-    stance, _ = GAITS[label]
+    new_run = check.humanoid and label == 'Course'
+    stance, _ = COURSE_RPG if new_run else GAITS[label]
     in_air = 0
     worst_ik = worst_floor = worst_slide = wrist = 0
     min_knee, max_knee = 180, 0
@@ -87,7 +89,7 @@ def locomotion(check, label, duration, start):
             min_knee, max_knee = min(min_knee, knee), max(max_knee, knee)
             wrist = max(wrist, degrees((forearm.tail-forearm.head).angle(hand.tail-hand.head)))
             phase = (i/(2*duration)+offset)%1
-            by, _, pitch = stride(phase, label)
+            by, _, pitch = course_rpg_stride(phase) if new_run else stride(phase, label)
             sole = check.sole[side]
             height = min(mesh.vertices[j].co.z for j in sole)
             assert height > -TOLERANCE, (label, i, side, height)
@@ -126,8 +128,9 @@ def main():
     check = SceneCheck()
     check_topology(check.body)
     track, = check.rig.animation_data.nla_tracks
-    assert [s.name for s in track.strips] == [clip[0] for clip in CLIPS]
-    for label, duration, start, _ in CLIPS:
+    clips = CLIPS_RPG if check.humanoid else CLIPS
+    assert [s.name for s in track.strips] == [clip[0] for clip in clips]
+    for label, duration, start, _ in clips:
         if label == 'Salut':
             wave(check, duration, start)
         else:

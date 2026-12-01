@@ -106,3 +106,27 @@ Pour régénérer les trois fichiers, lancer Blender en arrière-plan avec
 `--python construire_base_rpg.py`. Pour contrôler les contacts et les mains
 aux images et demi-images, ouvrir ce fichier avec Blender en arrière-plan et
 exécuter `--python verifier_animations_carmine.py`.
+
+### Course de déplacement
+
+La course de la base neutre dure 20 images à 30 i/s. Chaque pas enchaîne une
+réception légèrement devant le bassin, une flexion sous la charge, une poussée
+sur l’avant-pied et une suspension. Le genou se fléchit pour ramener le pied
+sous le corps. Le buste penche dans le sens de la course, les bras répondent
+aux jambes et les doigts restent détendus.
+
+La bande **Course** commence à l’image 66. La [vidéo de contrôle](Aldoria_Humanoide_RPG_Base_V1_Course.mp4)
+montre deux boucles de profil et deux à 55°, à 2,74 m/s sur un sol fixe. En jeu,
+la cadence devra suivre la vitesse du déplacement, y compris sur les pavés.
+Le contrôle aux demi-images mesure une dérive d’appui maximale de 1,20 mm et
+vérifie les intersections des mains ainsi que le raccord de boucle.
+
+La reprise suit l’ordre de travail de Jason Zirpolo, qui bloque le rythme du
+bassin avant les jambes, le buste et les bras. La vidéo applique aussi le
+contrôle de Jonathan Cooper, qui fait correspondre la vitesse de translation
+à celle pour laquelle le cycle a été animé.
+[Jason Zirpolo, Game Developer](https://www.gamedeveloper.com/art/animating-the-run-cycle) ·
+[Jonathan Cooper, Game Anim](https://www.routledge.com/Game-Anim-Video-Game-Animation-Explained/Cooper/p/book/9780367707705)
+
+Rejouer le rendu avec Blender en arrière-plan sur le fichier de la base RPG et
+`--python apercu_course_rpg.py`.

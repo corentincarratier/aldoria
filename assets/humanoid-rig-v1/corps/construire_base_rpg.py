@@ -227,7 +227,7 @@ def make_body(rig,group,white):
 
 
 def animation(scene,rig):
-    from animer_mannequin_carmine import CLIPS,FPS,action
+    from animer_mannequin_carmine import CLIPS_RPG,FPS,action
     scene.render.fps=FPS
     scene.frame_start=0
     scene.frame_end=205
@@ -237,8 +237,8 @@ def animation(scene,rig):
     for side in ('L','R'):
         rig.pose.bones['IK_Leg.'+side]['IK_FK']=1.0
     rig.update_tag()
-    clips=[(label,start,repeat,*action(rig,label,duration))
-           for label,duration,start,repeat in CLIPS]
+    clips=[(label,start,repeat,*action(rig,label,duration,course_rpg=True))
+           for label,duration,start,repeat in CLIPS_RPG]
     for bone in rig.pose.bones:
         bone.matrix_basis.identity()
     track=rig.animation_data.nla_tracks.new()
