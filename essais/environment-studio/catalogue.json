@@ -1100,7 +1100,7 @@
       "categorie": "Structures extérieures",
       "sousCategorie": "Fontaines",
       "niveau": 3,
-      "url": "../../godot/brune-environment/bibliotheque/modeles/fontaine-patinee.glb",
+      "url": "../../godot/brune-environment/bibliotheque/modeles/fontaine-patinee.glb?v=atlas-patine",
       "miniature": "miniatures/fontaine-patinee.webp",
       "dimensions": [
         4.72,
@@ -1133,9 +1133,7 @@
         "Reflets sur l’eau 02",
         "Reflets sur l’eau 03",
         "Reflets sur l’eau 04",
-        "Reflets sur l’eau 05",
-        "Toile garance 01",
-        "Toile garance 02"
+        "Reflets sur l’eau 05"
       ],
       "statut": "Validé",
       "collision": "Cylindre statique",
