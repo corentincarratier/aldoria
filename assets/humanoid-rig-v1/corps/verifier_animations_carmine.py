@@ -27,13 +27,18 @@ def check_topology(mesh):
 class SceneCheck:
     def __init__(self):
         self.scene = bpy.context.scene
-        self.rig = bpy.data.objects['Rig_Carmine']
-        self.body = bpy.data.objects['Carmine • Corps de confection'].data
-        self.object = bpy.data.objects['Carmine • Corps de confection']
+        humanoid = bpy.data.objects.get('Rig_Humanoide')
+        self.rig = humanoid or bpy.data.objects['Rig_Carmine']
+        body_name = 'Corps blanc • Base RPG' if humanoid else 'Carmine • Corps de confection'
+        self.object = bpy.data.objects[body_name]
+        self.body = self.object.data
+        self.heel = self.rig.get('appui_talon_y', HEEL_Y)
+        self.toe = self.rig.get('appui_avant_pied_y', TOE_Y)
+        hand_start = .690 if humanoid else .64
         self.deps = bpy.context.evaluated_depsgraph_get()
         self.body.calc_loop_triangles()
         tris = [tuple(t.vertices) for t in self.body.loop_triangles]
-        self.hands = {side: [tri for tri in tris if all(self.body.vertices[i].co.x*sign>.64 for i in tri)]
+        self.hands = {side: [tri for tri in tris if all(self.body.vertices[i].co.x*sign>hand_start for i in tri)]
                       for side, sign, _ in SIDES}
         self.torso = [tri for tri in tris if all(abs(self.body.vertices[i].co.x)<.21 for i in tri)]
         self.sole = {side: [v.index for v in self.body.vertices if v.co.z == 0 and v.co.x*sign>.04]
@@ -88,7 +93,7 @@ def locomotion(check, label, duration, start):
             assert height > -TOLERANCE, (label, i, side, height)
             heights.append(height)
             if phase < stance:
-                pivot = TOE_Y if pitch >= 0 else HEEL_Y
+                pivot = check.toe if pitch >= 0 else check.heel
                 contact = [j for j in sole if abs(check.body.vertices[j].co.y-pivot)<1e-5]
                 assert contact
                 for j in contact:

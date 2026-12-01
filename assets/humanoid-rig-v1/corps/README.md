@@ -69,3 +69,40 @@ Pour reconstruire depuis la racine du dépôt avec Blender 4.3 ou ultérieur.
 ```sh
 blender -b --python-exit-code 1 --python assets/humanoid-rig-v1/corps/construire_corps.py
 ```
+
+## Base humanoïde neutre pour le RPG
+
+La [scène Blender](Aldoria_Humanoide_RPG_Base_V1.blend) présente un corps blanc de
+1,70 m en T-pose, avec des proportions adultes stylisées et une tête ovale
+simplifiée. Cette proposition sert à comparer la silhouette et à préparer la
+confection. L’armature utilise la hiérarchie Aldoria V1 avec des pivots adaptés
+au nouveau corps. Elle porte 55 os déformants, 14 attaches et les contrôleurs IK/FK
+des bras et des jambes.
+
+Activez l’œil de `Rig_Humanoide` dans l’Outliner pour voir l’armature. La scène
+s’ouvre à l’image 0. La marche, la course et le salut commencent aux images 1,
+66 et 133. Les actions sont éditables dans le NLA. Les guides de coupe marquent
+le col, la carrure, la taille et les extrémités des manches et des jambes.
+
+L’ombrage à plat et le modificateur **Triangulation visible** donnent au corps
+ses facettes. Les 830 quadrilatères du maillage de travail permettent de reprendre
+les volumes et les boucles aux articulations. Le modificateur produit 1 710
+triangles en lecture et peut être désactivé pour la retouche.
+
+Jan Rosales explique le rôle des boucles d’articulation et de la pose neutre dans
+la déformation d’un personnage de jeu. Paige Carter montre dans *Inside Hades*
+comment la silhouette et les proportions sont adaptées à la vue du jeu. Pour
+Aldoria, ces démarches se traduisent par des boucles aux coudes, genoux et doigts,
+et un contrôle de la silhouette en mouvement sous la caméra orthographique à 55°.
+[Jan Rosales, Game Developer](https://www.gamedeveloper.com/programming/demystifying-3d-character-rigging-for-games) ·
+[Paige Carter, Supergiant Games](https://www.youtube.com/watch?v=cYJ6d1ifSqA)
+
+La [planche](Aldoria_Humanoide_RPG_Base_V1.jpg) montre les volumes de face,
+de profil et l’armature. Le [GLB de liaison](Aldoria_Humanoide_RPG_Base_V1.glb)
+conserve la T-pose et 70 os compatibles avec le BoneMap. Les trois actions de
+contrôle sont dans le fichier Blender.
+
+Pour régénérer les trois fichiers, lancer Blender en arrière-plan avec
+`--python construire_base_rpg.py`. Pour contrôler les contacts et les mains
+aux images et demi-images, ouvrir ce fichier avec Blender en arrière-plan et
+exécuter `--python verifier_animations_carmine.py`.

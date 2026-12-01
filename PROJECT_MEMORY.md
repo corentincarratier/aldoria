@@ -26,6 +26,8 @@ Les trois [actions Blender V2 de Carmine](assets/humanoid-rig-v1/corps/README.md
 
 L’[étude du visage de Carmine](assets/humanoid-rig-v1/corps/README.md#étude-du-visage-de-carmine) relie les orbites, les joues et la mâchoire au mannequin blanc V2. Les yeux sont des maillages distincts liés à leurs propres pivots. Une copie animée réutilise les actions de marche, course et salut. Cette étude du visage est proposée à la comparaison.
 
+La [base humanoïde neutre RPG](assets/humanoid-rig-v1/corps/README.md#base-humanoïde-neutre-pour-le-rpg) est une proposition de mannequin blanc en T-pose, à 1,70 m. Elle conserve le contrat d’armature V1 et recale les pivots de repos sur la nouvelle géométrie. Le matériau blanc est ombré à plat, avec des facettes triangulées par modificateur après déformation. Le maillage de travail garde les boucles en quadrilatères. Le GLB de liaison est vérifié sous Godot. Les actions de marche, course et salut sont dans la scène Blender pour contrôler les déformations.
+
 ## Accueils et versions jouables
 
 Le [plateau bleu du héros carmin](essais/heros-carmin-bleu/) charge le moteur et le paquet de la V1 jouable sous `essais/godot-v1/`. Son complément `bleu.pck` ajoute la région `carmin`, le portail du hameau, les commandes d’équipement et le créneau de sauvegarde `aldoria_carmin_bleu.json`. Après une mise à jour de cet export V1, exécuter `python3 essais/heros-carmin-bleu/construire.py` avec Godot 4.4.1 (variable `GODOT`), puis rejouer `verifier.cjs`. Le modèle en volume et le patron de cape sont communs au jeu et à l’atelier. La foulée suit la distance parcourue, la main d’arc suit la charge et le lâcher provient du projectile du jeu.

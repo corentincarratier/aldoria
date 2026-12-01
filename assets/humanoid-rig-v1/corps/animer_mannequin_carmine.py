@@ -60,7 +60,7 @@ def rest_position(pose):
     for side, sign, _ in SIDES:
         suffix = '.'+side
         pose.rotate('Clavicle'+suffix)
-        pose.rotate('UpperArm'+suffix, pitch=-3, roll=75*sign)
+        pose.rotate('UpperArm'+suffix, pitch=-3, roll=(75-pose.clearance)*sign)
         pose.hinge('Forearm'+suffix, 13, -AXIS_Y)
         pose.rotate('Hand'+suffix)
         pose.move('IK_Leg'+suffix)
@@ -71,6 +71,9 @@ def rest_position(pose):
 class Controls:
     def __init__(self, rig):
         self.bones = rig.pose.bones
+        self.heel = rig.get('appui_talon_y', HEEL_Y)
+        self.toe = rig.get('appui_avant_pied_y', TOE_Y)
+        self.clearance = rig.get('aisance_bras_deg', 0.0)
         self.axes = {bone.name: bone.bone.matrix_local.to_3x3().inverted()
                      for bone in self.bones}
         self.locations = set()
@@ -114,7 +117,7 @@ class Controls:
     def plant(self, side, sign, travel, height, pitch, outward=0):
         name = 'IK_Leg.'+side
         ankle = self.bones[name].bone.head_local
-        pivot = Vector((ankle.x, TOE_Y if pitch >= 0 else HEEL_Y, 0))
+        pivot = Vector((ankle.x, self.toe if pitch >= 0 else self.heel, 0))
         roll = Quaternion(AXIS_X, radians(pitch))
         target = pivot + roll @ (ankle-pivot) + Vector((sign*outward, travel, height))
         self.move(name, *(target-ankle))
@@ -160,12 +163,12 @@ def walk_or_run(pose, phase, gait):
         arm = cos(tau*(step-(.075 if running else .12)))
         if running:
             pose.rotate('Clavicle'+suffix, pitch=3*arm, yaw=-sign*3*arm)
-            pose.rotate('UpperArm'+suffix, pitch=31*arm-3, roll=75*sign, yaw=2*sign)
+            pose.rotate('UpperArm'+suffix, pitch=31*arm-3, roll=(75-pose.clearance)*sign, yaw=2*sign)
             pose.hinge('Forearm'+suffix, 77-14*arm, -AXIS_Y)
             pose.hinge('Hand'+suffix, 4+4*sin(tau*(step-.19)), -AXIS_Z)
             pose.fingers(side, sign, .87+.045*cos(tau*(step-.24)))
         else:
-            pose.rotate('UpperArm'+suffix, pitch=19*arm, roll=74*sign)
+            pose.rotate('UpperArm'+suffix, pitch=19*arm, roll=(74-pose.clearance)*sign)
             pose.hinge('Forearm'+suffix, 16-6*arm, -AXIS_Y)
             pose.hinge('Hand'+suffix, 3+3*sin(tau*(step-.20)), -AXIS_Z)
             pose.fingers(side, sign, .47+.05*arm)
@@ -193,7 +196,7 @@ def wave(pose, phase):
     pose.rotate('UpperChest', yaw=-7*raise_arm)
     pose.rotate('Head', roll=-5*raise_arm, yaw=-9*raise_arm, pitch=-2.5*wiggle)
     pose.rotate('Clavicle.R', roll=6*raise_arm)
-    pose.rotate('UpperArm.R', pitch=-3+8*raise_arm, roll=-75+97*raise_arm, yaw=9*raise_arm)
+    pose.rotate('UpperArm.R', pitch=-3+8*raise_arm, roll=-75+pose.clearance*(1-raise_arm)+97*raise_arm, yaw=9*raise_arm)
     pose.rotate('Forearm.R', pitch=5*raise_arm, roll=64*raise_arm+7*wiggle, yaw=13*raise_arm)
     pose.rotate('Hand.R', roll=17*wiggle, yaw=7*raise_arm)
     pose.fingers('R', -1, .52-.40*raise_arm+.045*wiggle)

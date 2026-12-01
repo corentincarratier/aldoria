@@ -199,15 +199,15 @@ def align_ring(mesh, opening, ring):
         for a,b in zip(opening, coords)))
 
 
-def finger(mesh, rig, digit, suffix, opening):
+def finger(mesh, rig, digit, suffix, opening, width_scale=1, first_fraction=.34):
     bones = [rig.data.bones[f'{digit}{i}{suffix}'] for i in (1, 2, 3)]
     lengthwise = (bones[-1].tail_local-bones[0].head_local).normalized()
     across = Vector((0, 0, 1)).cross(lengthwise).normalized()
     up = lengthwise.cross(across)
     width = {'Thumb': .012, 'Index': .011, 'Middle': .012,
-             'Ring': .0105, 'Pinky': .0095}[digit]
+             'Ring': .0105, 'Pinky': .0095}[digit] * width_scale
     section = ((-1, -1), (1, -1), (1, 1), (-1, 1))
-    first = bones[0].head_local.lerp(bones[0].tail_local, .34)
+    first = bones[0].head_local.lerp(bones[0].tail_local, first_fraction)
     if digit == 'Thumb':
         first = bones[0].head_local.lerp(bones[0].tail_local, .58)
     stations = (
