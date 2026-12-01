@@ -1,5 +1,9 @@
 # Historique
 
+### Aldoria Character Studio
+
+Le studio présente les trois mannequins RPG facettés. Le menu permet de retirer et remettre séparément la chemise, le pantalon et la veste ceinturée, au repos, en marche, en course ou pendant le salut. [Ouvrir le studio](ateliers/?atelier=character-studio)
+
 ### Aldoria Environment Studio
 
 L’espace concepteur donne accès au catalogue 3D des décors, à la comparaison des variantes et à l’assemblage de pièces exportables vers Godot. La perspective à la troisième personne en vue d’épaule devient la référence des nouvelles créations. La maquette à colombages de Brune permet de parcourir le village à cette échelle. [Ouvrir l’atelier](ateliers/?atelier=environment-studio)

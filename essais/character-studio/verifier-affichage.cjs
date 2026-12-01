@@ -40,7 +40,7 @@ async function verifier() {
     const ongletMasque = await contexte.newPage();
     await ongletMasque.addInitScript(() => { window.requestAnimationFrame = () => 0; });
     await ongletMasque.goto(studio);
-    await ongletMasque.locator('#cour[href*="profil="]').waitFor({state: 'attached'});
+    await ongletMasque.waitForFunction(() => document.getElementById('etat').textContent === '');
     assert.ok(await ongletMasque.locator('#vue').evaluate(canvas =>
       canvas.width === canvas.clientWidth * 2 && canvas.height === canvas.clientHeight * 2
     ), 'Le premier rendu doit précéder le premier rappel d’animation.');
@@ -58,10 +58,10 @@ async function verifier() {
       await page.setViewportSize(taille);
       await verifierCadre(frame);
     }
-    await frame.locator('#profil').selectOption('metier:forgeron');
-    assert.equal(await frame.locator('#animation').inputValue(), 'forge');
-    await frame.locator('#lecture').click();
-    assert.equal(await frame.locator('#lecture').textContent(), 'Lecture');
+    await frame.getByRole('radio', {name: /Femme/}).check();
+    await verifierCadre(frame);
+    await frame.locator('#prise').selectOption('Course');
+    assert.equal(await frame.locator('#prise').inputValue(), 'Course');
     if (process.env.ALDORIA_CAPTURE_STUDIO) await page.screenshot({path: process.env.ALDORIA_CAPTURE_STUDIO});
     console.log(moteur.name() + ' · Accès direct et depuis le menu, aperçu Retina stable sur grand et petit écran.');
   } finally {
