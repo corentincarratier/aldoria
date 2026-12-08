@@ -1,6 +1,8 @@
 // Les identifiants restent stables pour les favoris et les liens de comparaison.
 const catalogueAteliers = [
   {id:'concepteur', label:'Mode concepteur', url:'../essais/preproduction/'},
+  {id:'unification', label:'Aldoria — Unification', url:'../essais/unification/'},
+  {id:'sandbox', label:'Aldoria Sandbox', url:'../essais/unification/?mode=sandbox'},
   {id:'character-studio', label:'Aldoria Character Studio', url:'../essais/character-studio/'},
   {id:'environment-studio', label:'Aldoria Environment Studio', url:'../essais/environment-studio/'},
   {id:'materiaux', label:'Atelier des matériaux et textures', url:'../essais/materiaux/'},

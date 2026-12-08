@@ -3,7 +3,8 @@ const prefs = AldoriaPreferences;
 const settings = window.aldoriaSettings;
 const accueil = $('#scr-home');
 monterAccueil(accueil, {moderator: settings.moderator});
-const storedGraphics = settings.webSlot ? prefs.read(prefs.graphicsKey, settings.graphics) : settings.graphics;
+const isolatedProfile = settings.sandbox || settings.unification;
+const storedGraphics = settings.webSlot && !isolatedProfile ? prefs.read(prefs.graphicsKey, settings.graphics) : settings.graphics;
 const graphics = prefs.normalize(storedGraphics);
 let showFrameRate = storedGraphics?.showFrameRate === true;
 const frameMeter=$('#frameMeter');
@@ -19,7 +20,7 @@ function refreshGraphics(){
 }
 function syncGraphics(){
   const value={...graphics,showFrameRate};
-  if(settings.webSlot)prefs.write(prefs.graphicsKey,value);
+  if(settings.webSlot && !isolatedProfile)prefs.write(prefs.graphicsKey,value);
   const payload=JSON.stringify({type:'graphics',value});
   if(window.ipc)window.ipc.postMessage(payload);
   else window.parent.AldoriaGodot.save(payload);
@@ -2006,10 +2007,10 @@ const cues={
 };
 let audioCtx=null,muted=false;
 try{muted=window.aldoriaHost.storage.getItem('aldoria-audio-muted')==='true'}catch{}
-if(settings.webSlot)muted=prefs.read(prefs.soundKey,muted)===true;
+if(settings.webSlot && !isolatedProfile)muted=prefs.read(prefs.soundKey,muted)===true;
 function setMuted(value){
   muted=value;
-  if(settings.webSlot)prefs.write(prefs.soundKey,muted);
+  if(settings.webSlot && !isolatedProfile)prefs.write(prefs.soundKey,muted);
   window.aldoriaHost.storage.setItem('aldoria-audio-muted',String(muted));
   if(!muted){unlockAudio();playCue('menu')}
 }
@@ -2540,8 +2541,19 @@ function finishWorkshopDuel(result,xp){
   openWorkshop();
 }
 
+const sandboxStops = [
+  ['Combat · Plaine de la Brune', '1,6', 800, 430],
+  ['Magie · Clairière du Saule', '3,6', 800, 430],
+  ['Environnement · Marais des Brumes', '0,6', 800, 430],
+  ['Village · Hameau de Brune', '2,6', 800, 760]
+];
+function sandboxMenu(){
+  if(!settings.sandbox || !S.test)return '';
+  return '<details open><summary>Aldoria Sandbox</summary><div class="row">'+sandboxStops
+    .map(([label],i)=>'<button data-m="sandbox-'+i+'">'+label+'</button>').join('')+'</div></details>';
+}
 function togglePause(){if(!G||G.over||G.conversation)return;G.paused=!G.paused;G.pauseMenu=G.paused;
-  if(G.paused){saveNow();modal(`<h2>Pause</h2><details><summary>Graphismes</summary><div class="graphics"></div>${S.test?'<label><input id="showFrameRate" type="checkbox" '+(showFrameRate?'checked':'')+'> Afficher les FPS</label>':''}</details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button>${settings.dialogues?'<button data-m="dialogue-tools">Tester les dialogues</button>':''}${settings.alchemy?'<button data-m="alchemy-tools">Tester les potions</button>':''}</div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
+  if(G.paused){saveNow();modal(`<h2>Pause</h2>${sandboxMenu()}<details><summary>Graphismes</summary><div class="graphics"></div>${S.test?'<label><input id="showFrameRate" type="checkbox" '+(showFrameRate?'checked':'')+'> Afficher les FPS</label>':''}</details>${S.test&&window.aldoriaSettings.webSlot?'<a href="../sortileges.html" target="_blank" rel="noopener">Atelier des sorts</a> · <a href="../godot-brune/?equilibrage=1" target="_blank" rel="noopener">Équilibrage à Brune</a> · <a href="../" target="_blank" rel="noopener">Versions de test</a>':''}<button data-m="hud-opacity">HUD · ${Math.round((S.hudOpacity||1)*100)} %</button><details><summary>Historique du combat</summary><p>${(G.combatHistory||[]).join(" · ")||"Aucun événement"}</p></details><button data-m="fullscreen" ${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'':'disabled'}>${fullscreenLabel()}</button> <span data-fullscreen-status role="status"></span><button data-m="sound" aria-pressed="${!muted}">Son : ${muted?'coupé':'activé'}</button><p class="help">${G.l.n} · niveau ${S.lvl} · ${S.pts} étoiles · Sceaux ${S.seals}/3</p><ul><li><b>⌨</b><span><kbd>ZQSD</kbd> se déplacer · <kbd>Espace</kbd> esquiver · <kbd>R</kbd> parade précise · souris viser</span></li><li><b>⚔</b><span><kbd>Clic gauche</kbd> attaquer. Arc et magie : maintiens pour viser (le cône se resserre), puis encore pour un tir puissant. Un tir puissant sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>◐</b><span><kbd>Maj</kbd> discrétion : tu avances lentement et on te repère de moins loin. En mêlée, un coup discret sur un ennemi ordinaire qui ne t'a pas vu le tue net.</span></li><li><b>✦</b><span><kbd>1 2 3 4</kbd> capacités · armurier d'un village (⚒) pour changer d'arme · <kbd>E</kbd> inventaire (torche, potions)</span></li><li><b>⌂</b><span><kbd>F</kbd> parler, ouvrir, se reposer · <kbd>M</kbd> carte · <kbd>T</kbd> arbre (seulement à une source)</span></li></ul>${S.test?`<p class="help"><b>Mode test</b> : étoiles illimitées, tout débloquer dans l'arbre (T), toutes les zones visibles sur la carte (M).</p><div class="row"><button data-m="t-god">${G.god?'Invincible : oui':'Invincible : non'}</button><button data-m="t-lvl">+5 niveaux</button><button data-m="t-dummy">Mannequin · DPS</button><button data-m="t-heal">Soigner</button><button data-m="t-reset">Remettre les zones à zéro</button>${settings.dialogues?'<button data-m="dialogue-tools">Tester les dialogues</button>':''}${settings.alchemy?'<button data-m="alchemy-tools">Tester les potions</button>':''}</div>`:''}<div class="row">${workshop?`<button data-m="workshop">${monsterLab?'Atelier des monstres':'Atelier d’équilibrage'}</button>`:''}<button class="primary" data-m="resume">Reprendre</button><button data-m="home">${workshop?'Quitter':'Sauvegarder et quitter'}</button></div>`)}
   else{closeModal();last=performance.now();window.aldoriaHost.clockActive = true}}
 function modal(h){$('#mbox').innerHTML=h;$('#modal').hidden=false;refreshGraphics()}
 function closeModal(){$('#modal').hidden=true}
@@ -2559,10 +2571,25 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
     b.textContent='Son : '+(muted?'coupé':'activé');b.setAttribute('aria-pressed',String(!muted));
     return;
   }
+  if(settings.sandbox && S.test && m.startsWith('sandbox-')){
+    const stop=sandboxStops[Number(m.slice(8))];
+    if(!stop || !ZD[stop[1]])return;
+    const [,zone,x,y]=stop;
+    enterZone(zone,{x,y});
+    pushOut(G.l,G.p);
+    G.paused=false;
+    G.pauseMenu=false;
+    closeModal();
+    saveNow();
+    last=performance.now();
+    window.aldoriaHost.clockActive=true;
+    return;
+  }
   if(m==='resume'){closeModal();if(G){G.paused=false;G.pauseMenu=false;last=performance.now();window.aldoriaHost.clockActive = true}}
   if(m==='home'){
     closeModal();if(G)saveNow();G=null;
     if(settings.preproduction){window.top.location.href=new URL('../../ateliers/',window.parent.location.href).href;return}
+    if(settings.sandbox){commencerTest();return}
     goHome()
   }
   if(m==='respawn')respawn();
@@ -2608,6 +2635,13 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
    ===================================================================== */
 function goHome(){
   if(workshop){show('scr-home');return}
+  if(settings.unification){
+    show('scr-home');
+    $('#hContinue').hidden=true;
+    $('#hNew').textContent='Jouer en mode modérateur';
+    $('#hNew').focus();
+    return;
+  }
   if(S.test)loadSave('aldoria-v2');
   show('scr-home');const ok=SAVED;$('#hContinue').disabled=!ok;
   const saved=ok?JSON.parse(window.aldoriaHost.storage.getItem('aldoria-v2')):null;
@@ -2617,7 +2651,7 @@ function goHome(){
 $('#hContinue').onclick=()=>{if(SAVED)startWorld()};
 function commencerTest(){if(workshop){openWorkshop();return}loadSave('aldoria-test');if(!SAVED){const f=fresh('facile');for(const k of Object.keys(S))delete S[k];Object.assign(S,f);S.test=true;if(settings.dialogues){const brom=ZD[S.zone].smith;S.pos={x:brom.x-45,y:brom.y+28}}essai?.nouvellePartie(S,selectedRoute);for(const k in ZD)S.visited[k]=1;for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}persist()}S.test=true;startWorld();G.god=false;if(settings.dialogues){cv.tabIndex=0;cv.focus({preventScroll:true});say('Approche un villageois et appuie sur F pour lui parler.',5);return}say('Mode test : ta vraie partie n\'est pas touchée.',3)}
 $('#allOn').onclick=()=>{if(!S.test)return;const was=reveal;reveal=true;let ch=true;while(ch){ch=false;for(const n of N)if(canBuy(n)){S.owned.add(n.id);ch=true}}reveal=was;renderTree()};
-$('#hNew').onclick=()=>modal(SAVED?`<h2>Nouvelle partie</h2><p>Êtes-vous sûr ? Les données de votre partie précédente seront perdues.</p><p class="help">Choisis la difficulté. Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Oui, en facile</button><button class="primary" data-m="new-difficile">Oui, en difficile</button><button data-m="close">Annuler</button></div>`:`<h2>Nouvelle partie</h2><p class="help">Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Facile</button><button class="primary" data-m="new-difficile">Difficile</button><button data-m="close">Annuler</button></div>`);
+$('#hNew').onclick=settings.unification ? commencerTest : ()=>modal(SAVED?`<h2>Nouvelle partie</h2><p>Êtes-vous sûr ? Les données de votre partie précédente seront perdues.</p><p class="help">Choisis la difficulté. Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Oui, en facile</button><button class="primary" data-m="new-difficile">Oui, en difficile</button><button data-m="close">Annuler</button></div>`:`<h2>Nouvelle partie</h2><p class="help">Facile : ennemis un peu moins forts et arbre réinitialisable. Difficile : choix de l'arbre définitifs.</p><div class="row"><button class="primary" data-m="new-facile">Facile</button><button class="primary" data-m="new-difficile">Difficile</button><button data-m="close">Annuler</button></div>`);
 function newGame(mode){
   const f=fresh(mode);for(const k of Object.keys(S))delete S[k];Object.assign(S,f);
   for(const k in ZD){delete ZD[k]._ter;delete ZD[k]._foes}
@@ -3018,4 +3052,4 @@ window.addEventListener('blur',()=>{keys.clear();if(G){G.mdown=false;G.skillAim=
 document.addEventListener('visibilitychange',()=>{if(document.hidden){resetFrameMeter();if(G)saveNow()}});
 window.addEventListener('pagehide',()=>{if(G)saveNow()});
 if(workshop)openWorkshop();
-else if(window.aldoriaHost.moderator) commencerTest();
+else if(window.aldoriaHost.moderator && !settings.unification) commencerTest();

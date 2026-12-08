@@ -4,6 +4,7 @@ const {gzipSync} = require('node:zlib');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 
+const unification = process.argv[2] === '--unification';
 const base = path.join(__dirname, '../../godot/aldoria');
 const engine = process.env.GODOT || 'godot';
 const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'aldoria-refonte-'));
@@ -17,7 +18,7 @@ function run(...args){
 try{
   const project=read('project.godot')
     .replace('res://jeu.tscn','res://dialogues_boot.tscn')
-    .replace('aldoria-v1-godot','aldoria-refonte-test9')
+    .replace('aldoria-v1-godot',unification ? 'aldoria-unification' : 'aldoria-refonte-test9')
     .replace('enabled=PackedStringArray("res://addons/sols_web/plugin.cfg")','enabled=PackedStringArray()');
   write('project.godot',project);
   write('export_presets.cfg',read('export_presets.cfg'));
@@ -34,7 +35,7 @@ try{
     write('v1/'+name,read('v1/'+name));
   run('--editor','--import');
   run('--export-pack','Web',output);
-  fs.writeFileSync(path.join(__dirname,'refonte.pck.gz'),gzipSync(fs.readFileSync(output),{level:9}));
+  fs.writeFileSync(path.join(__dirname,unification ? '../unification/unification.pck.gz' : 'refonte.pck.gz'),gzipSync(fs.readFileSync(output),{level:9}));
 }finally{
   fs.rmSync(stage,{recursive:true,force:true});
 }

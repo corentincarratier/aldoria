@@ -300,3 +300,8 @@ L’essai à la souris démarre via « Jouer en mode modérateur », avec invinc
 Dans l’essai souris, Espace déclenche l’attaque de base. La roulade est suspendue.
 
 Essai souris : attaquer avec Espace conserve la destination choisie au clic droit pendant la charge et au relâchement.
+
+## Unification · Test nº 17
+
+- Accueil V1 et mode modérateur dans un nouvel accès expérimental.
+- Accès Aldoria Sandbox dans le portail. Quatre destinations accessibles depuis la pause et une progression indépendante.

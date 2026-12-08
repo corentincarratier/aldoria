@@ -7,7 +7,7 @@ var atelier_equilibrage := false
 const EQUILIBRAGE = preload("res://equilibrage/v1.tres")
 const SOURCE := "res://v1/"
 var region_paths: Dictionary
-const GRAPHICS_FILE := "user://graphismes.cfg"
+var graphics_file := "user://graphismes.cfg"
 var graphics := ConfigFile.new()
 var slots: Dictionary = {}
 var region_id := ""
@@ -34,8 +34,13 @@ func _ready() -> void:
 	acteur.collision_layer = 0
 	acteur.collision_mask = 0
 	region_paths = JSON.parse_string(FileAccess.get_file_as_string("res://regions/index.json"))
-	graphics.load(GRAPHICS_FILE)
-	var free_conversation := OS.get_cmdline_user_args().has("--refonte-test9")
+	var args := OS.get_cmdline_user_args()
+	var sandbox := args.has("--aldoria-sandbox")
+	var unification := args.has("--aldoria-unification")
+	if sandbox or unification:
+		graphics_file = "user://graphismes_sandbox.cfg" if sandbox else "user://graphismes_unification.cfg"
+	graphics.load(graphics_file)
+	var free_conversation := sandbox or unification or args.has("--refonte-test9")
 	var dialogues := free_conversation or OS.get_cmdline_user_args().has("--dialogues-pnj")
 	var preproduction := OS.has_feature("web") and OS.get_cmdline_user_args().has("--preproduction")
 	var partie_officielle := false
@@ -43,7 +48,11 @@ func _ready() -> void:
 		var adresse = JavaScriptBridge.get_interface("location")
 		if adresse != null:
 			partie_officielle = "partie=officielle" in str(adresse.search).trim_prefix("?").split("&")
-	if dialogues:
+	if sandbox:
+		save_file = "user://aldoria_sandbox.json"
+	elif unification:
+		save_file = "user://aldoria_unification.json"
+	elif dialogues:
 		save_file = "user://aldoria_refonte_test9.json" if free_conversation else "user://aldoria_dialogues_pnj.json"
 	elif preproduction:
 		save_file = "user://aldoria_preproduction.json"
@@ -69,7 +78,7 @@ func _ready() -> void:
 		var model = load(region_paths[id]).instantiate()
 		definitions[id] = model.definition()
 		model.free()
-	var settings := {"alchemy":free_conversation, "dialogues":dialogues, "freeConversation":free_conversation, "preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
+	var settings := {"sandbox":sandbox, "unification":unification, "alchemy":free_conversation, "dialogues":dialogues, "freeConversation":free_conversation, "preproduction":preproduction, "ancienTest":ancien_test, "graphics":graphics.get_value("affichage", "options", {}), "balance":EQUILIBRAGE.snapshot(), "monsterWorkshop":atelier_monstres, "workshop":atelier_equilibrage, "regions":definitions, "saves":slots, "moderator":not partie_officielle, "officielle":partie_officielle, "webSlot":save_file if OS.has_feature("web") else ""}
 	var html := FileAccess.get_file_as_string(SOURCE + "interface.html")
 	html = html.replace("/*ALDORIA_PLANCHES*/", "window.aldoriaPlanches=" + FileAccess.get_file_as_string(SOURCE + "planches.json") + ";")
 	var scenario := SOURCE + "scenario.js"
@@ -121,7 +130,7 @@ func receive(message: String) -> void:
 		apply_frame(packet.state, packet.dt)
 	elif packet.get("type") == "graphics" and packet.get("value") is Dictionary:
 		graphics.set_value("affichage", "options", packet.value)
-		if graphics.save(GRAPHICS_FILE) != OK:
+		if graphics.save(graphics_file) != OK:
 			push_warning("Écriture des paramètres graphiques impossible.")
 		elif OS.has_feature("web") and JavaScriptBridge.has_method("force_fs_sync"):
 			JavaScriptBridge.call("force_fs_sync")

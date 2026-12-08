@@ -297,3 +297,7 @@ Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialo
 `dialogues-brune.js` contient les répliques et `dialogues.js` gère la session et les états narratifs. Une conversation interactive reste indépendante de `G.dlg`, réservé aux mises en scène héritées. Dans l’essai, les deux chemins entretiennent la simulation. Elle suspend les entrées volontaires et laisse l’actualisation du monde s’exécuter. Les dégâts absorbés, le recul et la proximité d’un poursuivant ferment la conversation. Le registre des morts de villageois causées par le joueur reste alimenté par `hurtV`.
 
 `node godot/outils-v1/verifier-dialogues.cjs` couvre les choix et les résultats narratifs en isolant les données de l’interface. Le navigateur et l’export Godot restent nécessaires pour vérifier les collisions, le visuel, les transitions, le combat et la persistance réelle.
+
+## Unification et Sandbox
+
+Le test nº 17 ajoute deux entrées au portail. Le paquet complémentaire est construit avec `node essais/refonte/construire.cjs --unification` et utilise le moteur et les régions de la V1. Les profils ont chacun un fichier de progression et de graphismes. Le Sandbox réutilise la pause modérateur et les transitions du jeu pour rejoindre quatre régions existantes. [Audit, construction et restauration](essais/unification/README.md)
