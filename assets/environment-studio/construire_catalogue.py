@@ -165,6 +165,9 @@ def main():
         version_miniature = "?v=pieces-texturees" if origin == "finitions-pieces" else ""
         if id in MOBILIER_BRUNE:
             version_miniature = "?v=mobilier-brune"
+        if id == "banc":
+            url = url.split("?")[0] + "?v=mobilier-brune-socles-etages"
+            version_miniature = "?v=mobilier-brune-socles-etages"
         assets.append(dict(id=id, nom=name, categorie=category, sousCategorie=subcategory, niveau=level, url=url,
                            miniature=f"miniatures/{id}.webp{version_miniature}", dimensions=size, bornes=[low,high],
                            triangles=triangles, materiaux=materials, statut=source.get("statuts", {}).get(id, "À tester" if procedural else "Proposition"),

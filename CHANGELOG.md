@@ -24,6 +24,8 @@ Les cernes des solives sont visibles sur les coupes des poutres isolées et des 
 
 Les éléments de mobilier de Brune reprennent le veinage mat des maisons. Les tonneaux sont bombés au milieu, avec un couvercle rond encastré et deux cerclages continus. Les clous se lisent sur les deux faces des poteaux et le grès des socles présente un grain plus marqué. [Voir le tonneau](essais/environment-studio/?asset=tonneau)
 
+Le banc de la place reprend les socles à deux étages et les ferrures rivetées des lampadaires. La maquette Godot utilise les mêmes bancs et lampadaires que le studio. Les lattes, les pieds et le dossier tournent ensemble autour du repère du banc. [Voir le banc](essais/environment-studio/?asset=banc)
+
 Dans le Character Studio, retirer le tablier de Brom révèle sa chemise en lin. Carmine peut porter une coupe ajustée de cette même chemise pendant ses animations.
 
 Dans le Character Studio, le menu Profil propose Brom et Carmine aux côtés du Villageois et du Chaudronnier. Leurs tenues, morphologies et animations peuvent être enregistrées, exportées et rechargées. Chaque pièce de leur tenue peut être retirée et remise pendant la prise en cours. La réduction de la tête de Brom passe de 8 % à 4 %.

@@ -16,6 +16,8 @@ Le bois de bout est repéré à partir du fil du bois de la source Blender. Les 
 
 Le mobilier de Brune utilise un atlas sRGB de 128² extrait du même bois. Les maillages réutilisés par les MultiMesh orientent le fil dans la longueur et placent les cernes sur les coupes, avec un troisième échantillon de grès plus granuleux pour les socles et les murets. Le catalogue remplace les copies du PNG incluses par Godot dans les GLB par la référence commune.
 
+Les bancs et lampadaires de la maquette instancient les scènes publiées dans le catalogue. Le repère transforme tout le banc d’un bloc. Le lampadaire conserve son orientation vers la place, calculée depuis l’axe du modèle extrait à l’origine. Les pieds du banc et du lampadaire partagent la recette du socle de grès à deux étages et de la ferrure rivetée.
+
 Les douves bombées et les bandes de fer du tonneau sont calculées depuis le même profil. Les quatre planches du couvercle sont découpées dans un seul contour et posées sous le rebord, selon le principe du jable décrit par les tonneliers de Williamsburg. [Rapport sur la tonnellerie](https://research.colonialwilliamsburg.org/DigitalLibrary/view/index.cfm?doc=ResearchReports%5CRR0316.xml)
 
 ### Refonte test 9 en développement

@@ -56,6 +56,7 @@ func verifier() -> void:
 
 	# Les chemins de façade rejoignent la place ou un axe principal.
 	var decor = scene.get_node("Décor du village")
+	verifier_placements_mobilier(scene, decor)
 	for i in Village.BATIMENTS.size():
 		var chemin := scene.chemins[i]
 		var arrivee := chemin.sample_baked(chemin.get_baked_length())
@@ -264,6 +265,28 @@ func verifier_routine(scene: Village, requete: PhysicsShapeQueryParameters3D) ->
 		await physics_frame
 	assert(corps.global_position.distance_to(position_dialogue) > 0.20)
 	print("ROUTINE_BROM_OK : ", visites)
+
+
+func verifier_placements_mobilier(scene: Village, decor: Node3D) -> void:
+	var mobilier := scene.get_node("Mobilier éditable")
+	for entree: Array in [["Bancs", "banc"], ["Lampadaires", "lampadaire"]]:
+		var instances: Array[Node3D] = []
+		for objet in decor.get_children():
+			if objet.scene_file_path == "res://bibliotheque/%s.tscn" % entree[1]:
+				instances.append(objet)
+		var reperes := mobilier.get_node(entree[0]).get_children()
+		assert(instances.size() == reperes.size(), entree[0])
+		for i in instances.size():
+			var objet := instances[i]
+			var repere: Node3D = reperes[i]
+			assert(objet.global_position.is_equal_approx(repere.global_position))
+			assert(objet.find_children("*", "CollisionShape3D", true, false).size() == 1)
+			if entree[1] == "banc":
+				assert(objet.global_basis.is_equal_approx(repere.global_basis))
+			else:
+				var zero: float = decor.angle_lampadaire(Vector3.ZERO)
+				var vers_place: float = decor.angle_lampadaire(repere.global_position)
+				assert(is_zero_approx(angle_difference(objet.global_rotation.y + zero, vers_place)))
 
 
 func intersections(joueur: CharacterBody3D, requete: PhysicsShapeQueryParameters3D, p: Vector3) -> Array:
