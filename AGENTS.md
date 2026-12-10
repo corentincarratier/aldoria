@@ -78,3 +78,7 @@ Comparer les variantes dans l’atelier concerné. Après la première validatio
 Construis les nouvelles versions test jouables dans Godot sur le gameplay partagé d’Aldoria V1 et publie leur export Web sous `essais/`. Le joueur doit pouvoir essayer la nouveauté avec les commandes, le combat, la progression, les menus et les déplacements entre régions de la V1. Un atelier de poses peut rester accessible en complément.
 
 Toute nouvelle version test jouable doit proposer le mode modérateur par défaut dès son entrée principale, avec les outils de test et une sauvegarde distincte de la partie normale.
+
+## Prototype Roblox distinct
+
+Pour toute tâche Roblox, appliquer [le protocole multi-agents et qualité](v2/ROBLOX-QUALITY.md) en complément des consignes communes. Les règles de publication Godot ne s'appliquent pas à ce prototype privé : préserver intégralement la V1, ne pas réutiliser ses anciens modèles 3D, vérifier les outils réellement accessibles et garder la validation du concepteur. Utiliser les skills Roblox disponibles sans duplication.
