@@ -1,5 +1,9 @@
 # Travailler sur Aldoria
 
+## Routage obligatoire — deux structures (11 décembre 2026)
+
+Le concepteur valide deux environnements indépendants : `godot/` (V1 existante, avec ses exports et ateliers historiques) et `roblox/` (nouvelle exploration privée). Les documents `jeu/` restent le contexte commun de l'univers ; les choix visuels et techniques Godot ne sont pas automatiquement des exigences Roblox. Pour Roblox, lire d'abord [roblox/AGENTS.md](roblox/AGENTS.md) : ses règles remplacent les consignes spécifiques Godot ci-dessous, notamment moteur, modèles, caméra, ateliers, exports et publication. Les règles communes de branches, préservation des travaux, validation et honnêteté des tests restent applicables. Pour Godot, lire [godot/AGENTS.md](godot/AGENTS.md) et conserver toutes les règles historiques ci-dessous. Ne jamais modifier les deux moteurs pour une tâche qui ne concerne qu'un seul.
+
 La publication conserve le jeu Godot, l’atelier des sorts en modérateur et les versions numérotées de la cour de Brune. Ajouter chaque nouvelle variante jouable au répertoire `essais/index.html` avec le numéro suivant.
 
 Ce fichier réunit les consignes communes à ChatGPT, à Codex et aux développeurs humains. Le dépôt GitHub [corentincarratier/aldoria](https://github.com/corentincarratier/aldoria) est l’unique référence commune pour le code, les ressources et les décisions de conception. GitHub Pages publie `main`. La version officielle jouable est le projet Godot `godot/aldoria/`. Pour une modification du jeu officiel, vérifie son export Web depuis la racine du site.
