@@ -1,5 +1,9 @@
 # Travailler sur Aldoria
 
+## Routage obligatoire — deux structures (11 décembre 2026)
+
+Le concepteur valide deux environnements indépendants : `godot/` (V1 existante, avec ses exports et ateliers historiques) et `roblox/` (nouvelle exploration privée). Les documents `jeu/` restent le contexte commun de l'univers ; les choix visuels et techniques Godot ne sont pas automatiquement des exigences Roblox. Pour Roblox, lire d'abord [roblox/AGENTS.md](roblox/AGENTS.md) : ses règles remplacent les consignes spécifiques Godot ci-dessous, notamment moteur, modèles, caméra, ateliers, exports et publication. Les règles communes de branches, préservation des travaux, validation et honnêteté des tests restent applicables. Pour Godot, lire [godot/AGENTS.md](godot/AGENTS.md) et conserver toutes les règles historiques ci-dessous. Ne jamais modifier les deux moteurs pour une tâche qui ne concerne qu'un seul.
+
 La publication conserve le jeu Godot, l’atelier des sorts en modérateur et les versions numérotées de la cour de Brune. Ajouter chaque nouvelle variante jouable au répertoire `essais/index.html` avec le numéro suivant.
 
 Ce fichier réunit les consignes communes à ChatGPT, à Codex et aux développeurs humains. Le dépôt GitHub [corentincarratier/aldoria](https://github.com/corentincarratier/aldoria) est l’unique référence commune pour le code, les ressources et les décisions de conception. GitHub Pages publie `main`. La version officielle jouable est le projet Godot `godot/aldoria/`. Pour une modification du jeu officiel, vérifie son export Web depuis la racine du site.
@@ -78,3 +82,7 @@ Comparer les variantes dans l’atelier concerné. Après la première validatio
 Construis les nouvelles versions test jouables dans Godot sur le gameplay partagé d’Aldoria V1 et publie leur export Web sous `essais/`. Le joueur doit pouvoir essayer la nouveauté avec les commandes, le combat, la progression, les menus et les déplacements entre régions de la V1. Un atelier de poses peut rester accessible en complément.
 
 Toute nouvelle version test jouable doit proposer le mode modérateur par défaut dès son entrée principale, avec les outils de test et une sauvegarde distincte de la partie normale.
+
+## Prototype Roblox distinct
+
+Pour toute tâche Roblox, appliquer [le protocole multi-agents et qualité](v2/ROBLOX-QUALITY.md) en complément des consignes communes. Les règles de publication Godot ne s'appliquent pas à ce prototype privé : préserver intégralement la V1, ne pas réutiliser ses anciens modèles 3D, vérifier les outils réellement accessibles et garder la validation du concepteur. Utiliser les skills Roblox disponibles sans duplication.

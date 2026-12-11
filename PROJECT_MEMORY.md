@@ -297,3 +297,12 @@ Le paquet de l’essai utilise le projet Godot partagé et l’argument `--dialo
 `dialogues-brune.js` contient les répliques et `dialogues.js` gère la session et les états narratifs. Une conversation interactive reste indépendante de `G.dlg`, réservé aux mises en scène héritées. Dans l’essai, les deux chemins entretiennent la simulation. Elle suspend les entrées volontaires et laisse l’actualisation du monde s’exécuter. Les dégâts absorbés, le recul et la proximité d’un poursuivant ferment la conversation. Le registre des morts de villageois causées par le joueur reste alimenté par `hurtV`.
 
 `node godot/outils-v1/verifier-dialogues.cjs` couvre les choix et les résultats narratifs en isolant les données de l’interface. Le navigateur et l’export Godot restent nécessaires pour vérifier les collisions, le visuel, les transitions, le combat et la persistance réelle.
+
+
+## Méthode de développement Roblox
+
+Le concepteur a validé le 10 décembre 2026 la séparation des rôles, la critique indépendante si les sous-agents sont disponibles, la comparaison des variantes, les tests de régression et la capitalisation des erreurs. Voir [protocole Roblox](v2/ROBLOX-QUALITY.md). Les outils et agents doivent être vérifiés en session ; cette documentation ne prouve pas leur exécution. Aucun effet sur la V1.
+
+## Structures Godot et Roblox (11 décembre 2026)
+
+Le concepteur valide deux environnements indépendants et le cycle recherche, conception, Studio, inspection, autocritique/corrections, livraison jouable. Voir [règles Roblox](roblox/AGENTS.md), [bibliothèque artistique](roblox/assets/README.md) et [règles Godot](godot/AGENTS.md). Les outils déjà configurés ne doivent pas être réinstallés sans diagnostic. La bibliothèque est désormais autorisée ; aucune ressource ni connexion locale n'est attestée par cette décision.
