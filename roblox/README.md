@@ -1,3 +1,5 @@
 # Aldoria Roblox
 
-Espace exclusif pour l'exploration Roblox privée. Voir [AGENTS.md](AGENTS.md), [protocole qualité](../v2/ROBLOX-QUALITY.md) et [bibliothèque](assets/README.md). Le dossier accueillera les sources Luau, les projets Studio privés et leurs rapports de test ; aucun lieu jouable n'est créé par cette seule organisation documentaire. Les anciens prototypes `v2/roblox-test` éventuels sont historiques, pas une base artistique imposée. Les skills et la configuration du PR #208 restent à intégrer. Garder les sources Godot, les exports publics et les sauvegardes séparés.
+Le dossier `roblox/` accueille les sources Luau, le catalogue artistique et les rapports de test de l’exploration Roblox. Les lieux et données de test privés restent dans des copies locales ou un espace privé autorisé. Les sources Godot, les exports publics et les sauvegardes suivent leur propre circuit.
+
+Commencer par les [règles Roblox](AGENTS.md), la [configuration de Studio et les sept skills](../v2/ROBLOX-SETUP.md), puis le [protocole qualité](../v2/ROBLOX-QUALITY.md) et la [bibliothèque](assets/README.md).
